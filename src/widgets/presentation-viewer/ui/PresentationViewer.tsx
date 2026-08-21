@@ -1,4 +1,13 @@
-import DocViewer, { DocViewerRenderers } from '@cyntler/react-doc-viewer'
+import DocViewer, {
+	BMPRenderer,
+	GIFRenderer,
+	JPGRenderer,
+	MSDocRenderer,
+	PDFRenderer,
+	PNGRenderer,
+	TIFFRenderer,
+	WebPRenderer
+} from '@cyntler/react-doc-viewer'
 import '@cyntler/react-doc-viewer/dist/index.css'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import s from './PresentationViewer.module.scss'
@@ -149,7 +158,24 @@ export const PresentationViewer = ({
 
 			<DocViewer
 				documents={documents}
-				pluginRenderers={DocViewerRenderers}
+				// Deliberately not using the full DocViewerRenderers list: it
+				// includes TXTRenderer, which has a known unpatched XSS
+				// (GHSA-fvhg-p4hf-79x3, casts raw file content as a
+				// ReactNode without sanitizing it) and HTMLRenderer, which
+				// would render arbitrary uploaded HTML directly. Neither
+				// file type is ever legitimately uploaded here (the backend
+				// only accepts pdf/doc/docx/ppt/pptx/xls/xlsx), so we only
+				// register renderers for formats we actually serve.
+				pluginRenderers={[
+					BMPRenderer,
+					GIFRenderer,
+					JPGRenderer,
+					MSDocRenderer,
+					PDFRenderer,
+					PNGRenderer,
+					TIFFRenderer,
+					WebPRenderer
+				]}
 				config={{
 					header: {
 						disableHeader: false,
