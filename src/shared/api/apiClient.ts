@@ -44,7 +44,18 @@ apiClient.interceptors.response.use(
 	async error => {
 		const originalRequest = error.config
 
-		if (error.response?.status === 401 && !originalRequest._retry) {
+		// A 401 from these endpoints just means "wrong credentials" or
+		// "not logged in yet" - it's not an expired session, so it must
+		// never trigger the refresh-token flow or the redirect below.
+		// Letting it through here used to hard-navigate to /login via
+		// window.location.href on every failed login attempt, wiping the
+		// page (and the toast that was about to show the real error)
+		// before the caller's .catch() could run.
+		const isAuthEntryPoint =
+			originalRequest.url?.includes('/auth/login') ||
+			originalRequest.url?.includes('/auth/register')
+
+		if (error.response?.status === 401 && !originalRequest._retry && !isAuthEntryPoint) {
 			if (originalRequest.url?.includes('/auth/refresh')) {
 				useAuthStore.getState().logout()
 				window.location.href = '/login'
