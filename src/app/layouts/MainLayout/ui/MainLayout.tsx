@@ -1,3 +1,4 @@
+import { useAuthStore } from '@/entities/user'
 import { CreateKMZHModal } from '@/features/create-kmzh'
 import { CreateMaterialModal } from '@/features/create-material'
 import { CreateTestModal } from '@/features/create-test'
@@ -9,6 +10,12 @@ import { Outlet } from 'react-router-dom'
 import s from './MainLayout.module.scss'
 
 export const MainLayout = () => {
+	// Каталогты қарау логинсіз ашық, ал материал/ҚМЖ/тест құру - тіркелгендерге
+	// ғана. Сондықтан қонақта қалқымалы «+» түймесі мен құру модалдары мүлдем
+	// шықпайды: басылса да API 401 қайтарар еді.
+	const isAuthenticated = useAuthStore(state => state.isAuthenticated)
+	const canCreate = isAuthenticated()
+
 	return (
 		<div className={s.shell}>
 			<a
@@ -30,10 +37,14 @@ export const MainLayout = () => {
 
 			<Footer />
 
-			<SpeedDial />
-			<CreateMaterialModal />
-			<CreateKMZHModal />
-			<CreateTestModal />
+			{canCreate && (
+				<>
+					<SpeedDial />
+					<CreateMaterialModal />
+					<CreateKMZHModal />
+					<CreateTestModal />
+				</>
+			)}
 		</div>
 	)
 }

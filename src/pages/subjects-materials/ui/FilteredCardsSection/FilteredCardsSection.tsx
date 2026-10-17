@@ -1,3 +1,4 @@
+import { useLocation, useNavigate } from 'react-router-dom'
 import type { CardListItem } from '@/entities/card/api/cardApi'
 import { useDeleteCard, useToggleFavorite } from '@/entities/card/model/useCards'
 import { useFavoritesStore } from '@/entities/card/model/useFavoritesStore'
@@ -32,7 +33,19 @@ export const FilteredCardsSection = ({
 	const [deleteModalOpen, setDeleteModalOpen] = useState(false)
 	const [cardToDelete, setCardToDelete] = useState<number | null>(null)
 
+	const navigate = useNavigate()
+	const location = useLocation()
+	const isAuthenticated = useAuthStore(state => state.isAuthenticated)
+
 	const handleFavoriteToggle = (id: number) => {
+		// Таңдаулы - аккаунтқа байланатын әрекет. Қонақ басса, API 401
+		// қайтарады да жұлдызша кері қайтады; оның орнына логинге шақырамыз.
+		if (!isAuthenticated()) {
+			toast('Таңдаулыға қосу үшін кіріңіз')
+			navigate('/login', { state: { from: location } })
+			return
+		}
+
 		const isNowFavorite = toggleFavoriteLocal(id)
 
 		toggleFavoriteApi(id, {

@@ -131,19 +131,11 @@ export const AppRouter = () => {
 						/>
 						<Route
 							path="/subjects"
-							element={
-								<PrivateRoute>
-									<SubjectsPage />
-								</PrivateRoute>
-							}
+							element={<SubjectsPage />}
 						/>
 						<Route
 							path="subjects-materials/:subjectCode"
-							element={
-								<PrivateRoute>
-									<SubjectsMaterialsPage />
-								</PrivateRoute>
-							}
+							element={<SubjectsMaterialsPage />}
 						/>
 						<Route
 							path="/subjects-materials/:subjectCode/detail/:cardId"
@@ -155,11 +147,7 @@ export const AppRouter = () => {
 						/>
 						<Route
 							path="/subject-windows/:subjectCode"
-							element={
-								<PrivateRoute>
-									<SubjectWindowsPage />
-								</PrivateRoute>
-							}
+							element={<SubjectWindowsPage />}
 						/>
 						<Route
 							path="ai-chat"
@@ -203,11 +191,7 @@ export const AppRouter = () => {
 						/>
 						<Route
 							path="tests"
-							element={
-								<PrivateRoute>
-									<TestsPage />
-								</PrivateRoute>
-							}
+							element={<TestsPage />}
 						/>
 						<Route
 							path="take-test/:testId"
@@ -219,11 +203,7 @@ export const AppRouter = () => {
 						/>
 						<Route
 							path="lesson-plans/:code/:quarter?/:grade?"
-							element={
-								<PrivateRoute>
-									<LessonPlansPage />
-								</PrivateRoute>
-							}
+							element={<LessonPlansPage />}
 						/>
 						<Route path="lesson-plans-list">
 							<Route
@@ -237,11 +217,7 @@ export const AppRouter = () => {
 							/>
 							<Route
 								path=":grade/:quarter"
-								element={
-									<PrivateRoute>
-										<LessonPlansListPage />
-									</PrivateRoute>
-								}
+								element={<LessonPlansListPage />}
 							/>
 						</Route>
 						<Route

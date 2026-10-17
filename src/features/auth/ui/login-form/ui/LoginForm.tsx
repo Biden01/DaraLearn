@@ -7,13 +7,21 @@ import { Input } from '@/shared/ui/input'
 import { PasswordInput } from '@/shared/ui/password-input'
 import axios from 'axios'
 import toast from 'react-hot-toast'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useLoginForm } from '../../../model/useLoginForm'
 import s from './LoginForm.module.scss'
 
 export const LoginForm = () => {
 	const navigate = useNavigate()
+	const location = useLocation()
 	const { setTokens, setUser } = useAuthStore()
+
+	// Каталог тізімі логинсіз ашық, ал материалдың өзін ашу үшін PrivateRoute
+	// адамды осында жібереді де, қай беттен келгенін state.from-ға салады.
+	// Кіргеннен кейін сол материалға қайтарамыз - әйтпесе адам басты беттен
+	// іздеуді қайта бастауға мәжбүр болады.
+	const from = (location.state as { from?: { pathname: string; search?: string } } | null)?.from
+	const redirectTo = from ? `${from.pathname}${from.search ?? ''}` : '/'
 
 	const {
 		register,
@@ -29,12 +37,13 @@ export const LoginForm = () => {
 			const userData = await getCurrentUser()
 
 			setUser({
+				id: userData.id,
 				iin: userData.iin,
 				name: userData.name,
 				phoneNumber: userData.phone
 			})
 
-			navigate('/')
+			navigate(redirectTo, { replace: true })
 			toast.success('Кіру сәтті орындалды!')
 		} catch (error) {
 			console.error('Login error:', error)

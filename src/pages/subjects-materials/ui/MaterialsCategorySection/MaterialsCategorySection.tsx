@@ -11,7 +11,7 @@ import { ConfirmModal } from '@/shared/ui/confirm-modal'
 import { SectionTitle } from '@/shared/ui/section-title'
 import { useState } from 'react'
 import toast from 'react-hot-toast'
-import { Link } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import s from '../SubjectsMaterialsPage.module.scss'
 
 interface MaterialsCategorySectionProps {
@@ -72,7 +72,19 @@ export const MaterialsCategorySection = ({
 
 	const badgeName = windowIdToBadge[windowId] || 'Карточка'
 
+	const navigate = useNavigate()
+	const location = useLocation()
+	const isAuthenticated = useAuthStore(state => state.isAuthenticated)
+
 	const handleFavoriteToggle = (id: number) => {
+		// Таңдаулы - аккаунтқа байланатын әрекет. Қонақ басса, API 401
+		// қайтарады да жұлдызша кері қайтады; оның орнына логинге шақырамыз.
+		if (!isAuthenticated()) {
+			toast('Таңдаулыға қосу үшін кіріңіз')
+			navigate('/login', { state: { from: location } })
+			return
+		}
+
 		const isNowFavorite = toggleFavoriteLocal(id)
 
 		toggleFavoriteApi(id, {

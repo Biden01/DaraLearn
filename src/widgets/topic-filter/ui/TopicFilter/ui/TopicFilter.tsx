@@ -1,3 +1,4 @@
+import { useAuthStore } from '@/entities/user'
 import { Button } from '@/shared/ui/button'
 import clsx from 'clsx'
 import { Plus } from 'lucide-react'
@@ -45,6 +46,9 @@ export const TopicFilter = ({
 	selectedTopicId = null,
 	onTopicSelect
 }: TopicFilterProps) => {
+	// Тема құру - жазу әрекеті, қонаққа көрсетілмейді (сүзгінің өзі ашық).
+	const canCreateTopic = useAuthStore(state => state.isAuthenticated)()
+
 	// Ашылған тармақтардың тізбегі: [сынып id, тоқсан id, ...]
 	const [openPath, setOpenPath] = useState<number[]>([])
 	const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
@@ -117,6 +121,7 @@ export const TopicFilter = ({
 					</p>
 				</div>
 
+				{canCreateTopic && (
 				<Button
 					variant="outline"
 					size="sm"
@@ -131,6 +136,7 @@ export const TopicFilter = ({
 					<Plus size={16} />
 					Тема құру
 				</Button>
+				)}
 			</header>
 
 			{topics.length === 0 ? (
