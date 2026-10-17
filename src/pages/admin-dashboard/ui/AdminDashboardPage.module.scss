@@ -1,0 +1,91 @@
+@use '@/shared/styles/variables' as *;
+@use '@/shared/styles/mixins' as *;
+
+.page {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-2xl;
+    min-width: 0;
+}
+
+.header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: $spacing-lg;
+    flex-wrap: wrap;
+}
+
+.title {
+    font-size: $font-size-h3;
+    font-weight: $font-weight-semibold;
+    letter-spacing: $letter-spacing-tight;
+    color: $color-green-800;
+}
+
+.subtitle {
+    font-size: $font-size-sm;
+    color: $color-text-muted;
+}
+
+.headerLinks {
+    display: flex;
+    gap: $spacing-sm;
+    flex-wrap: wrap;
+}
+
+.headerLink {
+    @include pill;
+    background: $color-surface;
+    border: 1px solid $color-border;
+    color: $color-text;
+    text-decoration: none;
+    transition: background $transition-fast, border-color $transition-fast,
+        color $transition-fast;
+
+    &:hover {
+        background: $color-green-50;
+        border-color: $color-green-200;
+        color: $color-green-dark;
+    }
+
+    @include focus-ring;
+}
+
+.heroRow {
+    display: grid;
+    grid-template-columns: minmax(240px, 320px) minmax(0, 1fr);
+    gap: $spacing-lg;
+}
+
+.heroSide {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: $spacing-lg;
+}
+
+.charts {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    gap: $spacing-lg;
+}
+
+.contentRow {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: $spacing-lg;
+}
+
+@media (max-width: $bp-lg) {
+    .heroRow,
+    .charts {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: $bp-sm) {
+    .heroSide,
+    .contentRow {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

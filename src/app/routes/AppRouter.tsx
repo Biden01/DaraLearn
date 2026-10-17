@@ -1,9 +1,11 @@
+import { AdminLayout } from '@/app/layouts/AdminLayout'
 import { AuthLayout } from '@/app/layouts/AuthLayout'
 import { MainLayout } from '@/app/layouts/MainLayout'
 import LessonPlansPage from '@/pages/lesson-plans'
 import { LoaderPage } from '@/pages/loader-page/ui/LoaderPage'
 import { lazy, Suspense, useEffect } from 'react'
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { AdminRoute } from './AdminRoute'
 import { PrivateRoute } from './PrivateRoute'
 
 const ScrollToTop = () => {
@@ -34,6 +36,12 @@ const TestsPage = lazy(() => import('@/pages/tests'))
 const TakeTestPage = lazy(() => import('@/pages/take-test'))
 const NotFoundPage = lazy(() => import('@/pages/not-found'))
 
+// CRM (әкімші панелі)
+const AdminDashboardPage = lazy(() => import('@/pages/admin-dashboard'))
+const AdminUsersPage = lazy(() => import('@/pages/admin-users'))
+const AdminUserDetailPage = lazy(() => import('@/pages/admin-user-detail'))
+const AdminSubscriptionsPage = lazy(() => import('@/pages/admin-subscriptions'))
+
 export const AppRouter = () => {
 	return (
 		<>
@@ -52,6 +60,32 @@ export const AppRouter = () => {
 						<Route
 							path="reset-password"
 							element={<ResetPasswordPage />}
+						/>
+					</Route>
+
+					<Route
+						path="/crm"
+						element={
+							<AdminRoute>
+								<AdminLayout />
+							</AdminRoute>
+						}
+					>
+						<Route
+							index
+							element={<AdminDashboardPage />}
+						/>
+						<Route
+							path="users"
+							element={<AdminUsersPage />}
+						/>
+						<Route
+							path="users/:userId"
+							element={<AdminUserDetailPage />}
+						/>
+						<Route
+							path="subscriptions"
+							element={<AdminSubscriptionsPage />}
 						/>
 					</Route>
 

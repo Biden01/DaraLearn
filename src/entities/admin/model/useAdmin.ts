@@ -1,0 +1,127 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import type {
+	AdminSubscriptionsParams,
+	AdminUserUpdate,
+	AdminUsersParams,
+	SubscriptionCreate,
+	SubscriptionUpdate
+} from '../api/adminApi'
+import { adminApi } from '../api/adminApi'
+
+export const adminKeys = {
+	all: ['admin'] as const,
+	stats: (days: number) => [...adminKeys.all, 'stats', days] as const,
+	users: (params: AdminUsersParams) =>
+		[...adminKeys.all, 'users', params] as const,
+	user: (id: number) => [...adminKeys.all, 'user', id] as const,
+	subscriptions: (params: AdminSubscriptionsParams) =>
+		[...adminKeys.all, 'subscriptions', params] as const
+}
+
+export const useAdminStats = (days = 30) =>
+	useQuery({
+		queryKey: adminKeys.stats(days),
+		queryFn: () => adminApi.getStats(days),
+		staleTime: 60 * 1000
+	})
+
+export const useAdminUsers = (
+	params: AdminUsersParams = {},
+	options?: { enabled?: boolean }
+) =>
+	useQuery({
+		queryKey: adminKeys.users(params),
+		queryFn: () => adminApi.getUsers(params),
+		enabled: options?.enabled ?? true,
+		staleTime: 30 * 1000
+	})
+
+export const useAdminUser = (userId: number | undefined) =>
+	useQuery({
+		queryKey: adminKeys.user(userId ?? 0),
+		queryFn: () => adminApi.getUser(userId!),
+		enabled: Boolean(userId)
+	})
+
+export const useUpdateAdminUser = () => {
+	const queryClient = useQueryClient()
+
+	return useMutation({
+		mutationFn: ({
+			userId,
+			payload
+		}: {
+			userId: number
+			payload: AdminUserUpdate
+		}) => adminApi.updateUser(userId, payload),
+		onSuccess: data => {
+			queryClient.setQueryData(adminKeys.user(data.id), data)
+			queryClient.invalidateQueries({ queryKey: adminKeys.all })
+		}
+	})
+}
+
+export const useAdminSubscriptions = (params: AdminSubscriptionsParams = {}) =>
+	useQuery({
+		queryKey: adminKeys.subscriptions(params),
+		queryFn: () => adminApi.getSubscriptions(params),
+		staleTime: 30 * 1000
+	})
+
+export const useCreateSubscription = () => {
+	const queryClient = useQueryClient()
+
+	return useMutation({
+		mutationFn: (payload: SubscriptionCreate) =>
+			adminApi.createSubscription(payload),
+		onSuccess: () => {
+			queryClient.invalidateQueries({ queryKey: adminKeys.all })
+		}
+	})
+}
+
+export const useUpdateSubscription = () => {
+	const queryClient = useQueryClient()
+
+	return useMutation({
+		mutationFn: ({
+			subscriptionId,
+			payload
+		}: {
+			subscriptionId: number
+			payload: SubscriptionUpdate
+		}) => adminApi.updateSubscription(subscriptionId, payload),
+		onSuccess: () => {
+			queryClient.invalidateQueries({ queryKey: adminKeys.all })
+		}
+	})
+}
+
+export const useExtendSubscription = () => {
+	const queryClient = useQueryClient()
+
+	return useMutation({
+		mutationFn: ({
+			subscriptionId,
+			months
+		}: {
+			subscriptionId: number
+			months: number
+		}) => adminApi.extendSubscription(subscriptionId, months),
+		onSuccess: () => {
+			queryClient.invalidateQueries({ queryKey: adminKeys.all })
+		}
+	})
+}
+
+export const useDeleteSubscription = () => {
+	const queryClient = useQueryClient()
+
+	return useMutation({
+		mutationFn: (subscriptionId: number) =>
+			adminApi.deleteSubscription(subscriptionId),
+		onSuccess: () => {
+			queryClient.invalidateQueries({ queryKey: adminKeys.all })
+		}
+	})
+}

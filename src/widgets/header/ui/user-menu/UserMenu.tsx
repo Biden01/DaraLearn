@@ -1,6 +1,6 @@
-import { useAuthStore } from '@/entities/user'
+import { useAuthStore, useIsAdmin } from '@/entities/user'
 import defaultAvatar from '@/shared/assets/images/profile-image.jpg'
-import { ChevronDown, LogOut, Settings, User } from 'lucide-react'
+import { ChevronDown, LayoutDashboard, LogOut, Settings, User } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import s from './UserMenu.module.scss'
@@ -10,6 +10,7 @@ export const UserMenu = () => {
 	const menuRef = useRef<HTMLDivElement>(null)
 	const navigate = useNavigate()
 	const { user, logout } = useAuthStore()
+	const { isAdmin } = useIsAdmin()
 
 	useEffect(() => {
 		if (!isOpen) return
@@ -101,6 +102,17 @@ export const UserMenu = () => {
 							<Settings size={16} />
 							Баптаулар
 						</button>
+						{isAdmin && (
+							<button
+								type="button"
+								className={s.menuItem}
+								role="menuitem"
+								onClick={() => go('/crm')}
+							>
+								<LayoutDashboard size={16} />
+								Әкімші панелі
+							</button>
+						)}
 						<button
 							type="button"
 							className={`${s.menuItem} ${s.danger}`}

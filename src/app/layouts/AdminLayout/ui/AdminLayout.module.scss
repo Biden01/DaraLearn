@@ -1,0 +1,181 @@
+@use '@/shared/styles/variables' as *;
+@use '@/shared/styles/mixins' as *;
+
+.shell {
+    display: grid;
+    grid-template-columns: 252px minmax(0, 1fr);
+    min-height: 100vh;
+    background: $color-bg-page;
+}
+
+.sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-3xl;
+
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    padding: $spacing-2xl $spacing-lg;
+
+    background: $color-surface;
+    border-right: 1px solid $color-border;
+}
+
+.brand {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding-inline: $spacing-sm;
+}
+
+.brandName {
+    font-size: $font-size-lg;
+    font-weight: $font-weight-bold;
+    letter-spacing: $letter-spacing-tight;
+    color: $color-green-700;
+}
+
+.brandHint {
+    font-size: $font-size-xs;
+    color: $color-text-subtle;
+}
+
+.nav {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-xs;
+    flex: 1 1 auto;
+}
+
+.navLink {
+    display: flex;
+    align-items: center;
+    gap: $spacing-md;
+    padding: $spacing-md;
+
+    border-radius: $radius-sm;
+    font-size: $font-size-sm;
+    font-weight: $font-weight-medium;
+    color: $color-text-muted;
+    text-decoration: none;
+
+    transition: background $transition-fast, color $transition-fast;
+
+    &:hover {
+        background: $color-surface-muted;
+        color: $color-text;
+    }
+
+    @include focus-ring;
+}
+
+.navLinkActive {
+    background: $color-green-50;
+    color: $color-green-dark;
+    font-weight: $font-weight-semibold;
+}
+
+.sidebarFooter {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-md;
+    padding-top: $spacing-lg;
+    border-top: 1px solid $color-border;
+}
+
+.user {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding-inline: $spacing-sm;
+    min-width: 0;
+}
+
+.userName {
+    font-size: $font-size-sm;
+    font-weight: $font-weight-medium;
+    color: $color-text;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.userRole {
+    font-size: $font-size-xs;
+    color: $color-green-primary;
+}
+
+.backLink {
+    display: flex;
+    align-items: center;
+    gap: $spacing-sm;
+    padding: $spacing-sm $spacing-md;
+
+    border: 1px solid $color-border;
+    border-radius: $radius-sm;
+    font-size: $font-size-sm;
+    color: $color-text-muted;
+    text-decoration: none;
+    transition: background $transition-fast, color $transition-fast;
+
+    &:hover {
+        background: $color-surface-muted;
+        color: $color-text;
+    }
+
+    @include focus-ring;
+}
+
+.content {
+    min-width: 0;
+    padding: $spacing-3xl;
+}
+
+@media (max-width: $bp-md) {
+    .shell {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .sidebar {
+        position: static;
+        height: auto;
+        flex-direction: row;
+        align-items: center;
+        gap: $spacing-lg;
+        flex-wrap: wrap;
+        padding: $spacing-lg;
+        border-right: none;
+        border-bottom: 1px solid $color-border;
+    }
+
+    .nav {
+        flex-direction: row;
+        flex: 1 1 100%;
+        overflow-x: auto;
+        @include thin-scrollbar;
+    }
+
+    .navLink {
+        white-space: nowrap;
+    }
+
+    .sidebarFooter {
+        flex-direction: row;
+        align-items: center;
+        gap: $spacing-md;
+        padding-top: 0;
+        border-top: none;
+        margin-left: auto;
+    }
+
+    .content {
+        padding: $spacing-lg;
+    }
+}
+
+@media (max-width: $bp-xs) {
+    .user {
+        display: none;
+    }
+}
