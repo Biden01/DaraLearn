@@ -66,6 +66,9 @@ class UserResponse(BaseModel):
     phone: str
     is_active: bool
     is_verified: bool
+    # Нужны фронтенду, чтобы показать вход в админ-панель (CRM)
+    is_admin: bool = False
+    is_superuser: bool = False
     created_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
