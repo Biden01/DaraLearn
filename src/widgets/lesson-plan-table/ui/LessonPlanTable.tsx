@@ -1,3 +1,5 @@
+import { useAuthStore } from '@/entities/user'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { useKmzhByQuarter, kmzhApi, type KmzhItem } from '@/entities/kmzh'
 import type { LessonPlanRow, QuarterId } from '@/entities/lesson-plan'
 import { AddFilesModal, useAddFilesStore } from '@/features/add-files-kmzh'
@@ -188,10 +190,23 @@ export const LessonPlanTable = ({
 	const { openModal: openEditKMJModal } = useEditKMJStore()
 	const { openModal: openCreateKMZHModal } = useCreateKMZHStore()
 
-	const openFiles = useCallback((row: LessonPlanRow) => {
-		setActiveRow(row)
-		setFilesOpen(true)
-	}, [])
+	const navigate = useNavigate()
+	const location = useLocation()
+	const isAuthenticated = useAuthStore(state => state.isAuthenticated)
+
+	const openFiles = useCallback(
+		(row: LessonPlanRow) => {
+			// Тізім ашық, ал жоспардың мазмұны (GET /qmj/{id}) тіркелгендерге
+			// ғана. Қонақ басса, сұрау 401 қайтарып модал бос көрінер еді.
+			if (!isAuthenticated()) {
+				navigate('/login', { state: { from: location } })
+				return
+			}
+			setActiveRow(row)
+			setFilesOpen(true)
+		},
+		[isAuthenticated, navigate, location]
+	)
 
 	const closeFiles = useCallback(() => {
 		setFilesOpen(false)
@@ -341,7 +356,9 @@ export const LessonPlanTable = ({
 						onPointerDown={e => e.stopPropagation()}
 						onClick={() => openFiles(row.original)}
 					>
-						Көру ({row.original.filesCount})
+						{row.original.filesCount > 0
+							? `Көру (${row.original.filesCount})`
+							: 'Ашу'}
 					</button>
 				),
 				size: 180
@@ -501,14 +518,7 @@ export const LessonPlanTable = ({
 				open={filesOpen}
 				onClose={closeFiles}
 				lessonTitle={activeRow?.topic}
-				files={
-					activeRow
-						? Array.from({ length: activeRow.filesCount }, (_, i) => ({
-								id: `${activeRow.id}-f${i}`,
-								name: `Файл ${i + 1}.pdf`
-							}))
-						: []
-				}
+				planId={activeRow ? Number(activeRow.id) : null}
 			/>
 
 			<AddFilesModal />

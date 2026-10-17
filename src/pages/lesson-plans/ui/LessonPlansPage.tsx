@@ -96,6 +96,8 @@ export const LessonPlansPage = () => {
 	const totalGrades = plansByGrade.filter(p => p.count > 0).length
 	const totalFiles =
 		kmzhData?.reduce((sum, item) => sum + item.files_count, 0) || 0
+	const totalHours =
+		kmzhData?.reduce((sum, item) => sum + (item.hour || 0), 0) || 0
 
 	const noResults = !isLoading && (!kmzhData || kmzhData.length === 0)
 
@@ -133,9 +135,12 @@ export const LessonPlansPage = () => {
 							value={totalGrades}
 							label="Сыныптар"
 						/>
+						{/* Бұл серверде ҚМЖ-ға тіркелген файл жоқ, сондықтан
+						    «Файлдар: 0» бұзылған сияқты көрінетін. Файл болса -
+						    санын, болмаса жалпы сағатты көрсетеміз. */}
 						<StatCounter
-							value={totalFiles}
-							label="Файлдар"
+							value={totalFiles > 0 ? totalFiles : totalHours}
+							label={totalFiles > 0 ? 'Файлдар' : 'Сағат'}
 						/>
 					</section>
 				)}
