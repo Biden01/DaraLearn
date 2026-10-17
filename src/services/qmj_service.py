@@ -1,3 +1,4 @@
+from pathlib import Path
 from sqlalchemy import select, and_
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
@@ -193,3 +194,48 @@ async def get_qmj_by_quarter(
 
     result = await db.execute(query)
     return list(result.scalars().all())
+
+
+# --------------------------------------------------------- жоғалған файлдар
+MEDIA_DIR = Path("media")
+UPLOADS_DIR = Path("uploads")
+
+
+def _file_exists(relative_path: str) -> bool:
+    """Жол дискіде бар ма.
+
+    ҚМЖ жолдары екі пішінде сақталған: `uploads/documents/<uuid>.pdf`
+    (өз түбірін өзі алып жүреді) және `files/qmj/<аты>.docx` (media/ ішінде
+    болуы керек). Сондықтан үш нұсқаны да тексереміз.
+    """
+    rel = str(relative_path).strip().lstrip("/")
+    if not rel or rel.lower() in {"none", "null", "-"}:
+        return False
+    return (
+        Path(rel).is_file()
+        or (MEDIA_DIR / rel).is_file()
+        or (UPLOADS_DIR / rel).is_file()
+    )
+
+
+def hide_missing_files(db: AsyncSession, qmj: QMJ) -> QMJ:
+    """Дискіде жоқ файлдарды жауаптан алып тастайды.
+
+    2 347 ҚМЖ-ның `file` өрісінде ескі Django кезіндегі `files/qmj/...` жолы
+    тұр, ал сол медиа бұл серверге көшірілмеген. Тазаламасақ, интерфейс
+    жүктеу түймесін көрсетеді де, адам басқанда 404 алады. Файл кейін
+    қалпына келтірілсе, тексеру өзі-ақ қайта өткізеді.
+
+    Объектіні әдейі сессиядан ажыратамыз: `files` байланысында
+    delete-orphan каскады бар, ал ажыратылған нысанға енгізілген өзгеріс
+    дерекқорға ешқашан жазылмайды.
+    """
+    db.expunge(qmj)
+
+    if qmj.file and not _file_exists(qmj.file):
+        qmj.file = None
+
+    if qmj.files:
+        qmj.files = [f for f in qmj.files if _file_exists(f.file)]
+
+    return qmj

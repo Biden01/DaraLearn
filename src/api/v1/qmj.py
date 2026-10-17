@@ -88,7 +88,7 @@ async def get_qmj(
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="QMJ not found"
         )
-    return qmj
+    return qmj_service.hide_missing_files(db, qmj)
 
 
 @router.put("/{qmj_id}", response_model=QMJDetailResponse)
