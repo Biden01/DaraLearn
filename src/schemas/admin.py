@@ -38,6 +38,8 @@ class AdminStats(BaseModel):
     subscriptions_expired: int
     users_with_active_subscription: int
 
+    password_resets_pending: int
+
     content: ContentCounts
     registrations_daily: list[DailyPoint]
     subscriptions_by_subject: list[NamedCount]
@@ -137,3 +139,79 @@ class AdminSubscriptionExtend(BaseModel):
     """Продление подписки на N месяцев от текущей даты окончания."""
 
     months: int = Field(ge=1, le=36)
+
+
+# ---------------------------------------------------------------- password resets
+class AdminPasswordResetItem(BaseModel):
+    id: int
+    user_id: int
+    user_name: str | None = None
+    user_phone: str | None = None
+    iin: str
+    status: str
+    created_at: datetime
+    review_due_at: datetime | None = None
+    decided_at: datetime | None = None
+    used_at: datetime | None = None
+    is_overdue: bool = False
+    has_document: bool = True
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class AdminPasswordResetListResponse(BaseModel):
+    items: list[AdminPasswordResetItem]
+    total: int
+    skip: int
+    limit: int
+
+
+class AdminPasswordResetReject(BaseModel):
+    """Причина не хранится в БД (отдельной колонки нет) - она попадает в лог."""
+
+    reason: str | None = Field(default=None, max_length=300)
+
+
+# ---------------------------------------------------------------- materials
+class MaterialIssueItem(BaseModel):
+    """Ашылмайтын материал: файлы жоқ немесе мазмұны мүлде жоқ."""
+
+    card_id: int
+    issue: str
+    detail: str | None = None
+    name: str
+    window_id: int | None = None
+    window_name: str | None = None
+    grade: int | None = None
+    subjects: list[str] = Field(default_factory=list)
+    created_at: datetime
+
+
+class MaterialIssueListResponse(BaseModel):
+    items: list[MaterialIssueItem]
+    total: int
+    skip: int
+    limit: int
+
+
+class MaterialWindowCount(BaseModel):
+    window_id: int | None = None
+    window_name: str | None = None
+    count: int
+
+
+class MaterialHealthStats(BaseModel):
+    total_cards: int
+    healthy: int
+    broken: int
+    file_missing: int
+    no_content: int
+    by_window: list[MaterialWindowCount] = Field(default_factory=list)
+
+
+class MaterialRescanResult(BaseModel):
+    checked: int
+    healthy: int
+    total_issues: int
+    file_missing: int
+    no_content: int

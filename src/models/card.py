@@ -66,6 +66,31 @@ class CardTopic(Base):
     children = relationship("CardTopic", back_populates="parent", cascade="all, delete-orphan")
 
 
+class CardIssue(Base):
+    """Ашылмайтын материалдың белгісі.
+
+    Каталогтың бір бөлігі жаңа бэкендке көшкенде файлдары тасымалданбай
+    қалған: карточка базада бар, бірақ сілтеген файлы дискіде жоқ. Мұндай
+    карточкаларды өшірмейміз - осында белгілеп, каталогтан жасырамыз.
+    Файл табылған соң белгі алынады да, материал қайта көрінеді.
+
+    Кесте толығымен қайта есептеуге болатын туынды дерек: оны жою ештеңені
+    жоғалтпайды, қайта сканерлеу қалпына келтіреді.
+    """
+
+    __tablename__ = "card_issues"
+
+    FILE_MISSING = "file_missing"
+    NO_CONTENT = "no_content"
+
+    card_id = Column(
+        Integer, ForeignKey("cards.id", ondelete="CASCADE"), primary_key=True
+    )
+    issue = Column(String(32), nullable=False, index=True)
+    detail = Column(String(500), nullable=True)
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+
 class Card(Base):
     """
     Учебный материал (карточка)

@@ -1,7 +1,7 @@
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
@@ -46,6 +46,21 @@ setup_admin(app)
 # Статическая раздача файлов
 MEDIA_DIR = Path("media")
 MEDIA_DIR.mkdir(exist_ok=True)
+
+
+# Документы, удостоверяющие личность, лежат внутри uploads/, но раздавать их
+# статикой нельзя: скан удостоверения скачивался бы по прямой ссылке без
+# всякой авторизации. Роут объявлен ДО mount("/uploads"), поэтому перехватывает
+# такие пути; админам файл отдаёт /api/v1/admin/password-resets/{id}/document.
+@app.api_route(
+    "/uploads/identity_documents/{file_path:path}",
+    methods=["GET", "HEAD"],
+    include_in_schema=False,
+)
+async def block_identity_documents(file_path: str):
+    raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not Found")
+
+
 app.mount("/uploads", StaticFiles(directory=str(UPLOAD_DIR)), name="uploads")
 app.mount("/media", StaticFiles(directory=str(MEDIA_DIR)), name="media")
 

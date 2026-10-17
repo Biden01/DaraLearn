@@ -4,17 +4,25 @@
 """
 
 import calendar
-from datetime import date
+from datetime import date, datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi.responses import FileResponse
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.api.deps import get_current_superuser, get_db
+from src.core.storage import resolve_identity_document
 from src.models.subject import InstitutionType, Subject
 from src.models.subscription import Subscribe
-from src.models.user import User
+from src.models.user import PasswordResetRequest, User
 from src.schemas.admin import (
+    AdminPasswordResetItem,
+    MaterialHealthStats,
+    MaterialIssueListResponse,
+    MaterialRescanResult,
+    AdminPasswordResetListResponse,
+    AdminPasswordResetReject,
     AdminStats,
     AdminSubscriptionCreate,
     AdminSubscriptionExtend,
@@ -25,7 +33,7 @@ from src.schemas.admin import (
     AdminUserListResponse,
     AdminUserUpdate,
 )
-from src.services import admin_service
+from src.services import admin_service, materials_service, password_reset_service
 
 router = APIRouter()
 
@@ -328,3 +336,194 @@ async def delete_subscription(
     subscription = await _get_subscription_or_404(db, subscription_id)
     await db.delete(subscription)
     await db.commit()
+
+
+# ------------------------------------------------------------------ password resets
+def _to_reset_item(
+    request: PasswordResetRequest, user: User | None
+) -> AdminPasswordResetItem:
+    now = datetime.now(timezone.utc)
+    return AdminPasswordResetItem(
+        id=request.id,
+        user_id=request.user_id,
+        user_name=user.name if user else None,
+        user_phone=user.phone if user else None,
+        iin=request.iin,
+        status=request.status,
+        created_at=request.created_at,
+        review_due_at=request.approve_at,
+        decided_at=request.approved_at,
+        used_at=request.used_at,
+        is_overdue=(
+            request.status == password_reset_service.STATUS_PENDING
+            and request.approve_at is not None
+            and request.approve_at < now
+        ),
+        has_document=resolve_identity_document(request.document_path) is not None,
+    )
+
+
+async def _get_reset_or_404(
+    db: AsyncSession, request_id: int
+) -> PasswordResetRequest:
+    request = await password_reset_service.get_request_by_id(db, request_id)
+    if not request:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Заявка не найдена"
+        )
+    return request
+
+
+@router.get("/password-resets", response_model=AdminPasswordResetListResponse)
+async def list_password_resets(
+    status_filter: str | None = Query(
+        None, alias="status", description="pending | approved | rejected | completed"
+    ),
+    search: str | None = Query(None, description="ИИН, имя или телефон"),
+    skip: int = Query(0, ge=0),
+    limit: int = Query(25, ge=1, le=100),
+    db: AsyncSession = Depends(get_db),
+    _: User = Depends(get_current_superuser),
+):
+    """Очередь заявок на сброс пароля. Необработанные - сверху."""
+    rows, total = await password_reset_service.list_requests(
+        db, status=status_filter, search=search, skip=skip, limit=limit
+    )
+    return AdminPasswordResetListResponse(
+        items=[_to_reset_item(request, user) for request, user in rows],
+        total=total,
+        skip=skip,
+        limit=limit,
+    )
+
+
+@router.get("/password-resets/{request_id}/document")
+async def get_password_reset_document(
+    request_id: int,
+    db: AsyncSession = Depends(get_db),
+    _: User = Depends(get_current_superuser),
+):
+    """Отдаёт приложенный к заявке PDF. Единственный путь к этим файлам:
+    статикой они не раздаются."""
+    request = await _get_reset_or_404(db, request_id)
+
+    path = resolve_identity_document(request.document_path)
+    if path is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Файл заявки не найден"
+        )
+
+    return FileResponse(
+        path,
+        media_type="application/pdf",
+        filename=f"identity-{request.iin}.pdf",
+        content_disposition_type="inline",
+    )
+
+
+@router.post("/password-resets/{request_id}/approve", response_model=AdminPasswordResetItem)
+async def approve_password_reset(
+    request_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_superuser),
+):
+    """Документ проверен: разрешаем пользователю задать новый пароль."""
+    request = await _get_reset_or_404(db, request_id)
+
+    if request.status != password_reset_service.STATUS_PENDING:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Решение по заявке уже принято",
+        )
+
+    request = await password_reset_service.approve_request(
+        db, request, admin_id=current_user.id
+    )
+    user = (
+        await db.execute(select(User).where(User.id == request.user_id))
+    ).scalar_one_or_none()
+    return _to_reset_item(request, user)
+
+
+@router.post("/password-resets/{request_id}/reject", response_model=AdminPasswordResetItem)
+async def reject_password_reset(
+    request_id: int,
+    payload: AdminPasswordResetReject,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_superuser),
+):
+    """Документ не подтверждает личность - закрываем заявку."""
+    request = await _get_reset_or_404(db, request_id)
+
+    if request.status != password_reset_service.STATUS_PENDING:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Решение по заявке уже принято",
+        )
+
+    request = await password_reset_service.reject_request(
+        db, request, admin_id=current_user.id, reason=payload.reason
+    )
+    user = (
+        await db.execute(select(User).where(User.id == request.user_id))
+    ).scalar_one_or_none()
+    return _to_reset_item(request, user)
+
+
+# ------------------------------------------------------------------ materials
+@router.get("/materials/stats", response_model=MaterialHealthStats)
+async def get_materials_stats(
+    db: AsyncSession = Depends(get_db),
+    _: User = Depends(get_current_superuser),
+):
+    """Каталогтың қанша бөлігі шынымен ашылатынын көрсетеді."""
+    return await materials_service.stats(db)
+
+
+@router.get("/materials/issues", response_model=MaterialIssueListResponse)
+async def list_material_issues(
+    issue: str | None = Query(None, description="file_missing | no_content"),
+    window_id: int | None = Query(None),
+    subject_id: int | None = Query(None),
+    search: str | None = Query(None),
+    skip: int = Query(0, ge=0),
+    limit: int = Query(25, ge=1, le=100),
+    db: AsyncSession = Depends(get_db),
+    _: User = Depends(get_current_superuser),
+):
+    """Файлы жоқ/мазмұнсыз материалдар тізімі (қайта жүктеу үшін)."""
+    items, total = await materials_service.list_issues(
+        db, issue=issue, window_id=window_id, subject_id=subject_id,
+        search=search, skip=skip, limit=limit,
+    )
+    return MaterialIssueListResponse(items=items, total=total, skip=skip, limit=limit)
+
+
+@router.post("/materials/rescan", response_model=MaterialRescanResult)
+async def rescan_materials(
+    db: AsyncSession = Depends(get_db),
+    _: User = Depends(get_current_superuser),
+):
+    """Барлық карточканың файлын тексеріп, белгілерді қайта есептейді.
+
+    Файлдар серверге жүктелген соң осыны басу жеткілікті: қалпына келгені
+    каталогқа қайта шығады.
+    """
+    counts = await materials_service.rescan(db)
+    return MaterialRescanResult(
+        checked=counts["checked"], healthy=counts["healthy"],
+        total_issues=counts["total_issues"],
+        file_missing=counts.get("file_missing", 0),
+        no_content=counts.get("no_content", 0),
+    )
+
+
+@router.post("/materials/issues/{card_id}/recheck")
+async def recheck_material(
+    card_id: int,
+    db: AsyncSession = Depends(get_db),
+    _: User = Depends(get_current_superuser),
+):
+    """Бір карточканы қайта тексереді (файл жүктелген соң)."""
+    healthy = await materials_service.recheck_card(db, card_id)
+    return {"card_id": card_id, "healthy": healthy}
