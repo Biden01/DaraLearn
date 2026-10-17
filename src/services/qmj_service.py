@@ -3,6 +3,7 @@ from sqlalchemy import select, and_
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
+from src.core.subject_codes import resolve_qmj_codes
 from src.models.qmj import QMJ, QMJFile
 from src.models.subject import Subject, InstitutionType
 from src.schemas.qmj import QMJCreate, QMJUpdate, QMJFileCreate
@@ -32,7 +33,10 @@ async def get_qmj_list(
     if quarter is not None:
         filters.append(QMJ.quarter == quarter)
     if code is not None:
-        filters.append(QMJ.code == code)
+        # Пән коды мен ҚМЖ коды бір-біріне дәл сәйкеспейді: ескі жүйеден
+        # қалған ұсақ кодтар (algebra_gmb, kaz_just, alpha...) ешбір пәнмен
+        # теңеспей, 3 666 ҚМЖ көрінбей жататын.
+        filters.append(QMJ.code.in_(resolve_qmj_codes(code)))
     if author_id is not None:
         filters.append(QMJ.author_id == author_id)
 
@@ -184,7 +188,7 @@ async def get_qmj_by_quarter(
     if grade is not None:
         query = query.where(QMJ.grade == grade)
     if code is not None:
-        query = query.where(QMJ.code == code)
+        query = query.where(QMJ.code.in_(resolve_qmj_codes(code)))
 
     query = query.order_by(QMJ.order, QMJ.id).options(
         selectinload(QMJ.subjects),
