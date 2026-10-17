@@ -14,10 +14,14 @@ export const subjectKeys = {
 	windows: ['windows'] as const
 }
 
-export const useSubjects = (params?: { skip?: number; limit?: number }) => {
+export const useSubjects = (
+	params?: { skip?: number; limit?: number },
+	options?: { enabled?: boolean }
+) => {
 	return useQuery({
 		queryKey: subjectKeys.list(params),
 		queryFn: () => subjectApi.getSubjects(params),
+		enabled: options?.enabled ?? true,
 		staleTime: 5 * 60 * 1000
 	})
 }
@@ -99,10 +103,14 @@ export const useInstitutionType = (id: number, enabled = true) => {
 	})
 }
 
-export const useWindows = (params?: { skip?: number; limit?: number }) => {
+export const useWindows = (
+	params?: { skip?: number; limit?: number },
+	options?: { enabled?: boolean }
+) => {
 	return useQuery({
 		queryKey: [...subjectKeys.windows, params] as const,
 		queryFn: () => subjectApi.getWindows(params),
+		enabled: options?.enabled ?? true,
 		staleTime: 5 * 60 * 1000
 	})
 }

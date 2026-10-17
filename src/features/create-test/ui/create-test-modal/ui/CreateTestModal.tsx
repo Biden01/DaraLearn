@@ -32,7 +32,8 @@ export const CreateTestModal = () => {
 	const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0)
 	const queryClient = useQueryClient()
 
-	const { data: subjects = [] } = useSubjects()
+	// Модаль жабық тұрғанда сұраным жібермейміз: ол әр бетте рендерленеді
+	const { data: subjects = [] } = useSubjects(undefined, { enabled: isOpen })
 
 	const subjectItems = useMemo(
 		() => subjects.map(subject => subject.name),
@@ -84,21 +85,6 @@ export const CreateTestModal = () => {
 	}, [resetForm, closeModal])
 
 	const difficulty = watch('difficulty')
-
-	const handleImageChange = (
-		questionIndex: number,
-		e: React.ChangeEvent<HTMLInputElement>
-	) => {
-		const file = e.target.files?.[0]
-		if (file) {
-			if (file.size > 5 * 1024 * 1024) {
-				toast.error('Сурет өлшемі 5MB-дан аспауы керек')
-				return
-			}
-			updateQuestionImage(questionIndex, file)
-		}
-		e.target.value = ''
-	}
 
 	const handleAddQuestion = () => {
 		addQuestion()

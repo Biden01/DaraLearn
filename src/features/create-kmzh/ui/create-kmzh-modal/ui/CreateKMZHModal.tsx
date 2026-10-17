@@ -46,7 +46,8 @@ export const CreateKMZHModal = () => {
 	const [isDragOver, setIsDragOver] = useState(false)
 	const queryClient = useQueryClient()
 
-	const { data: subjects = [] } = useSubjects()
+	// Модаль жабық тұрғанда сұраным жібермейміз: ол әр бетте рендерленеді
+	const { data: subjects = [] } = useSubjects(undefined, { enabled: isOpen })
 	const { data: institutionTypes = [] } = useInstitutionTypes()
 
 	const subjectItems = useMemo(

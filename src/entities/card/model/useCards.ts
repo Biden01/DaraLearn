@@ -140,10 +140,14 @@ export const useMyFavorites = (params?: { skip?: number; limit?: number }) => {
     });
 };
 
-export const useCardTopics = (params?: { skip?: number; limit?: number }) => {
+export const useCardTopics = (
+    params?: { skip?: number; limit?: number },
+    options?: { enabled?: boolean }
+) => {
     return useQuery({
         queryKey: cardKeys.topics.list(params),
         queryFn: () => cardApi.getCardTopics(params),
+        enabled: options?.enabled ?? true,
         staleTime: 5 * 60 * 1000
     });
 };

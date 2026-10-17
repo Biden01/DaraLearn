@@ -41,10 +41,11 @@ export const CreateMaterialModal = () => {
 	const fileInputRef = useRef<HTMLInputElement>(null)
 	const [isDragOver, setIsDragOver] = useState(false)
 
-	const { data: subjects = [] } = useSubjects()
-	const { data: windows = [] } = useWindows()
+	// Модаль жабық тұрғанда сұраным жібермейміз: ол әр бетте рендерленеді
+	const { data: subjects = [] } = useSubjects(undefined, { enabled: isOpen })
+	const { data: windows = [] } = useWindows(undefined, { enabled: isOpen })
 	const { data: institutionTypes = [] } = useInstitutionTypes()
-	const { data: topics = [] } = useCardTopics()
+	const { data: topics = [] } = useCardTopics(undefined, { enabled: isOpen })
 
 	const {
 		register,
