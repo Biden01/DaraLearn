@@ -1,6 +1,7 @@
 import { AlertTriangle, Search } from 'lucide-react'
 import { useMemo, useState } from 'react'
 
+import { useCardSections } from '@/entities/card/model/useCards'
 import { SubjectCard } from '@/entities/subject'
 import {
 	useSubjectByCode,
@@ -29,12 +30,42 @@ export const SubjectWindowsPage = () => {
 
 	const { data: windows = [], isLoading, isError, refetch } = useWindows()
 
+	// Пәнде материалы бар бөлімдерді және олардың санын аламыз: бұған дейін
+	// бет 23 бөлімнің бәрін көрсететін де, материалы жоқ бөлім бос бет ашатын.
+	const { data: sections } = useCardSections(
+		{ subject_id: subject?.id ?? 0, per_section: 1 },
+		{ enabled: Boolean(subject?.id) }
+	)
+
+	const countsByWindow = useMemo(() => {
+		const map = new Map<number, number>()
+		for (const section of sections ?? []) {
+			if (section.window_id !== null) {
+				map.set(section.window_id, section.total)
+			}
+		}
+		return map
+	}, [sections])
+
 	const [search, setSearch] = useState('')
 	const [visibleCount, setVisibleCount] = useState(PAGE_SIZE)
 	const [activeFilter, setActiveFilter] = useState<string | null>(null)
 
+	// ҚМЖ (19) мен Тест (18) бөлімдері карточкаға негізделмейді - олар жеке
+	// бетке апарады, сондықтан саны нөл болса да тізімде қалады.
+	const ALWAYS_VISIBLE_WINDOW_IDS = [18, 19]
+
 	const filteredWindows = useMemo(() => {
 		let filtered = windows
+
+		// Деректер келгенше бәрін көрсетеміз, келген соң бос бөлімдерді жасырамыз
+		if (sections) {
+			filtered = filtered.filter(
+				w =>
+					ALWAYS_VISIBLE_WINDOW_IDS.includes(w.id) ||
+					(countsByWindow.get(w.id) ?? 0) > 0
+			)
+		}
 
 		if (search.trim()) {
 			filtered = filtered.filter(w =>
@@ -42,8 +73,11 @@ export const SubjectWindowsPage = () => {
 			)
 		}
 
-		return filtered
-	}, [windows, search, activeFilter])
+		// Материалы көп бөлім жоғарыда
+		return [...filtered].sort(
+			(a, b) => (countsByWindow.get(b.id) ?? 0) - (countsByWindow.get(a.id) ?? 0)
+		)
+	}, [windows, search, activeFilter, sections, countsByWindow])
 
 	const visibleWindows = filteredWindows.slice(0, visibleCount)
 	const hasMore = visibleCount < filteredWindows.length
@@ -138,11 +172,18 @@ export const SubjectWindowsPage = () => {
 											path = `/tests?code=${subjectCode}`
 										}
 
+										const count = countsByWindow.get(w.id)
+
 										return (
 											<SubjectCard
 												key={w.id}
 												id={w.id}
 												title={w.name}
+												description={
+													count
+														? `${count.toLocaleString('kk-KZ')} материал`
+														: undefined
+												}
 												path={path}
 											/>
 										)

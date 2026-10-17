@@ -90,7 +90,7 @@ export const FilteredCardsSection = ({
 						thumbnail={card.img1_url}
 						path={`/subjects-materials/${subjectCode}/detail/${card.id}`}
 						isFavorite={isFavorite(card.id)}
-						showDelete={user?.id === card.author?.id}
+						showDelete={Boolean(user?.id) && user?.id === card.author_id}
 						onFavoriteToggle={handleFavoriteToggle}
 						onDelete={handleDeleteClick}
 					/>

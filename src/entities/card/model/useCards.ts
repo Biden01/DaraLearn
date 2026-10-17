@@ -16,6 +16,13 @@ export const cardKeys = {
     details: () => [...cardKeys.all, 'detail'] as const,
     detail: (id: number) => [...cardKeys.details(), id] as const,
     favorites: () => [...cardKeys.all, 'favorites'] as const,
+    sections: (params: {
+        subject_id: number;
+        per_section?: number;
+        topic_id?: number;
+    }) => [...cardKeys.all, 'sections', params] as const,
+    filterCombos: (subjectId: number) =>
+        [...cardKeys.all, 'filterCombos', subjectId] as const,
     topics: {
         all: ['cardTopics'] as const,
         lists: () => [...cardKeys.topics.all, 'list'] as const,
@@ -192,3 +199,36 @@ export const useDeleteCardTopic = () => {
         }
     });
 };
+
+/**
+ * Пән материалдарын бөлім (window) бойынша топтап алады.
+ *
+ * Бұған дейін бет бөлімдерді қатаң жазылған 4 id арқылы сұрайтын, сондықтан
+ * каталогтың басым бөлігі бетте көрінбейтін.
+ */
+export const useCardSections = (
+    params: {
+        subject_id: number;
+        per_section?: number;
+        topic_id?: number;
+    },
+    options?: { enabled?: boolean }
+) =>
+    useQuery({
+        queryKey: cardKeys.sections(params),
+        queryFn: () => cardApi.getSections(params),
+        enabled: options?.enabled ?? true,
+        staleTime: 5 * 60 * 1000
+    });
+
+/** Тақырып сүзгісін құру үшін пән бойынша комбинациялар */
+export const useCardFilterCombos = (
+    subjectId: number | undefined,
+    options?: { enabled?: boolean }
+) =>
+    useQuery({
+        queryKey: cardKeys.filterCombos(subjectId ?? 0),
+        queryFn: () => cardApi.getFilterCombos(subjectId!),
+        enabled: Boolean(subjectId) && (options?.enabled ?? true),
+        staleTime: 5 * 60 * 1000
+    });

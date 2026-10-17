@@ -227,14 +227,15 @@ export const ProfilePage = () => {
 											`${card.topic?.topic || 'Материал'}${card.grade ? ` • ${card.grade}-сынып` : ''}`
 										}
 										thumbnail={card.img1_url}
-										path={`/subjects-materials/${card.subject_card || 'all'}/detail/${card.id}`}
+										// Тізім эндпоинті пән кодын қайтармайды, карточка id бойынша ашылады
+										path={`/subjects-materials/all/detail/${card.id}`}
 										templateName={
 											card.window_id
 												? windowIdToBadge[card.window_id] || 'Карточка'
 												: 'Карточка'
 										}
 										isFavorite={isFavorite(card.id)}
-										showDelete={user?.id === card.author?.id}
+										showDelete={Boolean(user?.id) && user?.id === card.author_id}
 										onFavoriteToggle={handleFavoriteToggle}
 										onDelete={handleDeleteClick}
 									/>

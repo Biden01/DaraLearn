@@ -7,7 +7,7 @@ import { IFrameEmbed } from '@/widgets/iframe-embed/ui/IFrameEmbed'
 import { PresentationViewer } from '@/widgets/presentation-viewer'
 import { SubjectDetailPlayer } from '@/widgets/subject-detail-player/ui/SubjectDetailPlayer'
 import { TryEmbedUrl } from '@/widgets/try-embed-url/ui/TryEmbedUrl'
-import { ExternalLink } from 'lucide-react'
+import { ExternalLink, FileQuestion } from 'lucide-react'
 import { useEffect } from 'react'
 
 import s from './ContentViewer.module.scss'
@@ -118,6 +118,24 @@ export const ContentViewer = ({ lesson }: ContentViewerProps) => {
 		return <TryEmbedUrl url={url} />
 	}
 
-	// 8. fallback → VideoPlayer
+	// 8. Мазмұны жоқ карточка. Бұрын мұндайда бос видео ойнатқыш шығатын:
+	// миграциядан кейін бір қатар карточканың url/file_path өрісінде
+	// «None» деген жол тұрғандықтан, пайдаланушы бос қара терезе көретін.
+	if (!url && !lesson.file_path) {
+		return (
+			<div className={s.openedNotice}>
+				<div className={s.iconWrapper}>
+					<FileQuestion className={s.icon} />
+				</div>
+				<h3 className={s.title}>Материалдың мазмұны қолжетімсіз</h3>
+				<p className={s.description}>
+					Бұл карточкаға файл да, сілтеме де тіркелмеген. Материалды
+					жүктеген мұғалімге немесе әкімшіге хабарласыңыз.
+				</p>
+			</div>
+		)
+	}
+
+	// 9. fallback → VideoPlayer
 	return <SubjectDetailPlayer url={url ?? ''} />
 }

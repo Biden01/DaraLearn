@@ -7,6 +7,5 @@ export {
 	getLeafTopics
 } from './lib/buildTopicTree'
 export {
-	useSubjectMaterialsPage,
-	MATERIAL_WINDOWS
+	useSubjectMaterialsPage
 } from './model/useSubjectMaterialsPage'

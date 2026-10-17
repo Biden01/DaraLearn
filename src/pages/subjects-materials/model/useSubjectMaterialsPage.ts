@@ -1,5 +1,9 @@
 import type { CardListItem } from '@/entities/card/api/cardApi'
-import { useCards, useInfiniteCards } from '@/entities/card/model/useCards'
+import {
+	useCardFilterCombos,
+	useCardSections,
+	useInfiniteCards
+} from '@/entities/card/model/useCards'
 import { useKmzhList } from '@/entities/kmzh'
 import {
 	useSubjectByCode,
@@ -10,17 +14,21 @@ import { useCallback, useEffect, useMemo, useRef } from 'react'
 import { useParams, useSearchParams } from 'react-router-dom'
 
 const PAGE_SIZE = 50
+const CARDS_PER_SECTION = 8
 
 const SUBJECT_MAP: Record<string, string> = {
 	'algebra,geometry': 'Математика'
 }
 
-export const MATERIAL_WINDOWS = [
-	{ name: 'Презентациялар', id: 7 },
-	{ name: 'Жұмыс парағы', id: 11 },
-	{ name: 'Ойындар', id: 3 },
-	{ name: 'Анимациялар', id: 17 }
-] as const
+/**
+ * Бет ашылғанда жоғарыда тұратын бөлімдер. Қалғандары материал саны
+ * бойынша осының астына тізіледі - бұрын тек осы төрт бөлім ғана
+ * көрсетілетін де, каталогтың қалған бөлігі бетте мүлде көрінбейтін.
+ */
+const PRIORITY_WINDOW_IDS = [7, 11, 3, 17]
+
+/** Ескі базадан көшкен «бос» тақырып атаулары - сүзгіде чип жасамайды */
+const JUNK_TOPIC_NAMES = new Set(['none', 'null', '-', ''])
 
 interface TopicNode {
 	id: number
@@ -33,7 +41,11 @@ interface CategoryData {
 	name: string
 	cards: CardListItem[]
 	windowId: number
+	total: number
 }
+
+const isUsableTopic = (topic: string | null): boolean =>
+	Boolean(topic && !JUNK_TOPIC_NAMES.has(topic.trim().toLowerCase()))
 
 export const useSubjectMaterialsPage = () => {
 	const { subjectCode } = useParams<{ subjectCode: string }>()
@@ -77,119 +89,166 @@ export const useSubjectMaterialsPage = () => {
 		[filteredWindowCardsData]
 	)
 
-	// Cards queries for each window (only when no specific window is selected)
-	const { data: presentationCards, isLoading: isLoadingPresentations } =
-		useCards(
-			subject?.id && !windowId
-				? { subject_id: subject.id, window_id: 7, topic_id: topicId, limit: 20 }
-				: undefined
+	// Бөлімдер: пәнде материалы бар барлық window бір сұраумен келеді
+	const {
+		data: sections,
+		isLoading: isLoadingSections,
+		error: sectionsError,
+		refetch: refetchSections
+	} = useCardSections(
+		{
+			subject_id: subject?.id ?? 0,
+			per_section: CARDS_PER_SECTION,
+			topic_id: topicId
+		},
+		{ enabled: Boolean(subject?.id) && !windowId }
+	)
+
+	// Сүзгі ағашы пәндегі барлық материалдан есептеледі
+	const { data: filterCombos } = useCardFilterCombos(subject?.id)
+
+	const categories = useMemo((): CategoryData[] => {
+		if (!sections) return []
+
+		const withCards = sections.filter(
+			section => section.window_id !== null && section.cards.length > 0
 		)
 
-	const { data: worksheetCards, isLoading: isLoadingWorksheets } = useCards(
-		subject?.id && !windowId
-			? { subject_id: subject.id, window_id: 11, topic_id: topicId, limit: 20 }
-			: undefined
-	)
+		const priority = (windowIdValue: number) => {
+			const index = PRIORITY_WINDOW_IDS.indexOf(windowIdValue)
+			return index === -1 ? PRIORITY_WINDOW_IDS.length : index
+		}
 
-	const { data: gamesCards, isLoading: isLoadingGames } = useCards(
-		subject?.id && !windowId
-			? { subject_id: subject.id, window_id: 3, topic_id: topicId, limit: 20 }
-			: undefined
-	)
+		return [...withCards]
+			.sort((a, b) => {
+				const byPriority = priority(a.window_id!) - priority(b.window_id!)
+				if (byPriority !== 0) return byPriority
+				return b.total - a.total
+			})
+			.map(section => ({
+				name: section.window_name ?? `Бөлім #${section.window_id}`,
+				cards: section.cards,
+				windowId: section.window_id!,
+				total: section.total
+			}))
+	}, [sections])
 
-	const { data: animationCards, isLoading: isLoadingAnimations } = useCards(
-		subject?.id && !windowId
-			? { subject_id: subject.id, window_id: 17, topic_id: topicId, limit: 20 }
-			: undefined
-	)
-
-	// All cards for topic tree
-	const allCards = useMemo(() => {
-		return [
-			...(presentationCards || []),
-			...(worksheetCards || []),
-			...(gamesCards || []),
-			...(animationCards || [])
-		]
-	}, [presentationCards, worksheetCards, gamesCards, animationCards])
-
-	// Build topics from cards
+	// Тақырып ағашы: сынып -> тоқсан -> тақырып
 	const topics = useMemo((): TopicNode[] => {
-		if (!allCards.length) return []
+		if (!filterCombos || filterCombos.length === 0) return []
 
-		const gradeQuarterTopics = new Map<string, TopicNode>()
+		const roots = new Map<string, TopicNode>()
+		const nodes = new Map<string, TopicNode>()
 
-		allCards.forEach(card => {
-			const grade = card.grade
-			const quarter = card.quarter
-			const topic = card.topic
+		const ensure = (
+			key: string,
+			node: () => TopicNode,
+			parentKey: string | null
+		): TopicNode => {
+			const existing = nodes.get(key)
+			if (existing) return existing
 
-			if (grade !== null && grade !== undefined) {
-				const gradeKey = `grade-${grade}`
-				if (!gradeQuarterTopics.has(gradeKey)) {
-					gradeQuarterTopics.set(gradeKey, {
-						id: -1000 - grade,
-						topic: `${grade}-сынып`,
-						parent_topic_id: null,
-						children: []
-					})
+			const created = node()
+			nodes.set(key, created)
+
+			if (parentKey === null) {
+				roots.set(key, created)
+			} else {
+				nodes.get(parentKey)?.children.push(created)
+			}
+			return created
+		}
+
+		for (const combo of filterCombos) {
+			const { grade, quarter, topic_id: comboTopicId, topic } = combo
+			const hasTopic = comboTopicId !== null && isUsableTopic(topic)
+
+			if (grade === null) {
+				// Сыныбы белгісіз материалдың тақырыбы түбірде тұрады
+				if (hasTopic) {
+					ensure(
+						`topic-${comboTopicId}`,
+						() => ({
+							id: comboTopicId!,
+							topic: topic!,
+							parent_topic_id: null,
+							children: []
+						}),
+						null
+					)
 				}
+				continue
+			}
 
-				if (quarter !== null && quarter !== undefined) {
-					const quarterKey = `grade-${grade}-quarter-${quarter}`
-					if (!gradeQuarterTopics.has(quarterKey)) {
-						const quarterNode: TopicNode = {
-							id: -2000 - (grade * 10 + quarter),
-							topic: `${quarter}-тоқсан`,
+			const gradeKey = `grade-${grade}`
+			ensure(
+				gradeKey,
+				() => ({
+					id: -1000 - grade,
+					topic: `${grade}-сынып`,
+					parent_topic_id: null,
+					children: []
+				}),
+				null
+			)
+
+			if (quarter === null) {
+				if (hasTopic) {
+					ensure(
+						`${gradeKey}-topic-${comboTopicId}`,
+						() => ({
+							id: comboTopicId!,
+							topic: topic!,
 							parent_topic_id: -1000 - grade,
 							children: []
-						}
-						gradeQuarterTopics.set(quarterKey, quarterNode)
-						gradeQuarterTopics.get(gradeKey)!.children.push(quarterNode)
-					}
-
-					if (topic) {
-						const quarterNode = gradeQuarterTopics.get(quarterKey)!
-						if (!quarterNode.children.find(t => t.id === topic.id)) {
-							quarterNode.children.push({
-								id: topic.id,
-								topic: topic.topic,
-								parent_topic_id: quarterNode.id,
-								children: []
-							})
-						}
-					}
-				} else if (topic) {
-					const gradeNode = gradeQuarterTopics.get(gradeKey)!
-					if (!gradeNode.children.find(t => t.id === topic.id)) {
-						gradeNode.children.push({
-							id: topic.id,
-							topic: topic.topic,
-							parent_topic_id: gradeNode.id,
-							children: []
-						})
-					}
+						}),
+						gradeKey
+					)
 				}
-			} else if (topic) {
-				const topicKey = `topic-${topic.id}`
-				if (!gradeQuarterTopics.has(topicKey)) {
-					gradeQuarterTopics.set(topicKey, {
-						id: topic.id,
-						topic: topic.topic,
-						parent_topic_id: null,
-						children: []
-					})
-				}
+				continue
 			}
-		})
 
-		return Array.from(gradeQuarterTopics.values()).filter(
-			node => node.parent_topic_id === null
-		)
-	}, [allCards])
+			const quarterKey = `${gradeKey}-quarter-${quarter}`
+			ensure(
+				quarterKey,
+				() => ({
+					id: -2000 - (grade * 10 + quarter),
+					topic: `${quarter}-тоқсан`,
+					parent_topic_id: -1000 - grade,
+					children: []
+				}),
+				gradeKey
+			)
 
-	// Сүзгі қосылғанда карточкалар тек бір тақырыппен шектеледі, сондықтан
-	// тақырып тізімі де жиырылып қалады. Соңғы толық тізімді есте сақтаймыз.
+			if (hasTopic) {
+				ensure(
+					`${quarterKey}-topic-${comboTopicId}`,
+					() => ({
+						id: comboTopicId!,
+						topic: topic!,
+						parent_topic_id: -2000 - (grade * 10 + quarter),
+						children: []
+					}),
+					quarterKey
+				)
+			}
+		}
+
+		const sortNodes = (list: TopicNode[]): TopicNode[] =>
+			[...list]
+				.sort((a, b) => {
+					// Синтетикалық (сынып/тоқсан) түйіндер нөмірі бойынша
+					if (a.id < 0 && b.id < 0) return b.id - a.id
+					if (a.id < 0) return -1
+					if (b.id < 0) return 1
+					return a.topic.localeCompare(b.topic, 'kk')
+				})
+				.map(node => ({ ...node, children: sortNodes(node.children) }))
+
+		return sortNodes([...roots.values()])
+	}, [filterCombos])
+
+	// Сүзгі қосылғанда тақырып тізімі жиырылмауы үшін толық ағашты сақтаймыз
 	const fullTopicsRef = useRef<TopicNode[]>([])
 
 	useEffect(() => {
@@ -202,30 +261,6 @@ export const useSubjectMaterialsPage = () => {
 		if (!topicId) return topics
 		return fullTopicsRef.current.length > 0 ? fullTopicsRef.current : topics
 	}, [topicId, topics])
-
-	// Categories for display
-	const categories = useMemo((): CategoryData[] => {
-		const result: CategoryData[] = []
-
-		if (presentationCards && presentationCards.length > 0) {
-			result.push({
-				name: 'Презентациялар',
-				cards: presentationCards,
-				windowId: 7
-			})
-		}
-		if (worksheetCards && worksheetCards.length > 0) {
-			result.push({ name: 'Жұмыс парағы', cards: worksheetCards, windowId: 11 })
-		}
-		if (gamesCards && gamesCards.length > 0) {
-			result.push({ name: 'Ойындар', cards: gamesCards, windowId: 3 })
-		}
-		if (animationCards && animationCards.length > 0) {
-			result.push({ name: 'Анимациялар', cards: animationCards, windowId: 17 })
-		}
-
-		return result
-	}, [presentationCards, worksheetCards, gamesCards, animationCards])
 
 	// Subject param for KMZH/Tests
 	const subjectParam = subjectCode
@@ -273,18 +308,12 @@ export const useSubjectMaterialsPage = () => {
 	// Loading state
 	const isLoading = windowId
 		? isLoadingSubject || isLoadingFiltered
-		: isLoadingSubject ||
-			isLoadingPresentations ||
-			isLoadingWorksheets ||
-			isLoadingGames ||
-			isLoadingAnimations ||
-			isLoadingKmzh ||
-			isLoadingTests
+		: isLoadingSubject || isLoadingSections || isLoadingKmzh || isLoadingTests
 
 	// Error state
 	const hasError = windowId
 		? subjectError || filteredError
-		: subjectError || kmzhError || testsError
+		: subjectError || sectionsError || kmzhError || testsError
 
 	// Handlers
 	const handleRetry = useCallback(() => {
@@ -292,17 +321,20 @@ export const useSubjectMaterialsPage = () => {
 		if (windowId) {
 			if (filteredError) refetchFiltered()
 		} else {
+			if (sectionsError) refetchSections()
 			if (kmzhError) refetchKmzh()
 			if (testsError) refetchTests()
 		}
 	}, [
 		subjectError,
 		filteredError,
+		sectionsError,
 		kmzhError,
 		testsError,
 		windowId,
 		refetchSubject,
 		refetchFiltered,
+		refetchSections,
 		refetchKmzh,
 		refetchTests
 	])
@@ -336,12 +368,15 @@ export const useSubjectMaterialsPage = () => {
 		}
 	}, [hasNextPage, isFetchingNextPage, fetchNextPage])
 
-	// Total cards count
+	// Материал саны: бөлім секцияларының жалпы саны (тек көрсетілгені емес)
+	const materialsTotal = useMemo(
+		() => (sections ?? []).reduce((sum, section) => sum + section.total, 0),
+		[sections]
+	)
+
 	const totalCards = windowId
 		? filteredWindowCards.length
-		: categories.reduce((sum, cat) => sum + cat.cards.length, 0) +
-			(kmzhData?.length || 0) +
-			(testsData?.length || 0)
+		: materialsTotal + (kmzhData?.length || 0) + (testsData?.length || 0)
 
 	return {
 		// Subject
@@ -360,6 +395,7 @@ export const useSubjectMaterialsPage = () => {
 		filteredWindowCards,
 		kmzhData,
 		testsData,
+		materialsTotal,
 
 		// State
 		isLoading,

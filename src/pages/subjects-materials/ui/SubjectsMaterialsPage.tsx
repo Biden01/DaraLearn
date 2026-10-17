@@ -28,6 +28,7 @@ export const SubjectsMaterialsPage = () => {
 		filteredWindowCards,
 		kmzhData,
 		testsData,
+		materialsTotal,
 		isLoading,
 		hasError,
 		hasNextPage,
@@ -117,11 +118,12 @@ export const SubjectsMaterialsPage = () => {
 				{!windowId &&
 					categories.map(category => (
 						<MaterialsCategorySection
-							key={category.name}
+							key={category.windowId}
 							name={category.name}
 							cards={category.cards}
 							subjectCode={subjectCode || ''}
 							windowId={category.windowId}
+							total={category.total}
 						/>
 					))}
 
@@ -132,7 +134,7 @@ export const SubjectsMaterialsPage = () => {
 					/>
 				)}
 
-				{!windowId && categories.length > 0 && (
+				{!windowId && (
 					<div className={s.allWindowsLink}>
 						<Link to={`/subject-windows/${subjectCode}`}>
 							Барлық бөлімдерді көру
@@ -150,7 +152,15 @@ export const SubjectsMaterialsPage = () => {
 
 				{totalCards > 0 && (
 					<div className={s.resultsFooter}>
-						Барлық материалдар: <strong>{totalCards}</strong>
+						Барлық материалдар:{' '}
+						<strong>{totalCards.toLocaleString('kk-KZ')}</strong>
+						{!windowId && materialsTotal > 0 && (
+							<>
+								{' '}
+								· {categories.length} бөлім бойынша{' '}
+								{materialsTotal.toLocaleString('kk-KZ')} карточка
+							</>
+						)}
 					</div>
 				)}
 			</Container>

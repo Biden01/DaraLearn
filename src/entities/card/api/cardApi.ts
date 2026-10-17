@@ -15,20 +15,39 @@ export interface CardAuthor {
     iin: string;
 }
 
+/**
+ * Тізім эндпоинті қайтаратын өрістер (бэкендтегі CardListItem схемасы).
+ * Бұған дейін типте API бермейтін өрістер (author, url, subject_card,
+ * template_id) жазылған да, `card.author?.id` әрқашан undefined болып,
+ * «өшіру» түймесі иесіне де көрінмейтін.
+ */
 export interface CardListItem {
     id: number;
     name: string;
     description: string | null;
     grade: number | null;
     quarter: number | null;
-    subject_card: string | null;
-    url: string | null;
-    img1_url: string | null;
+    author_id: number | null;
     created_at: string;
-    author: CardAuthor;
+    favorites_count: number;
+    img1_url: string | null;
     topic: CardTopic | null;
     window_id: number | null;
-    template_id: number | null;
+}
+
+export interface CardSection {
+    window_id: number | null;
+    window_name: string | null;
+    total: number;
+    cards: CardListItem[];
+}
+
+export interface CardFilterCombo {
+    grade: number | null;
+    quarter: number | null;
+    topic_id: number | null;
+    topic: string | null;
+    count: number;
 }
 
 export interface CardDetailResponse {
@@ -133,6 +152,29 @@ export interface CardTopicUpdate {
 }
 
 export const cardApi = {
+    /** Пәндегі материалдарды бөлім (window) бойынша топтап алады */
+    async getSections(params: {
+        subject_id: number;
+        per_section?: number;
+        topic_id?: number;
+        grade?: number;
+        quarter?: number;
+    }): Promise<CardSection[]> {
+        const response = await apiClient.get<CardSection[]>('/cards/sections', {
+            params
+        });
+        return response.data;
+    },
+
+    /** Сүзгі ағашын құру үшін пәндегі сынып/тоқсан/тақырып комбинациялары */
+    async getFilterCombos(subjectId: number): Promise<CardFilterCombo[]> {
+        const response = await apiClient.get<{ combos: CardFilterCombo[] }>(
+            '/cards/filters',
+            { params: { subject_id: subjectId } }
+        );
+        return response.data.combos;
+    },
+
     async getCards(filters?: CardFilters): Promise<CardListItem[]> {
         const response = await apiClient.get<CardListItem[]>('/cards/', {
             params: filters

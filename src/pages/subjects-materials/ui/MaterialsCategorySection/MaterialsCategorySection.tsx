@@ -19,6 +19,8 @@ interface MaterialsCategorySectionProps {
 	cards: CardListItem[]
 	subjectCode: string
 	windowId: number
+	/** Бөлімдегі материалдың жалпы саны (серверден) */
+	total?: number
 }
 
 const windowIdToBadge: Record<number, string> = {
@@ -53,7 +55,8 @@ export const MaterialsCategorySection = ({
 	name,
 	cards,
 	subjectCode,
-	windowId
+	windowId,
+	total
 }: MaterialsCategorySectionProps) => {
 	const { mutate: toggleFavoriteApi } = useToggleFavorite()
 	const { mutate: deleteCard, isPending: isDeleting } = useDeleteCard()
@@ -61,7 +64,8 @@ export const MaterialsCategorySection = ({
 		useFavoritesStore()
 	const user = useAuthStore(state => state.user)
 	const displayCards = cards.slice(0, 4)
-	const hasMore = cards.length > 3
+	const sectionTotal = total ?? cards.length
+	const hasMore = sectionTotal > displayCards.length
 
 	const [deleteModalOpen, setDeleteModalOpen] = useState(false)
 	const [cardToDelete, setCardToDelete] = useState<number | null>(null)
@@ -114,6 +118,7 @@ export const MaterialsCategorySection = ({
 			<SectionTitle
 				className={s.rowTitle}
 				title={name}
+				subtitle={`${sectionTotal.toLocaleString('kk-KZ')} материал`}
 			/>
 			<div className={s.container}>
 				{displayCards.map(card => (
@@ -129,7 +134,7 @@ export const MaterialsCategorySection = ({
 						path={`/subjects-materials/${subjectCode}/detail/${card.id}`}
 						templateName={badgeName}
 						isFavorite={isFavorite(card.id)}
-						showDelete={user?.id === card.author?.id}
+						showDelete={Boolean(user?.id) && user?.id === card.author_id}
 						onFavoriteToggle={handleFavoriteToggle}
 						onDelete={handleDeleteClick}
 					/>
@@ -141,7 +146,7 @@ export const MaterialsCategorySection = ({
 						to={`/subjects-materials/${subjectCode}?window=${windowId}`}
 						className={s.showMoreLink}
 					>
-						Көбірек көру
+						Барлығын көру ({sectionTotal.toLocaleString('kk-KZ')})
 						<ArrowIcon className={s.arrowIcon} />
 					</Link>
 				</div>
