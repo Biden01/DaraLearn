@@ -1,4 +1,4 @@
-import { useKmzhList } from '@/entities/kmzh'
+import { useKmzhByQuarter, useKmzhList } from '@/entities/kmzh'
 import { useSubjectByCode } from '@/entities/subject/model/useSubjects'
 import { Container } from '@/shared/ui/container'
 import { Dropdown } from '@/shared/ui/dropdown'
@@ -59,11 +59,25 @@ export const LessonPlansPage = () => {
 	const quarterNum = quarterNumFromUrl
 	const allGrades = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
 
-	const { data: kmzhData, isLoading } = useKmzhList({
-		grade: gradeNum,
-		quarter: quarterNum,
-		code: code
-	})
+	// Тізім эндпоинті бір бетте ең көбі 100 жазба береді, ал пән кодтарының
+	// сәйкестігі түзетілген соң бір тоқсанда 400-ге дейін ҚМЖ болады - сол
+	// 100-мен шектелсек, сынып бойынша бөлу де, жалпы сан да жалған болып
+	// шығады. Тоқсан эндпоинті шектеусіз, сондықтан тоқсан таңдалған
+	// жағдайда (беттің әдеттегі күйі) соны қолданамыз.
+	const { data: quarterData, isLoading: isLoadingQuarter } = useKmzhByQuarter(
+		quarterNum ?? 0,
+		{ grade: gradeNum, code },
+		quarterNum !== undefined
+	)
+
+	const { data: listData, isLoading: isLoadingList } = useKmzhList(
+		quarterNum === undefined
+			? { grade: gradeNum, quarter: quarterNum, code }
+			: undefined
+	)
+
+	const kmzhData = quarterNum !== undefined ? quarterData : listData
+	const isLoading = quarterNum !== undefined ? isLoadingQuarter : isLoadingList
 
 	if (!code) return null
 
