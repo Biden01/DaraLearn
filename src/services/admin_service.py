@@ -20,7 +20,7 @@ from src.models.subject import InstitutionType, Subject
 from src.models.subscription import Subscribe
 from src.models.teaching_materials import TeachingMaterial
 from src.models.test import Test
-from src.models.user import User
+from src.models.user import PasswordResetRequest, User
 from src.schemas.admin import (
     AdminStats,
     AdminSubscriptionItem,
@@ -94,6 +94,10 @@ async def get_stats(db: AsyncSession, days: int = 30) -> AdminStats:
         ),
     )
 
+    password_resets_pending = await _count(
+        db, PasswordResetRequest, PasswordResetRequest.status == "pending"
+    )
+
     content = ContentCounts(
         cards=await _count(db, Card),
         qmj=await _count(db, QMJ),
@@ -155,6 +159,7 @@ async def get_stats(db: AsyncSession, days: int = 30) -> AdminStats:
         subscriptions_expiring_7d=subscriptions_expiring_7d,
         subscriptions_expired=subscriptions_expired,
         users_with_active_subscription=users_with_active_subscription,
+        password_resets_pending=password_resets_pending,
         content=content,
         registrations_daily=registrations_daily,
         subscriptions_by_subject=subscriptions_by_subject,
