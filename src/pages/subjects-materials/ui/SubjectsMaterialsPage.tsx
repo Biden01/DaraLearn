@@ -4,7 +4,7 @@ import { EmptyState } from '@/shared/ui/empty-state'
 import { ErrorState } from '@/shared/ui/error-state'
 import { Loader } from '@/shared/ui/loader'
 import { SectionTitle } from '@/shared/ui/section-title'
-import { TopicGraph } from '@/widgets/subject-navigator'
+import { TopicFilter } from '@/widgets/topic-filter'
 import { Link } from 'react-router-dom'
 import { useSubjectMaterialsPage } from '../model/useSubjectMaterialsPage'
 import { FilteredCardsSection } from './FilteredCardsSection'
@@ -46,34 +46,37 @@ export const SubjectsMaterialsPage = () => {
 
 	if (hasError) {
 		return (
-			<main className={s.subjectPage}>
+			<div className={s.subjectPage}>
 				<Container>
 					<ErrorState handleRetry={handleRetry} />
 				</Container>
-			</main>
+			</div>
 		)
 	}
 
 	if (!subject) {
 		return (
-			<main className={s.subjectPage}>
+			<div className={s.subjectPage}>
 				<Container>
 					<EmptyState
 						search={subjectCode || ''}
 						handleClearSearch={() => window.history.back()}
 					/>
 				</Container>
-			</main>
+			</div>
 		)
 	}
 
 	return (
-		<main className={s.subjectPage}>
+		<div className={s.subjectPage}>
 			<Container>
-				<SectionTitle title={subject.name} />
+				<SectionTitle
+					as="h1"
+					title={subject.name}
+					subtitle="Пән бойынша презентациялар, жұмыс парақтары, ойындар, тесттер және ҚМЖ"
+				/>
 
-				<TopicGraph
-					subjectCode={subjectCode || ''}
+				<TopicFilter
 					topics={topics}
 					selectedTopicId={selectedTopicId}
 					onTopicSelect={handleTopicSelect}
@@ -151,7 +154,7 @@ export const SubjectsMaterialsPage = () => {
 					</div>
 				)}
 			</Container>
-		</main>
+		</div>
 	)
 }
 

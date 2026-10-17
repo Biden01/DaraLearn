@@ -66,38 +66,35 @@ export const CreateTopicModal = ({
                     </div>
                 )}
 
-                <div className={s.formGroup}>
-                    <label
-                        htmlFor="topicName"
-                        className={s.label}>
-                        Тема атауы *
-                    </label>
-                    <Input
-                        id="topicName"
-                        value={topicName}
-                        onChange={e => setTopicName(e.target.value)}
-                        placeholder="Тема атауын енгізіңіз"
-                        required
-                        autoFocus
-                    />
-                </div>
+                <Input
+                    id="topicName"
+                    label="Тема атауы *"
+                    value={topicName}
+                    onChange={e => setTopicName(e.target.value)}
+                    placeholder="Тема атауын енгізіңіз"
+                    required
+                    autoFocus
+                />
 
                 <div className={s.actions}>
                     <Button
                         type="button"
-                        variant="primary"
+                        variant="outline"
                         onClick={handleClose}>
                         Болдырмау
                     </Button>
                     <Button
                         type="submit"
-                        disabled={!topicName.trim() || createTopic.isPending}>
+                        loading={createTopic.isPending}
+                        disabled={!topicName.trim()}>
                         {createTopic.isPending ? 'Сақталуда...' : 'Құру'}
                     </Button>
                 </div>
 
                 {errorMessage && (
-                    <div className={s.error}>
+                    <div
+                        className={s.error}
+                        role="alert">
                         {errorMessage === 'Topic with this name already exists'
                             ? 'Бұл атаумен тема бұрыннан бар'
                             : errorMessage === 'Not authenticated'

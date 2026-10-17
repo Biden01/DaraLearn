@@ -6,7 +6,7 @@ import {
 	useWindow
 } from '@/entities/subject/model/useSubjects'
 import { useTests } from '@/entities/test'
-import { useCallback, useMemo } from 'react'
+import { useCallback, useEffect, useMemo, useRef } from 'react'
 import { useParams, useSearchParams } from 'react-router-dom'
 
 const PAGE_SIZE = 50
@@ -188,6 +188,21 @@ export const useSubjectMaterialsPage = () => {
 		)
 	}, [allCards])
 
+	// Сүзгі қосылғанда карточкалар тек бір тақырыппен шектеледі, сондықтан
+	// тақырып тізімі де жиырылып қалады. Соңғы толық тізімді есте сақтаймыз.
+	const fullTopicsRef = useRef<TopicNode[]>([])
+
+	useEffect(() => {
+		if (!topicId && topics.length > 0) {
+			fullTopicsRef.current = topics
+		}
+	}, [topicId, topics])
+
+	const topicTree = useMemo(() => {
+		if (!topicId) return topics
+		return fullTopicsRef.current.length > 0 ? fullTopicsRef.current : topics
+	}, [topicId, topics])
+
 	// Categories for display
 	const categories = useMemo((): CategoryData[] => {
 		const result: CategoryData[] = []
@@ -249,8 +264,10 @@ export const useSubjectMaterialsPage = () => {
 	const selectedTopicId = urlTopicId ? parseInt(urlTopicId) : null
 	const selectedTopic = useMemo(
 		() =>
-			selectedTopicId !== null ? findTopicNode(topics, selectedTopicId) : null,
-		[topics, selectedTopicId]
+			selectedTopicId !== null
+				? findTopicNode(topicTree, selectedTopicId)
+				: null,
+		[topicTree, selectedTopicId]
 	)
 
 	// Loading state
@@ -338,7 +355,7 @@ export const useSubjectMaterialsPage = () => {
 		selectedTopic,
 
 		// Data
-		topics,
+		topics: topicTree,
 		categories,
 		filteredWindowCards,
 		kmzhData,
