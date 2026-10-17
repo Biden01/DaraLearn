@@ -40,7 +40,7 @@ export const TestResultsScreen = ({
 	onBack
 }: TestResultsScreenProps) => {
 	return (
-		<main className={s.takeTestPage}>
+		<div className={s.takeTestPage}>
 			<Container className={s.container}>
 				<div className={s.resultsContainer}>
 					<div className={s.resultsHeader}>
@@ -141,6 +141,6 @@ export const TestResultsScreen = ({
 					)}
 				</div>
 			</Container>
-		</main>
+		</div>
 	)
 }

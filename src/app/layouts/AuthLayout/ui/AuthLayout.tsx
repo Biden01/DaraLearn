@@ -1,10 +1,27 @@
-import { Outlet } from 'react-router-dom';
-import s from './AuthLayout.module.scss';
+import logo from '@/shared/assets/images/logo.png'
+import { Link, Outlet } from 'react-router-dom'
+import s from './AuthLayout.module.scss'
 
 export const AuthLayout = () => {
-    return (
-        <main className={s.authWrapper}>
-            <Outlet />
-        </main>
-    );
-};
+	return (
+		<div className={s.authWrapper}>
+			<header className={s.topBar}>
+				<Link
+					to="/"
+					className={s.logoLink}
+					aria-label="UstazOn — басты бет"
+				>
+					<img
+						src={logo}
+						alt="UstazOn"
+						className={s.logo}
+					/>
+				</Link>
+			</header>
+
+			<main className={s.content}>
+				<Outlet />
+			</main>
+		</div>
+	)
+}

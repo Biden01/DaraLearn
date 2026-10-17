@@ -52,7 +52,7 @@ export const SubjectsPage = () => {
 	}
 
 	return (
-		<main className={s.subjectMaterialPage}>
+		<div className={s.subjectMaterialPage}>
 			<Container className={s.container}>
 				<div className={s.header}>
 					<SectionTitle
@@ -142,7 +142,7 @@ export const SubjectsPage = () => {
 					</>
 				)}
 			</Container>
-		</main>
+		</div>
 	)
 }
 

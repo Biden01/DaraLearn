@@ -181,7 +181,7 @@
     transition: all 0.2s ease;
 
     &:hover {
-        color: #ef4444;
+        color: $color-red-error;
         background: #fee2e2;
     }
 }

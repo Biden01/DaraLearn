@@ -1,13 +1,26 @@
-import s from './Loader.module.scss';
-export const Loader = () => {
-    return (
-        <div className={s.loadingState}>
-            <div className={s.spinnerContainer}>
-                <div className={s.spinner}></div>
-                <div className={s.spinnerRing}></div>
-            </div>
-            <p className={s.loadingText}>Материалдар жүктелуде...</p>
-            <p className={s.loadingSubtext}>Біраз уақыт күтіңіз</p>
-        </div>
-    );
-};
+import s from './Loader.module.scss'
+
+interface LoaderProps {
+	text?: string
+	subtext?: string
+}
+
+export const Loader = ({
+	text = 'Жүктелуде...',
+	subtext = 'Біраз уақыт күтіңіз'
+}: LoaderProps) => {
+	return (
+		<div
+			className={s.loadingState}
+			role="status"
+			aria-live="polite"
+		>
+			<div
+				className={s.spinner}
+				aria-hidden="true"
+			/>
+			<p className={s.loadingText}>{text}</p>
+			<p className={s.loadingSubtext}>{subtext}</p>
+		</div>
+	)
+}

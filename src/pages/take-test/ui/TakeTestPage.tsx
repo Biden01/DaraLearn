@@ -86,7 +86,7 @@ export const TakeTestPage = () => {
 
 	if (error) {
 		return (
-			<main className={s.takeTestPage}>
+			<div className={s.takeTestPage}>
 				<Container className={s.container}>
 					<div className={s.errorContainer}>
 						<AlertCircle
@@ -97,7 +97,7 @@ export const TakeTestPage = () => {
 						<Button onClick={handleBack}>Тесттер тізіміне оралу</Button>
 					</div>
 				</Container>
-			</main>
+			</div>
 		)
 	}
 
@@ -142,7 +142,7 @@ export const TakeTestPage = () => {
 
 	if (!currentQuestion) {
 		return (
-			<main className={s.takeTestPage}>
+			<div className={s.takeTestPage}>
 				<Container className={s.container}>
 					<div className={s.loadingContainer}>
 						<Loader2
@@ -152,7 +152,7 @@ export const TakeTestPage = () => {
 						<p className={s.loadingText}>Жүктелуде...</p>
 					</div>
 				</Container>
-			</main>
+			</div>
 		)
 	}
 
@@ -161,7 +161,7 @@ export const TakeTestPage = () => {
 	)
 
 	return (
-		<main className={s.takeTestPage}>
+		<div className={s.takeTestPage}>
 			<Container className={s.container}>
 				<div className={s.testContainer}>
 					<TestHeader
@@ -193,7 +193,7 @@ export const TakeTestPage = () => {
 					/>
 				</div>
 			</Container>
-		</main>
+		</div>
 	)
 }
 

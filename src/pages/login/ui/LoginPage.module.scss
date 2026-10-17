@@ -1,6 +1,7 @@
 .LoginPage {
 	display: flex;
-	min-height: 100vh;
+	flex: 1 0 auto;
+	min-height: 100%;
 }
 
 .illustration {
@@ -42,8 +43,6 @@
 
 	.illustration {
 		display: none;
-		flex: 0 0 200px;
-		min-height: 500px;
 	}
 
 	.form {

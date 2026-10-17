@@ -182,7 +182,7 @@ $ease-soft: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .value {
-    font-size: 48px;
+    font-size: $font-size-h1;
     font-weight: $font-weight-semibold;
     line-height: 1;
     letter-spacing: -0.03em;
@@ -225,7 +225,7 @@ $ease-soft: cubic-bezier(0.4, 0, 0.2, 1);
     }
 
     .value {
-        font-size: 40px;
+        font-size: $font-size-h2;
     }
 
     .label {

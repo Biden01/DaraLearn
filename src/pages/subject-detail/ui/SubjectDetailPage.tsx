@@ -25,19 +25,19 @@ export const SubjectDetailPage = () => {
 
 	if (isError || !lesson) {
 		return (
-			<main className={s.page}>
+			<div className={s.page}>
 				<Container className={s.layout}>
 					<div className={s.errorState}>
 						<h2>Ошибка загрузки</h2>
 						<p>{error?.message || 'Не удалось загрузить урок'}</p>
 					</div>
 				</Container>
-			</main>
+			</div>
 		)
 	}
 
 	return (
-		<main className={s.page}>
+		<div className={s.page}>
 			<Container className={s.layout}>
 				<section className={s.main}>
 					<header className={s.header}>
@@ -60,7 +60,7 @@ export const SubjectDetailPage = () => {
 					<SubjectDetailSidebar lesson={lesson} />
 				</aside>
 			</Container>
-		</main>
+		</div>
 	)
 }
 

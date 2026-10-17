@@ -243,7 +243,7 @@
 	background: rgba($color-green-primary, 0.1);
 	color: $color-green-primary;
 
-	font-size: 10px;
+	font-size: $font-size-xs;
 	font-weight: $font-weight-bold;
 	line-height: 1;
 
@@ -312,7 +312,7 @@
 }
 
 .noResultsIcon {
-	font-size: 48px;
+	font-size: $font-size-h1;
 	margin-bottom: $spacing-lg;
 }
 

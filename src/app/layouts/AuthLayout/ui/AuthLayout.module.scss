@@ -1,3 +1,51 @@
+@use '@/shared/styles/variables' as *;
+@use '@/shared/styles/mixins' as *;
+
 .authWrapper {
-    background: white;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    background: $color-surface;
+}
+
+.topBar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 2;
+    padding: $spacing-lg $spacing-2xl;
+}
+
+.logoLink {
+    display: inline-flex;
+    border-radius: $radius-sm;
+    transition: opacity $transition-fast;
+
+    &:hover {
+        opacity: 0.85;
+    }
+
+    @include focus-ring;
+}
+
+.logo {
+    height: 40px;
+    width: auto;
+}
+
+.content {
+    flex: 1 0 auto;
+    display: flex;
+}
+
+@media (max-width: $bp-sm) {
+    .topBar {
+        position: static;
+        padding: $spacing-lg;
+    }
+
+    .logo {
+        height: 32px;
+    }
 }

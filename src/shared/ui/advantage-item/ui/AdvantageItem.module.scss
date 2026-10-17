@@ -6,7 +6,8 @@
     padding: $spacing-xl;
     background: white;
     border-radius: $radius-lg;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+    border: 1px solid $color-border;
+    box-shadow: $shadow-sm;
     transition: all 0.3s ease;
     position: relative;
     overflow: hidden;
@@ -42,8 +43,8 @@
     }
 
     &:hover {
-        transform: translateY(-8px);
-        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
+        transform: translateY(-4px);
+        box-shadow: $shadow-lg;
 
         &::before {
             opacity: 1;
@@ -54,12 +55,8 @@
         }
 
         .iconWrapper {
-            transform: scale(1.1) rotate(5deg);
-            box-shadow: 0 8px 20px rgba($color-green-active, 0.3);
-        }
-
-        .icon {
-            animation: bounce 0.6s ease;
+            transform: scale(1.05);
+            box-shadow: $shadow-md;
         }
     }
 }

@@ -100,7 +100,7 @@ export const LessonPlansPage = () => {
 	const noResults = !isLoading && (!kmzhData || kmzhData.length === 0)
 
 	return (
-		<main className={s.kmzhPage}>
+		<div className={s.kmzhPage}>
 			<Container className={s.container}>
 				<header className={s.header}>
 					<SectionTitle title={`${subject?.name}`} />
@@ -172,7 +172,7 @@ export const LessonPlansPage = () => {
 					</section>
 				)}
 			</Container>
-		</main>
+		</div>
 	)
 }
 

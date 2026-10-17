@@ -1,74 +1,129 @@
-import logo from '@/shared/assets/images/logo.png'
-// import Typography from '@/shared/assets/icons/typography.svg?react';
 import { useAuthStore } from '@/entities/user'
-import defaultAvatar from '@/shared/assets/images/profile-image.jpg'
+import logo from '@/shared/assets/images/logo.png'
 import { Button } from '@/shared/ui/button'
 import { Container } from '@/shared/ui/container'
-import { Link, useNavigate } from 'react-router-dom'
+import clsx from 'clsx'
+import { Menu, X } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
+import { UserMenu } from '../user-menu/UserMenu'
 import s from './Header.module.scss'
+
+const NAV_LINKS = [
+	{ to: '/subjects', label: 'Пәндер каталогы' },
+	{ to: '/tests', label: 'Тесттер' },
+	{ to: '/lesson-plans-list', label: 'Сабақ жоспарлары' },
+	{ to: '/ai-chat', label: 'ИИ чат' }
+]
 
 export const Header = () => {
 	const navigate = useNavigate()
-	const { user, isAuthenticated } = useAuthStore()
+	const location = useLocation()
+	const { isAuthenticated } = useAuthStore()
 	const isAuth = isAuthenticated()
+	const [isMenuOpen, setIsMenuOpen] = useState(false)
+
+	// Бет ауысқанда мобильді мәзірді жабамыз
+	useEffect(() => {
+		setIsMenuOpen(false)
+	}, [location.pathname])
+
+	useEffect(() => {
+		if (!isMenuOpen) return
+
+		const handleKeyDown = (event: KeyboardEvent) => {
+			if (event.key === 'Escape') setIsMenuOpen(false)
+		}
+
+		document.addEventListener('keydown', handleKeyDown)
+		return () => document.removeEventListener('keydown', handleKeyDown)
+	}, [isMenuOpen])
 
 	return (
 		<header className={s.header}>
 			<Container className={s.container}>
 				<div className={s.leftSide}>
-					<img
-						className={s.logo}
-						src={logo}
-						alt="UstazOn logo"
-						onClick={() => navigate('/')}
-					/>
+					<Link
+						to="/"
+						className={s.logoLink}
+						aria-label="UstazOn — басты бет"
+					>
+						<img
+							className={s.logo}
+							src={logo}
+							alt="UstazOn"
+						/>
+					</Link>
 
-					<nav className={s.nav}>
-						<Link
-							to="/subjects"
-							className={s.navLink}
-						>
-							<span className={s.navLinkText}>Пәндер каталогы</span>
-						</Link>
-						<Link
-							to="/ai-chat"
-							className={s.navLink}
-						>
-							<span className={s.navLinkText}>ИИ чат</span>
-						</Link>
+					<nav
+						className={s.nav}
+						aria-label="Негізгі навигация"
+					>
+						{NAV_LINKS.map(link => (
+							<NavLink
+								key={link.to}
+								to={link.to}
+								className={({ isActive }) =>
+									clsx(s.navLink, isActive && s.navLinkActive)
+								}
+							>
+								{link.label}
+							</NavLink>
+						))}
 					</nav>
 				</div>
-				<div className={s.rightSide}>
-					{/* <button className={s.langSwitcher}>
-                        <Typography className={s.langIcon} />
-                        <span>Русский</span>
-                    </button> */}
 
+				<div className={s.rightSide}>
 					{isAuth ? (
-						<div className={s.userSection}>
-							<span className={s.userName}>{user?.name}</span>
-							<button
-								className={s.avatarButton}
-								onClick={() => navigate('/profile')}
-							>
-								<img
-									src={defaultAvatar}
-									alt="avatar"
-									className={s.avatar}
-								/>
-							</button>
-						</div>
+						<UserMenu />
 					) : (
 						<Button
 							onClick={() => navigate('/login')}
-							variant="outline"
+							variant="primary"
+							size="sm"
 							className={s.loginBtn}
 						>
 							Кіру
 						</Button>
 					)}
+
+					<button
+						type="button"
+						className={s.menuToggle}
+						onClick={() => setIsMenuOpen(prev => !prev)}
+						aria-expanded={isMenuOpen}
+						aria-controls="mobile-nav"
+						aria-label={isMenuOpen ? 'Мәзірді жабу' : 'Мәзірді ашу'}
+					>
+						{isMenuOpen ? <X size={22} /> : <Menu size={22} />}
+					</button>
 				</div>
 			</Container>
+
+			<div
+				id="mobile-nav"
+				className={clsx(s.mobileNav, isMenuOpen && s.mobileNavOpen)}
+				hidden={!isMenuOpen}
+			>
+				<Container>
+					<nav
+						className={s.mobileNavList}
+						aria-label="Мобильді навигация"
+					>
+						{NAV_LINKS.map(link => (
+							<NavLink
+								key={link.to}
+								to={link.to}
+								className={({ isActive }) =>
+									clsx(s.mobileNavLink, isActive && s.mobileNavLinkActive)
+								}
+							>
+								{link.label}
+							</NavLink>
+						))}
+					</nav>
+				</Container>
+			</div>
 		</header>
 	)
 }

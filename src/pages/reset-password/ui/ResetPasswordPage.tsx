@@ -4,7 +4,7 @@ import Illustration from '@/shared/assets/images/auth-illustration.png';
 
 export const ResetPasswordPage = () => {
     return (
-        <main className={s.ResetPasswordPage}>
+        <div className={s.ResetPasswordPage}>
             <div className={s.illustration}>
                 <img
                     src={Illustration}
@@ -15,7 +15,7 @@ export const ResetPasswordPage = () => {
             <div className={s.form}>
                 <ResetPasswordForm />
             </div>
-        </main>
+        </div>
     );
 };
 

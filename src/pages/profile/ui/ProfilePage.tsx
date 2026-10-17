@@ -147,7 +147,7 @@ export const ProfilePage = () => {
 	}
 
 	return (
-		<main className={s.profilePage}>
+		<div className={s.profilePage}>
 			<Container>
 				<div className={s.header}>
 					<div className={s.userInfo}>
@@ -306,7 +306,7 @@ export const ProfilePage = () => {
 				variant="danger"
 				loading={isDeleting}
 			/>
-		</main>
+		</div>
 	)
 }
 

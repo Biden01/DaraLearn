@@ -79,9 +79,9 @@ export const AIToolLayout = ({ children, actions }: AIToolLayoutProps) => {
                     </div>
                 </div>
 
-                <main className={s.content}>
+                <div className={s.content}>
                     {children}
-                </main>
+                </div>
             </div>
         </div>
     );

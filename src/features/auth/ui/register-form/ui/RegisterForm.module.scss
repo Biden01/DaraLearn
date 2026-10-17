@@ -20,17 +20,10 @@
 }
 
 .title {
-    font-size: 32px;
+    font-size: $font-size-2xl;
     font-weight: $font-weight-semibold;
     margin-bottom: $spacing-xs;
     color: $color-green-dark;
-    background: linear-gradient(
-        135deg,
-        $color-green-dark,
-        $color-green-primary
-    );
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
     background-clip: text;
 }
 
@@ -127,7 +120,7 @@
     }
 
     .title {
-        font-size: 28px;
+        font-size: $font-size-2xl;
     }
 
     .subtitle {

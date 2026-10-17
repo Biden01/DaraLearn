@@ -44,17 +44,14 @@
 }
 
 .testTitle {
-	font-size: 28px;
+	font-size: $font-size-2xl;
 	font-weight: 700;
 	color: $color-gray-dark;
 	margin: 0;
-	background: linear-gradient(135deg, $color-gray-dark, $color-green-dark);
-	-webkit-background-clip: text;
-	-webkit-text-fill-color: transparent;
 	background-clip: text;
 
 	@media (max-width: 768px) {
-		font-size: 22px;
+		font-size: $font-size-xl;
 	}
 }
 
@@ -72,7 +69,7 @@
 	font-weight: 600;
 
 	.current {
-		font-size: 20px;
+		font-size: $font-size-lg;
 		color: $color-green-dark;
 	}
 
@@ -81,7 +78,7 @@
 	}
 
 	.total {
-		font-size: 16px;
+		font-size: $font-size-base;
 		color: $color-gray-medium;
 	}
 }
@@ -113,7 +110,7 @@
 		color: #b45309;
 
 		svg {
-			color: #f59e0b;
+			color: $color-amber-warning;
 		}
 	}
 
@@ -133,7 +130,7 @@
 }
 
 .timer {
-	font-size: 20px;
+	font-size: $font-size-lg;
 	font-family: 'SF Mono', 'Monaco', 'Inconsolata', 'Fira Mono', monospace;
 	letter-spacing: 1px;
 }
@@ -163,7 +160,7 @@
 .progressPercentage {
 	font-weight: 700;
 	color: $color-green-dark;
-	font-size: 15px;
+	font-size: $font-size-base;
 }
 
 .questionNavigation {
@@ -223,6 +220,6 @@
 		width: 36px;
 		height: 36px;
 		border-radius: 10px;
-		font-size: 13px;
+		font-size: $font-size-sm;
 	}
 }

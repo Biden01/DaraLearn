@@ -1,6 +1,6 @@
 .quickCommands {
     padding: 20px;
-    background: #fff;
+    background: $color-surface;
     border-radius: 12px;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
@@ -10,15 +10,15 @@
 }
 
 .title {
-    font-size: 20px;
+    font-size: $font-size-lg;
     font-weight: 600;
-    color: #1a1a1a;
+    color: $color-text;
     margin: 0 0 8px 0;
 }
 
 .subtitle {
-    font-size: 14px;
-    color: #666;
+    font-size: $font-size-sm;
+    color: $color-text-muted;
     margin: 0;
 }
 
@@ -41,24 +41,24 @@
 
 .categoryBtn {
     padding: 8px 16px;
-    border: 1px solid #e0e0e0;
-    background: #fff;
+    border: 1px solid $color-border;
+    background: $color-surface;
     border-radius: 20px;
-    font-size: 14px;
-    color: #666;
+    font-size: $font-size-sm;
+    color: $color-text-muted;
     cursor: pointer;
     transition: all 0.2s;
     white-space: nowrap;
 
     &:hover {
-        border-color: #007bff;
-        color: #007bff;
+        border-color: $color-green-primary;
+        color: $color-green-primary;
     }
 
     &.active {
-        background: #007bff;
-        border-color: #007bff;
-        color: #fff;
+        background: $color-green-primary;
+        border-color: $color-green-primary;
+        color: $color-text-inverse;
     }
 }
 
@@ -70,22 +70,22 @@
 
 .promptCard {
     padding: 16px;
-    border: 1px solid #e0e0e0;
-    background: #fff;
+    border: 1px solid $color-border;
+    background: $color-surface;
     border-radius: 8px;
     text-align: left;
     cursor: pointer;
     transition: all 0.2s;
 
     &:hover {
-        border-color: #007bff;
+        border-color: $color-green-primary;
         box-shadow: 0 2px 8px rgba(0, 123, 255, 0.15);
         transform: translateY(-2px);
     }
 }
 
 .presentationCard {
-    background: linear-gradient(135deg, #007bff, #0056b3);
+    background: linear-gradient(135deg, $color-green-primary, $color-green-dark);
     border: none;
     box-shadow: 0 4px 12px rgba(0, 123, 255, 0.3);
 
@@ -100,20 +100,20 @@
     }
 
     .promptName {
-        font-size: 18px;
+        font-size: $font-size-lg;
     }
 }
 
 .promptName {
-    font-size: 16px;
+    font-size: $font-size-base;
     font-weight: 600;
-    color: #1a1a1a;
+    color: $color-text;
     margin-bottom: 8px;
 }
 
 .promptPreview {
-    font-size: 13px;
-    color: #666;
+    font-size: $font-size-sm;
+    color: $color-text-muted;
     line-height: 1.5;
 }
 
@@ -122,10 +122,10 @@
 .empty {
     padding: 40px;
     text-align: center;
-    color: #666;
-    font-size: 14px;
+    color: $color-text-muted;
+    font-size: $font-size-sm;
 }
 
 .error {
-    color: #dc3545;
+    color: $color-red-error;
 }

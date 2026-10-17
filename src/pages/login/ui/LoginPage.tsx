@@ -4,7 +4,7 @@ import { LoginForm } from '@/features/auth/ui/login-form';
 
 export const LoginPage = () => {
     return (
-        <main className={s.LoginPage}>
+        <div className={s.LoginPage}>
             <div className={s.illustration}>
                 <img
                     src={Illustration}
@@ -15,7 +15,7 @@ export const LoginPage = () => {
             <div className={s.form}>
                 <LoginForm />
             </div>
-        </main>
+        </div>
     );
 };
 

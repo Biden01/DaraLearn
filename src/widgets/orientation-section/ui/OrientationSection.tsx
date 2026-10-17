@@ -18,7 +18,8 @@ export const OrientationSection = () => {
 			<Container>
 				<SectionTitle
 					className={s.title}
-					title="3 UstazOn платформасының негізгі бағыттары"
+					title="UstazOn платформасының 3 негізгі бағыты"
+					align="center"
 				/>
 				<div className={s.block}>
 					{ORIENTATIONS_DATA.map((or, index) => (

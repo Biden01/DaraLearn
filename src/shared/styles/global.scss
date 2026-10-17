@@ -1,96 +1,133 @@
 @use 'reset';
-
 @use 'variables' as *;
-
-@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap');
-
-@import '@xyflow/react/dist/style.css';
+@use 'mixins' as *;
 
 @import '@cyntler/react-doc-viewer/dist/index.css';
 
-* {
-	font-family: 'Inter', sans-serif;
+// ============================================
+// Base layer
+// ============================================
+html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
 }
 
 body {
-	background: $color-blue-lightest;
+    font-family: $font-family-base;
+    font-size: $font-size-base;
+    line-height: $line-height-normal;
+    color: $color-text;
+    background: $color-bg-page;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    min-height: 100vh;
+    @include thin-scrollbar;
 }
 
-.react-flow__edge-path {
-	stroke: rgba(17, 17, 17, 0.77) !important;
-	stroke-width: 1.25px !important;
-	stroke-linecap: round;
-	stroke-linejoin: round;
+input,
+textarea,
+button,
+select {
+    font-family: inherit;
 }
 
-.subjectNode {
-	position: relative;
-	width: 64px;
-	height: 64px;
-	z-index: 1000;
-	cursor: pointer;
+img {
+    max-width: 100%;
 }
 
-.subjectNode__circle {
-	width: 100%;
-	height: 100%;
-	border-radius: 9999px;
-	transition: transform 140ms ease, box-shadow 140ms ease;
-	transform-origin: center;
+h1,
+h2,
+h3 {
+    text-wrap: balance;
 }
 
-.subjectNode:hover .subjectNode__circle {
-	transform: scale(1.06);
-	box-shadow: 0 10px 24px rgba(15, 23, 42, 0.1);
+p {
+    text-wrap: pretty;
 }
 
-.subjectNode__label {
-	position: absolute;
-	top: calc(100% + 8px);
-	left: 50%;
-	transform: translateX(-50%);
-	font-size: 18px;
-	font-weight: 600;
-	color: rgba(15, 23, 42, 0.75);
-	white-space: nowrap;
+// Сілтемелер мен түймелер үшін бірыңғай фокус белгісі.
+// :where() — ерекшелігі 0, компоненттер өз стилін үстінен жаза алады.
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid $color-green-primary;
+    outline-offset: 2px;
+    border-radius: $radius-xs;
 }
 
-.subjectNode.primary .subjectNode__circle {
-	background: rgba(22, 163, 74, 0.08);
-	border: 2px solid #16a34a;
+::selection {
+    background: rgba($color-green-primary, 0.18);
+    color: $color-green-900;
 }
 
-.subjectNode.secondary .subjectNode__circle {
-	background: rgba(82, 211, 153, 0.1);
-	border: 2px solid #52d399;
+// ============================================
+// Utilities
+// ============================================
+.visually-hidden {
+    @include visually-hidden;
 }
 
+// Пернетақтамен жүретін қолданушыға «мазмұнға өту» сілтемесі
+.skip-link {
+    position: absolute;
+    top: $spacing-sm;
+    left: $spacing-sm;
+    z-index: $z-index-tooltip;
+    padding: $spacing-sm $spacing-lg;
+    border-radius: $radius-sm;
+    background: $color-green-dark;
+    color: $color-text-inverse;
+    font-size: $font-size-sm;
+    font-weight: $font-weight-medium;
+    transform: translateY(-200%);
+    transition: transform $transition-fast;
+
+    &:focus-visible {
+        transform: translateY(0);
+    }
+}
+
+// ============================================
+// Doc viewer (сыртқы кітапхана) — тақырып жолағы
+// ============================================
 #header-bar {
-	display: flex;
-	align-items: center;
-	padding-right: 120px;
+    display: flex;
+    align-items: center;
+    padding-right: 120px;
 }
 
 #file-name {
-	font-size: $font-size-base;
-	font-weight: $font-weight-semibold;
-	color: $color-green-dark;
-	display: flex;
-	align-items: center;
-	gap: $spacing-sm;
-
-	&::before {
-		content: '📄';
-		font-size: $font-size-lg;
-	}
+    font-size: $font-size-base;
+    font-weight: $font-weight-semibold;
+    color: $color-green-dark;
+    display: flex;
+    align-items: center;
+    gap: $spacing-sm;
 }
 
-@media (max-width: 768px) {
-	#header-bar {
-		padding-right: 80px;
-	}
-	#file-name {
-		max-width: 60%;
-		font-size: $font-size-sm;
-	}
+@media (max-width: $bp-sm) {
+    #header-bar {
+        padding-right: 80px;
+    }
+
+    #file-name {
+        max-width: 60%;
+        font-size: $font-size-sm;
+    }
+}
+
+// ============================================
+// Қозғалысты азайту қалауын құрметтеу
+// ============================================
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+        scroll-behavior: auto !important;
+    }
 }

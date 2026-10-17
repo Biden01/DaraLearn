@@ -11,6 +11,7 @@ export const ReviewSection = () => {
 				<SectionTitle
 					className={s.title}
 					title="Пайдаланушылардың пікірлері"
+					align="center"
 				/>
 				<div className={s.reviewsGrid}>
 					{REVIEWS_DATA.map((review, index) => (

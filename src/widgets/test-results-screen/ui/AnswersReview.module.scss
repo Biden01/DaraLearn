@@ -5,7 +5,7 @@
 }
 
 .sectionTitle {
-	font-size: 24px;
+	font-size: $font-size-xl;
 	font-weight: 700;
 	color: $color-gray-dark;
 	margin: 0 0 24px 0;
@@ -47,7 +47,7 @@
 }
 
 .questionNumber {
-	font-size: 14px;
+	font-size: $font-size-sm;
 	font-weight: 600;
 	color: $color-gray-medium;
 	text-transform: uppercase;
@@ -58,7 +58,7 @@
 	display: flex;
 	align-items: center;
 	gap: 6px;
-	font-size: 14px;
+	font-size: $font-size-sm;
 	font-weight: 600;
 	padding: 6px 12px;
 	border-radius: 20px;
@@ -75,7 +75,7 @@
 }
 
 .questionText {
-	font-size: 16px;
+	font-size: $font-size-base;
 	font-weight: 500;
 	color: $color-gray-dark;
 	margin: 0 0 16px 0;
@@ -120,7 +120,7 @@
 }
 
 .answerText {
-	font-size: 15px;
+	font-size: $font-size-base;
 	color: $color-gray-dark;
 	flex: 1;
 }
@@ -129,7 +129,7 @@
 	display: flex;
 	align-items: center;
 	gap: 4px;
-	font-size: 12px;
+	font-size: $font-size-xs;
 	font-weight: 600;
 	padding: 4px 10px;
 	border-radius: 12px;

@@ -69,7 +69,7 @@
 }
 
 .required {
-    color: #e74c3c;
+    color: $color-red-error;
 }
 
 .input,
@@ -83,7 +83,7 @@
 
     &:focus {
         outline: none;
-        border-color: #e74c3c;
+        border-color: $color-red-error;
         box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.1);
     }
 
@@ -101,7 +101,7 @@
     background: rgba(231, 76, 60, 0.1);
     border: 1px solid #e74c3c;
     border-radius: 12px;
-    color: #e74c3c;
+    color: $color-red-error;
     font-size: $font-size-sm;
     margin-bottom: $spacing-lg;
 }
@@ -192,7 +192,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background: #e74c3c;
+    background: $color-red-error;
     color: white;
     border-radius: 50%;
     font-size: $font-size-xs;
@@ -208,9 +208,9 @@
 }
 
 .featuresHeading {
-    font-size: 1.25rem;
+    font-size: $font-size-lg;
     font-weight: 600;
-    color: #1b5a42;
+    color: $color-green-dark;
     margin: 0;
 }
 
@@ -295,7 +295,7 @@
     width: 44px;
     height: 44px;
     border-radius: 12px;
-    background: #2f8450;
+    background: $color-green-primary;
     color: white;
     display: flex;
     align-items: center;
@@ -306,7 +306,7 @@
 .featureTitle {
     font-size: $font-size-base;
     font-weight: $font-weight-semibold;
-    color: #1b5a42;
+    color: $color-green-dark;
 }
 
 .featureText {
@@ -325,7 +325,7 @@
     }
 
     .icon {
-        font-size: 3rem;
+        font-size: $font-size-h1;
     }
 
     .title {

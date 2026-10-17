@@ -146,7 +146,7 @@ export const TestsPage = () => {
 	}, [tests, searchQuery])
 
 	return (
-		<main className={`${s.testPage} ${isMounted ? s.mounted : ''}`}>
+		<div className={`${s.testPage} ${isMounted ? s.mounted : ''}`}>
 			<Container>
 				<div className={s.header}>
 					<SectionTitle title="Тесттер тізімі" />
@@ -261,7 +261,7 @@ export const TestsPage = () => {
 
 			<CreateTestModal />
 			<EditTestModal />
-		</main>
+		</div>
 	)
 }
 

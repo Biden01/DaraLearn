@@ -21,24 +21,15 @@
     }
 }
 
-@keyframes iconPulse {
-    0%, 100% {
-        transform: scale(1);
-    }
-    50% {
-        transform: scale(1.1);
-    }
-}
-
 .overlay {
     position: fixed;
     inset: 0;
-    z-index: 1000;
+    z-index: $z-index-tooltip;
     display: flex;
     align-items: center;
     justify-content: center;
     padding: $spacing-lg;
-    background: rgba(0, 0, 0, 0.5);
+    background: $color-overlay;
     backdrop-filter: blur(4px);
     animation: overlayIn 0.2s ease;
 }
@@ -50,7 +41,7 @@
     padding: $spacing-2xl;
     background: white;
     border-radius: $radius-xl;
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+    box-shadow: $shadow-xl;
     text-align: center;
     animation: modalIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
@@ -62,8 +53,7 @@
     width: 56px;
     height: 56px;
     margin: 0 auto $spacing-lg;
-    border-radius: 50%;
-    animation: iconPulse 2s ease-in-out infinite;
+    border-radius: $radius-full;
 
     svg {
         width: 28px;
@@ -77,7 +67,7 @@
 
     .warning & {
         background: linear-gradient(135deg, rgba(#f59e0b, 0.1) 0%, rgba(#f59e0b, 0.2) 100%);
-        color: #f59e0b;
+        color: $color-amber-warning;
     }
 
     .info & {
@@ -123,7 +113,7 @@
 
     &.warning {
         background: linear-gradient(135deg, #f59e0b 0%, color.adjust(#f59e0b, $lightness: -10%) 100%) !important;
-        border-color: #f59e0b !important;
+        border-color: $color-amber-warning !important;
 
         &:hover:not(:disabled) {
             background: linear-gradient(135deg, color.adjust(#f59e0b, $lightness: -5%) 0%, color.adjust(#f59e0b, $lightness: -15%) 100%) !important;

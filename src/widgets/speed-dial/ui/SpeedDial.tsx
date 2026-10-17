@@ -1,3 +1,4 @@
+import { useAuthStore } from '@/entities/user'
 import { useCreateKMZHStore } from '@/features/create-kmzh'
 import { useCreateMaterialStore } from '@/features/create-material'
 import { useCreateTestStore } from '@/features/create-test'
@@ -19,6 +20,7 @@ export function SpeedDial() {
 	const { openModal: openMaterialModal } = useCreateMaterialStore()
 	const { openModal: openKMZHModal } = useCreateKMZHStore()
 	const { openModal: openTestModal } = useCreateTestStore()
+	const { isAuthenticated } = useAuthStore()
 
 	useEffect(() => {
 		function handler(e: MouseEvent) {
@@ -30,6 +32,7 @@ export function SpeedDial() {
 		return () => document.removeEventListener('mousedown', handler)
 	}, [])
 
+	// Құру әрекеттері тек авторизацияланған қолданушыға керек
 	const handleAction = (action: () => void) => {
 		action()
 		setOpen(false)
@@ -58,6 +61,10 @@ export function SpeedDial() {
 		}
 	]
 
+	if (!isAuthenticated()) {
+		return null
+	}
+
 	return (
 		<div
 			className={s.wrapper}
@@ -84,9 +91,12 @@ export function SpeedDial() {
 							{action.label}
 						</span>
 						<button
+							type="button"
 							className={s.action}
 							style={{ transitionDelay: `${i * 50}ms` }}
 							onClick={() => handleAction(action.onClick)}
+							aria-label={action.label}
+							tabIndex={open ? 0 : -1}
 						>
 							{action.icon}
 						</button>
@@ -95,8 +105,11 @@ export function SpeedDial() {
 			</div>
 
 			<button
+				type="button"
 				className={s.fab}
 				onClick={() => setOpen(v => !v)}
+				aria-expanded={open}
+				aria-label={open ? 'Құру мәзірін жабу' : 'Құру мәзірін ашу'}
 			>
 				<Plus
 					size={28}

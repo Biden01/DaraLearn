@@ -2,10 +2,10 @@
 
 .testCard {
 	background: white;
-	border-radius: $radius-sm;
+	border-radius: $radius-lg;
 	padding: $spacing-2xl;
-	box-shadow: 0 $spacing-xs $spacing-2xl rgba($color-gray-dark, 0.08);
-	border: 1px solid $color-gray-border;
+	box-shadow: $shadow-sm;
+	border: 1px solid $color-border;
 	position: relative;
 	cursor: pointer;
 	display: flex;
@@ -19,10 +19,8 @@
 	transform: translateY(0);
 
 	&:hover {
-		transform: translateY(-10px);
-		box-shadow:
-			0 8px 20px rgba($color-gray-dark, 0.12),
-			0 30px 60px rgba($color-green-primary, 0.15);
+		transform: translateY(-4px);
+		box-shadow: $shadow-lg;
 	}
 }
 
@@ -94,7 +92,7 @@
 	}
 
 	&.medium {
-		background: #ed8936;
+		background: $color-amber-warning;
 	}
 
 	&.hard {

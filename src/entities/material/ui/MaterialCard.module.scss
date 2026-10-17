@@ -4,17 +4,18 @@
 	display: flex;
 	flex-direction: column;
 	background: white;
-	border-radius: $radius-md;
+	border: 1px solid $color-border;
+	border-radius: $radius-lg;
 	overflow: hidden;
-	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+	box-shadow: $shadow-sm;
 	transition:
 		transform $transition-normal,
 		box-shadow $transition-normal;
 	height: 100%;
 
 	&:hover {
-		transform: translateY(-6px);
-		box-shadow: 0 12px 24px rgba(0, 0, 0, 0.12);
+		transform: translateY(-4px);
+		box-shadow: $shadow-lg;
 
 		.thumbnailImage {
 			transform: scale(1.05);
@@ -172,8 +173,8 @@
 }
 
 .iconButtonActive {
-	border-color: #f59e0b;
-	color: #f59e0b;
+	border-color: $color-amber-warning;
+	color: $color-amber-warning;
 
 	&:hover {
 		border-color: #ffbb00;
@@ -183,7 +184,7 @@
 
 .iconButtonDelete {
 	&:hover {
-		border-color: #ef4444;
-		color: #ef4444;
+		border-color: $color-red-error;
+		color: $color-red-error;
 	}
 }

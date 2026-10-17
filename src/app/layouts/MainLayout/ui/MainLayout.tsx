@@ -10,17 +10,30 @@ import s from './MainLayout.module.scss'
 
 export const MainLayout = () => {
 	return (
-		<>
+		<div className={s.shell}>
+			<a
+				href="#main-content"
+				className="skip-link"
+			>
+				Мазмұнға өту
+			</a>
+
 			<Header />
-			<main className={s.mainLayout}>
+
+			<main
+				id="main-content"
+				className={s.mainLayout}
+			>
 				<Breadcrumb />
 				<Outlet />
-				<SpeedDial />
 			</main>
+
 			<Footer />
+
+			<SpeedDial />
 			<CreateMaterialModal />
 			<CreateKMZHModal />
 			<CreateTestModal />
-		</>
+		</div>
 	)
 }

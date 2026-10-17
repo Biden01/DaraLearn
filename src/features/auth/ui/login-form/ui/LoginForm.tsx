@@ -87,13 +87,6 @@ export const LoginForm = () => {
 				</div>
 
 				<div className={s.rememberAndForgot}>
-					<label className={s.rememberRow}>
-						<input
-							type="checkbox"
-							className={s.checkbox}
-						/>
-						<span className={s.rememberText}>Есте сақтау</span>
-					</label>
 					<Link
 						to="/reset-password"
 						className={s.forgotPasswordLink}

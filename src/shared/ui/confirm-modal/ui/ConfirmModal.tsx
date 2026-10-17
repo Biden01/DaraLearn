@@ -82,8 +82,14 @@ export const ConfirmModal = ({
 
     return (
         <div className={s.overlay} onClick={handleBackdropClick}>
-            <div className={clsx(s.modal, s[variant])}>
-                <div className={s.iconWrapper}>
+            <div
+                className={clsx(s.modal, s[variant])}
+                role="alertdialog"
+                aria-modal="true"
+                aria-label={title}>
+                <div
+                    className={s.iconWrapper}
+                    aria-hidden="true">
                     {icons[variant]}
                 </div>
 

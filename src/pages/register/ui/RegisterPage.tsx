@@ -4,7 +4,7 @@ import Illustration from '@/shared/assets/images/auth-illustration.png';
 
 export const RegisterPage = () => {
     return (
-        <main className={s.RegisterPage}>
+        <div className={s.RegisterPage}>
             <div className={s.illustration}>
                 <img
                     src={Illustration}
@@ -15,7 +15,7 @@ export const RegisterPage = () => {
             <div className={s.form}>
                 <RegisterForm />
             </div>
-        </main>
+        </div>
     );
 };
 

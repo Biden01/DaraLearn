@@ -1,149 +1,131 @@
+@use '@/shared/styles/variables' as *;
+@use '@/shared/styles/mixins' as *;
+
 .userMenu {
     position: relative;
 }
 
-.avatarButton {
-    background: none;
-    border: none;
+.trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: $spacing-sm;
+    max-width: 220px;
+    padding: $spacing-xs $spacing-sm $spacing-xs $spacing-xs;
+
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: $radius-pill;
     cursor: pointer;
-    padding: 0;
-    border-radius: 50%;
-    transition: opacity 0.2s;
+    transition: background $transition-fast, border-color $transition-fast;
 
     &:hover {
-        opacity: 0.8;
+        background: $color-green-50;
+        border-color: $color-green-100;
     }
+
+    @include focus-ring;
 }
 
 .avatar {
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
+    width: 36px;
+    height: 36px;
+    flex: none;
+    border-radius: $radius-full;
     object-fit: cover;
+    border: 1px solid $color-border;
+}
+
+.triggerName {
+    overflow: hidden;
+    font-size: $font-size-sm;
+    font-weight: $font-weight-medium;
+    color: $color-green-dark;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.chevron,
+.chevronOpen {
+    color: $color-text-muted;
+    transition: transform $transition-fast;
+}
+
+.chevronOpen {
+    transform: rotate(180deg);
 }
 
 .dropdown {
     position: absolute;
-    top: calc(100% + 8px);
+    top: calc(100% + #{$spacing-sm});
     right: 0;
-    background: white;
-    border-radius: 8px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-    min-width: 200px;
-    z-index: 1000;
+    z-index: $z-index-dropdown;
+
+    min-width: 232px;
     overflow: hidden;
+
+    background: $color-surface;
+    border: 1px solid $color-border;
+    border-radius: $radius-md;
+    box-shadow: $shadow-lg;
 }
 
 .userInfo {
-    padding: 12px 16px;
-    border-bottom: 1px solid #e5e7eb;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: $spacing-md $spacing-lg;
+    border-bottom: 1px solid $color-border;
+    background: $color-green-50;
 }
 
 .userName {
-    display: block;
-    font-weight: 600;
-    color: #1a1a1a;
-    margin-bottom: 4px;
+    font-size: $font-size-sm;
+    font-weight: $font-weight-semibold;
+    color: $color-green-800;
 }
 
 .userPhone {
-    display: block;
-    font-size: 0.875rem;
-    color: #6b7280;
+    font-size: $font-size-xs;
+    color: $color-text-muted;
 }
 
 .menuItems {
-    padding: 8px 0;
+    padding: $spacing-xs;
 }
 
 .menuItem {
-    width: 100%;
-    padding: 10px 16px;
-    background: none;
-    border: none;
-    text-align: left;
-    cursor: pointer;
-    font-size: 0.9375rem;
-    color: #374151;
-    transition: background-color 0.2s;
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: $spacing-sm;
+    width: 100%;
+    padding: $spacing-md;
+
+    background: transparent;
+    border: none;
+    border-radius: $radius-sm;
+    color: $color-text;
+    font-size: $font-size-sm;
+    text-align: left;
+    cursor: pointer;
+    transition: background $transition-fast, color $transition-fast;
 
     &:hover {
-        background-color: #f9fafb;
+        background: $color-surface-muted;
     }
 
-    &.danger {
-        color: #dc2626;
+    @include focus-ring;
+}
+
+.danger {
+    color: $color-red-error;
+
+    &:hover {
+        background: $color-red-error-light;
     }
 }
 
-// Tablet
-@media (max-width: 768px) {
-    .avatar {
-        width: 36px;
-        height: 36px;
-    }
-
-    .dropdown {
-        min-width: 180px;
-        right: -8px;
-    }
-
-    .userInfo {
-        padding: 10px 14px;
-    }
-
-    .userName {
-        font-size: 0.9375rem;
-    }
-
-    .userPhone {
-        font-size: 0.8125rem;
-    }
-
-    .menuItem {
-        padding: 8px 14px;
-        font-size: 0.875rem;
-    }
-}
-
-// Small mobile
-@media (max-width: 480px) {
-    .avatar {
-        width: 32px;
-        height: 32px;
-    }
-
-    .dropdown {
-        min-width: 160px;
-        position: fixed;
-        top: auto;
-        right: 16px;
-        left: auto;
-        bottom: auto;
-    }
-
-    .userInfo {
-        padding: 8px 12px;
-    }
-
-    .userName {
-        font-size: 0.875rem;
-    }
-
-    .userPhone {
-        font-size: 0.75rem;
-    }
-
-    .menuItems {
-        padding: 4px 0;
-    }
-
-    .menuItem {
-        padding: 8px 12px;
-        font-size: 0.8125rem;
-        gap: 8px;
+@media (max-width: $bp-sm) {
+    .triggerName {
+        display: none;
     }
 }

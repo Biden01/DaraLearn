@@ -17,15 +17,15 @@
 }
 
 .title {
-    font-size: 2.25rem;
+    font-size: $font-size-h2;
     font-weight: 700;
-    color: #111827;
+    color: $color-text;
     margin-bottom: 0.5rem;
     letter-spacing: -0.025em;
 }
 
 .subtitle {
-    color: #6b7280;
+    color: $color-text-muted;
     font-size: 1.0625rem;
     line-height: 1.5;
 }
@@ -38,14 +38,14 @@
     width: 80px;
     height: 80px;
     border-radius: 50%;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: linear-gradient(135deg, $color-green-primary 0%, $color-green-dark 100%);
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 2rem;
+    font-size: $font-size-2xl;
     font-weight: 700;
-    color: white;
-    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+    color: $color-text-inverse;
+    box-shadow: $shadow-md;
 }
 
 .card {
@@ -91,9 +91,9 @@
 }
 
 .infoTitle {
-    font-size: 1.25rem;
+    font-size: $font-size-lg;
     font-weight: 600;
-    color: #111827;
+    color: $color-text;
     margin-bottom: 1.25rem;
 }
 
@@ -119,15 +119,15 @@
 }
 
 .infoLabel {
-    color: #6b7280;
+    color: $color-text-muted;
     font-weight: 500;
-    font-size: 0.9375rem;
+    font-size: $font-size-base;
 }
 
 .infoValue {
-    color: #111827;
+    color: $color-text;
     font-weight: 600;
-    font-size: 0.9375rem;
+    font-size: $font-size-base;
 }
 
 .verifiedBadge {
@@ -138,7 +138,7 @@
     background: #d1fae5;
     color: #065f46;
     border-radius: 9999px;
-    font-size: 0.875rem;
+    font-size: $font-size-sm;
     font-weight: 500;
 }
 
@@ -150,7 +150,7 @@
     background: #fee2e2;
     color: #991b1b;
     border-radius: 9999px;
-    font-size: 0.875rem;
+    font-size: $font-size-sm;
     font-weight: 500;
 }
 
@@ -161,7 +161,7 @@
 }
 
 .dangerTitle {
-    font-size: 1.25rem;
+    font-size: $font-size-lg;
     font-weight: 600;
     color: #991b1b;
     margin-bottom: 1.25rem;
@@ -180,28 +180,28 @@
 
 .dangerText {
     font-weight: 600;
-    color: #111827;
+    color: $color-text;
     margin-bottom: 0.25rem;
-    font-size: 0.9375rem;
+    font-size: $font-size-base;
 }
 
 .dangerDescription {
-    color: #6b7280;
-    font-size: 0.875rem;
+    color: $color-text-muted;
+    font-size: $font-size-sm;
     line-height: 1.4;
 }
 
 .logoutButton {
     flex-shrink: 0;
-    border-color: #dc2626;
-    color: #dc2626;
+    border-color: $color-red-error;
+    color: $color-red-error;
     font-weight: 600;
     padding: 0.625rem 1.5rem;
 
     &:hover {
-        background: #dc2626;
-        color: white;
-        border-color: #dc2626;
+        background: $color-red-error;
+        color: $color-text-inverse;
+        border-color: $color-red-error;
     }
 }
 
@@ -218,7 +218,7 @@
     .avatarCircle {
         width: 64px;
         height: 64px;
-        font-size: 1.5rem;
+        font-size: $font-size-xl;
     }
 
     .title {

@@ -11,6 +11,7 @@ export const AdvantagesSection = () => {
 				<SectionTitle
 					className={s.title}
 					title="UstazOn платформасының артықшылықтары"
+					align="center"
 				/>
 				<div className={s.advantagesBlock}>
 					{ADVANTAGES_DATA.map((adv, index) => (

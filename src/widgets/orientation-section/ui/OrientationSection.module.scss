@@ -1,24 +1,24 @@
 @use '@/shared/styles/variables' as *;
+@use '@/shared/styles/mixins' as *;
 
 .orientationSection {
-    margin: 120px 0;
+    @include section-spacing;
     position: relative;
 }
 
 .title {
-    margin-bottom: 80px;
-    text-align: center;
+    margin-bottom: $spacing-5xl;
 }
 
 .block {
     display: flex;
     flex-direction: column;
-    gap: 80px;
+    gap: $spacing-6xl;
 }
 
 .blockItem {
     display: flex;
-    gap: 60px;
+    gap: $spacing-5xl;
     align-items: center;
     animation: fadeInUp 0.8s ease-out backwards;
 
@@ -41,25 +41,17 @@
     flex-shrink: 0;
 
     .videoPlaceholder {
-        width: 480px;
-        border-radius: $radius-xl;
-        overflow: hidden;
-        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.12);
-        transition: all 0.4s ease;
         position: relative;
-
-        &::after {
-            content: '';
-            position: absolute;
-            inset: 0;
-            border: 2px solid rgba(255, 255, 255, 0.1);
-            border-radius: $radius-xl;
-            pointer-events: none;
-        }
+        width: 480px;
+        overflow: hidden;
+        border-radius: $radius-lg;
+        box-shadow: $shadow-lg;
+        transition: transform $transition-normal $easing-standard,
+            box-shadow $transition-normal $easing-standard;
 
         &:hover {
-            transform: scale(1.03) translateY(-8px);
-            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.18);
+            transform: translateY(-4px);
+            box-shadow: $shadow-xl;
         }
     }
 }
@@ -97,21 +89,13 @@
     }
 }
 
-@media (max-width: 1024px) {
-    .orientationSection {
-        margin: 80px 0;
-    }
-
-    .title {
-        margin-bottom: 60px;
-    }
-
+@media (max-width: $bp-lg) {
     .block {
-        gap: 60px;
+        gap: $spacing-5xl;
     }
 
     .blockItem {
-        gap: 40px;
+        gap: $spacing-4xl;
 
         &:nth-child(even) {
             flex-direction: row;
@@ -125,22 +109,18 @@
     }
 }
 
-@media (max-width: 768px) {
-    .orientationSection {
-        margin: 60px 0;
-    }
-
+@media (max-width: $bp-sm) {
     .title {
-        margin-bottom: 40px;
+        margin-bottom: $spacing-3xl;
     }
 
     .block {
-        gap: 40px;
+        gap: $spacing-4xl;
     }
 
     .blockItem {
         flex-direction: column !important;
-        gap: 24px;
+        gap: $spacing-2xl;
     }
 
     .videoWrapper {

@@ -1,83 +1,45 @@
-// Состояние ошибки
-.errorState {
-	text-align: center;
-	padding: $spacing-3xl * 2 $spacing-2xl;
-	animation: errorShake 0.5s ease-out;
+@use '@/shared/styles/variables' as *;
 
-	@keyframes errorShake {
-		0%,
-		100% {
-			transform: translateX(0);
-		}
-		25% {
-			transform: translateX(-5px);
-		}
-		75% {
-			transform: translateX(5px);
-		}
-	}
+.errorState {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	text-align: center;
+	gap: $spacing-lg;
+	padding: $spacing-6xl $spacing-2xl;
 }
 
 .errorIcon {
-	width: 80px;
-	height: 80px;
-	background: $color-red-error-light;
-	border-radius: 50%;
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	margin: 0 auto $spacing-2xl;
-	animation: pulseError 2s infinite;
+	width: 64px;
+	height: 64px;
+	border-radius: $radius-full;
+	background: $color-red-error-light;
 
 	svg {
+		width: 28px;
+		height: 28px;
 		color: $color-red-error;
-		width: 40px;
-		height: 40px;
-	}
-}
-
-@keyframes pulseError {
-	0%,
-	100% {
-		transform: scale(1);
-		opacity: 1;
-	}
-	50% {
-		transform: scale(1.05);
-		opacity: 0.9;
 	}
 }
 
 .errorTitle {
-	font-size: $font-size-xl;
-	font-weight: $font-weight-bold;
-	color: $color-gray-dark;
-	margin-bottom: $spacing-md;
+	font-size: $font-size-lg;
+	font-weight: $font-weight-semibold;
+	color: $color-text;
 }
 
 .errorDescription {
-	font-size: $font-size-base;
-	color: $color-gray-medium;
-	margin-bottom: $spacing-2xl;
-	max-width: 400px;
-	margin-left: auto;
-	margin-right: auto;
+	max-width: 46ch;
+	font-size: $font-size-sm;
 	line-height: $line-height-relaxed;
+	color: $color-text-muted;
 }
 
-.retryButton {
-	padding: $spacing-lg $spacing-2xl;
-	background: $color-green-primary;
-	color: white;
-	border: none;
-	border-radius: $radius-md;
-	font-weight: $font-weight-semibold;
-	cursor: pointer;
-	transition: all $transition-normal;
-
-	&:hover {
-		background: $color-green-dark;
-		transform: translateY(-1px);
-		box-shadow: 0 $spacing-md $spacing-2xl rgba($color-green-primary, 0.3);
+@media (max-width: $bp-sm) {
+	.errorState {
+		padding: $spacing-5xl $spacing-lg;
 	}
 }

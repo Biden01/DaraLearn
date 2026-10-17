@@ -3,7 +3,7 @@
   display: flex;
   background: linear-gradient(135deg, #f0f4f8 0%, #e2e8f0 100%);
   font-family: 'Inter', system-ui, sans-serif;
-  color: #1e293b;
+  color: $color-text;
   overflow: hidden;
 
   &.dark {
@@ -14,7 +14,7 @@
 
 .sidebar {
   width: 72px;
-  background: #ffffff;
+  background: $color-surface;
   border-right: 1px solid $color-gray-border;
   display: flex;
   flex-direction: column;
@@ -98,7 +98,7 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background-color: #ffffff;
+  background-color: $color-surface;
   position: relative;
 }
 

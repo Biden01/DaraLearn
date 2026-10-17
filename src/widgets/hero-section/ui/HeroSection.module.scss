@@ -1,258 +1,239 @@
 @use '@/shared/styles/variables' as *;
+@use '@/shared/styles/mixins' as *;
 
 .heroSection {
-    background: url('@/shared/assets/images/bg-homepage.jpg');
-    background-size: cover;
-    background-position: center center;
-    background-repeat: no-repeat;
     position: relative;
-    padding: 100px 0;
-    min-height: 666px;
     overflow: hidden;
+    padding: $spacing-7xl 0;
+
+    background-image: linear-gradient(
+            180deg,
+            rgba(255, 255, 255, 0.86) 0%,
+            rgba(255, 255, 255, 0.72) 100%
+        ),
+        url('@/shared/assets/images/bg-homepage.jpg');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+.container {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: $spacing-6xl;
+}
+
+.content {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-lg;
+    flex: 1 1 540px;
+    max-width: 620px;
+}
+
+.eyebrow {
+    @include pill;
+    align-self: flex-start;
+    background: $color-green-100;
+    color: $color-green-700;
+    font-size: $font-size-xs;
+    letter-spacing: $letter-spacing-wide;
+    text-transform: uppercase;
+}
+
+.title {
+    font-size: $font-size-h1;
+    font-weight: $font-weight-bold;
+    line-height: $line-height-tight;
+    letter-spacing: $letter-spacing-tight;
+    color: $color-green-800;
+}
+
+.highlight {
+    position: relative;
+    color: $color-green-primary;
+    white-space: nowrap;
+
+    &::after {
+        content: '';
+        position: absolute;
+        bottom: 2px;
+        left: 0;
+        right: 0;
+        height: 10px;
+        border-radius: $radius-xs;
+        background: rgba($color-green-active, 0.18);
+        z-index: -1;
+    }
+}
+
+.subtitle {
+    max-width: 56ch;
+    font-size: $font-size-lg;
+    line-height: $line-height-relaxed;
+    color: $color-text-muted;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $spacing-md;
+    margin-top: $spacing-sm;
+}
+
+.primaryAction,
+.secondaryAction {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 52px;
+    padding: $spacing-lg $spacing-3xl;
+
+    border-radius: $radius-lg;
+    font-size: $font-size-base;
+    font-weight: $font-weight-semibold;
+    text-decoration: none;
+
+    transition: background $transition-fast, color $transition-fast,
+        border-color $transition-fast, box-shadow $transition-fast,
+        transform $transition-fast;
+
+    &:active {
+        transform: translateY(1px);
+    }
+
+    @include focus-ring;
+}
+
+.primaryAction {
+    background: $color-green-primary;
+    color: $color-text-inverse;
+    border: 1px solid $color-green-primary;
+    box-shadow: $shadow-sm;
+
+    &:hover {
+        background: $color-green-600;
+        box-shadow: $shadow-md;
+    }
+}
+
+.secondaryAction {
+    background: $color-surface;
+    color: $color-green-dark;
+    border: 1px solid $color-green-200;
+
+    &:hover {
+        background: $color-green-50;
+        border-color: $color-green-primary;
+    }
+}
+
+.illustration {
+    display: flex;
+    flex: 1 1 420px;
+    align-items: center;
+    justify-content: center;
+}
+
+.imageWrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.heroImage {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 480px;
+    height: auto;
+    filter: drop-shadow(0 18px 36px rgba(16, 32, 24, 0.12));
+}
+
+.decorCircle {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: 1;
+    width: 400px;
+    height: 400px;
+    transform: translate(-50%, -50%);
+    border-radius: $radius-full;
+    background: radial-gradient(
+        circle,
+        rgba($color-green-active, 0.16) 0%,
+        rgba($color-green-primary, 0.06) 60%,
+        transparent 100%
+    );
+}
+
+@media (max-width: $bp-lg) {
+    .heroSection {
+        padding: $spacing-6xl 0;
+    }
 
     .container {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 80px;
-        position: relative;
-        z-index: 2;
+        gap: $spacing-4xl;
+    }
+
+    .heroImage {
+        max-width: 400px;
+    }
+
+    .decorCircle {
+        width: 340px;
+        height: 340px;
+    }
+}
+
+@media (max-width: $bp-md) {
+    .heroSection {
+        padding: $spacing-5xl 0;
+    }
+
+    .container {
+        flex-direction: column;
+        text-align: center;
     }
 
     .content {
-        flex: 1;
-        max-width: 600px;
-        animation: fadeInUp 0.8s ease-out;
+        align-items: center;
+        max-width: 100%;
+    }
 
-        .title {
-            font-size: 72px;
-            font-weight: 800;
-            line-height: 1.2;
-            letter-spacing: -0.02em;
-            color: $color-green-dark;
+    .eyebrow {
+        align-self: center;
+    }
 
-            .highlight {
-                background: linear-gradient(
-                    135deg,
-                    $color-green-active,
-                    $color-green-primary
-                );
-                -webkit-background-clip: text;
-                -webkit-text-fill-color: transparent;
-                background-clip: text;
-                position: relative;
-                display: inline-block;
-
-                &::after {
-                    content: '';
-                    position: absolute;
-                    bottom: 4px;
-                    left: 0;
-                    right: 0;
-                    height: 14px;
-                    background: rgba($color-green-active, 0.2);
-                    z-index: -1;
-                    border-radius: 4px;
-                }
-            }
-        }
+    .actions {
+        justify-content: center;
     }
 
     .illustration {
-        flex: 1;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        animation: fadeIn 1s ease-out 0.3s backwards;
+        order: -1;
+    }
 
-        .imageWrapper {
-            position: relative;
-            animation: float 6s ease-in-out infinite;
+    .heroImage {
+        max-width: 320px;
+    }
 
-            .heroImage {
-                width: 100%;
-                max-width: 550px;
-                height: auto;
-                filter: drop-shadow(0 20px 40px rgba(0, 0, 0, 0.12));
-                position: relative;
-                z-index: 2;
-            }
-
-            .decorCircle {
-                position: absolute;
-                width: 450px;
-                height: 450px;
-                background: linear-gradient(
-                    135deg,
-                    rgba($color-green-active, 0.15),
-                    rgba($color-green-primary, 0.1)
-                );
-                border-radius: 50%;
-                top: 50%;
-                left: 50%;
-                transform: translate(-50%, -50%);
-                z-index: 1;
-                animation: pulse-slow 4s ease-in-out infinite;
-            }
-
-            .decorCircle2 {
-                position: absolute;
-                width: 350px;
-                height: 350px;
-                background: linear-gradient(
-                    225deg,
-                    rgba($color-green-primary, 0.12),
-                    transparent
-                );
-                border-radius: 50%;
-                top: 50%;
-                left: 50%;
-                transform: translate(-50%, -50%);
-                z-index: 0;
-                animation: pulse-slow 4s ease-in-out infinite reverse;
-            }
-        }
+    .decorCircle {
+        width: 280px;
+        height: 280px;
     }
 }
 
-.title,
-.highlight {
-    background: linear-gradient(
-        110deg,
-        rgba(13, 83, 55, 1) 0%,
-        rgba(16, 105, 70, 1) 45%,
-        rgba(52, 211, 153, 1) 50%,
-        rgba(16, 105, 70, 1) 55%,
-        rgba(13, 83, 55, 1) 100%
-    );
-    background-size: 200% 100%;
-    background-clip: text;
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-
-    animation: shine 3s linear infinite;
-}
-
-@keyframes fadeInUp {
-    from {
-        opacity: 0;
-        transform: translateY(30px);
+@media (max-width: $bp-xs) {
+    .highlight {
+        white-space: normal;
     }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
 
-@keyframes fadeIn {
-    from {
-        opacity: 0;
-    }
-    to {
-        opacity: 1;
-    }
-}
-
-@keyframes float {
-    0%,
-    100% {
-        transform: translateY(0);
-    }
-    50% {
-        transform: translateY(-20px);
-    }
-}
-
-@keyframes pulse-slow {
-    0%,
-    100% {
-        transform: translate(-50%, -50%) scale(1);
-        opacity: 0.8;
-    }
-    50% {
-        transform: translate(-50%, -50%) scale(1.1);
-        opacity: 1;
-    }
-}
-
-@keyframes shine {
-    0% {
-        background-position: 200% center;
-    }
-    100% {
-        background-position: -200% center;
-    }
-}
-
-@media (max-width: 1024px) {
-    .heroSection {
-        padding: 80px 0;
-
-        .container {
-            gap: 60px;
-        }
-
-        .content {
-            .title {
-                font-size: 56px;
-            }
-        }
-
-        .illustration {
-            .imageWrapper {
-                .heroImage {
-                    max-width: 450px;
-                }
-
-                .decorCircle {
-                    width: 380px;
-                    height: 380px;
-                }
-
-                .decorCircle2 {
-                    width: 300px;
-                    height: 300px;
-                }
-            }
-        }
-    }
-}
-
-@media (max-width: 768px) {
-    .heroSection {
-        padding: 60px 0;
-        min-height: auto;
-
-        .container {
-            flex-direction: column;
-            gap: 40px;
-            text-align: center;
-        }
-
-        .content {
-            max-width: 100%;
-
-            .title {
-                font-size: 40px;
-            }
-        }
-
-        .illustration {
-            .imageWrapper {
-                .heroImage {
-                    max-width: 350px;
-                }
-
-                .decorCircle {
-                    width: 300px;
-                    height: 300px;
-                }
-
-                .decorCircle2 {
-                    width: 240px;
-                    height: 240px;
-                }
-            }
-        }
+    .primaryAction,
+    .secondaryAction {
+        width: 100%;
     }
 }

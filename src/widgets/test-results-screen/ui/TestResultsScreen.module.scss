@@ -68,18 +68,18 @@
 }
 
 .resultsTitle {
-	font-size: 36px;
+	font-size: $font-size-h2;
 	font-weight: 700;
 	color: $color-gray-dark;
 	margin: 0 0 12px 0;
 
 	@media (max-width: 768px) {
-		font-size: 28px;
+		font-size: $font-size-2xl;
 	}
 }
 
 .resultsSubtitle {
-	font-size: 18px;
+	font-size: $font-size-lg;
 	color: $color-gray-medium;
 	margin: 0;
 }
@@ -135,7 +135,7 @@
 		color: $color-green-primary;
 	}
 	&.average {
-		color: #f59e0b;
+		color: $color-amber-warning;
 	}
 	&.poor {
 		color: $color-red-error;
@@ -166,35 +166,35 @@
 }
 
 .scoreValue {
-	font-size: 42px;
+	font-size: $font-size-h1;
 	font-weight: 700;
 	color: $color-gray-dark;
 	line-height: 1;
 
 	span {
-		font-size: 20px;
+		font-size: $font-size-lg;
 		color: $color-gray-medium;
 		font-weight: 500;
 	}
 
 	@media (max-width: 768px) {
-		font-size: 32px;
+		font-size: $font-size-2xl;
 
 		span {
-			font-size: 16px;
+			font-size: $font-size-base;
 		}
 	}
 }
 
 .scorePercentage {
-	font-size: 16px;
+	font-size: $font-size-base;
 	font-weight: 600;
 	color: $color-gray-medium;
 	margin-top: 4px;
 }
 
 .gradeLabel {
-	font-size: 22px;
+	font-size: $font-size-xl;
 	font-weight: 700;
 	padding: 10px 28px;
 	border-radius: 30px;
@@ -267,7 +267,7 @@
 
 	&.target {
 		background: rgba(#f59e0b, 0.15);
-		color: #f59e0b;
+		color: $color-amber-warning;
 	}
 }
 
@@ -277,13 +277,13 @@
 }
 
 .statLabel {
-	font-size: 13px;
+	font-size: $font-size-sm;
 	color: $color-gray-medium;
 	margin-bottom: 4px;
 }
 
 .statValue {
-	font-size: 22px;
+	font-size: $font-size-xl;
 	font-weight: 700;
 	color: $color-gray-dark;
 }
@@ -306,7 +306,7 @@
 	gap: 10px;
 	padding: 16px 32px;
 	font-weight: 600;
-	font-size: 16px;
+	font-size: $font-size-base;
 	border-radius: 14px;
 	transition: all 0.25s ease;
 

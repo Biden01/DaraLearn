@@ -1,84 +1,60 @@
+import { Container } from '@/shared/ui/container'
 import { Link, useNavigate } from 'react-router-dom'
-import styles from './NotFoundPage.module.scss'
+import s from './NotFoundPage.module.scss'
+
+const SUGGESTIONS = [
+	{ to: '/subjects', label: 'Пәндер каталогы' },
+	{ to: '/tests', label: 'Тесттер' },
+	{ to: '/lesson-plans-list', label: 'Сабақ жоспарлары' }
+]
 
 export const NotFoundPage = () => {
 	const navigate = useNavigate()
 
-	const handleGoBack = () => {
-		navigate(-1)
-	}
-
 	return (
-		<div className={styles.container}>
-			{/* Плавающие школьные элементы */}
-			<div className={styles.floatingShapes}>
-				<div className={`${styles.shape} ${styles.book}`}>📚</div>
-				<div className={`${styles.shape} ${styles.pencil}`}>✏️</div>
-				<div className={`${styles.shape} ${styles.ruler}`}>📐</div>
-				<div className={`${styles.shape} ${styles.apple}`}>🍎</div>
-				<div className={`${styles.shape} ${styles.globe}`}>🌍</div>
-				<div className={`${styles.shape} ${styles.calculator}`}>🔢</div>
-				<div className={`${styles.shape} ${styles.notebook}`}>📓</div>
-				<div className={`${styles.shape} ${styles.lightbulb}`}>💡</div>
-			</div>
+		<Container>
+			<div className={s.notFound}>
+				<span className={s.code}>404</span>
 
-			{/* Декоративные элементы */}
-			<div className={styles.chalkboard}>
-				<div className={styles.chalkLine} />
-				<div className={styles.chalkLine} />
-				<div className={styles.chalkLine} />
-			</div>
+				<h1 className={s.title}>Бұл бет табылмады</h1>
 
-			<div className={styles.content}>
-				<div className={styles.illustration}>
-					{/* Учитель */}
-					<div className={styles.teacher}>👩‍🏫</div>
-
-					{/* 404 на доске */}
-					<div className={styles.board}>
-						<div className={styles.boardTop} />
-						<div className={styles.boardContent}>
-							<div className={styles.errorCode}>404</div>
-							<div className={styles.chalk}>?</div>
-						</div>
-					</div>
-
-					{/* Ученики */}
-					<div className={styles.students}>
-						<span className={styles.student}>🙋</span>
-						<span className={styles.student}>🙋‍♂️</span>
-						<span className={styles.student}>🤔</span>
-					</div>
-				</div>
-
-				<h1 className={styles.title}>Ой! Бұл бет табылмады</h1>
-
-				<p className={styles.description}>
-					Бұл сабақ кестеде жоқ сияқты. Мүмкін сіз қате бөлмеге кірдіңіз?
-					Қайта бас бетке оралайық!
+				<p className={s.description}>
+					Сілтеме ескірген немесе мекенжайда қате болуы мүмкін. Төмендегі
+					бөлімдерден іздеп көріңіз.
 				</p>
 
-				<div className={styles.actions}>
+				<div className={s.actions}>
 					<Link
 						to="/"
-						className={styles.primaryButton}
+						className={s.primaryButton}
 					>
-						🏫 Бас бетке
+						Басты бетке
 					</Link>
 					<button
-						onClick={handleGoBack}
-						className={styles.secondaryButton}
+						type="button"
+						onClick={() => navigate(-1)}
+						className={s.secondaryButton}
 					>
-						← Артқа
+						Артқа
 					</button>
 				</div>
 
-				<div className={styles.hint}>
-					<span className={styles.hintIcon}>📝</span>
-					<span>Кеңес: URL мекенжайын тексеріңіз</span>
-				</div>
+				<nav
+					className={s.suggestions}
+					aria-label="Пайдалы сілтемелер"
+				>
+					{SUGGESTIONS.map(item => (
+						<Link
+							key={item.to}
+							to={item.to}
+							className={s.suggestionLink}
+						>
+							{item.label}
+						</Link>
+					))}
+				</nav>
 			</div>
-		</div>
+		</Container>
 	)
 }
 

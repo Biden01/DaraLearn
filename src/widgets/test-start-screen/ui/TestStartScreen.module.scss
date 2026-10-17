@@ -124,10 +124,10 @@
 
 	&.medium {
 		background: rgba(237, 137, 54, 0.12);
-		color: #ed8936;
+		color: $color-amber-warning;
 
 		svg {
-			color: #ed8936;
+			color: $color-amber-warning;
 		}
 	}
 

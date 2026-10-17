@@ -32,10 +32,10 @@ $ease-spring: cubic-bezier(0.68, -0.55, 0.265, 1.55);
     padding: $spacing-2xl;
 
     background: white;
-    border-radius: $radius-xl;
+    border-radius: $radius-lg;
     border: 1px solid rgba($color-green-primary, 0.1);
 
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06), 0 1px 3px rgba(0, 0, 0, 0.04);
+    box-shadow: $shadow-sm;
 
     transition: transform 0.5s $ease-out-smooth,
         box-shadow 0.5s $ease-out-smooth, border-color 0.4s $ease-in-out-smooth;
@@ -77,7 +77,7 @@ $ease-spring: cubic-bezier(0.68, -0.55, 0.265, 1.55);
     }
 
     &:hover {
-        transform: translateY(-6px);
+        transform: translateY(-4px);
         border-color: rgba($color-green-primary, 0.3);
         box-shadow: 0 12px 40px rgba($color-green-primary, 0.15),
             0 4px 12px rgba(0, 0, 0, 0.08);

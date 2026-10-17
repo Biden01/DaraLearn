@@ -1,3 +1,4 @@
+import { Container } from '@/shared/ui/container'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import s from './Breadcrumb.module.scss'
@@ -123,46 +124,58 @@ export const Breadcrumb = () => {
 	}
 
 	return (
-		<nav className={s.breadcrumb}>
-			<li
-				className={s.backButton}
-				onClick={handleBack}
+		<Container>
+			<nav
+				className={s.breadcrumb}
+				aria-label="Навигация тізбегі"
 			>
-				<ChevronLeft size={18} />
-				<span>Артқа</span>
-			</li>
+				<button
+					type="button"
+					className={s.backButton}
+					onClick={handleBack}
+				>
+					<ChevronLeft size={18} />
+					<span>Артқа</span>
+				</button>
 
-			<div className={s.separator} />
+				<div className={s.separator} />
 
-			<ol className={s.list}>
-				{breadcrumbs.map((item, index) => {
-					const isLast = index === breadcrumbs.length - 1
+				<ol className={s.list}>
+					{breadcrumbs.map((item, index) => {
+						const isLast = index === breadcrumbs.length - 1
 
-					return (
-						<li
-							key={item.path}
-							className={s.item}
-						>
-							{!isLast ? (
-								<>
-									<Link
-										to={item.path}
-										className={s.link}
+						return (
+							<li
+								key={item.path}
+								className={s.item}
+							>
+								{!isLast ? (
+									<>
+										<Link
+											to={item.path}
+											className={s.link}
+										>
+											{item.label}
+										</Link>
+										<ChevronRight
+											size={14}
+											className={s.chevron}
+											aria-hidden="true"
+										/>
+									</>
+								) : (
+									<span
+										className={s.current}
+										aria-current="page"
 									>
 										{item.label}
-									</Link>
-									<ChevronRight
-										size={14}
-										className={s.chevron}
-									/>
-								</>
-							) : (
-								<span className={s.current}>{item.label}</span>
-							)}
-						</li>
-					)
-				})}
-			</ol>
-		</nav>
+									</span>
+								)}
+							</li>
+						)
+					})}
+				</ol>
+			</nav>
+		</Container>
 	)
 }

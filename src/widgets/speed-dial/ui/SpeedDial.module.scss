@@ -2,9 +2,9 @@
 
 .wrapper {
 	position: fixed;
-	bottom: 48px;
-	right: 48px;
-	z-index: $z-index-modal;
+	bottom: $spacing-3xl;
+	right: $spacing-3xl;
+	z-index: $z-index-dropdown;
 	display: flex;
 	flex-direction: column;
 	align-items: flex-end;

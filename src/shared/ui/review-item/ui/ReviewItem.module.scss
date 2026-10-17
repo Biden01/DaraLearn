@@ -108,12 +108,12 @@
 
     .starFilled,
     .starEmpty {
-        font-size: 20px;
+        font-size: $font-size-lg;
         transition: transform 0.2s ease;
     }
 
     .starFilled {
-        color: #fbbf24;
+        color: $color-amber-warning;
         text-shadow: 0 2px 4px rgba(251, 191, 36, 0.3);
 
         &:hover {
@@ -197,7 +197,7 @@
     .rating {
         .starFilled,
         .starEmpty {
-            font-size: 18px;
+            font-size: $font-size-lg;
         }
     }
 

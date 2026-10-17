@@ -1,3 +1,4 @@
+@use '@/shared/styles/mixins' as *;
 @use '@shared/styles/variables' as *;
 
 .row {
@@ -79,7 +80,9 @@
 .markdown {
     font-size: $font-size-base;
     line-height: $line-height-relaxed;
-    color: $color-gray-dark;
+    color: $color-text;
+
+    @include prose-lists;
 
     h1, h2, h3, h4, h5, h6 {
         font-weight: $font-weight-semibold;
@@ -89,8 +92,8 @@
     }
 
     h1 { font-size: 1.75rem; }
-    h2 { font-size: 1.5rem; }
-    h3 { font-size: 1.25rem; }
+    h2 { font-size: $font-size-xl; }
+    h3 { font-size: $font-size-lg; }
     h4 { font-size: 1.1rem; }
 
     p {

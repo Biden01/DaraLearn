@@ -158,7 +158,7 @@
 
     .card:hover:first-child & {
         background: $color-green-primary;
-        color: #fff;
+        color: $color-text-inverse;
         transform: scale(1.02);
     }
 }
@@ -211,7 +211,7 @@
         $color-green-primary 0%,
         $color-green-dark 100%
     );
-    color: #fff;
+    color: $color-text-inverse;
     font-size: $font-size-base;
     font-weight: $font-weight-semibold;
     cursor: pointer;

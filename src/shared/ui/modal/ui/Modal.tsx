@@ -17,8 +17,16 @@ export const Modal = ({ open, onClose, title, children }: Props) => {
             if (e.key === 'Escape') onClose();
         };
 
+        // Модаль ашық кезде артқы беттің скроллын бұғаттаймыз
+        const previousOverflow = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+
         window.addEventListener('keydown', onKeyDown);
-        return () => window.removeEventListener('keydown', onKeyDown);
+
+        return () => {
+            window.removeEventListener('keydown', onKeyDown);
+            document.body.style.overflow = previousOverflow;
+        };
     }, [open, onClose]);
 
     if (!open) return null;

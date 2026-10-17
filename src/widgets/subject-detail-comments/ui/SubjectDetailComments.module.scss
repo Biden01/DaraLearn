@@ -70,7 +70,7 @@
     }
 
     &:focus {
-        background: #ffffff;
+        background: $color-surface;
         border-color: $color-green-active;
         box-shadow: 0 0 0 4px rgba($color-green-primary, 0.1);
     }
@@ -85,7 +85,7 @@
         $color-green-primary 0%,
         $color-green-dark 100%
     );
-    color: #fff;
+    color: $color-text-inverse;
     font-size: $font-size-sm;
     font-weight: $font-weight-semibold;
     cursor: pointer;
@@ -129,7 +129,7 @@
         box-shadow $transition-fast;
 
     &:hover {
-        background: #fff;
+        background: $color-surface;
         border-color: rgba($color-green-primary, 0.15);
         box-shadow: 0 8px 20px rgba($color-gray-dark, 0.06);
     }
@@ -144,7 +144,7 @@
         $color-green-primary,
         $color-green-dark
     );
-    color: #fff;
+    color: $color-text-inverse;
     font-size: $font-size-base;
     font-weight: $font-weight-semibold;
     display: flex;

@@ -9,24 +9,16 @@
 	padding: 40px;
 	width: 100%;
 	max-width: 480px;
-	box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
-	transition: all 0.3s ease;
+	box-shadow: $shadow-md;
 	position: relative;
 	overflow: hidden;
-
-	&:hover {
-		box-shadow: 0 12px 48px rgba(0, 0, 0, 0.12);
-	}
 }
 
 .title {
-	font-size: 32px;
+	font-size: $font-size-2xl;
 	font-weight: $font-weight-semibold;
 	margin-bottom: $spacing-xs;
 	color: $color-green-dark;
-	background: linear-gradient(135deg, $color-green-dark, $color-green-primary);
-	-webkit-background-clip: text;
-	-webkit-text-fill-color: transparent;
 	background-clip: text;
 }
 
@@ -47,7 +39,7 @@
 .rememberAndForgot {
 	display: flex;
 	align-items: center;
-	justify-content: space-between;
+	justify-content: flex-end;
 	margin-bottom: $spacing-lg;
 }
 
@@ -214,7 +206,7 @@
 	}
 
 	.title {
-		font-size: 28px;
+		font-size: $font-size-2xl;
 	}
 
 	.subtitle {

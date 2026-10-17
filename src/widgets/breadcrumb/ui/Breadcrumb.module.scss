@@ -1,225 +1,113 @@
 @use '@/shared/styles/variables' as *;
+@use '@/shared/styles/mixins' as *;
 
 .breadcrumb {
     display: flex;
     align-items: center;
     gap: $spacing-md;
-    padding: $spacing-lg 0;
-    max-width: 1200px;
-    margin: 0 auto;
     width: 100%;
-    animation: fadeIn 0.3s ease-out;
-}
-
-@keyframes fadeIn {
-    from {
-        opacity: 0;
-        transform: translateY(-8px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-@keyframes slideIn {
-    from {
-        opacity: 0;
-        transform: translateX(-10px);
-    }
-    to {
-        opacity: 1;
-        transform: translateX(0);
-    }
+    padding: $spacing-lg 0;
 }
 
 .backButton {
-    display: flex;
+    display: inline-flex;
     align-items: center;
     gap: $spacing-xs;
     padding: $spacing-sm $spacing-md;
-    background: transparent;
+
+    background: $color-surface;
+    border: 1px solid $color-border;
     border-radius: $radius-sm;
-    cursor: pointer;
+
     font-size: $font-size-sm;
     font-weight: $font-weight-medium;
-    color: $color-gray-dark;
-    transition: all $transition-normal;
-    list-style: none;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    color: $color-text;
+
+    cursor: pointer;
+    transition: background $transition-fast, border-color $transition-fast,
+        color $transition-fast;
 
     svg {
         transition: transform $transition-fast;
     }
 
     &:hover {
-        color: $color-green-primary;
+        background: $color-green-50;
+        border-color: $color-green-200;
+        color: $color-green-dark;
 
         svg {
-            transform: translateX(-3px);
+            transform: translateX(-2px);
         }
     }
 
-    &:active {
-        transform: scale(0.97);
-        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
-    }
+    @include focus-ring;
 }
 
 .separator {
     width: 1px;
     height: 20px;
-    background: linear-gradient(
-        to bottom,
-        transparent,
-        $color-gray-border,
-        transparent
-    );
+    background: $color-border;
 }
 
 .list {
     display: flex;
     align-items: center;
-    gap: $spacing-sm;
+    gap: $spacing-xs;
+    flex-wrap: wrap;
     list-style: none;
     margin: 0;
     padding: 0;
-    flex-wrap: wrap;
 }
 
 .item {
     display: flex;
     align-items: center;
-    gap: $spacing-sm;
-    cursor: pointer;
-    animation: slideIn 0.3s ease-out backwards;
-
-    @for $i from 1 through 10 {
-        &:nth-child(#{$i}) {
-            animation-delay: #{$i * 0.05}s;
-        }
-    }
+    gap: $spacing-xs;
 }
 
 .link {
-    position: relative;
-    font-size: $font-size-sm;
-    color: $color-gray-medium;
-    text-decoration: none;
     padding: $spacing-xs $spacing-sm;
-    border-radius: $radius-sm;
-    transition: all $transition-fast;
+    border-radius: $radius-xs;
 
-    &::after {
-        content: '';
-        position: absolute;
-        bottom: 2px;
-        left: $spacing-sm;
-        right: $spacing-sm;
-        height: 1px;
-        background: $color-green-primary;
-        transform: scaleX(0);
-        transform-origin: right;
-        transition: transform $transition-fast;
-    }
+    font-size: $font-size-sm;
+    color: $color-text-muted;
+    text-decoration: none;
+
+    transition: background $transition-fast, color $transition-fast;
 
     &:hover {
-        color: $color-green-primary;
-        background: rgba($color-green-primary, 0.05);
-
-        &::after {
-            transform: scaleX(1);
-            transform-origin: left;
-        }
+        background: $color-green-50;
+        color: $color-green-dark;
     }
+
+    @include focus-ring;
 }
 
 .chevron {
-    color: $color-gray-border;
-    flex-shrink: 0;
-    transition: color $transition-fast;
-
-    .item:hover & {
-        color: $color-green-primary;
-    }
+    color: $color-border-strong;
 }
 
 .current {
-    font-size: $font-size-sm;
-    font-weight: $font-weight-semibold;
-    color: $color-green-primary;
     padding: $spacing-xs $spacing-sm;
-    background: rgba($color-green-primary, 0.08);
-    border-radius: $radius-sm;
-    position: relative;
-    overflow: hidden;
-
-    &::before {
-        content: '';
-        position: absolute;
-        inset: 0;
-        background: linear-gradient(
-            90deg,
-            transparent,
-            rgba($color-green-primary, 0.1),
-            transparent
-        );
-        transform: translateX(-100%);
-        animation: shimmer 2s infinite;
-    }
+    font-size: $font-size-sm;
+    font-weight: $font-weight-medium;
+    color: $color-green-dark;
 }
 
-@keyframes shimmer {
-    100% {
-        transform: translateX(100%);
-    }
-}
-
-// Tablet
-@media (max-width: 1024px) {
+@media (max-width: $bp-sm) {
     .breadcrumb {
+        padding: $spacing-md 0;
         gap: $spacing-sm;
     }
 
-    .backButton {
-        padding: $spacing-xs $spacing-sm;
-    }
-
-    .link,
-    .current {
-        padding: $spacing-xs $spacing-xs;
-    }
-}
-
-// Mobile
-@media (max-width: 768px) {
-    .breadcrumb {
-        padding: $spacing-md $spacing-lg;
-        gap: $spacing-xs;
-    }
-
-    .list {
-        display: none;
-    }
-
+    .list,
     .separator {
         display: none;
     }
 
     .backButton {
-        flex: 1;
+        width: 100%;
         justify-content: center;
-    }
-}
-
-// Small mobile
-@media (max-width: 480px) {
-    .breadcrumb {
-        padding: $spacing-sm $spacing-md;
-    }
-
-    .backButton {
-        font-size: $font-size-xs;
-        padding: $spacing-xs $spacing-sm;
     }
 }

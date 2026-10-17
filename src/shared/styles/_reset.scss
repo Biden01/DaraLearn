@@ -94,10 +94,12 @@ button {
     line-height: 1.2;
 }
 
-input:focus,
-input:active,
-button:focus,
-button:active {
+/* Тек тінтуірмен басқанда контурды алып тастаймыз —
+   пернетақтамен жүргенде :focus-visible көрінуі керек */
+input:focus:not(:focus-visible),
+button:focus:not(:focus-visible),
+select:focus:not(:focus-visible),
+textarea:focus:not(:focus-visible) {
     outline: none;
 }
 

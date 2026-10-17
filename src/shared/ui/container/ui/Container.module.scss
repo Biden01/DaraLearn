@@ -1,6 +1,14 @@
+@use '@/shared/styles/variables' as *;
+
 .container {
-    max-width: 1280px;
-    margin: 0 auto;
-    padding: 0 20px;
     width: 100%;
+    max-width: $container-max-width;
+    margin: 0 auto;
+    padding-inline: $container-padding;
+}
+
+@media (max-width: $bp-sm) {
+    .container {
+        padding-inline: $container-padding-sm;
+    }
 }

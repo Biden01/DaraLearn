@@ -65,7 +65,7 @@
 	align-items: center;
 	gap: 6px;
 	font-size: $font-size-sm;
-	color: #f59e0b;
+	color: $color-amber-warning;
 	font-weight: 500;
 	animation: pulse 2s ease-in-out infinite;
 }
@@ -85,14 +85,14 @@
 }
 
 .questionText {
-	font-size: 22px;
+	font-size: $font-size-xl;
 	font-weight: 600;
 	color: $color-gray-dark;
 	line-height: 1.5;
 	margin: 0 0 32px 0;
 
 	@media (max-width: 768px) {
-		font-size: 18px;
+		font-size: $font-size-lg;
 	}
 }
 
@@ -171,7 +171,7 @@
 }
 
 .optionText {
-	font-size: 16px;
+	font-size: $font-size-base;
 	line-height: 1.5;
 	color: $color-gray-dark;
 }

@@ -1,343 +1,185 @@
 @use '@/shared/styles/variables' as *;
+@use '@/shared/styles/mixins' as *;
 
 .header {
-	width: 100%;
-	background: linear-gradient(to bottom, #ffffff, #fafafa);
-	padding: $spacing-xl 0;
-	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
 	position: sticky;
 	top: 0;
-	z-index: 100;
-	backdrop-filter: blur(10px);
-	border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+	z-index: $z-index-header;
+
+	width: 100%;
+	background: rgba(255, 255, 255, 0.92);
+	backdrop-filter: blur(12px);
+	border-bottom: 1px solid $color-border;
+	box-shadow: $shadow-xs;
 }
 
 .container {
-	max-width: 1280px;
-	margin: 0 auto;
-	padding: 0 48px;
 	display: flex;
-	justify-content: space-between;
 	align-items: center;
+	justify-content: space-between;
+	gap: $spacing-lg;
+	min-height: $header-height;
+}
 
+.leftSide {
+	display: flex;
+	align-items: center;
+	gap: $spacing-4xl;
+	min-width: 0;
+}
+
+.logoLink {
+	display: inline-flex;
+	align-items: center;
+	border-radius: $radius-sm;
+	transition: opacity $transition-fast;
+
+	&:hover {
+		opacity: 0.85;
+	}
+
+	@include focus-ring;
+}
+
+.logo {
+	width: auto;
+	height: 44px;
+}
+
+.nav {
+	display: flex;
+	align-items: center;
+	gap: $spacing-xs;
+}
+
+.navLink {
+	position: relative;
+	padding: $spacing-sm $spacing-md;
+	border-radius: $radius-sm;
+
+	font-size: $font-size-sm;
+	font-weight: $font-weight-medium;
+	color: $color-text-muted;
+	text-decoration: none;
+	white-space: nowrap;
+
+	transition: background $transition-fast, color $transition-fast;
+
+	&:hover {
+		background: $color-green-50;
+		color: $color-green-dark;
+	}
+
+	@include focus-ring;
+}
+
+.navLinkActive {
+	background: $color-green-50;
+	color: $color-green-dark;
+	font-weight: $font-weight-semibold;
+
+	&::after {
+		content: '';
+		position: absolute;
+		bottom: -1px;
+		left: $spacing-md;
+		right: $spacing-md;
+		height: 2px;
+		border-radius: $radius-pill;
+		background: $color-green-primary;
+	}
+}
+
+.rightSide {
+	display: flex;
+	align-items: center;
+	gap: $spacing-md;
+}
+
+.menuToggle {
+	display: none;
+	align-items: center;
+	justify-content: center;
+	width: 40px;
+	height: 40px;
+
+	background: transparent;
+	border: 1px solid $color-border;
+	border-radius: $radius-sm;
+	color: $color-green-dark;
+	cursor: pointer;
+	transition: background $transition-fast, border-color $transition-fast;
+
+	&:hover {
+		background: $color-green-50;
+		border-color: $color-green-200;
+	}
+
+	@include focus-ring;
+}
+
+// ============================================
+// Мобильді мәзір
+// ============================================
+.mobileNav {
+	display: none;
+	padding: $spacing-sm 0 $spacing-lg;
+	background: $color-surface;
+	border-bottom: 1px solid $color-border;
+	box-shadow: $shadow-md;
+}
+
+.mobileNavList {
+	display: flex;
+	flex-direction: column;
+	gap: $spacing-xs;
+}
+
+.mobileNavLink {
+	padding: $spacing-md;
+	border-radius: $radius-sm;
+	font-size: $font-size-base;
+	font-weight: $font-weight-medium;
+	color: $color-text;
+	text-decoration: none;
+
+	&:hover {
+		background: $color-surface-muted;
+	}
+
+	@include focus-ring;
+}
+
+.mobileNavLinkActive {
+	background: $color-green-50;
+	color: $color-green-dark;
+	font-weight: $font-weight-semibold;
+}
+
+@media (max-width: $bp-lg) {
 	.leftSide {
-		display: flex;
-		gap: 56px;
-		align-items: center;
-
-		.logo {
-			width: 88px;
-			height: 66px;
-			cursor: pointer;
-			transition: transform 0.3s ease, opacity 0.2s ease;
-
-			&:hover {
-				transform: scale(1.05);
-				opacity: 0.9;
-			}
-
-			&:active {
-				transform: scale(0.98);
-			}
-		}
-
-		.nav {
-			display: flex;
-			gap: 8px;
-			align-items: center;
-
-			.navLink {
-				font-size: $font-size-base;
-				font-weight: $font-weight-medium;
-				color: $color-green-dark;
-				text-decoration: none;
-				position: relative;
-				padding: 10px 20px;
-				border-radius: $radius-md;
-				transition: all 0.25s ease;
-
-				.navLinkText {
-					position: relative;
-					z-index: 1;
-				}
-
-				&::before {
-					content: '';
-					position: absolute;
-					inset: 0;
-					background: $color-green-lightest;
-					border-radius: $radius-md;
-					opacity: 0;
-					transition: opacity 0.25s ease;
-				}
-
-				&::after {
-					content: '';
-					position: absolute;
-					bottom: 8px;
-					left: 20px;
-					right: 20px;
-					height: 2px;
-					background: linear-gradient(
-						90deg,
-						$color-green-active,
-						$color-green-primary
-					);
-					transform: scaleX(0);
-					transform-origin: left;
-					transition: transform 0.3s ease;
-					border-radius: 2px;
-				}
-
-				&:hover {
-					color: $color-green-active;
-
-					&::before {
-						opacity: 1;
-					}
-
-					&::after {
-						transform: scaleX(1);
-					}
-				}
-
-				&:active {
-					transform: translateY(1px);
-				}
-
-				&:focus-visible {
-					outline: 2px solid $color-green-active;
-					outline-offset: 2px;
-					box-shadow: 0 0 0 4px rgba($color-green-active, 0.1);
-				}
-			}
-		}
-	}
-
-	.rightSide {
-		display: flex;
-		gap: $spacing-xl;
-		align-items: center;
-
-		.langSwitcher {
-			display: flex;
-			gap: 8px;
-			align-items: center;
-			padding: 10px 16px;
-			background: transparent;
-			border: 1.5px solid rgba($color-green-primary, 0.2);
-			border-radius: $radius-md;
-			font-size: $font-size-sm;
-			font-weight: $font-weight-medium;
-			color: $color-green-dark;
-			cursor: pointer;
-			transition: all 0.2s ease;
-
-			.langIcon {
-				width: 18px;
-				height: 18px;
-				transition: transform 0.2s ease;
-			}
-
-			&:hover {
-				background: $color-green-lightest;
-				border-color: $color-green-primary;
-				transform: translateY(-1px);
-				box-shadow: 0 2px 8px rgba($color-green-primary, 0.1);
-
-				.langIcon {
-					transform: scale(1.1);
-				}
-			}
-
-			&:active {
-				transform: translateY(0);
-			}
-		}
-		.userSection {
-			display: flex;
-			align-items: center;
-			gap: 12px;
-		}
-
-		.userName {
-			font-size: $font-size-base;
-			font-weight: $font-weight-medium;
-			color: $color-green-dark;
-			transition: color 0.2s ease;
-		}
-
-		.avatarButton {
-			background: none;
-			border: none;
-			padding: 0;
-			cursor: pointer;
-			position: relative;
-			transition: transform 0.2s ease;
-
-			&:hover {
-				transform: scale(1.05);
-
-				.avatar {
-					box-shadow: 0 4px 12px rgba($color-green-primary, 0.25);
-				}
-			}
-
-			&:active {
-				transform: scale(0.98);
-			}
-
-			&:focus-visible {
-				outline: 2px solid $color-green-active;
-				outline-offset: 3px;
-				border-radius: 50%;
-			}
-		}
-
-		.avatar {
-			width: 60px;
-			height: 60px;
-			border-radius: 50%;
-			object-fit: cover;
-			border: 2px solid $color-green-lightest;
-			transition: all 0.2s ease;
-			box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
-		}
-
-		@media (max-width: 768px) {
-			.userSection {
-				gap: 8px;
-			}
-
-			.userName {
-				font-size: $font-size-sm;
-				display: none; // Скрыть имя на мобильных
-			}
-
-			.avatar {
-				width: 36px;
-				height: 36px;
-			}
-		}
-
-		.loginBtn {
-			font-weight: $font-weight-semibold;
-			padding: 10px 24px;
-			transition: all 0.2s ease;
-
-			&:hover {
-				transform: translateY(-1px);
-				box-shadow: 0 4px 12px rgba($color-green-primary, 0.15);
-			}
-		}
+		gap: $spacing-2xl;
 	}
 }
 
-@media (max-width: 1024px) {
+@media (max-width: $bp-md) {
 	.container {
-		padding: 0 32px;
-
-		.leftSide {
-			gap: 40px;
-		}
-	}
-}
-
-@media (max-width: 768px) {
-	.header {
-		padding: $spacing-md 0;
+		min-height: $header-height-sm;
 	}
 
-	.container {
-		padding: 0 20px;
-
-		.leftSide {
-			gap: 24px;
-
-			.logo {
-				width: 64px;
-				height: 48px;
-			}
-
-			.nav {
-				gap: 4px;
-
-				.navLink {
-					font-size: $font-size-sm;
-					padding: 8px 12px;
-
-					&::after {
-						left: 12px;
-						right: 12px;
-						bottom: 6px;
-					}
-				}
-			}
-		}
-
-		.rightSide {
-			gap: $spacing-sm;
-
-			.langSwitcher {
-				padding: 8px 12px;
-				font-size: $font-size-xs;
-
-				.langIcon {
-					width: 16px;
-					height: 16px;
-				}
-
-				span {
-					display: none;
-				}
-			}
-
-			.loginBtn {
-				padding: 8px 16px;
-				font-size: $font-size-sm;
-			}
-		}
-	}
-}
-
-// Small mobile
-@media (max-width: 480px) {
-	.header {
-		padding: $spacing-xl 0;
+	.logo {
+		height: 36px;
 	}
 
-	.container {
-		padding: 0 16px;
+	.nav {
+		display: none;
+	}
 
-		.leftSide {
-			gap: 12px;
+	.menuToggle {
+		display: inline-flex;
+	}
 
-			.logo {
-				width: 56px;
-				height: 42px;
-			}
-
-			.nav {
-				.navLink {
-					font-size: $font-size-xs;
-					padding: 6px 8px;
-
-					&::after {
-						left: 8px;
-						right: 8px;
-						bottom: 4px;
-					}
-				}
-			}
-		}
-
-		.rightSide {
-			gap: $spacing-xs;
-
-			.loginBtn {
-				padding: 6px 12px;
-				font-size: $font-size-xs;
-			}
-		}
+	.mobileNavOpen {
+		display: block;
 	}
 }

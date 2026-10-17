@@ -28,6 +28,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
 				{...props}
 				ref={ref}
 				disabled={disabled || loading}
+				aria-busy={loading || undefined}
 				className={clsx(
 					s.button,
 					s[variant],
@@ -37,7 +38,13 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
 					className
 				)}
 			>
-				{loading ? 'Жүктеу...' : children}
+				{loading && (
+					<span
+						className={s.spinner}
+						aria-hidden="true"
+					/>
+				)}
+				{children}
 			</button>
 		)
 	}

@@ -208,9 +208,9 @@
 }
 
 .featuresHeading {
-    font-size: 1.25rem;
+    font-size: $font-size-lg;
     font-weight: 600;
-    color: #1b5a42;
+    color: $color-green-dark;
     margin: 0;
 }
 
@@ -232,9 +232,9 @@
 }
 
 .featuresHeading {
-    font-size: 1.25rem;
+    font-size: $font-size-lg;
     font-weight: 600;
-    color: #1b5a42;
+    color: $color-green-dark;
     margin: 0;
 }
 
@@ -267,7 +267,7 @@
     width: 44px;
     height: 44px;
     border-radius: 12px;
-    background: #2f8450;
+    background: $color-green-primary;
     color: white;
     display: flex;
     align-items: center;
@@ -276,14 +276,14 @@
 }
 
 .featureTitle {
-    font-size: 0.95rem;
+    font-size: $font-size-base;
     font-weight: 600;
-    color: #1b5a42;
+    color: $color-green-dark;
 }
 
 .featureText {
     font-size: 0.85rem;
-    color: #6b7280;
+    color: $color-text-muted;
     margin-top: 2px;
 }
 
@@ -297,7 +297,7 @@
     }
 
     .icon {
-        font-size: 3rem;
+        font-size: $font-size-h1;
     }
 
     .title {

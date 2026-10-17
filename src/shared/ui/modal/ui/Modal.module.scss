@@ -41,7 +41,7 @@
 
     overflow: auto;
 
-    background: #fff;
+    background: $color-surface;
     border-radius: $radius-xl;
     border: 1px solid $color-gray-border;
 
@@ -136,7 +136,7 @@
     border-radius: $radius-md;
 
     border: 1px solid $color-gray-border;
-    background: #fff;
+    background: $color-surface;
     color: $color-gray-medium;
 
     display: grid;

@@ -88,7 +88,7 @@ export const SubjectWindowsPage = () => {
 	}
 
 	return (
-		<main className={s.subjectWindowsPage}>
+		<div className={s.subjectWindowsPage}>
 			<Container className={s.container}>
 				<SectionTitle
 					className={s.title}
@@ -189,7 +189,7 @@ export const SubjectWindowsPage = () => {
 					</>
 				)}
 			</Container>
-		</main>
+		</div>
 	)
 }
 

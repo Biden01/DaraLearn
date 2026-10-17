@@ -178,12 +178,11 @@ export const AppRouter = () => {
 								}
 							/>
 						</Route>
+						<Route
+							path="*"
+							element={<NotFoundPage />}
+						/>
 					</Route>
-
-					<Route
-						path="*"
-						element={<NotFoundPage />}
-					/>
 				</Routes>
 			</Suspense>
 		</>
