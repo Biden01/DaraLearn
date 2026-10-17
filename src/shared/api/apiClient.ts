@@ -55,7 +55,18 @@ apiClient.interceptors.response.use(
 			originalRequest.url?.includes('/auth/login') ||
 			originalRequest.url?.includes('/auth/register')
 
-		if (error.response?.status === 401 && !originalRequest._retry && !isAuthEntryPoint) {
+		// Токені жоқ адам үшін 401 - қалыпты жағдай, сессия бітті деген
+		// сөз емес. Бұрын мұндайда да /login-ге қатаң бағыттайтын, ал
+		// каталог API-ы жабылған соң бұл ашық беттерді (басты бет,
+		// құқықтық құжаттар) логинге лақтырып тастады.
+		const hadSession = Boolean(useAuthStore.getState().accessToken)
+
+		if (
+			error.response?.status === 401 &&
+			!originalRequest._retry &&
+			!isAuthEntryPoint &&
+			hadSession
+		) {
 			if (originalRequest.url?.includes('/auth/refresh')) {
 				useAuthStore.getState().logout()
 				window.location.href = '/login'
