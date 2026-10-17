@@ -1,17 +1,48 @@
+import { useAdminStats } from '@/entities/admin'
 import { useMe } from '@/entities/user'
 import clsx from 'clsx'
-import { ArrowLeft, CreditCard, LayoutDashboard, Users } from 'lucide-react'
+import {
+	ArrowLeft,
+	CreditCard,
+	KeyRound,
+	LayoutDashboard,
+	Library,
+	Users
+} from 'lucide-react'
 import { NavLink, Outlet } from 'react-router-dom'
 import s from './AdminLayout.module.scss'
 
-const NAV_ITEMS = [
+interface NavItem {
+	to: string
+	label: string
+	icon: typeof LayoutDashboard
+	end: boolean
+	badgeKey?: 'password_resets_pending'
+}
+
+const NAV_ITEMS: NavItem[] = [
 	{ to: '/crm', label: 'Басқару панелі', icon: LayoutDashboard, end: true },
 	{ to: '/crm/users', label: 'Пайдаланушылар', icon: Users, end: false },
-	{ to: '/crm/subscriptions', label: 'Жазылымдар', icon: CreditCard, end: false }
+	{ to: '/crm/subscriptions', label: 'Жазылымдар', icon: CreditCard, end: false },
+	{
+		to: '/crm/materials',
+		label: 'Материалдар',
+		icon: Library,
+		end: false
+	},
+	{
+		to: '/crm/password-resets',
+		label: 'Құпиясөз өтінімдері',
+		icon: KeyRound,
+		end: false,
+		badgeKey: 'password_resets_pending'
+	}
 ]
 
 export const AdminLayout = () => {
 	const { data: me } = useMe()
+	// Кезекте қаралмаған өтінім бар-жоғын мәзірде көрсетеміз
+	const { data: stats } = useAdminStats(30)
 
 	return (
 		<div className={s.shell}>
@@ -25,22 +56,34 @@ export const AdminLayout = () => {
 					className={s.nav}
 					aria-label="CRM бөлімдері"
 				>
-					{NAV_ITEMS.map(({ to, label, icon: Icon, end }) => (
-						<NavLink
-							key={to}
-							to={to}
-							end={end}
-							className={({ isActive }) =>
-								clsx(s.navLink, isActive && s.navLinkActive)
-							}
-						>
-							<Icon
-								size={18}
-								aria-hidden="true"
-							/>
-							{label}
-						</NavLink>
-					))}
+					{NAV_ITEMS.map(({ to, label, icon: Icon, end, badgeKey }) => {
+						const pending = badgeKey ? (stats?.[badgeKey] ?? 0) : 0
+
+						return (
+							<NavLink
+								key={to}
+								to={to}
+								end={end}
+								className={({ isActive }) =>
+									clsx(s.navLink, isActive && s.navLinkActive)
+								}
+							>
+								<Icon
+									size={18}
+									aria-hidden="true"
+								/>
+								<span className={s.navLabel}>{label}</span>
+								{pending > 0 && (
+									<span
+										className={s.navBadge}
+										aria-label={`${pending} өтінім қаралуын күтуде`}
+									>
+										{pending}
+									</span>
+								)}
+							</NavLink>
+						)
+					})}
 				</nav>
 
 				<div className={s.sidebarFooter}>

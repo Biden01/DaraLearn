@@ -1,12 +1,19 @@
 export { adminApi } from './api/adminApi'
 export type {
+	AdminPasswordResetItem,
+	AdminPasswordResetsParams,
 	AdminStats,
+	MaterialHealthStats,
+	MaterialIssueItem,
+	MaterialIssueKind,
+	MaterialIssuesParams,
 	AdminSubscriptionItem,
 	AdminSubscriptionsParams,
 	AdminUserDetail,
 	AdminUserListItem,
 	AdminUsersParams,
 	Paginated,
+	PasswordResetStatus,
 	SubscriptionStatusFilter,
 	UserSort,
 	UserStatusFilter,
@@ -14,13 +21,20 @@ export type {
 } from './api/adminApi'
 export {
 	adminKeys,
+	useAdminPasswordResets,
 	useAdminStats,
+	useMaterialIssues,
+	useMaterialsStats,
+	useRecheckMaterial,
+	useRescanMaterials,
 	useAdminSubscriptions,
 	useAdminUser,
 	useAdminUsers,
+	useApprovePasswordReset,
 	useCreateSubscription,
 	useDeleteSubscription,
 	useExtendSubscription,
+	useRejectPasswordReset,
 	useUpdateAdminUser,
 	useUpdateSubscription
 } from './model/useAdmin'

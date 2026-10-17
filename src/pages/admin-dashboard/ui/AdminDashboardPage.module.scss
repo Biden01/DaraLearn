@@ -64,6 +64,38 @@
     gap: $spacing-lg;
 }
 
+// Назар аударту керек жағдай: қаралмаған өтінімдер
+.alert {
+    display: flex;
+    align-items: center;
+    gap: $spacing-md;
+    flex-wrap: wrap;
+
+    padding: $spacing-lg;
+    border: 1px solid rgba($color-amber-warning, 0.35);
+    border-radius: $radius-md;
+    background: $color-amber-warning-light;
+
+    font-size: $font-size-sm;
+    color: #8a5200;
+    text-decoration: none;
+
+    transition: background $transition-fast, border-color $transition-fast;
+
+    &:hover {
+        background: rgba($color-amber-warning, 0.2);
+        border-color: rgba($color-amber-warning, 0.5);
+    }
+
+    @include focus-ring;
+}
+
+.alertAction {
+    margin-left: auto;
+    font-weight: $font-weight-semibold;
+    white-space: nowrap;
+}
+
 .charts {
     display: grid;
     grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
@@ -78,7 +110,39 @@
 
 @media (max-width: $bp-lg) {
     .heroRow,
-    .charts {
+    // Назар аударту керек жағдай: қаралмаған өтінімдер
+.alert {
+    display: flex;
+    align-items: center;
+    gap: $spacing-md;
+    flex-wrap: wrap;
+
+    padding: $spacing-lg;
+    border: 1px solid rgba($color-amber-warning, 0.35);
+    border-radius: $radius-md;
+    background: $color-amber-warning-light;
+
+    font-size: $font-size-sm;
+    color: #8a5200;
+    text-decoration: none;
+
+    transition: background $transition-fast, border-color $transition-fast;
+
+    &:hover {
+        background: rgba($color-amber-warning, 0.2);
+        border-color: rgba($color-amber-warning, 0.5);
+    }
+
+    @include focus-ring;
+}
+
+.alertAction {
+    margin-left: auto;
+    font-weight: $font-weight-semibold;
+    white-space: nowrap;
+}
+
+.charts {
         grid-template-columns: minmax(0, 1fr);
     }
 }

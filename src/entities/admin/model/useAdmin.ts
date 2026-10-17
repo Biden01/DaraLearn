@@ -1,5 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type {
+	AdminPasswordResetsParams,
+	MaterialIssuesParams,
 	AdminSubscriptionsParams,
 	AdminUserUpdate,
 	AdminUsersParams,
@@ -15,7 +17,12 @@ export const adminKeys = {
 		[...adminKeys.all, 'users', params] as const,
 	user: (id: number) => [...adminKeys.all, 'user', id] as const,
 	subscriptions: (params: AdminSubscriptionsParams) =>
-		[...adminKeys.all, 'subscriptions', params] as const
+		[...adminKeys.all, 'subscriptions', params] as const,
+	passwordResets: (params: AdminPasswordResetsParams) =>
+		[...adminKeys.all, 'password-resets', params] as const,
+	materialsStats: () => [...adminKeys.all, 'materials-stats'] as const,
+	materialIssues: (params: MaterialIssuesParams) =>
+		[...adminKeys.all, 'material-issues', params] as const
 }
 
 export const useAdminStats = (days = 30) =>
@@ -120,6 +127,81 @@ export const useDeleteSubscription = () => {
 	return useMutation({
 		mutationFn: (subscriptionId: number) =>
 			adminApi.deleteSubscription(subscriptionId),
+		onSuccess: () => {
+			queryClient.invalidateQueries({ queryKey: adminKeys.all })
+		}
+	})
+}
+
+export const useAdminPasswordResets = (
+	params: AdminPasswordResetsParams = {}
+) =>
+	useQuery({
+		queryKey: adminKeys.passwordResets(params),
+		queryFn: () => adminApi.getPasswordResets(params),
+		// Кезекті бір адам қарап тұрғанда басқа әкімшінің шешімі көрінуі үшін
+		refetchInterval: 60 * 1000,
+		staleTime: 15 * 1000
+	})
+
+export const useApprovePasswordReset = () => {
+	const queryClient = useQueryClient()
+
+	return useMutation({
+		mutationFn: (requestId: number) => adminApi.approvePasswordReset(requestId),
+		onSuccess: () => {
+			queryClient.invalidateQueries({ queryKey: adminKeys.all })
+		}
+	})
+}
+
+export const useRejectPasswordReset = () => {
+	const queryClient = useQueryClient()
+
+	return useMutation({
+		mutationFn: ({
+			requestId,
+			reason
+		}: {
+			requestId: number
+			reason?: string
+		}) => adminApi.rejectPasswordReset(requestId, reason),
+		onSuccess: () => {
+			queryClient.invalidateQueries({ queryKey: adminKeys.all })
+		}
+	})
+}
+
+export const useMaterialsStats = () =>
+	useQuery({
+		queryKey: adminKeys.materialsStats(),
+		queryFn: () => adminApi.getMaterialsStats(),
+		staleTime: 60 * 1000
+	})
+
+export const useMaterialIssues = (params: MaterialIssuesParams = {}) =>
+	useQuery({
+		queryKey: adminKeys.materialIssues(params),
+		queryFn: () => adminApi.getMaterialIssues(params),
+		staleTime: 30 * 1000
+	})
+
+export const useRescanMaterials = () => {
+	const queryClient = useQueryClient()
+
+	return useMutation({
+		mutationFn: () => adminApi.rescanMaterials(),
+		onSuccess: () => {
+			queryClient.invalidateQueries({ queryKey: adminKeys.all })
+		}
+	})
+}
+
+export const useRecheckMaterial = () => {
+	const queryClient = useQueryClient()
+
+	return useMutation({
+		mutationFn: (cardId: number) => adminApi.recheckMaterial(cardId),
 		onSuccess: () => {
 			queryClient.invalidateQueries({ queryKey: adminKeys.all })
 		}

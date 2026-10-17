@@ -35,12 +35,20 @@ const ProfileSettingsPage = lazy(() => import('@/pages/profile-settings'))
 const TestsPage = lazy(() => import('@/pages/tests'))
 const TakeTestPage = lazy(() => import('@/pages/take-test'))
 const NotFoundPage = lazy(() => import('@/pages/not-found'))
+const LegalTermsPage = lazy(() => import('@/pages/legal-terms'))
+const LegalOfferPage = lazy(() => import('@/pages/legal-offer'))
+const LegalPrivacyPage = lazy(() => import('@/pages/legal-privacy'))
+const LegalConsentPage = lazy(() => import('@/pages/legal-consent'))
 
 // CRM (әкімші панелі)
 const AdminDashboardPage = lazy(() => import('@/pages/admin-dashboard'))
 const AdminUsersPage = lazy(() => import('@/pages/admin-users'))
 const AdminUserDetailPage = lazy(() => import('@/pages/admin-user-detail'))
 const AdminSubscriptionsPage = lazy(() => import('@/pages/admin-subscriptions'))
+const AdminPasswordResetsPage = lazy(
+	() => import('@/pages/admin-password-resets')
+)
+const AdminMaterialsPage = lazy(() => import('@/pages/admin-materials'))
 
 export const AppRouter = () => {
 	return (
@@ -87,6 +95,14 @@ export const AppRouter = () => {
 							path="subscriptions"
 							element={<AdminSubscriptionsPage />}
 						/>
+						<Route
+							path="password-resets"
+							element={<AdminPasswordResetsPage />}
+						/>
+						<Route
+							path="materials"
+							element={<AdminMaterialsPage />}
+						/>
 					</Route>
 
 					<Route
@@ -96,6 +112,22 @@ export const AppRouter = () => {
 						<Route
 							index
 							element={<HomePage />}
+						/>
+						<Route
+							path="legal/terms"
+							element={<LegalTermsPage />}
+						/>
+						<Route
+							path="legal/offer"
+							element={<LegalOfferPage />}
+						/>
+						<Route
+							path="legal/privacy"
+							element={<LegalPrivacyPage />}
+						/>
+						<Route
+							path="legal/consent"
+							element={<LegalConsentPage />}
 						/>
 						<Route
 							path="/subjects"

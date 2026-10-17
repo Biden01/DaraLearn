@@ -7,6 +7,7 @@ import {
 	CalendarClock,
 	CreditCard,
 	FileText,
+	KeyRound,
 	ShieldCheck,
 	UserPlus,
 	Users
@@ -56,6 +57,12 @@ export const AdminDashboardPage = () => {
 					>
 						Жазылымдар
 					</Link>
+					<Link
+						to="/crm/password-resets"
+						className={s.headerLink}
+					>
+						Құпиясөз өтінімдері
+					</Link>
 				</div>
 			</header>
 
@@ -98,6 +105,23 @@ export const AdminDashboardPage = () => {
 					/>
 				</div>
 			</section>
+
+			{data.password_resets_pending > 0 && (
+				<Link
+					to="/crm/password-resets"
+					className={s.alert}
+				>
+					<KeyRound
+						size={18}
+						aria-hidden="true"
+					/>
+					<span>
+						<strong>{data.password_resets_pending}</strong> құпиясөзді
+						қалпына келтіру өтінімі қаралуын күтіп тұр
+					</span>
+					<span className={s.alertAction}>Кезекті ашу →</span>
+				</Link>
+			)}
 
 			<section className={s.charts}>
 				<RegistrationsChart data={data.registrations_daily} />
