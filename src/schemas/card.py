@@ -116,6 +116,41 @@ class CardListItem(BaseModel):
     window_id: int | None = None
 
 
+class CardSection(BaseModel):
+    """Пәндегі бір бөлім (window): жалпы саны + алғашқы карточкалары.
+
+    Бет бұрын бөлімдерді қатаң жазылған 4 id-ден алатын, сондықтан
+    каталогтың көп бөлігі көрінбей қалатын. Енді бөлімдер нақты
+    карточкалардан құрылады.
+    """
+
+    window_id: int | None = None
+    window_name: str | None = None
+    total: int
+    cards: list[CardListItem] = Field(default_factory=list)
+
+
+class CardFilterCombo(BaseModel):
+    """Пәндегі (сынып, тоқсан, тақырып) комбинациясы және саны."""
+
+    grade: int | None = None
+    quarter: int | None = None
+    topic_id: int | None = None
+    topic: str | None = None
+    count: int
+
+
+class CardFilters(BaseModel):
+    """Сүзгі ағашын құру үшін керек деректер.
+
+    Бұған дейін бет тақырып ағашын жүктелген 80 карточкадан құратын,
+    сондықтан тізім толық болмайтын. Енді ағаш пәндегі БАРЛЫҚ
+    материалдан есептеледі (бір GROUP BY сұрауы).
+    """
+
+    combos: list[CardFilterCombo] = Field(default_factory=list)
+
+
 class CardDetailResponse(CardResponse):
     """Extended response with full relationship data"""
 

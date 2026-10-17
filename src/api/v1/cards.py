@@ -5,6 +5,8 @@ from src.api.deps import get_current_user, get_db
 from src.models.user import User
 from src.schemas.card import (
     CardCreate,
+    CardFilters,
+    CardSection,
     CardUpdate,
     CardResponse,
     CardListItem,
@@ -117,6 +119,45 @@ async def get_cards(
         window_id=window_id,
         author_id=author_id,
     )
+
+
+@router.get("/sections", response_model=list[CardSection])
+async def get_card_sections(
+    subject_id: int = Query(..., description="Пән id-і"),
+    per_section: int = Query(8, ge=1, le=24, description="Бір бөлімнен қанша карточка"),
+    topic_id: int | None = Query(None),
+    grade: int | None = Query(None, ge=1, le=11),
+    quarter: int | None = Query(None, ge=1, le=4),
+    db: AsyncSession = Depends(get_db),
+):
+    """Пән материалдарын бөлім (window) бойынша топтап береді.
+
+    Бет бұрын бөлімдерді қатаң жазылған 4 id-ден сұрайтын, сол себепті
+    каталогтың басым бөлігі көрінбейтін. Бұл эндпоинт пәнде материалы бар
+    барлық бөлімді, әрқайсысының жалпы санымен бірге қайтарады.
+    """
+    return await card_service.get_card_sections(
+        db,
+        subject_id=subject_id,
+        per_section=per_section,
+        topic_id=topic_id,
+        grade=grade,
+        quarter=quarter,
+    )
+
+
+@router.get("/filters", response_model=CardFilters)
+async def get_card_filters(
+    subject_id: int = Query(..., description="Пән id-і"),
+    db: AsyncSession = Depends(get_db),
+):
+    """Пән бойынша сынып/тоқсан/тақырып комбинацияларын қайтарады.
+
+    Бет тақырып сүзгісін осыдан құрады: бұрын сүзгі жүктелген карточкалардан
+    жасалатын да, тақырыптардың көбі тізімге кірмей қалатын.
+    """
+    combos = await card_service.get_card_filters(db, subject_id=subject_id)
+    return CardFilters(combos=combos)
 
 
 @router.post("/", response_model=CardDetailResponse, status_code=status.HTTP_201_CREATED)

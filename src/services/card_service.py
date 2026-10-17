@@ -1,8 +1,8 @@
-from sqlalchemy import select, and_
+from sqlalchemy import func, select, and_
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from src.models.card import Card, CardTopic
+from src.models.card import Card, CardIssue, CardTopic, card_subject
 from src.models.subject import Subject, InstitutionType, Window
 from src.schemas.card import CardCreate, CardUpdate, CardTopicCreate, CardTopicUpdate
 
@@ -101,12 +101,17 @@ async def get_cards(
     topic_id: int | None = None,
     window_id: int | None = None,
     author_id: int | None = None,
+    include_broken: bool = False,
 ) -> list[Card]:
     """Get cards with optional filters"""
     query = select(Card).options(
         selectinload(Card.topic),
         selectinload(Card.subjects).selectinload(Subject.institution_types),
-        selectinload(Card.subjects).selectinload(Subject.windows),
+        # Window.template-ті де жүктеу МІНДЕТТІ: WindowResponse схемасы оны
+        # оқиды, ал async сессияда lazy-load MissingGreenlet қатесін береді.
+        selectinload(Card.subjects)
+        .selectinload(Subject.windows)
+        .selectinload(Window.template),
         selectinload(Card.institution_types),
         selectinload(Card.window),
         selectinload(Card.author),
@@ -137,10 +142,156 @@ async def get_cards(
             InstitutionType.id == institution_type_id
         )
 
+    if not include_broken:
+        query = exclude_broken(query)
+
     query = query.offset(skip).limit(limit).order_by(Card.created_at.desc())
 
     result = await db.execute(query)
     return list(result.unique().scalars().all())
+
+
+def exclude_broken(stmt):
+    """Файлы жоқ/мазмұнсыз карточкаларды каталогтан шығарады.
+
+    Белгілер card_issues кестесінде тұрады; оны әкімші қайта сканерлей алады.
+    """
+    return stmt.where(Card.id.not_in(select(CardIssue.card_id)))
+
+
+CARD_LOAD_OPTIONS = (
+    selectinload(Card.topic),
+    selectinload(Card.window),
+    selectinload(Card.author),
+    selectinload(Card.favorites),
+)
+
+
+async def get_card_sections(
+    db: AsyncSession,
+    subject_id: int,
+    per_section: int = 8,
+    topic_id: int | None = None,
+    grade: int | None = None,
+    quarter: int | None = None,
+) -> list[dict]:
+    """Пәндегі материалдарды бөлім (window) бойынша топтап қайтарады.
+
+    Бөлімдер тізімі subject_window байланысынан емес, нақты карточкалардан
+    құрылады: байланысы жоқ бөлімдегі материал да жоғалып қалмайды.
+
+    Екі сұрау: (1) бөлім бойынша санау, (2) әр бөлімнен per_section
+    карточканың id-ін window-функциямен алу. Бөлім санына тәуелді N+1
+    сұрау болмайды.
+    """
+    extra_filters = []
+    if topic_id is not None:
+        extra_filters.append(Card.topic_id == topic_id)
+    if grade is not None:
+        extra_filters.append(Card.grade == grade)
+    if quarter is not None:
+        extra_filters.append(Card.quarter == quarter)
+
+    def with_subject(stmt):
+        stmt = stmt.join(card_subject, card_subject.c.card_id == Card.id).where(
+            card_subject.c.subject_id == subject_id
+        )
+        if extra_filters:
+            stmt = stmt.where(and_(*extra_filters))
+        return exclude_broken(stmt)
+
+    # 1) бөлім бойынша жалпы сан
+    counts_result = await db.execute(
+        with_subject(select(Card.window_id, func.count(Card.id)))
+        .group_by(Card.window_id)
+    )
+    totals = {window_id: int(count) for window_id, count in counts_result.all()}
+    if not totals:
+        return []
+
+    # 2) әр бөлімнен ең жаңа per_section карточка
+    ranked = (
+        with_subject(
+            select(
+                Card.id.label("card_id"),
+                Card.window_id.label("window_id"),
+                func.row_number()
+                .over(
+                    partition_by=Card.window_id,
+                    order_by=(Card.created_at.desc(), Card.id.desc()),
+                )
+                .label("rn"),
+            )
+        )
+    ).subquery()
+
+    top_ids_result = await db.execute(
+        select(ranked.c.card_id).where(ranked.c.rn <= per_section)
+    )
+    top_ids = [row[0] for row in top_ids_result.all()]
+
+    cards_by_window: dict[int | None, list[Card]] = {}
+    if top_ids:
+        cards_result = await db.execute(
+            select(Card)
+            .options(*CARD_LOAD_OPTIONS)
+            .where(Card.id.in_(top_ids))
+            .order_by(Card.created_at.desc(), Card.id.desc())
+        )
+        for card in cards_result.unique().scalars().all():
+            cards_by_window.setdefault(card.window_id, []).append(card)
+
+    # бөлім атауларын бір сұрауда алу
+    window_ids = [w for w in totals if w is not None]
+    names: dict[int, str] = {}
+    if window_ids:
+        windows_result = await db.execute(
+            select(Window.id, Window.name).where(Window.id.in_(window_ids))
+        )
+        names = {wid: name for wid, name in windows_result.all()}
+
+    sections = [
+        {
+            "window_id": window_id,
+            "window_name": names.get(window_id) if window_id is not None else None,
+            "total": total,
+            "cards": cards_by_window.get(window_id, []),
+        }
+        for window_id, total in totals.items()
+    ]
+    # Көбі бар бөлім жоғарыда; UI қажет болса өз тәртібіне қояды
+    sections.sort(key=lambda s: (-s["total"], s["window_id"] or 0))
+    return sections
+
+
+async def get_card_filters(db: AsyncSession, subject_id: int) -> list[dict]:
+    """Пәндегі (сынып, тоқсан, тақырып) комбинацияларын санымен қайтарады."""
+    result = await db.execute(
+        select(
+            Card.grade,
+            Card.quarter,
+            Card.topic_id,
+            CardTopic.topic,
+            func.count(Card.id),
+        )
+        .join(card_subject, card_subject.c.card_id == Card.id)
+        .join(CardTopic, CardTopic.id == Card.topic_id, isouter=True)
+        .where(card_subject.c.subject_id == subject_id)
+        .where(Card.id.not_in(select(CardIssue.card_id)))
+        .group_by(Card.grade, Card.quarter, Card.topic_id, CardTopic.topic)
+        .order_by(Card.grade, Card.quarter, CardTopic.topic)
+    )
+
+    return [
+        {
+            "grade": grade,
+            "quarter": quarter,
+            "topic_id": topic_id,
+            "topic": topic,
+            "count": int(count),
+        }
+        for grade, quarter, topic_id, topic, count in result.all()
+    ]
 
 
 async def get_card_by_id(db: AsyncSession, card_id: int) -> Card | None:
@@ -151,7 +302,11 @@ async def get_card_by_id(db: AsyncSession, card_id: int) -> Card | None:
         .options(
             selectinload(Card.topic),
             selectinload(Card.subjects).selectinload(Subject.institution_types),
-            selectinload(Card.subjects).selectinload(Subject.windows),
+            # Window.template-ті де жүктеу МІНДЕТТІ: WindowResponse схемасы оны
+        # оқиды, ал async сессияда lazy-load MissingGreenlet қатесін береді.
+        selectinload(Card.subjects)
+        .selectinload(Subject.windows)
+        .selectinload(Window.template),
             selectinload(Card.institution_types),
             selectinload(Card.window),
             selectinload(Card.author),
