@@ -6,10 +6,22 @@ from src.models import Subject, InstitutionType, Template, Window
 from src.schemas.subject import SubjectCreate, SubjectUpdate
 
 
-async def get_subjects(db: AsyncSession, skip: int = 0, limit: int = 100) -> list[Subject]:
-    """Get list of subjects with institution types"""
+async def get_subjects(
+    db: AsyncSession, skip: int = 0, limit: int = 100, include_hidden: bool = False
+) -> list[Subject]:
+    """Каталогтағы пәндер тізімі.
+
+    Мазмұны жинақталмаған пәндер `is_visible = false` болып белгіленеді де,
+    тізімде көрсетілмейді: мұғалім пәнді ашып, бірер материал тапқаннан
+    гөрі, пәнді мүлде көрмегені дұрыс. Пән жазбасы, материалдары мен
+    ҚМЖ-сы орнында қалады, тікелей сілтеме де жұмыс істей береді -
+    жасырылатыны тек тізімдегі орны.
+    """
+    query = select(Subject)
+    if not include_hidden:
+        query = query.where(Subject.is_visible.is_(True))
     result = await db.execute(
-        select(Subject)
+        query
         .options(
             selectinload(Subject.institution_types),
             selectinload(Subject.windows).selectinload(Window.template),

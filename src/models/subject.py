@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy import Column, Integer, String, DateTime, Boolean, Table, ForeignKey
+from sqlalchemy import Column, Integer, String, DateTime, Boolean, Table, ForeignKey, text
 from sqlalchemy.orm import relationship
 
 from src.db.base import Base
@@ -60,6 +60,11 @@ class Subject(Base):
     id = Column(Integer, primary_key=True, index=True)
     name = Column(String(100), nullable=False)  # e.g., "Математика"
     code = Column(String(50), nullable=False, unique=True, index=True)  # e.g., "math"
+
+    # Каталогта көрсету. Мазмұны жинақталмаған пәнді уақытша жасыру үшін:
+    # мұғалім пәнді ашып, 12 материал көргеннен гөрі, пән тізімде мүлде
+    # болмағаны дұрыс. Жазба сақталады, мазмұн жиналған соң қайта қосылады.
+    is_visible = Column(Boolean, nullable=False, server_default=text("true"), default=True)
 
     # Images
     image_url = Column(String(500), nullable=True)
