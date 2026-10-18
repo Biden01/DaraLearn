@@ -1,5 +1,5 @@
-import CardPlaceholder from '@/shared/assets/images/card-placeholder.png'
 import { Button } from '@/shared/ui/button'
+import { CardCover } from '@/shared/ui/card-cover'
 import clsx from 'clsx'
 import { Eye, Star, Trash2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
@@ -42,13 +42,16 @@ export const MaterialCard = ({
 	onFavoriteToggle,
 	onDelete
 }: MaterialCardProps) => {
+	// Материалдардың 99,9%-ында нобай жоқ (ескі жүйеден көшкенде сурет
+	// файлдары тасылмай қалған). Бұрын бәріне бірдей сұр сурет қойылатын -
+	// төрт карточка қатар тұрғанда каталог бұзылған сияқты көрінетін.
 	const normalizedThumbnail =
 		thumbnail &&
 		thumbnail !== 'null' &&
 		thumbnail !== 'None' &&
 		thumbnail.trim() !== ''
 			? thumbnail
-			: CardPlaceholder
+			: null
 
 	const templateCodeName = templateName?.toLowerCase() || 'card'
 	const badgeClass = badgeClassMap[templateCodeName] || s.badgeCard
@@ -68,11 +71,19 @@ export const MaterialCard = ({
 	return (
 		<article className={s.card}>
 			<div className={s.thumbnail}>
-				<img
-					src={normalizedThumbnail}
-					alt={title}
-					className={s.thumbnailImage}
-				/>
+				{normalizedThumbnail ? (
+					<img
+						src={normalizedThumbnail}
+						alt={title}
+						className={s.thumbnailImage}
+						loading="lazy"
+					/>
+				) : (
+					<CardCover
+						type={templateName}
+						variantSeed={id}
+					/>
+				)}
 				{templateName && (
 					<span className={clsx(s.badge, badgeClass)}>{templateName}</span>
 				)}
