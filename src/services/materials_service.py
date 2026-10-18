@@ -70,7 +70,11 @@ async def rescan(db: AsyncSession) -> dict[str, int]:
                 {"card_id": card_id, "issue": CardIssue.NO_CONTENT, "detail": None}
             )
 
-    await db.execute(delete(CardIssue))
+    # Тек өзіміз қайта есептейтін белгілерді өшіреміз: link_dead сыртқы
+    # сілтемені тексеру арқылы жиналған, оны мұнда қайта құра алмаймыз.
+    await db.execute(
+        delete(CardIssue).where(CardIssue.issue.in_(CardIssue.RESCANNABLE))
+    )
 
     # Жаппай INSERT (executemany): 10 мың жазбаны ORM нысандарымен қосу
     # баяу әрі жадқа ауыр. created_at-ты бермейміз - бағанның өз әдепкі

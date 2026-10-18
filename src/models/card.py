@@ -82,6 +82,13 @@ class CardIssue(Base):
 
     FILE_MISSING = "file_missing"
     NO_CONTENT = "no_content"
+    # Сыртқы қызметтегі материал өшірілген: сілтеме 404 қайтарады.
+    # Мұны қайта сканерлеу есептемейді (15 мың сыртқы сұраным керек болар
+    # еді), сондықтан бөлек жиналады да, сканерлеу оған тиіспейді.
+    LINK_DEAD = "link_dead"
+
+    #: Қайта сканерлеу өзі есептейтін - демек өзі қайта құра алатын - түрлер
+    RESCANNABLE = (FILE_MISSING, NO_CONTENT)
 
     card_id = Column(
         Integer, ForeignKey("cards.id", ondelete="CASCADE"), primary_key=True
