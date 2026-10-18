@@ -83,8 +83,15 @@ class QMJListItem(BaseModel):
     quarter: int
     code: str | None
     title: str
+    # Оқу мақсаттары. Тізім жауабында болмағандықтан, жоспарлар кестесі
+    # «Оқыту мақсаттары» бағанында соның орнына пән КОДЫН көрсететін
+    # («bastau», «eng»). 7 438 жоспардың 6 653-інде нағыз мақсат жазулы.
+    text: str | None = None
     hour: int
     order: int
     author_id: int | None
+    # Интерфейсте бұрын «Автор #6» деп id көрсетілетін. Мұғалімге ол
+    # ештеңе айтпайды, ал есімі - айтады.
+    author_name: str | None = None
     files_count: int
     created_at: datetime

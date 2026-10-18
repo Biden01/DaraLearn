@@ -3,6 +3,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from src.models.test import Test, Question, Answer
+from src.core.subject_codes import resolve_test_codes
 from src.schemas.test import (
     TestCreate,
     TestUpdate,
@@ -32,7 +33,9 @@ async def get_tests(
     if user_id is not None:
         filters.append(Test.user_id == user_id)
     if subject is not None:
-        filters.append(Test.subject == subject)
+        # Тесттегі пән мәні каталогтағы кодпен сәйкеспейді (тестте `math`,
+        # пәнде `algebra,geometry`), сондықтан баламаларымен бірге іздейміз.
+        filters.append(Test.subject.in_(resolve_test_codes(subject)))
     if difficulty is not None:
         filters.append(Test.difficulty == difficulty)
 

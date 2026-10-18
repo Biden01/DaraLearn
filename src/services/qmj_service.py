@@ -24,6 +24,7 @@ async def get_qmj_list(
         selectinload(QMJ.subjects),
         selectinload(QMJ.institution_types),
         selectinload(QMJ.files),
+        selectinload(QMJ.author),
     )
 
     # Apply filters
@@ -194,6 +195,7 @@ async def get_qmj_by_quarter(
         selectinload(QMJ.subjects),
         selectinload(QMJ.institution_types),
         selectinload(QMJ.files),
+        selectinload(QMJ.author),
     )
 
     result = await db.execute(query)

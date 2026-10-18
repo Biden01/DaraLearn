@@ -44,3 +44,28 @@ SUBJECT_QMJ_CODES: dict[str, tuple[str, ...]] = {
 def resolve_qmj_codes(subject_code: str) -> tuple[str, ...]:
     """Пән коды бойынша ҚМЖ-дан іздеу керек кодтар жиынын қайтарады."""
     return SUBJECT_QMJ_CODES.get(subject_code, (subject_code,))
+
+
+# Пән коды -> `tests.subject` өрісінде кездесетін мәндер.
+#
+# Тесттер де ҚМЖ сияқты өз кодтарымен сақталған, бірақ олар каталогтағы
+# пән кодтарымен сәйкеспейді: тестте `math`, ал пәнде `algebra,geometry`.
+# Үстіне бір бөлігі код емес, пән АТАУЫМЕН жазылған («Математика»,
+# «Биология»). Сол себепті пән бетіндегі «Тест» бөлімі ешқашан дұрыс
+# сүзілмей, бөтен пәндердің тестін көрсететін.
+SUBJECT_TEST_CODES: dict[str, tuple[str, ...]] = {
+    "algebra,geometry": ("math", "algebra", "Математика"),
+    "GEOM": ("geometry", "GEOM"),
+    "kaz,lit": ("kaz", "lit", "қазақ тілі | әдебиеті"),
+    "ҚАЗ": ("kaz", "ҚАЗ"),
+    "ҚАЗ_17": ("lit", "ҚАЗ_17"),
+    "history_kaz,history_d": ("history", "history_kaz", "history_d"),
+    "history_kaz": ("history_kaz", "history"),
+    "history_d": ("history_d", "history"),
+    "bio": ("bio", "Биология"),
+}
+
+
+def resolve_test_codes(subject_code: str) -> tuple[str, ...]:
+    """Пән коды бойынша тесттерден іздеу керек мәндер жиыны."""
+    return SUBJECT_TEST_CODES.get(subject_code, (subject_code,))

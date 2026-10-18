@@ -38,10 +38,35 @@ async def get_card_topics(
     return root_topics[skip:skip+limit]
 
 
-async def get_card_topic_by_id(db: AsyncSession, topic_id: int) -> CardTopic | None:
-    """Get card topic by ID"""
-    result = await db.execute(select(CardTopic).where(CardTopic.id == topic_id))
-    return result.scalar_one_or_none()
+async def get_card_topic_by_id(db: AsyncSession, topic_id: int) -> dict | None:
+    """Тақырыпты ұрпақтарымен бірге қайтарады.
+
+    Бұрын мұнда ORM нысаны қайтарылатын, ал жауап схемасында `children`
+    өрісі бар. Ол қатынас алдын ала жүктелмегендіктен, сериялау кезінде
+    жалқау жүктеу басталып, asyncpg астында сұраным 500-мен құлайтын.
+
+    Тізім эндпоинті бұл мәселені сөздік құрастыру арқылы шешкен -
+    осында да сол тәсілді қолданамыз, сонда екі жауап бірдей пішінде
+    болады.
+    """
+    rows = (await db.execute(select(CardTopic))).scalars().all()
+    by_id = {
+        t.id: {
+            "id": t.id,
+            "topic": t.topic,
+            "parent_topic_id": t.parent_topic_id,
+            "created_at": t.created_at,
+            "children": [],
+        }
+        for t in rows
+    }
+    if topic_id not in by_id:
+        return None
+    for node in by_id.values():
+        parent = node["parent_topic_id"]
+        if parent and parent in by_id:
+            by_id[parent]["children"].append(node)
+    return by_id[topic_id]
 
 
 async def get_card_topic_by_name(db: AsyncSession, topic: str) -> CardTopic | None:

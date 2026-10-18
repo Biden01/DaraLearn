@@ -74,6 +74,11 @@ class QMJ(Base):
         return bool(self.files)
 
     @property
+    def author_name(self) -> str | None:
+        """Автордың есімі. Интерфейс бұрын `author_id`-ді көрсететін."""
+        return getattr(self.author, "name", None)
+
+    @property
     def files_count(self) -> int:
         """Count of attached files"""
         return len(self.files) if self.files else 0
