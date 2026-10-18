@@ -1,3 +1,4 @@
+import { describeCard } from '@/entities/material/lib/describeCard'
 import { useLocation, useNavigate } from 'react-router-dom'
 import type { CardListItem } from '@/entities/card/api/cardApi'
 import { useDeleteCard, useToggleFavorite } from '@/entities/card/model/useCards'
@@ -96,10 +97,8 @@ export const FilteredCardsSection = ({
 						key={card.id}
 						id={card.id}
 						title={card.name}
-						description={
-							card.description ||
-							`${card.topic?.topic || 'Материал'}${card.grade ? ` • ${card.grade}-сынып` : ''}`
-						}
+						description={describeCard(card).text}
+						gradeLabel={describeCard(card).gradeLabel}
 						thumbnail={card.img1_url}
 						path={`/subjects-materials/${subjectCode}/detail/${card.id}`}
 						isFavorite={isFavorite(card.id)}

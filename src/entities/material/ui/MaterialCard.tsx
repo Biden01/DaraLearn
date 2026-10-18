@@ -12,6 +12,8 @@ interface MaterialCardProps {
 	thumbnail?: string | null
 	path: string
 	subjectName?: string
+	/** Сынып/тоқсан белгішесі - сипаттама жолын былғамау үшін бөлек */
+	gradeLabel?: string
 	templateName?: string | null
 	isFavorite?: boolean
 	showDelete?: boolean
@@ -36,6 +38,7 @@ export const MaterialCard = ({
 	thumbnail,
 	path,
 	subjectName,
+	gradeLabel,
 	templateName,
 	isFavorite = false,
 	showDelete = true,
@@ -91,6 +94,7 @@ export const MaterialCard = ({
 			<div className={s.content}>
 				{subjectName && <span className={s.subject}>{subjectName}</span>}
 				<h3 className={s.title}>{title}</h3>
+				{gradeLabel && <span className={s.grade}>{gradeLabel}</span>}
 				{description && <p className={s.description}>{description}</p>}
 				<div className={s.actions}>
 					<Link

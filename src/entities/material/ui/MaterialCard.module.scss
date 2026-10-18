@@ -188,3 +188,17 @@
 		color: $color-red-error;
 	}
 }
+
+/* Сынып/тоқсан - сипаттама емес, метадерек. Сондықтан бөлек, солғын
+   белгіше: бұрын ол сипаттама жолында «6-сынып» болып жалғыз тұратын. */
+.grade {
+	align-self: flex-start;
+	margin-bottom: $spacing-xs;
+	padding: 2px 8px;
+	border-radius: $radius-full;
+	background: $color-gray-light;
+	color: $color-gray-dark;
+	font-size: $font-size-xs;
+	font-weight: 500;
+	white-space: nowrap;
+}

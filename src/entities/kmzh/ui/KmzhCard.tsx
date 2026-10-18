@@ -37,7 +37,11 @@ export const KmzhCard = ({
 				<div className={s.meta}>
 					<span className={s.metaItem}>Код: {code}</span>
 					<span className={s.metaItem}>{hour} сағат</span>
-					<span className={s.metaItem}>{filesCount} файл</span>
+					{/* Бұл серверде ҚМЖ-ға тіркелген файл жоқ, сондықтан «0 файл»
+					    әр карточкада бұзылған сияқты көрінетін. Файл болса - көрсетеміз. */}
+					{filesCount > 0 && (
+						<span className={s.metaItem}>{filesCount} файл</span>
+					)}
 				</div>
 				<Link to={linkPath} className={s.link}>
 					<Button className={s.button}>

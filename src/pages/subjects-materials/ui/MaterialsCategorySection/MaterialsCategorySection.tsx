@@ -1,3 +1,4 @@
+import { describeCard } from '@/entities/material/lib/describeCard'
 import type { CardListItem } from '@/entities/card/api/cardApi'
 import {
 	useDeleteCard,
@@ -138,10 +139,8 @@ export const MaterialsCategorySection = ({
 						key={card.id}
 						id={card.id}
 						title={card.name}
-						description={
-							card.description ||
-							`${card.topic?.topic || 'Материал'}${card.grade ? ` • ${card.grade}-сынып` : ''}`
-						}
+						description={describeCard(card).text}
+						gradeLabel={describeCard(card).gradeLabel}
 						thumbnail={card.img1_url}
 						path={`/subjects-materials/${subjectCode}/detail/${card.id}`}
 						templateName={badgeName}
