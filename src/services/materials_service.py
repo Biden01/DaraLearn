@@ -109,6 +109,14 @@ async def rescan(db: AsyncSession) -> dict[str, int]:
         delete(CardIssue).where(CardIssue.issue.in_(CardIssue.RESCANNABLE))
     )
 
+    # Өшірілмей қалған белгілер (link_dead) карточканы бұрыннан ұстап тұр.
+    # card_id - алғашқы кілт, сондықтан сондай карточкаға тағы жазба
+    # қоссақ, бүкіл сканерлеу кілт қақтығысымен құлайды.
+    kept = (await db.execute(select(CardIssue.card_id))).scalars().all()
+    if kept:
+        kept_ids = set(kept)
+        issues = [i for i in issues if i["card_id"] not in kept_ids]
+
     # Жаппай INSERT (executemany): 10 мың жазбаны ORM нысандарымен қосу
     # баяу әрі жадқа ауыр. created_at-ты бермейміз - бағанның өз әдепкі
     # мәні қолданылады (ол белдеусіз datetime, ал tz-aware мәнді asyncpg
