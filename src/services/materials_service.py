@@ -31,6 +31,39 @@ def _file_exists(relative_path: str) -> bool:
     return (MEDIA_DIR / rel).is_file() or (UPLOADS_DIR / rel).is_file()
 
 
+def _is_live_link(value: str | None) -> bool:
+    """Мәнінде сыртқы сілтеме бар ма.
+
+    Карточкалардың басым бөлігінде `url` өрісі таза сілтеме емес, бүтін
+    iframe коды болып келеді (`<iframe ... src="https://...">`), сондықтан
+    тек басынан тексеру жарамайды - ішінен іздейміз.
+    """
+    if _is_blank(value):
+        return False
+    v = str(value).lower()
+    return "http://" in v or "https://" in v
+
+
+def _has_playable_video(video_url: str | None, video_file: str | None) -> bool:
+    """Карточканы ашуға жарайтын видеосы бар ма.
+
+    `video1_url` әрқашан сілтеме деп есептелетін, ал көшу кезінде оған
+    жергілікті жол жазылып кеткен жағдайлар бар: мысалы
+    `files/prezatemp/IMG_0628.MP4`. Сол себепті файлы да, видеосы да
+    дискіде жоқ 59 карточка «жарамды» болып саналып, каталогта тұрған -
+    мұғалім ашқанда бос бет көретін.
+
+    Сондықтан сілтеме түрінде болса - сілтеме деп, жол түрінде болса -
+    файл деп қараймыз да, дискіден тексереміз.
+    """
+    if _is_live_link(video_url):
+        return True
+    for candidate in (video_url, video_file):
+        if not _is_blank(candidate) and _file_exists(candidate):
+            return True
+    return False
+
+
 async def rescan(db: AsyncSession) -> dict[str, int]:
     """Барлық карточканы тексеріп, card_issues кестесін қайта құрады."""
     rows = (
@@ -47,8 +80,8 @@ async def rescan(db: AsyncSession) -> dict[str, int]:
 
     issues: list[dict] = []
     for card_id, file_path, url, video_url, video_file in rows:
-        has_link = not _is_blank(url)
-        has_video = not _is_blank(video_url) or not _is_blank(video_file)
+        has_link = _is_live_link(url)
+        has_video = _has_playable_video(video_url, video_file)
         has_file_ref = not _is_blank(file_path)
 
         if has_file_ref and _file_exists(file_path):
