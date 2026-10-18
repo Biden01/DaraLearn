@@ -54,8 +54,28 @@ export const useSubjectMaterialsPage = () => {
 	// URL params
 	const urlTopicId = searchParams.get('topic')
 	const urlWindowId = searchParams.get('window')
-	const topicId = urlTopicId ? parseInt(urlTopicId) : undefined
 	const windowId = urlWindowId ? parseInt(urlWindowId) : undefined
+
+	/**
+	 * Сүзгі ағашындағы сынып пен тоқсан түйіндері - жасанды: олар
+	 * `card_topics` кестесінде жоқ, id-лары теріс сан болып құрастырылған
+	 * (сынып үшін -1000-grade, тоқсан үшін -2000-(grade*10+quarter)).
+	 * Сондықтан оларды `topic_id` деп жіберу мағынасыз - сервер ондай
+	 * тақырыпты таппайды. Шын мәнінде бэкенд `grade` мен `quarter`
+	 * параметрлерін қабылдайды, сондықтан теріс id-ді қайта шешеміз.
+	 */
+	const selection = useMemo(() => {
+		const raw = urlTopicId ? parseInt(urlTopicId) : undefined
+		if (raw === undefined || Number.isNaN(raw)) return {}
+		if (raw > 0) return { topicId: raw }
+		if (raw <= -2000) {
+			const packed = -2000 - raw
+			return { grade: Math.floor(packed / 10), quarter: packed % 10 }
+		}
+		return { grade: -1000 - raw }
+	}, [urlTopicId])
+
+	const { topicId, grade: gradeFilter, quarter: quarterFilter } = selection
 
 	// Subject query
 	const {
@@ -79,7 +99,13 @@ export const useSubjectMaterialsPage = () => {
 		isFetchingNextPage
 	} = useInfiniteCards(
 		subject?.id && windowId
-			? { subject_id: subject.id, window_id: windowId, topic_id: topicId }
+			? {
+					subject_id: subject.id,
+					window_id: windowId,
+					topic_id: topicId,
+					grade: gradeFilter,
+					quarter: quarterFilter
+				}
 			: undefined,
 		PAGE_SIZE
 	)
@@ -99,7 +125,9 @@ export const useSubjectMaterialsPage = () => {
 		{
 			subject_id: subject?.id ?? 0,
 			per_section: CARDS_PER_SECTION,
-			topic_id: topicId
+			topic_id: topicId,
+			grade: gradeFilter,
+			quarter: quarterFilter
 		},
 		{ enabled: Boolean(subject?.id) && !windowId }
 	)

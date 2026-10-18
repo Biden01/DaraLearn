@@ -58,7 +58,14 @@ export const TopicFilter = ({
 	useEffect(() => {
 		if (selectedTopicId === null || topics.length === 0) return
 		const path = findPathTo(topics, selectedTopicId)
-		if (path) setOpenPath(path)
+		if (!path) return
+		// `findPathTo` тек ата-бабаларын қайтарады. Таңдалған түйіннің өзі
+		// тармақ болса (сынып, тоқсан), оны да жолға қосу керек - әйтпесе
+		// ішкі деңгейі жиналып қалады да, мұғалім сыныпты таңдағаннан
+		// кейін тоқсанды көре алмайды.
+		const node = findNode(topics, selectedTopicId)
+		const isBranch = (node?.children ?? []).length > 0
+		setOpenPath(isBranch ? [...path, selectedTopicId] : path)
 	}, [selectedTopicId, topics])
 
 	// Көрсетілетін деңгейлер: түбір + ашылған тармақтардың балалары
@@ -79,20 +86,24 @@ export const TopicFilter = ({
 
 	const handleChipClick = (node: TopicItem, levelIndex: number) => {
 		const hasChildren = (node.children ?? []).length > 0
+		const alreadySelected = selectedTopicId === node.id
 
 		if (hasChildren) {
-			const nextPath = [...openPath.slice(0, levelIndex), node.id]
-			// Қайта басқанда — жабамыз
+			// Тармақ түйін бұрын тек ашылатын да, сүзгі қосылмайтын:
+			// «2-сынып» басқан мұғалім астынан тоқсан тізімін көретін,
+			// ал материалдар бұрынғыша барлық сыныптікі болып қалатын.
+			// Енді әрі ашамыз, әрі сүземіз.
 			setOpenPath(
 				openPath[levelIndex] === node.id
 					? openPath.slice(0, levelIndex)
-					: nextPath
+					: [...openPath.slice(0, levelIndex), node.id]
 			)
+			onTopicSelect?.(alreadySelected ? null : node.id)
 			return
 		}
 
 		// Жапырақ — нақты тақырып: сүзгіні қосамыз немесе алып тастаймыз
-		onTopicSelect?.(selectedTopicId === node.id ? null : node.id)
+		onTopicSelect?.(alreadySelected ? null : node.id)
 	}
 
 	const handleReset = () => {

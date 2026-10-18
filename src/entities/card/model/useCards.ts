@@ -215,6 +215,10 @@ export const useCardSections = (
         subject_id: number;
         per_section?: number;
         topic_id?: number;
+        /** Сүзгі ағашындағы сынып түйіні таңдалғанда */
+        grade?: number;
+        /** Сүзгі ағашындағы тоқсан түйіні таңдалғанда */
+        quarter?: number;
     },
     options?: { enabled?: boolean }
 ) =>
