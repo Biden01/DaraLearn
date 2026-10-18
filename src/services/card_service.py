@@ -448,10 +448,18 @@ async def get_user_favorites(
     """Get user's favorite cards"""
     from src.models.user import User
 
+    # Жауап схемасы әр карточканың `favorites_count` пен `topic` өрісін
+    # сұрайды, ал олар қатынас арқылы келеді. Тек `favorite_cards` жүктелсе,
+    # сериялау кезінде жалқау жүктеу басталып, asyncpg астында сұраным
+    # 500-мен құлайды - бұл таңдаулысы бар бірінші қолданушыда бірден
+    # білінеді, бос тізімде байқалмайды.
     result = await db.execute(
         select(User)
         .where(User.id == user_id)
-        .options(selectinload(User.favorite_cards))
+        .options(
+            selectinload(User.favorite_cards).selectinload(Card.favorites),
+            selectinload(User.favorite_cards).selectinload(Card.topic),
+        )
     )
     user = result.scalar_one_or_none()
     if not user:
