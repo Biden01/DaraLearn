@@ -1,4 +1,4 @@
--- Office файлының ішінен шыққан нобайлар - 13 карточка
+-- Office файлының ішінен шыққан нобайлар - 12 карточка
 --
 -- Сілтемелі материалдардың нобайы сыртқы қызметтен алынды, ал дискідегі
 -- файлға негізделгендерде ондай көз жоқ. Бірақ PowerPoint пен Word
@@ -17,7 +17,6 @@ BEGIN;
 CREATE TEMP TABLE nobay_22 (card_id integer PRIMARY KEY, img_url text);
 
 INSERT INTO nobay_22 (card_id, img_url) VALUES
-    (47632, '/media/cards/thumbs/47632.jpeg'),
     (47457, '/media/cards/thumbs/47457.jpeg'),
     (47435, '/media/cards/thumbs/47435.jpeg'),
     (47399, '/media/cards/thumbs/47399.jpeg'),
