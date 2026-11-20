@@ -21,7 +21,12 @@ class User(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     email: Mapped[str | None] = mapped_column(String(320), unique=True, index=True, nullable=True)
     login: Mapped[str | None] = mapped_column(String(64), unique=True, index=True, nullable=True)  # для учеников без email
-    password_hash: Mapped[str] = mapped_column(String(100))
+    password_hash: Mapped[str] = mapped_column(String(255))  # bcrypt; у учителей из Ustaz бывает Django pbkdf2_sha256
+    phone: Mapped[str | None] = mapped_column(String(15), unique=True, index=True, nullable=True)  # вход учителей Ustaz
+    iin: Mapped[str | None] = mapped_column(String(12), unique=True, index=True, nullable=True)
+    ustaz_id: Mapped[int | None] = mapped_column(Integer, unique=True, nullable=True)  # id в старой базе Ustaz (для переноса)
+    terms_accepted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    terms_version: Mapped[str | None] = mapped_column(String(20), nullable=True)
     name: Mapped[str] = mapped_column(String(200))
     grade: Mapped[int] = mapped_column(Integer, default=8)
     lang: Mapped[str] = mapped_column(String(2), default="kk")  # kk | ru

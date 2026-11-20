@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.core.db import get_db
-from app.core.security import clear_session, current_user, hash_password, require_role, set_session, verify_password
+from app.core.security import clear_session, current_user, hash_password, needs_rehash, require_role, set_session, verify_password
 from app.modules.leads.router import client_ip
 from app.modules.school.access import get_student, new_code
 from app.modules.school.invites import apply_invite, find_invite
@@ -119,9 +119,17 @@ def register(payload: RegisterIn, request: Request, response: Response, db: Sess
 def login(payload: LoginIn, request: Request, response: Response, db: Session = Depends(get_db)) -> User:
     check_login_rate(client_ip(request))
     ident = (payload.login or payload.email).strip().lower()
-    user = db.scalar(select(User).where((User.email == ident) | (User.login == ident)))
+    # email, логин ученика или ИИН (12 цифр) учителя, перенесённого из Ustaz
+    cond = (User.email == ident) | (User.login == ident)
+    if ident.isdigit() and len(ident) == 12:
+        cond = cond | (User.iin == ident)
+    user = db.scalar(select(User).where(cond))
     if not user or not verify_password(payload.password, user.password_hash):
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "bad_credentials")
+    if needs_rehash(user.password_hash):
+        # старый Django-хеш из Ustaz: переводим на bcrypt, пока знаем пароль
+        user.password_hash = hash_password(payload.password)
+        db.commit()
     set_session(response, user.id)
     return user
 

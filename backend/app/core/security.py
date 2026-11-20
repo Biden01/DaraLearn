@@ -1,6 +1,10 @@
 """Пароли (bcrypt) и сессия ученика: JWT в httpOnly-cookie."""
 from datetime import datetime, timedelta, timezone
 
+import base64
+import hashlib
+import hmac
+
 import bcrypt
 import jwt
 from fastapi import Cookie, Depends, HTTPException, Response, status
@@ -16,7 +20,25 @@ def hash_password(password: str) -> str:
     return bcrypt.hashpw(password.encode(), bcrypt.gensalt()).decode()
 
 
+def _verify_django_pbkdf2(password: str, hashed: str) -> bool:
+    """Хеши из старого Django-приложения Ustaz: pbkdf2_sha256$итерации$соль$base64."""
+    try:
+        _, iterations, salt, expected = hashed.split("$", 3)
+        dk = hashlib.pbkdf2_hmac("sha256", password.encode(), salt.encode(), int(iterations))
+        return hmac.compare_digest(base64.b64encode(dk).decode(), expected)
+    except (ValueError, TypeError):
+        return False
+
+
+def needs_rehash(hashed: str) -> bool:
+    return hashed.startswith("pbkdf2_sha256$")
+
+
 def verify_password(password: str, hashed: str) -> bool:
+    if not hashed:
+        return False
+    if hashed.startswith("pbkdf2_sha256$"):
+        return _verify_django_pbkdf2(password, hashed)
     try:
         return bcrypt.checkpw(password.encode(), hashed.encode())
     except ValueError:
