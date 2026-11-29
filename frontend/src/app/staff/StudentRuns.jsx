@@ -44,12 +44,12 @@ export default function StudentRuns({ studentId }) {
               <tbody>
                 {run.tasks.map((x, i) => (
                   <tr key={x.task_id}>
-                    <td>{run.kind === "tutor" ? 7 + i : i + 1}</td>
+                    <td className="run-n">{run.kind === "tutor" ? 7 + i : i + 1}</td>
                     <td className="run-q"><MathText>{L(x.question)}</MathText>{x.repeat && <span className="muted"> · {r.repeat}</span>}</td>
-                    <td className={x.answered ? (x.correct ? "st-mastered" : "st-gap") : "muted"}>{x.answered ? (x.correct ? r.right : r.wrong) : r.skipped}</td>
-                    <td className={x.answered && x.seconds != null && x.seconds < FAST ? "run-warn" : ""}>
+                    <td data-l={r.cols.res} className={x.answered ? (x.correct ? "st-mastered" : "st-gap") : "muted"}>{x.answered ? (x.correct ? r.right : r.wrong) : r.skipped}</td>
+                    <td data-l={r.cols.time} className={x.answered && x.seconds != null && x.seconds < FAST ? "run-warn" : ""}>
                       {dur(x.seconds)}{x.answered && x.seconds != null && x.seconds < FAST ? ` · ${r.fast}` : ""}</td>
-                    <td className={x.away_count ? "run-warn" : "muted"}>{x.away_count ? `${x.away_count}× · ${dur(x.away_seconds)}` : "—"}</td>
+                    <td data-l={r.cols.away} className={x.away_count ? "run-warn" : "muted"}>{x.away_count ? `${x.away_count}× · ${dur(x.away_seconds)}` : "—"}</td>
                   </tr>
                 ))}
               </tbody>

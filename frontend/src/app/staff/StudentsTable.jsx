@@ -13,6 +13,7 @@ const hm = (sec, u) => {
   return h ? `${h} ${u.h} ${String(m).padStart(2, "0")} ${u.min}` : `${m || "<1"} ${u.min}`;
 };
 const secs = (s, u) => (s == null ? "—" : s >= 60 ? `${Math.floor(s / 60)} ${u.min} ${s % 60} ${u.s}` : `${s} ${u.s}`);
+const bads = (r) => CRIT.filter((k) => r.grades[k] === "bad").length;
 const pc = (v) => (v == null ? "—" : `${Math.round(v * 100)}%`);
 
 // колонки: [ключ, критерий, значение для сортировки, ячейка, подсказка]
@@ -50,7 +51,7 @@ export default function StudentsTable() {
   const [cls, setCls] = useState("");
   const [q, setQ] = useState("");
   const [only, setOnly] = useState("all");
-  const [sort, setSort] = useState({ k: "name", dir: 1 });
+  const [sort, setSort] = useState({ k: "attention", dir: 1 });
   useEffect(() => { setD(null); api(`/state/table?days=${days}`).then(setD).catch(() => setD(false)); }, [days]);
   const cols = useMemo(() => columns(tb, days), [tb, days]);
 
@@ -64,6 +65,7 @@ export default function StudentsTable() {
     .filter((r) => only === "all" || (only === "any" ? CRIT.some((k) => r.grades[k] === "bad") : r.grades[only] === "bad"))
     .sort((a, b) => {
       if (sort.k === "name") return sort.dir * a.name.localeCompare(b.name);
+      if (sort.k === "attention") return bads(b) - bads(a) || a.name.localeCompare(b.name);
       if (CRIT.includes(sort.k)) return sort.dir * (RANK[a.grades[sort.k]] - RANK[b.grades[sort.k]]);
       return sort.dir * (col.val(a) - col.val(b));
     });
@@ -85,7 +87,7 @@ export default function StudentsTable() {
       <h1>{tb.title}</h1>
       <p className="subtitle">{tb.sub}</p>
 
-      <div className="grid g-4" style={{ marginBottom: 20 }}>
+      <div className="tbl-crits">
         {CRIT.map((k) => {
           const n = (g) => scope.filter((r) => r.grades[k] === g).length;
           return (
@@ -115,10 +117,37 @@ export default function StudentsTable() {
             <select value={only} onChange={(e) => setOnly(e.target.value)} aria-label="filter">
               {Object.entries(tb.filter).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
             </select>
+            <select className="tbl-sort-sm" value={sort.k} aria-label={tb.sortBy}
+              onChange={(e) => setSort({ k: e.target.value, dir: e.target.value === "name" ? 1 : -1 })}>
+              {Object.entries(tb.sort).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+            </select>
             <button className="btn ghost sm" onClick={download}><Icon n="doc" s={16} /> {tb.csv}</button>
           </div>
           <p className="muted small" style={{ margin: "0 0 8px" }}>{tb.students(list.length)} · {d.from.slice(8, 10)}.{d.from.slice(5, 7)} – {d.today.slice(8, 10)}.{d.today.slice(5, 7)}</p>
 
+          {list.length > 0 && (
+            <div className="tbl-cards">
+              {list.map((r) => (
+                <a key={`${r.id}-${r.class_id}`} href={`#/student/${r.id}`} className="tbl-card">
+                  <div className="tbl-card-top">
+                    <div><b>{r.name}</b> <span className="muted small">{r.class_name}</span></div>
+                    <Icon n="chev" s={16} />
+                  </div>
+                  <div className="tbl-card-grid">
+                    {CRIT.map((k) => (
+                      <div key={k} className={`tbl-cell g-${r.grades[k]}`}>
+                        <div className="tbl-cell-h"><span>{tb.crit[k]}</span><em>{tb.grade[r.grades[k]]}</em></div>
+                        {cols.filter((x) => x.crit === k).map((x) => (
+                          <div key={x.k} className="tbl-kv"><span>{tb.short[x.k] || x.label}</span>
+                            <b>{x.k === "level" ? tb.level[r.trust.level] : x.cell(r)}</b></div>
+                        ))}
+                      </div>
+                    ))}
+                  </div>
+                </a>
+              ))}
+            </div>
+          )}
           {list.length ? (
             <div className="tbl-wrap">
               <table className="tbl">
