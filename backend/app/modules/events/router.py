@@ -1,10 +1,11 @@
 """Learning Events: импорт Excel/CSV, проверка ответов, привязка к навыкам, сохранение событий."""
 import re
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
 from pydantic import BaseModel, Field
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.db import get_db
@@ -12,7 +13,7 @@ from app.core.security import current_user, require_role
 from app.modules.content.models import Lesson, Task
 from app.modules.decisions.service import subject_lessons, sync_student
 from app.modules.events import pqs
-from app.modules.events.models import LearningEvent
+from app.modules.events.models import ActivityDay, LearningEvent
 from app.modules.school import people_import
 from app.modules.school.access import visible_student_ids
 from app.modules.school.models import User
@@ -46,6 +47,37 @@ def practice(payload: PracticeIn, user: User = Depends(current_user), db: Sessio
         schedule_check(db, user.id, task.lesson_id, "lesson")
     db.commit()
     return {"correct": correct, "answer": task.answer, "explanation": task.explanation}
+
+
+LOCAL_TZ = timezone(timedelta(hours=5))  # Казахстан
+PING_MAX_GAP = 90  # секунд (сигнал раз в 60 с): позже — ученик уходил, этот промежуток не засчитываем
+
+
+@router.post("/ping", status_code=status.HTTP_204_NO_CONTENT)
+def ping(user: User = Depends(current_user), db: Session = Depends(get_db)) -> None:
+    """«Ученик на сайте»: браузер шлёт раз в минуту, пока вкладка видна и ученик недавно что-то делал.
+    Засчитываем время с прошлого сигнала (если он был недавно), так что две вкладки не удваивают время."""
+    if user.role != "student":
+        return None
+    now = datetime.now(timezone.utc)
+    day = now.astimezone(LOCAL_TZ).date()
+    row = db.scalar(select(ActivityDay).where(ActivityDay.user_id == user.id, ActivityDay.day == day).with_for_update())
+    if not row:
+        prev = db.scalar(select(ActivityDay.last_ping_at).where(ActivityDay.user_id == user.id, ActivityDay.day == day - timedelta(days=1)))
+        row = ActivityDay(user_id=user.id, day=day, seconds=0, last_ping_at=prev)
+        db.add(row)
+    last = row.last_ping_at
+    if last is not None:
+        last = last if last.tzinfo else last.replace(tzinfo=timezone.utc)
+        gap = (now - last).total_seconds()
+        if 0 < gap <= PING_MAX_GAP:
+            row.seconds += round(gap)
+    row.last_ping_at = now
+    try:
+        db.commit()
+    except IntegrityError:  # две вкладки создали день одновременно — второй сигнал просто пропускаем
+        db.rollback()
+    return None
 
 
 def _parse_date(v: str) -> datetime | None:

@@ -43,6 +43,8 @@ import HowItWorks from "./staff/HowItWorks.jsx";
 import TeacherTime from "./staff/TeacherTime.jsx";
 import Schedule from "./staff/Schedule.jsx";
 import StudentsProgress from "./staff/StudentsProgress.jsx";
+import StudentsTable from "./staff/StudentsTable.jsx";
+import { useActivityPing } from "./activity.js";
 import ForcePassword from "./pages/ForcePassword.jsx";
 import ParentHome from "./parent/ParentHome.jsx";
 import ParentChild from "./parent/ParentChild.jsx";
@@ -70,15 +72,15 @@ const ROLES = {
   teacher: {
     // главная учителя — кабинет («что у меня сегодня»), классы — отдельным пунктом
     nav: [["", "home", "home"], ["classes", "classes", "board"], ["feed", "feed", "target"], ["schedule", "schedule", "sched"], ["import", "import", "doc"],
-      ["time", "time", "clock"], ["calendar", "calendar", "cal"], ["analytics", "analytics", "trend"]],
-    groups: [[null, ["", "classes", "feed", "schedule"]], ["learn", ["calendar"]], ["data", ["import", "time"]], ["analyze", ["analytics"]]],
+      ["time", "time", "clock"], ["calendar", "calendar", "cal"], ["analytics", "analytics", "trend"], ["table", "table", "chart"]],
+    groups: [[null, ["", "classes", "feed", "schedule"]], ["learn", ["calendar"]], ["data", ["import", "time"]], ["analyze", ["analytics", "table"]]],
     pages: { "": Profile, classes: Classes, feed: Feed, schedule: Schedule, import: ImportResults, time: TeacherTime, calendar: Calendar,
-      analytics: StudentsProgress, ...STAFF_VIEW },
+      analytics: StudentsProgress, table: StudentsTable, ...STAFF_VIEW },
   },
   curator: {
-    nav: [["", "cases", "target"], ["classes", "classes", "home"], ["feed", "feed", "clip"], ["pilot", "pilot", "chart"]],
-    groups: [[null, ["", "classes"]], ["monitor", ["feed", "pilot"]]],
-    pages: { "": Cases, classes: Classes, feed: Feed, pilot: Pilot, ...STAFF_VIEW },
+    nav: [["", "cases", "target"], ["classes", "classes", "home"], ["table", "table", "board"], ["feed", "feed", "clip"], ["pilot", "pilot", "chart"]],
+    groups: [[null, ["", "classes", "table"]], ["monitor", ["feed", "pilot"]]],
+    pages: { "": Cases, classes: Classes, table: StudentsTable, feed: Feed, pilot: Pilot, ...STAFF_VIEW },
   },
   admin: {
     nav: [["", "metrics", "chart"], ["how", "how", "spark"], ["schools", "schools", "home"], ["users", "users", "user"], ["classes", "classes", "case"],
@@ -245,6 +247,8 @@ export default function App() {
       return !c;
     });
   };
+
+  useActivityPing(!!user && user.role === "student" && !user.must_change_password);
 
   if (user === undefined) return <div className="loading">…</div>;
 

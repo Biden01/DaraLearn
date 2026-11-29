@@ -1,6 +1,6 @@
-from datetime import datetime
+from datetime import date, datetime
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String, func
+from sqlalchemy import Boolean, Date, DateTime, ForeignKey, Integer, String, UniqueConstraint, func
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.db import Base
@@ -21,3 +21,16 @@ class LearningEvent(Base):
     # отметки честности ответа через запятую: away (уходил с вкладки), fast, late, repeat (задание уже видел)
     flags: Mapped[str | None] = mapped_column(String(60), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), index=True)
+
+
+class ActivityDay(Base):
+    """Время ученика на сайте за день (по Казахстану). Браузер раз в минуту шлёт «я здесь», пока вкладка открыта
+    и ученик недавно что-то делал; сервер добавляет время с прошлого сигнала, но не больше PING_MAX_GAP."""
+    __tablename__ = "activity_days"
+    __table_args__ = (UniqueConstraint("user_id", "day"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    day: Mapped[date] = mapped_column(Date, index=True)
+    seconds: Mapped[int] = mapped_column(Integer, default=0)
+    last_ping_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
