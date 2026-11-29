@@ -1387,3 +1387,33 @@ svg.i .d { fill: currentColor; fill-opacity: var(--ico-fill, .14); }
 .run-tasks th { text-align: left; font-weight: 600; color: var(--muted); padding: 4px 6px; }
 .run-tasks td { padding: 6px; border-top: 1px solid var(--line, #eee); vertical-align: top; white-space: nowrap; }
 .run-tasks td.run-q { white-space: normal; width: 100%; }
+
+/* таблица учеников (staff/StudentsTable.jsx): критерии и оценки */
+.tbl-crit { text-align: left; cursor: pointer; font: inherit; color: inherit; }
+.tbl-crit.on { outline: 2px solid var(--accent); }
+.tbl-counts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.tbl-counts span { padding: 3px 8px; border-radius: 8px; font-size: 12px; }
+.tbl-counts b { font-size: 15px; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 9px; overflow: hidden; }
+.seg button { border: 0; background: #fff; padding: 8px 12px; font: inherit; font-size: 13px; cursor: pointer; color: inherit; }
+.seg button.on { background: var(--accent); color: #fff; font-weight: 600; }
+.tbl-wrap { overflow-x: auto; margin: 0 -4px; }
+.tbl { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13px; }
+.tbl th { font-weight: 600; color: var(--muted); text-align: left; padding: 6px 8px; white-space: nowrap; background: #fff; }
+.tbl th.tbl-group { color: #111329; border-bottom: 1px solid var(--line); }
+.tbl th.sortable { cursor: pointer; user-select: none; }
+.tbl th.sortable:hover { color: #111329; }
+.tbl td { padding: 8px; border-top: 1px solid var(--line); white-space: nowrap; }
+.tbl th.first, .tbl td.first, .tbl th.tbl-group { border-left: 2px solid var(--line); }
+.tbl tbody tr { cursor: pointer; }
+.tbl tbody tr:hover td { filter: brightness(0.97); }
+.tbl .tbl-name { position: sticky; left: 0; z-index: 1; background: #fff; min-width: 150px; }
+.tbl td.tbl-name { display: flex; flex-direction: column; gap: 1px; }
+.tbl td.tbl-name a { color: inherit; text-decoration: none; }
+.g-good { background: #ECFDF3; color: #067647; }
+.g-ok { background: #FFFAEB; color: #93370D; }
+.g-bad { background: #FEF3F2; color: #B42318; }
+.g-none { background: #F8FAFC; color: var(--muted); }
+.tbl-legend { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+.tbl-legend span { padding: 2px 8px; border-radius: 6px; }
+.tbl-rules { margin: 8px 0 0; padding-left: 18px; line-height: 1.5; }

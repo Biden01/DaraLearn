@@ -6,6 +6,7 @@ import { PILOT } from "./i18n_pilot.js";
 import { TEACHER } from "./i18n_teacher.js";
 import { XP } from "./i18n_xp.js";
 import { TRUST } from "./i18n_trust.js";
+import { TABLE } from "./i18n_table.js";
 import { abl, poss, possDat } from "./kk.js";
 import { gen, pl } from "./ru.js";
 
@@ -356,4 +357,4 @@ const ru = {
 };
 
 const ruBall = (n) => (n % 10 === 1 && n % 100 !== 11 ? "балла" : "баллов");
-export const STRINGS = { kk: { ...kk, ...STAFF.kk, ...PLAN.kk, ...DEV.kk, ...PILOT.kk, ...TEACHER.kk, ...XP.kk, ...TRUST.kk }, ru: { ...ru, ...STAFF.ru, ...PLAN.ru, ...DEV.ru, ...PILOT.ru, ...TEACHER.ru, ...XP.ru, ...TRUST.ru } };
+export const STRINGS = { kk: { ...kk, ...STAFF.kk, ...PLAN.kk, ...DEV.kk, ...PILOT.kk, ...TEACHER.kk, ...XP.kk, ...TRUST.kk, ...TABLE.kk }, ru: { ...ru, ...STAFF.ru, ...PLAN.ru, ...DEV.ru, ...PILOT.ru, ...TEACHER.ru, ...XP.ru, ...TRUST.ru, ...TABLE.ru } };

@@ -1,7 +1,7 @@
 """Proof Engine и Student State: уверенность оценки, динамика, последняя проверка; практика и независимая проверка учитываются отдельно."""
 from datetime import date, datetime, timedelta, timezone
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
@@ -17,6 +17,7 @@ from app.modules.plan.attendance import attendance_for
 from app.modules.school.access import class_students, get_class, get_student, visible_classes
 from app.modules.school.models import User
 from app.modules.state.engine import SkillState, compute_states
+from app.modules.state.table import PERIODS, build_table
 from app.modules.state.trust import Trust, compute_trust, overall as trust_overall
 from app.modules.verification.models import Attempt
 from app.modules.verification.service import count_checks_due, outcome_stats, plan_rate
@@ -145,6 +146,16 @@ def _next(lessons, states, recs: list[dict]) -> dict:
     if step.get("action") not in ("diagnostic", "done") and recs and recs[0]["priority"] >= 2:
         return recs[0]
     return step
+
+
+@router.get("/table")
+def students_table(class_id: int | None = None, days: int = 7, user: User = Depends(require_role("teacher", "curator")),
+                   db: Session = Depends(get_db)) -> dict:
+    """Таблица учеников: активность, успеваемость, скорость, доверие за 7 или 30 дней (state/table.py)."""
+    if days not in PERIODS:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "days")
+    classes = [get_class(db, user, class_id)] if class_id else visible_classes(db, user)
+    return build_table(db, classes, days)
 
 
 @router.get("/progress")
