@@ -45,6 +45,9 @@ export default function TestRun({ id }) {
     return () => document.removeEventListener("keydown", onKey);
   });
 
+  // время на задании, которое сейчас на экране
+  useEffect(() => { if (a) away.show(a.tasks[i].id); }, [a, i]);
+
   if (!a) return <Loading />;
   const task = a.tasks[i];
   const last = i === a.tasks.length - 1;

@@ -1377,3 +1377,13 @@ svg.i .d { fill: currentColor; fill-opacity: var(--ico-fill, .14); }
 .trust-counts b { font-size: 14px; }
 .away-note { margin: 10px auto 0; max-width: 520px; text-align: center; font-size: 13px; color: var(--muted); }
 .away-note.warn { padding: 8px 12px; border-radius: 10px; background: #FEF2F2; color: #B91C1C; font-weight: 600; }
+/* «Как проходил проверки» в карточке ученика */
+.run { border-top: 1px solid var(--line, #eee); padding: 10px 0; }
+.run summary { cursor: pointer; list-style: none; }
+.run summary::-webkit-details-marker { display: none; }
+.run-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: 4px; }
+.run-warn { color: #B91C1C; font-weight: 600; }
+.run-tasks { width: 100%; border-collapse: collapse; margin-top: 8px; }
+.run-tasks th { text-align: left; font-weight: 600; color: var(--muted); padding: 4px 6px; }
+.run-tasks td { padding: 6px; border-top: 1px solid var(--line, #eee); vertical-align: top; white-space: nowrap; }
+.run-tasks td.run-q { white-space: normal; width: 100%; }

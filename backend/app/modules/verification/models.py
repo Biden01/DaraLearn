@@ -25,7 +25,7 @@ class Attempt(Base):
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     # защита от списывания: свой порядок вариантов у каждой попытки и сигналы честности (см. integrity.py)
     option_order: Mapped[dict | None] = mapped_column(JSON, nullable=True)  # {task_id: [исходный индекс в позиции i]}
-    integrity: Mapped[dict | None] = mapped_column(JSON, nullable=True)     # {away_count, away_seconds, late, fast, repeats}
+    integrity: Mapped[dict | None] = mapped_column(JSON, nullable=True)     # integrity.record: уходы, отметки, время, по заданиям
 
 
 class Check(Base):

@@ -198,7 +198,7 @@ export default function Tutor() {
                         {task.options.map((o, j) => (
                           <button key={j} disabled={!!check.result}
                             className={res ? (j === res.answer ? "right" : j === res.choice ? "wrong" : "") : check.answers[task.id] === j ? "picked" : ""}
-                            onClick={() => setCheck((c) => ({ ...c, answers: { ...c.answers, [task.id]: j } }))}><MathText>{L(o)}</MathText></button>
+                            onClick={() => { away.answered(task.id); setCheck((c) => ({ ...c, answers: { ...c.answers, [task.id]: j } })); }}><MathText>{L(o)}</MathText></button>
                         ))}
                       </div>
                       {res && !res.correct && <div className="feedback"><MathText>{L(res.explanation)}</MathText></div>}

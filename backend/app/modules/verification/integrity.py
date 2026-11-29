@@ -24,10 +24,19 @@ AWAY_SECONDS = 15           # суммарно дольше на другой в
 RETAKE_HOURS = 24           # самостоятельная проверка одного урока — не чаще
 
 
-class Signals(BaseModel):
-    """Что браузер заметил за время теста."""
+class TaskSignal(BaseModel):
+    """Одно задание: сколько секунд ученик на нём был и сколько из них — на другой вкладке или в другом окне."""
+    seconds: int = Field(default=0, ge=0, le=86_400)
     away_count: int = Field(default=0, ge=0, le=10_000)
     away_seconds: int = Field(default=0, ge=0, le=86_400)
+
+
+class Signals(BaseModel):
+    """Что браузер заметил за время теста. Это данные браузера, их можно подделать: они идут учителю и в отметку away,
+    а общее время попытки сервер считает сам (started_at → сдача)."""
+    away_count: int = Field(default=0, ge=0, le=10_000)
+    away_seconds: int = Field(default=0, ge=0, le=86_400)
+    tasks: dict[str, TaskSignal] = Field(default_factory=dict, max_length=200)  # {task_id: время на задании}
 
 
 def seen_task_ids(db: Session, user_id: int) -> dict[int, datetime]:
@@ -94,6 +103,27 @@ def flags_for(signals: Signals | None, started_at: datetime | None, n_tasks: int
         if time_limit and spent > time_limit + LATE_GRACE_SECONDS:
             out.append("late")
     return out
+
+
+def spent_seconds(started_at: datetime | None) -> int | None:
+    if not started_at:
+        return None
+    start = started_at if started_at.tzinfo else started_at.replace(tzinfo=timezone.utc)
+    return max(0, round((datetime.now(timezone.utc) - start).total_seconds()))
+
+
+def record(signals: Signals | None, started_at: datetime | None, flags: list[str], rows: list[dict]) -> dict:
+    """Как прошла проверка — для учителя (Attempt.integrity, TutorSession.check_integrity).
+    rows — задания по порядку показа: {task_id, answered, correct, repeat}; к ним добавляется время из браузера."""
+    sig = signals or Signals()
+    tasks = []
+    for r in rows:
+        ts = sig.tasks.get(str(r["task_id"]))
+        tasks.append({**r, "seconds": ts.seconds if ts else None,
+                      "away_count": ts.away_count if ts else 0, "away_seconds": ts.away_seconds if ts else 0})
+    return {"away_count": sig.away_count, "away_seconds": sig.away_seconds, "flags": flags,
+            "repeats": sum(1 for r in rows if r["repeat"] and r["answered"]),
+            "spent": spent_seconds(started_at), "tasks": tasks}
 
 
 def event_flags(base: list[str], task_id: int, repeats: set[int]) -> str | None:

@@ -305,16 +305,19 @@ def finish_check(session_id: int, payload: CheckIn, user: User = Depends(current
     seen = integrity.seen_task_ids(db, user.id)
     repeats = {t.id for t in tasks if t.id in seen}
     base = integrity.flags_for(payload.signals, s.check_started_at, len(tasks), None)
+    rows = []
     for t in tasks:
         shown = payload.answers.get(str(t.id))
         choice = integrity.to_original(s.check_order, t, shown)
         correct = choice == t.answer
+        rows.append({"task_id": t.id, "answered": choice is not None, "correct": correct, "repeat": t.id in repeats})
         if choice is not None:
             score += correct
             db.add(LearningEvent(user_id=user.id, lesson_id=t.lesson_id, task_id=t.id, source="verification",
                                  correct=correct, choice=choice, flags=integrity.event_flags(base, t.id, repeats)))
         results.append({"task_id": t.id, "choice": shown, "answer": integrity.to_shown(s.check_order, t, t.answer),
                         "correct": correct, "explanation": t.explanation})
+    s.check_integrity = integrity.record(payload.signals, s.check_started_at, base, rows)
     s.stage, s.finished_at = 9, datetime.now(timezone.utc)
     s.result = "passed" if score >= PASS else "failed"
     db.flush()
