@@ -31,6 +31,7 @@ class TutorSession(Base):
     check_task_ids: Mapped[list | None] = mapped_column(JSON, nullable=True)
     check_order: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     check_started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    check_integrity: Mapped[dict | None] = mapped_column(JSON, nullable=True)  # как прошла проверка (integrity.record)
 
 
 class TutorMessage(Base):

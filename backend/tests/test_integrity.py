@@ -102,3 +102,41 @@ def test_trust_levels(school):
     st = teacher.ok("GET", f"/api/state/students/{kid_id}")
     assert next(l for l in st["lessons"] if l["slug"] == "sqrt")["trust"]["level"] == "low"
     assert st["trust"]["level"] in ("low", "medium", "high")
+
+
+def test_teacher_sees_time_and_away_per_task(school):
+    """Учитель видит, сколько ученик решал каждое задание и уходил ли со страницы — в тесте и в проверке Tutor."""
+    teacher = school["teacher"]
+    kid = register(code=school["class"]["code"])
+    kid_id = kid.ok("GET", "/api/auth/me")["id"]
+    a = _start(kid)
+    first, second = a["tasks"][0]["id"], a["tasks"][1]["id"]
+    sig = {"away_count": 2, "away_seconds": 40, "tasks": {
+        str(first): {"seconds": 75, "away_count": 2, "away_seconds": 40}, str(second): {"seconds": 3}}}
+    kid.ok("POST", f"/api/verification/attempts/{a['id']}/submit", json={"answers": answer_all(a["tasks"]), "signals": sig})
+
+    diagnostic(kid, wrong={"sqrt"})
+    sid = kid.ok("POST", "/api/tutor/sessions", 201, json={"lesson": "sqrt"})["id"]
+    kid.ok("GET", f"/api/tutor/sessions/{sid}/task")
+    kid.ok("POST", f"/api/tutor/sessions/{sid}/hint")
+    kid.ok("POST", f"/api/tutor/sessions/{sid}/stage", json={"stage": 6})
+    ct = kid.ok("GET", f"/api/tutor/sessions/{sid}/check")["tasks"]
+    kid.ok("POST", f"/api/tutor/sessions/{sid}/check", json={"answers": answer_all(ct), "signals": {
+        "away_count": 1, "away_seconds": 20, "tasks": {str(ct[0]["id"]): {"seconds": 50, "away_count": 1, "away_seconds": 20}}}})
+
+    runs = teacher.ok("GET", f"/api/verification/students/{kid_id}/runs")
+    test = next(r for r in runs if r["kind"] == "verification")
+    assert test["recorded"] and test["away_count"] == 2 and test["away_seconds"] == 40 and test["spent"] is not None
+    rows = {r["task_id"]: r for r in test["tasks"]}
+    assert [r["task_id"] for r in test["tasks"]] == [t["id"] for t in a["tasks"]], "задания в порядке показа"
+    assert rows[first]["seconds"] == 75 and rows[first]["away_count"] == 2 and rows[first]["correct"]
+    assert rows[second]["seconds"] == 3 and rows[second]["away_count"] == 0
+    assert rows[first]["question"]
+    tutor = next(r for r in runs if r["kind"] == "tutor")
+    assert tutor["recorded"] and tutor["away_count"] == 1 and tutor["score"] == len(ct)
+    assert tutor["tasks"][0]["seconds"] == 50 and tutor["tasks"][0]["away_seconds"] == 20
+    assert any(r["kind"] == "diagnostic" for r in runs)
+    # ученик и чужой учитель этого не видят
+    assert kid.get(f"/api/verification/students/{kid_id}/runs").status_code == 403
+    other = register()
+    assert other.get(f"/api/verification/students/{kid_id}/runs").status_code == 403

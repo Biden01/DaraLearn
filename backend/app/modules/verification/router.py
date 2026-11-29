@@ -17,6 +17,7 @@ from app.modules.school.access import class_students, get_class, get_student, vi
 from app.modules.school.models import ClassMember, SchoolClass, User
 from app.modules.school.router import audit
 from app.modules.state.engine import SkillState, compute_states
+from app.modules.tutor.models import TutorSession
 from app.modules.verification import integrity
 from app.modules.verification.bookwork_router import router as bookwork_router
 from app.modules.verification.models import AdviserCase, Attempt, Check
@@ -186,9 +187,9 @@ def submit(attempt_id: int, payload: SubmitIn, user: User = Depends(current_user
         answers[str(tid)] = choice
         db.add(LearningEvent(user_id=user.id, lesson_id=tasks[tid].lesson_id, task_id=tid, attempt_id=a.id,
                              source=a.kind, correct=correct, choice=choice, flags=integrity.event_flags(base, tid, repeats)))
-    sig = payload.signals or integrity.Signals()
-    a.integrity = {"away_count": sig.away_count, "away_seconds": sig.away_seconds,
-                   "flags": base, "repeats": sum(str(t) in answers for t in repeats)}
+    rows = [{"task_id": tid, "answered": str(tid) in answers, "repeat": tid in repeats,
+             "correct": str(tid) in answers and answers[str(tid)] == tasks[tid].answer} for tid in a.task_ids if tid in tasks]
+    a.integrity = integrity.record(payload.signals, a.started_at, base, rows)
     a.answers, a.score, a.finished_at = answers, score, datetime.now(timezone.utc)
     db.commit()
 
@@ -223,6 +224,45 @@ def _check_out(c: Check, lesson: Lesson) -> dict:
     now = datetime.now(timezone.utc)
     return {"id": c.id, "lesson": {"slug": lesson.slug, "title": lesson.title}, "reason": c.reason,
             "due_at": c.due_at.isoformat(), "due": c.due_at <= now}
+
+
+RUNS_LIMIT = 30
+
+
+@router.get("/students/{student_id}/runs")
+def student_runs(student_id: int, user: User = Depends(require_role("teacher", "curator")),
+                 db: Session = Depends(get_db)) -> list[dict]:
+    """Как ученик проходил проверки (тесты, диагностика, этапы 7–9 Tutor): время всего и на каждом задании,
+    уходы со страницы, отметки честности. Время по заданиям и уходы присылает браузер; общее время — сервер."""
+    s = get_student(db, user, student_id)
+    runs = []
+    for a in db.scalars(select(Attempt).where(Attempt.user_id == s.id, Attempt.finished_at.is_not(None))
+                        .order_by(Attempt.finished_at.desc()).limit(RUNS_LIMIT)):
+        lesson = db.get(Lesson, a.lesson_id) if a.lesson_id else None
+        course = db.get(Course, a.course_id) if a.course_id else None
+        title = lesson.title if lesson else course.title if course else db.get(Subject, a.subject_id).title
+        runs.append({"kind": a.kind, "id": a.id, "title": title, "finished_at": a.finished_at, "score": a.score,
+                     "total": a.total, "time_limit": a.time_limit, "integrity": a.integrity})
+    for t in db.scalars(select(TutorSession).where(TutorSession.user_id == s.id, TutorSession.check_started_at.is_not(None),
+                                                   TutorSession.result.is_not(None))
+                        .order_by(TutorSession.finished_at.desc()).limit(RUNS_LIMIT)):
+        lesson = db.get(Lesson, t.lesson_id) if t.lesson_id else None
+        rows = (t.check_integrity or {}).get("tasks", [])
+        runs.append({"kind": "tutor", "id": t.id, "title": lesson.title if lesson else "", "finished_at": t.finished_at,
+                     "score": sum(1 for r in rows if r.get("correct")) if rows else None,
+                     "total": len(t.check_task_ids or []), "time_limit": None, "integrity": t.check_integrity})
+    runs.sort(key=lambda r: r["finished_at"], reverse=True)
+    runs = runs[:RUNS_LIMIT]
+    ids = {r["task_id"] for run in runs for r in (run["integrity"] or {}).get("tasks", [])}
+    questions = {i: q for i, q in db.execute(select(Task.id, Task.question).where(Task.id.in_(ids)))} if ids else {}
+    out = []
+    for run in runs:
+        ig = run.pop("integrity") or {}
+        out.append({**run, "finished_at": run["finished_at"].isoformat(),
+                    "spent": ig.get("spent"), "away_count": ig.get("away_count", 0), "away_seconds": ig.get("away_seconds", 0),
+                    "flags": ig.get("flags", []), "repeats": ig.get("repeats", 0), "recorded": bool(ig),
+                    "tasks": [{**r, "question": questions.get(r["task_id"])} for r in ig.get("tasks", [])]})
+    return out
 
 
 @router.get("/checks")

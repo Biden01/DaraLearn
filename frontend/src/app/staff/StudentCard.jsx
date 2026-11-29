@@ -3,6 +3,7 @@ import { api } from "../api.js";
 import { Bar, Crumb, Loading, Ring, useApp } from "../ui.jsx";
 import RecItem from "./RecItem.jsx";
 import StudentMonth from "./StudentMonth.jsx";
+import StudentRuns from "./StudentRuns.jsx";
 import AttendanceCard from "../Attendance.jsx";
 import FamilyCode from "../pages/FamilyCode.jsx";
 import { RankCard } from "../Rank.jsx";
@@ -37,9 +38,12 @@ export default function StudentCard() {
       </div>
       <StudentMonth studentId={route.param} />
       <div className="grid g-main">
+        <div className="stack" style={{ alignSelf: "start", minWidth: 0 }}>
         <div className="card">
           <p className="card-title" style={{ marginBottom: 6 }}>{s.recs}</p>
           {feed.length ? feed.map((r) => <RecItem key={r.id} r={r} onChange={load} showStudent={false} />) : <p className="muted small">{t.rec.empty}</p>}
+        </div>
+        <StudentRuns studentId={route.param} />
         </div>
         <div className="stack" style={{ alignSelf: "start" }}>
         {xp && <RankCard x={xp} title={t.xp.student} name={d.student.name} />}
