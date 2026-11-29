@@ -915,6 +915,7 @@ h2 { letter-spacing: -.3px; }
   .stu .header { padding: 0 12px; gap: 8px; }
   .stu .m-brand { display: block; } .stu .m-brand img { width: 34px; display: block; }
   .stu .search { display: none; }
+  .stu .prog-filters .prog-search { display: flex; }
   .stu .search-btn { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; color: var(--fg2); }
   .stu .header.search-open .search { display: flex; position: absolute; left: 12px; right: 12px; top: 12px; max-width: none; z-index: 2; }
   .stu .header-right { gap: 4px; }
@@ -1389,6 +1390,9 @@ svg.i .d { fill: currentColor; fill-opacity: var(--ico-fill, .14); }
 .run-tasks td.run-q { white-space: normal; width: 100%; }
 
 /* таблица учеников (staff/StudentsTable.jsx): критерии и оценки */
+.tbl-crits { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 20px; }
+.tbl-sort-sm { display: none; }
+.tbl-cards { display: none; }
 .tbl-crit { text-align: left; cursor: pointer; font: inherit; color: inherit; }
 .tbl-crit.on { outline: 2px solid var(--accent); }
 .tbl-counts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
@@ -1399,15 +1403,16 @@ svg.i .d { fill: currentColor; fill-opacity: var(--ico-fill, .14); }
 .seg button.on { background: var(--accent); color: #fff; font-weight: 600; }
 .tbl-wrap { overflow-x: auto; margin: 0 -4px; }
 .tbl { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13px; }
-.tbl th { font-weight: 600; color: var(--muted); text-align: left; padding: 6px 8px; white-space: nowrap; background: #fff; }
+.tbl th { font-weight: 600; color: var(--muted); text-align: left; padding: 6px; background: #fff; vertical-align: bottom; line-height: 1.25; }
+.tbl thead tr:last-child th { min-width: 56px; max-width: 96px; font-size: 12px; }
 .tbl th.tbl-group { color: #111329; border-bottom: 1px solid var(--line); }
 .tbl th.sortable { cursor: pointer; user-select: none; }
 .tbl th.sortable:hover { color: #111329; }
-.tbl td { padding: 8px; border-top: 1px solid var(--line); white-space: nowrap; }
+.tbl td { padding: 8px 6px; border-top: 1px solid var(--line); white-space: nowrap; }
 .tbl th.first, .tbl td.first, .tbl th.tbl-group { border-left: 2px solid var(--line); }
 .tbl tbody tr { cursor: pointer; }
 .tbl tbody tr:hover td { filter: brightness(0.97); }
-.tbl .tbl-name { position: sticky; left: 0; z-index: 1; background: #fff; min-width: 150px; }
+.tbl .tbl-name { position: sticky; left: 0; z-index: 1; background: #fff; min-width: 140px; }
 .tbl td.tbl-name { display: flex; flex-direction: column; gap: 1px; }
 .tbl td.tbl-name a { color: inherit; text-decoration: none; }
 .g-good { background: #ECFDF3; color: #067647; }
@@ -1417,3 +1422,47 @@ svg.i .d { fill: currentColor; fill-opacity: var(--ico-fill, .14); }
 .tbl-legend { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
 .tbl-legend span { padding: 2px 8px; border-radius: 6px; }
 .tbl-rules { margin: 8px 0 0; padding-left: 18px; line-height: 1.5; }
+
+/* таблица учеников на планшете и телефоне: карточки вместо широкой таблицы */
+@media (max-width: 1100px) { .tbl-crits { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 900px) {
+  .tbl-crits { gap: 10px; margin-bottom: 14px; }
+  .tbl-crit { padding: 12px; }
+  .tbl-crit .card-title { font-size: 14px; }
+  .tbl-counts { gap: 4px; margin-top: 8px; }
+  .tbl-counts span { padding: 2px 6px; font-size: 11px; }
+  .tbl-counts b { font-size: 14px; }
+  .tbl-wrap { display: none; }
+  .tbl-cards { display: flex; flex-direction: column; gap: 10px; }
+  .tbl-sort-sm { display: block; }
+  .tbl-page .prog-filters { gap: 8px; }
+  .tbl-page .prog-filters > * { flex: 1 1 100%; max-width: none; min-width: 0; }
+  .tbl-page .prog-filters select { width: 100%; }
+  .tbl-page .prog-filters .seg { flex: 0 0 auto; }
+  .tbl-page .prog-filters .seg button { padding: 9px 14px; }
+  .tbl-page .prog-filters .btn { flex: 1 1 auto; justify-content: center; }
+  .tbl-page .prog-filters .prog-search { flex: 1 1 160px; }
+  .tbl-card { display: block; border: 1px solid var(--line); border-radius: 14px; padding: 12px; color: inherit; text-decoration: none; }
+  .tbl-card:active { background: #f8fafc; }
+  .tbl-card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .tbl-card-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .tbl-cell { border-radius: 10px; padding: 8px 10px; min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; }
+  .tbl-cell-h { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 13px; font-weight: 700; margin-bottom: 2px; }
+  .tbl-cell-h em { font-style: normal; font-weight: 600; font-size: 10px; text-transform: uppercase; letter-spacing: .02em; opacity: .85; white-space: nowrap; }
+  .tbl-kv { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; font-size: 12px; line-height: 1.5; }
+  .tbl-kv span { opacity: .8; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tbl-kv b { font-weight: 600; white-space: nowrap; }
+  .tbl-legend { margin-top: 12px; }
+}
+@media (max-width: 360px) { .tbl-cell { grid-template-columns: minmax(0, 1fr); } }
+
+/* разбор по заданиям в карточке ученика на телефоне: задание сверху, цифры строкой под ним */
+@media (max-width: 600px) {
+  .run-tasks thead { display: none; }
+  .run-tasks, .run-tasks tbody { display: block; }
+  .run-tasks tr { display: flex; flex-wrap: wrap; gap: 2px 12px; padding: 8px 0; border-top: 1px solid var(--line); }
+  .run-tasks td { border: 0; padding: 0; }
+  .run-tasks td.run-n { font-weight: 700; }
+  .run-tasks td.run-q { flex: 1 1 80%; }
+  .run-tasks td[data-l]::before { content: attr(data-l) ": "; color: var(--muted); font-weight: 400; }
+}
