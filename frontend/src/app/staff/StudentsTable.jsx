@@ -37,7 +37,7 @@ function toCsv(rows, cols, tb, t) {
   const head = [tb.cols.student, tb.cols.klass, ...cols.map((x) => `${tb.crit[x.crit]}: ${x.label}`), ...CRIT.map((k) => tb.crit[k])];
   const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
   const lines = rows.map((r) => [r.name, r.class_name,
-    ...cols.map((x) => (x.k === "level" ? t.trust.level[r.trust.level] : x.cell(r))),
+    ...cols.map((x) => (x.k === "level" ? tb.level[r.trust.level] : x.cell(r))),
     ...CRIT.map((k) => tb.grade[r.grades[k]])].map(esc).join(";"));
   return "﻿" + [head.map(esc).join(";"), ...lines].join("\n");
 }
@@ -147,7 +147,7 @@ export default function StudentsTable() {
                         const first = cols.find((y) => y.crit === x.crit) === x;
                         return (
                           <td key={x.k} className={`g-${g} ${first ? "first" : ""}`} title={`${tb.crit[x.crit]}: ${tb.grade[g]}`}>
-                            {x.k === "level" ? t.trust.level[r.trust.level] : x.cell(r)}
+                            {x.k === "level" ? tb.level[r.trust.level] : x.cell(r)}
                           </td>
                         );
                       })}
