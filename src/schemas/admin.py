@@ -48,9 +48,9 @@ class AdminStats(BaseModel):
 # ---------------------------------------------------------------- users
 class AdminUserListItem(BaseModel):
     id: int
-    iin: str
+    iin: str | None = None
     name: str
-    phone: str
+    phone: str | None = None
     is_active: bool
     is_verified: bool
     is_admin: bool
@@ -147,7 +147,7 @@ class AdminPasswordResetItem(BaseModel):
     user_id: int
     user_name: str | None = None
     user_phone: str | None = None
-    iin: str
+    iin: str | None = None
     status: str
     created_at: datetime
     review_due_at: datetime | None = None

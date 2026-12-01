@@ -2,6 +2,7 @@
 Административные представления для моделей
 Admin views for database models
 """
+from sqlalchemy import func, select
 from sqladmin import ModelView
 
 from src.models import (
@@ -26,36 +27,39 @@ wtforms.validators.MAX_LENGTH = 10000
 
 
 class UserAdmin(ModelView, model=User):
-    """Админ-панель для пользователей"""
+    """Пользователи библиотеки — только просмотр.
+
+    Аккаунты общие для платформы DaraUstaz: создаёт и меняет их DaraLearn,
+    модерацию библиотеки выдают в CRM (/crm/users).
+    """
 
     name = "Пользователь"
     name_plural = "Пользователи"
     icon = "fa-solid fa-user"
 
-    column_list = [User.id, User.name, User.phone, User.is_active, User.is_verified, User.is_admin, User.is_superuser, User.created_at]
+    column_list = [User.id, User.name, User.phone, User.iin, User.role, User.library_admin, User.created_at]
+    column_details_list = [User.id, User.name, User.phone, User.iin, User.role, User.library_admin,
+                           User.terms_version, User.terms_accepted_at, User.created_at]
     column_searchable_list = [User.name, User.phone, User.iin]
     column_sortable_list = [User.id, User.name, User.created_at]
     column_default_sort = [(User.id, True)]
 
-    # Ограничиваем колонки в формах
-    form_columns = [
-        User.iin,
-        User.name,
-        User.phone,
-        User.hashed_password,
-        User.is_active,
-        User.is_verified,
-        User.is_admin,
-        User.is_superuser,
-    ]
-
     page_size = 50
     page_size_options = [25, 50, 100, 200]
 
-    can_create = True
-    can_edit = True
-    can_delete = False  # Не удаляем пользователей
+    can_create = False
+    can_edit = False
+    can_delete = False
     can_view_details = True
+
+    def list_query(self, request):
+        return select(User).where(User.in_library())
+
+    def count_query(self, request):
+        return select(func.count(User.id)).where(User.in_library())
+
+    def details_query(self, request):
+        return super().details_query(request).where(User.in_library())
 
 
 class SubjectAdmin(ModelView, model=Subject):

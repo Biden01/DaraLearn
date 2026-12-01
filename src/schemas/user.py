@@ -72,9 +72,11 @@ class UserCreate(UserBase):
 
 class UserResponse(BaseModel):
     id: int
-    iin: str
+    # у учеников и учителей DaraLearn (вход по email) ИИН и телефона может не быть
+    iin: str | None = None
     name: str
-    phone: str
+    phone: str | None = None
+    role: str = "teacher"
     is_active: bool
     is_verified: bool
     # Нужны фронтенду, чтобы показать вход в админ-панель (CRM)

@@ -55,6 +55,25 @@ if config.config_file_name is not None:
 # for 'autogenerate' support
 target_metadata = Base.metadata
 
+# DaraUstaz: таблицы библиотеки живут в схеме library общей базы платформы.
+# users — это public.users DaraLearn: его миграции ведёт DaraLearn, сюда он не попадает.
+VERSION_SCHEMA = "library"
+FOREIGN_TABLES = {"users"}
+
+
+def include_object(obj, name, type_, reflected, compare_to):
+    if type_ == "table":
+        if name in FOREIGN_TABLES:
+            return False
+        # Таблица есть в базе, но не в моделях библиотеки: это таблицы DaraLearn (видны через
+        # search_path) или архивы (_users_legacy, *_backup_*). Автогенерация не должна их удалять.
+        if reflected and compare_to is None:
+            return False
+    if type_ in ("index", "unique_constraint", "foreign_key_constraint", "column") \
+            and getattr(getattr(obj, "table", None), "name", None) in FOREIGN_TABLES:
+        return False
+    return True
+
 
 def run_migrations_offline() -> None:
     """Run migrations in 'offline' mode.
@@ -74,6 +93,8 @@ def run_migrations_offline() -> None:
         target_metadata=target_metadata,
         literal_binds=True,
         dialect_opts={"paramstyle": "named"},
+        include_object=include_object,
+        version_table_schema=VERSION_SCHEMA,
     )
 
     with context.begin_transaction():
@@ -95,7 +116,10 @@ def run_migrations_online() -> None:
 
     with connectable.connect() as connection:
         context.configure(
-            connection=connection, target_metadata=target_metadata
+            connection=connection,
+            target_metadata=target_metadata,
+            include_object=include_object,
+            version_table_schema=VERSION_SCHEMA,
         )
 
         with context.begin_transaction():

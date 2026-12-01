@@ -22,7 +22,7 @@ go in the first frame rather than the URL so they never land in access logs.
     {"type": "hello", "role": "screen"}
     {"type": "hello", "role": "controller", "pairing_token": "..."}   # from the QR
     {"type": "hello", "role": "controller", "controller_key": "..."}  # reconnect
-    {"type": "hello", "role": "controller", "access_token": "..."}    # the owner's JWT
+    {"type": "hello", "role": "controller"}  # the owner: platform session cookie dl_session
   server -> client:
     {"type": "welcome", "role": ..., "controller_key"?: "..."}        # key only on a new pairing
     {"type": "init", show_code, title, slide_urls, slide, slide_count, screens, controllers, laser}
@@ -56,7 +56,7 @@ from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.api.deps import get_current_user, get_db
-from src.core.security import decode_token
+from src.core.security import SESSION_COOKIE, user_id_from_session
 from src.db.session import async_session_maker
 from src.models.presentation import Presentation, PresentationStatus
 from src.models.presentation_session import PresentationSession
@@ -324,15 +324,16 @@ async def _reject(websocket: WebSocket, code: int, reason: str) -> None:
         pass
 
 
-async def _authenticate_controller(db: AsyncSession, session: PresentationSession, hello: dict):
+async def _authenticate_controller(
+    db: AsyncSession, session: PresentationSession, hello: dict, session_user_id: int | None = None
+):
     """Returns (allowed, new_controller_key_or_None). Pairing tokens are
-    single-use; the caller holds a row lock on `session`."""
-    access_token = hello.get("access_token")
-    if isinstance(access_token, str) and access_token:
-        payload = decode_token(access_token)
-        if payload and payload.get("type") == "access" and str(payload.get("sub")) == str(session.owner_id):
-            return True, None
-        return False, None
+    single-use; the caller holds a row lock on `session`.
+
+    The owner is recognised by the platform session cookie (dl_session), which
+    the browser sends with the WebSocket handshake to /api/v1/present/ws/."""
+    if session_user_id is not None and session_user_id == session.owner_id:
+        return True, None
 
     controller_key = hello.get("controller_key")
     if isinstance(controller_key, str) and controller_key:
@@ -416,7 +417,9 @@ async def present_ws(websocket: WebSocket, show_code: str):
             await _reject(websocket, 4404, "show_not_found")
             return
         if role == CONTROLLER:
-            allowed, new_controller_key = await _authenticate_controller(db, session, hello)
+            allowed, new_controller_key = await _authenticate_controller(
+                db, session, hello, user_id_from_session(websocket.cookies.get(SESSION_COOKIE))
+            )
             if not allowed:
                 await _reject(websocket, 4403, "pairing_invalid")
                 return

@@ -58,9 +58,25 @@ def create_refresh_token(subject: str) -> str:
     return jwt.encode(to_encode, settings.SECRET_KEY, algorithm=settings.ALGORITHM)
 
 
+# Сессию платформы DaraUstaz выдаёт DaraLearn (/api/auth/login): httpOnly-cookie dl_session
+# с JWT {"sub": user_id, "exp"}, HS256 на общем секрете (SECRET_KEY здесь = JWT_SECRET там).
+SESSION_COOKIE = "dl_session"
+
+
 def decode_token(token: str) -> dict | None:
     try:
         payload = jwt.decode(token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM])
-        return payload
     except jwt.JWTError:
+        return None
+    # refresh-токены старого Ustaz сессией не считаются
+    if payload.get("type", "access") != "access":
+        return None
+    return payload
+
+
+def user_id_from_session(token: str | None) -> int | None:
+    payload = decode_token(token) if token else None
+    try:
+        return int(payload["sub"]) if payload else None
+    except (KeyError, TypeError, ValueError):
         return None

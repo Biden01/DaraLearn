@@ -53,7 +53,7 @@ class PaymentResponse(BaseModel):
 class AdminPaymentItem(PaymentResponse):
     user_id: int
     user_name: str
-    user_phone: str
+    user_phone: str | None = None
 
 
 class AdminPaymentList(BaseModel):

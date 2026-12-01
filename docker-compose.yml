@@ -1,53 +1,27 @@
+# DaraUstaz: сервис библиотеки (бывший Ustaz). Своей базы больше нет — таблицы живут
+# в схеме library общей Postgres платформы (контейнер daralearn-db-1, сеть daralearn_default).
+# Подключение под ролью library_svc (search_path = library, public) задаётся в .env:
+#   DATABASE_URL=postgresql+asyncpg://library_svc:<пароль>@db:5432/daralearn
+#   SECRET_KEY=<JWT_SECRET из .env DaraLearn> — общая сессия dl_session
+# Старый контейнер ustazon_db и его том postgres_data не трогаем 30 дней после переключения (откат).
 services:
-  db:
-    image: postgres:16-alpine
-    container_name: ustazon_db
-    restart: unless-stopped
-    environment:
-      POSTGRES_USER: ${POSTGRES_USER:-postgres}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in .env}
-      POSTGRES_DB: ${POSTGRES_DB:-ustazon}
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-    # No "ports:" mapping on purpose: the backend reaches Postgres over the
-    # internal docker network at db:5432. Publishing 5432 to the host would
-    # expose the database to anyone who can reach this machine. If you need
-    # host access for local debugging, bind to loopback only, e.g.:
-    #   ports:
-    #     - "127.0.0.1:5432:5432"
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres}"]
-      interval: 5s
-      timeout: 5s
-      retries: 5
-
   backend:
     build:
       dockerfile: Dockerfile
     container_name: ustazon_backend
     env_file:
       - .env
-    environment:
-      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in .env}@db:5432/${POSTGRES_DB:-ustazon}
-      # SECRET_KEY, BACKEND_CORS_ORIGINS, SMS_ENABLED, MOBIZON_API_KEY and
-      # MOBIZON_API_URL are loaded from .env via env_file above. Do not
-      # hardcode secrets here - this file is committed to git.
     ports:
-      # Loopback-only: host port 8000 is already taken by an unrelated
-      # process on this shared server, and the API shouldn't be reachable
-      # directly from the internet anyway - it belongs behind a reverse
-      # proxy that terminates TLS for the real domain. Nothing else on this
-      # host can reach past 127.0.0.1, so this stays isolated until that
-      # reverse proxy is wired up.
+      # только loopback: снаружи сервис доступен через nginx ustaz.daralearn.kz
       - "127.0.0.1:8011:8000"
-    depends_on:
-      db:
-        condition: service_healthy
     volumes:
-      - ./src:/app/src
       - ./media:/app/media
       - ./uploads:/app/uploads
+    networks:
+      - daralearn
     restart: unless-stopped
 
-volumes:
-  postgres_data:
+networks:
+  daralearn:
+    name: daralearn_default
+    external: true

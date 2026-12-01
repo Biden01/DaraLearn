@@ -49,7 +49,7 @@ def _add_months(start: date, months: int) -> date:
 
 async def _get_user_or_404(db: AsyncSession, user_id: int) -> User:
     user = (
-        await db.execute(select(User).where(User.id == user_id))
+        await db.execute(select(User).where(User.id == user_id, User.in_library()))
     ).scalar_one_or_none()
     if not user:
         raise HTTPException(
@@ -175,11 +175,14 @@ async def update_user(
             detail="Изменять суперпользователя может только суперпользователь",
         )
 
-    if payload.is_active is not None:
-        user.is_active = payload.is_active
-    if payload.is_verified is not None:
-        user.is_verified = payload.is_verified
+    if payload.is_active is not None or payload.is_verified is not None:
+        # Аккаунт общий для всей платформы DaraUstaz: блокировать его может только админ платформы
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Блокировка аккаунта делается в админке платформы (/app)",
+        )
     if payload.is_admin is not None:
+        # выдаёт/снимает модерацию библиотеки (library_admin), роль на платформе не меняется
         user.is_admin = payload.is_admin
 
     await db.commit()

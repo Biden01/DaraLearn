@@ -55,6 +55,8 @@ async def _scalar(db: AsyncSession, stmt: Select) -> int:
 
 async def _count(db: AsyncSession, model, *conditions) -> int:
     stmt = select(func.count()).select_from(model)
+    if model is User:
+        conditions = (User.in_library(), *conditions)  # ученики и родители платформы в CRM не видны
     if conditions:
         stmt = stmt.where(*conditions)
     return await _scalar(db, stmt)
@@ -173,6 +175,7 @@ def _apply_user_filters(
     status: str | None,
     subscription: str | None,
 ) -> Select:
+    stmt = stmt.where(User.in_library())
     if search:
         pattern = f"%{search.strip()}%"
         stmt = stmt.where(

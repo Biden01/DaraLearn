@@ -1,45 +1,29 @@
 """FastAPI dependencies"""
-from fastapi import Depends, HTTPException, status
-from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from fastapi import Cookie, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.core.config import settings
-from src.core.security import decode_token
+from src.core.security import user_id_from_session
 from src.db.session import get_db
 from src.models.user import User
 from src.services import billing_service, user_service
 
-security = HTTPBearer()
-
-
 async def get_current_user(
-    credentials: HTTPAuthorizationCredentials = Depends(security),
+    dl_session: str | None = Cookie(default=None),
     db: AsyncSession = Depends(get_db),
 ) -> User:
-    """Get current authenticated user from JWT token"""
-    token = credentials.credentials
-    payload = decode_token(token)
+    """Пользователь по общей сессии платформы (cookie dl_session от DaraLearn).
 
-    if not payload or payload.get("type") != "access":
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid or expired token",
-        )
-
-    user_id = payload.get("sub")
+    Bearer-токены старого Ustaz не принимаются: после переноса у пользователей новые id,
+    и старый токен указывал бы на чужой аккаунт.
+    """
+    user_id = user_id_from_session(dl_session)
     if not user_id:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid token payload",
-        )
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Нужно войти")
 
-    user = await user_service.get_user_by_id(db, int(user_id))
+    user = await user_service.get_user_by_id(db, user_id)
     if not user:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="User not found",
-        )
-
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Нужно войти")
     return user
 
 
