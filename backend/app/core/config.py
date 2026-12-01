@@ -17,6 +17,7 @@ class Settings(BaseSettings):
     # Подпись сессионных JWT (обязательно задать в .env на проде)
     jwt_secret: str = "dev-secret-change-me"
     session_days: int = 30
+    terms_version: str = "2026-08-24"  # редакция соглашения/оферты DaraUstaz, которую принимает учитель
 
     # Токен для просмотра заявок с лендинга (GET /api/leads)
     admin_token: str = ""

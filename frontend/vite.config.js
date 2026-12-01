@@ -3,6 +3,9 @@ import react from "@vitejs/plugin-react";
 
 export default defineConfig({
   plugins: [react()],
+  // Своя папка для бандлов: на ustaz.daralearn.kz кабинет DaraLearn (/app) живёт рядом
+  // с библиотекой DaraUstaz, у которой свои /assets — имена не должны пересекаться.
+  build: { assetsDir: "dl-assets" },
   server: {
     proxy: { "/api": "http://localhost:8000" },
     // страница #/docs импортирует ../docs/*.md — разрешаем dev-серверу читать корень репозитория

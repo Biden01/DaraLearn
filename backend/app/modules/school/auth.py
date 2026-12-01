@@ -1,5 +1,7 @@
 """Регистрация, вход и профиль ученика."""
+import re
 import time
+from datetime import datetime, timezone
 from collections import defaultdict, deque
 from typing import Literal
 
@@ -14,6 +16,7 @@ from app.core.security import clear_session, current_user, hash_password, needs_
 from app.modules.leads.router import client_ip
 from app.modules.school.access import get_student, new_code
 from app.modules.school.invites import apply_invite, find_invite
+from app.modules.school.kz import iin_checksum_ok, normalize_phone
 from app.modules.school.models import ClassMember, ParentLink, SchoolClass, User
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -47,6 +50,16 @@ class LoginIn(BaseModel):
     login: str = Field(default="", max_length=320)
     email: str = Field(default="", max_length=320)
     password: str = Field(max_length=128)
+
+
+class RegisterTeacherIn(BaseModel):
+    """Регистрация учителя библиотеки DaraUstaz: по ИИН и телефону, как было в Ustaz."""
+    iin: str = Field(min_length=12, max_length=12)
+    phone: str = Field(min_length=10, max_length=20)
+    name: str = Field(min_length=2, max_length=200)
+    password: str = Field(min_length=8, max_length=128)
+    accept_terms: bool
+    lang: Literal["kk", "ru"] = "kk"
 
 
 class PasswordIn(BaseModel):
@@ -115,14 +128,43 @@ def register(payload: RegisterIn, request: Request, response: Response, db: Sess
     return user
 
 
+@router.post("/register-teacher", response_model=UserOut, status_code=status.HTTP_201_CREATED)
+def register_teacher(payload: RegisterTeacherIn, request: Request, response: Response, db: Session = Depends(get_db)) -> User:
+    ip = client_ip(request)
+    check_login_rate(ip)
+    if not payload.accept_terms:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "terms_required")
+    if not iin_checksum_ok(payload.iin):
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "bad_iin")
+    phone = normalize_phone(payload.phone)
+    if not phone:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "bad_phone")
+    pw = payload.password
+    if not (re.search(r"[A-Z]", pw) and re.search(r"[a-z]", pw) and re.search(r"\d", pw)):
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "weak_password")
+    if db.scalar(select(func.count()).select_from(User).where(User.iin == payload.iin)):
+        raise HTTPException(status.HTTP_409_CONFLICT, "iin_taken")
+    if db.scalar(select(func.count()).select_from(User).where(User.phone == phone)):
+        raise HTTPException(status.HTTP_409_CONFLICT, "phone_taken")
+    user = User(iin=payload.iin, phone=phone, name=payload.name.strip(), password_hash=hash_password(pw),
+                role="teacher", lang=payload.lang, terms_accepted_at=datetime.now(timezone.utc),
+                terms_version=settings.terms_version, terms_accepted_ip=ip[:45])
+    db.add(user)
+    db.commit()
+    set_session(response, user.id)
+    return user
+
+
 @router.post("/login", response_model=UserOut)
 def login(payload: LoginIn, request: Request, response: Response, db: Session = Depends(get_db)) -> User:
     check_login_rate(client_ip(request))
     ident = (payload.login or payload.email).strip().lower()
-    # email, логин ученика или ИИН (12 цифр) учителя, перенесённого из Ustaz
+    # email, логин ученика, ИИН (12 цифр) или телефон учителя DaraUstaz
     cond = (User.email == ident) | (User.login == ident)
     if ident.isdigit() and len(ident) == 12:
         cond = cond | (User.iin == ident)
+    elif phone := normalize_phone(ident):
+        cond = cond | (User.phone == phone)
     user = db.scalar(select(User).where(cond))
     if not user or not verify_password(payload.password, user.password_hash):
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "bad_credentials")

@@ -6,6 +6,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY alembic.ini ./
 COPY migrations ./migrations
 COPY app ./app
+COPY scripts ./scripts
 RUN useradd -r -u 1001 app && mkdir -p /app/storage/bookwork && chown -R app:app /app/storage
 USER app
 EXPOSE 8000

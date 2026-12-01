@@ -27,13 +27,15 @@ class User(Base):
     ustaz_id: Mapped[int | None] = mapped_column(Integer, unique=True, nullable=True)  # id в старой базе Ustaz (для переноса)
     terms_accepted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     terms_version: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    terms_accepted_ip: Mapped[str | None] = mapped_column(String(45), nullable=True)
+    library_admin: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")  # модератор библиотеки DaraUstaz
     name: Mapped[str] = mapped_column(String(200))
-    grade: Mapped[int] = mapped_column(Integer, default=8)
-    lang: Mapped[str] = mapped_column(String(2), default="kk")  # kk | ru
-    role: Mapped[str] = mapped_column(String(20), default="student")  # student | teacher | curator | admin | parent
+    grade: Mapped[int] = mapped_column(Integer, default=8, server_default="8")
+    lang: Mapped[str] = mapped_column(String(2), default="kk", server_default="kk")  # kk | ru
+    role: Mapped[str] = mapped_column(String(20), default="student", server_default="student")  # student | teacher | curator | admin | parent
     school_id: Mapped[int | None] = mapped_column(ForeignKey("schools.id", ondelete="SET NULL"), nullable=True, index=True)
     must_change_password: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
-    weekly_goal: Mapped[int] = mapped_column(Integer, default=30)  # заданий в неделю
+    weekly_goal: Mapped[int] = mapped_column(Integer, default=30, server_default="30")  # заданий в неделю
     family_code: Mapped[str | None] = mapped_column(String(8), unique=True, index=True, nullable=True)  # код ученика для привязки родителя
     gender: Mapped[str | None] = mapped_column(String(1), nullable=True)  # f | m — выбирает сам ученик, по нему набор аватарок
     avatar: Mapped[str | None] = mapped_column(String(8), nullable=True)  # id картинки из /avatars (g01, b07…); пусто — буква имени
@@ -112,7 +114,7 @@ class SchoolClass(Base):
     school_id: Mapped[int] = mapped_column(ForeignKey("schools.id", ondelete="CASCADE"), index=True)
     teacher_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
     name: Mapped[str] = mapped_column(String(50))          # «8А»
-    grade: Mapped[int] = mapped_column(Integer, default=8)
+    grade: Mapped[int] = mapped_column(Integer, default=8, server_default="8")
     subject: Mapped[str] = mapped_column(String(50), default="math")
     arm: Mapped[str] = mapped_column(String(10), default="", server_default="")  # treatment | control (пилот)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
