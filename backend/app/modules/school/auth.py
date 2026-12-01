@@ -97,6 +97,7 @@ class UserOut(BaseModel):
     email: str | None
     login: str | None
     phone: str | None = None  # учителя DaraUstaz входят по телефону/ИИН — показываем в профиле
+    ustaz_linked: bool = False
     school_id: int | None
     must_change_password: bool
     name: str

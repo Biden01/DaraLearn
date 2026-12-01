@@ -38,7 +38,7 @@ def test_ustaz_teacher_logs_in_by_iin(db):
 
 # --- DaraUstaz: регистрация учителя, вход по телефону, соседство со схемой library ---
 
-from sqlalchemy import text  # noqa: E402
+from sqlalchemy import select, text  # noqa: E402
 
 from app.modules.school.kz import iin_checksum_ok, normalize_phone  # noqa: E402
 
@@ -121,5 +121,57 @@ def test_alembic_ignores_library_schema(db):
             diff = compare_metadata(MigrationContext.configure(conn), Base.metadata)
         assert not [d for d in diff if "library" in repr(d) or "probe_cards" in repr(d)]
     finally:
+        with engine.begin() as conn:
+            conn.execute(text("drop schema library cascade"))
+
+
+def test_link_ustaz_account_moves_library_data(db):
+    """Учитель DaraLearn (email) привязывает свой старый аккаунт Ustaz: данные библиотеки переезжают, дубль удаляется."""
+    from app.core.db import engine
+
+    with engine.begin() as conn:
+        conn.execute(text("create schema if not exists library"))
+        conn.execute(text("""create table if not exists library.lt_materials (
+            id serial primary key, owner_id int references public.users(id) on delete cascade)"""))
+        conn.execute(text("""create table if not exists library.lt_favs (
+            user_id int references public.users(id) on delete cascade, card_id int, primary key (user_id, card_id))"""))
+        conn.execute(text("""create table if not exists library.platform_subscriptions (
+            id serial primary key, user_id int unique references public.users(id) on delete cascade, end_date date)"""))
+    try:
+        iin = make_iin()
+        old = User(name="Ustaz", iin=iin, phone=make_phone(), ustaz_id=900000 + random.randint(1, 99999),
+                   role="teacher", password_hash=django_hash("Secret123"), library_admin=True)
+        db.add(old)
+        db.commit()
+        old_id = old.id
+        c = client()
+        email = f"t{random.randint(1, 10**9)}@test.kz"
+        c.ok("POST", "/api/auth/register", 201, json={"email": email, "password": "secret123", "name": "Teacher"})
+        me = db.scalar(select(User).where(User.email == email))
+        me.role = "teacher"
+        db.commit()
+        with engine.begin() as conn:
+            conn.execute(text("insert into library.lt_materials (owner_id) values (:o), (:o)"), {"o": old_id})
+            conn.execute(text("insert into library.lt_favs values (:o, 1), (:o, 2), (:m, 1)"), {"o": old_id, "m": me.id})
+            conn.execute(text("insert into library.platform_subscriptions (user_id, end_date) values (:o, '2030-01-01'), (:m, '2027-01-01')"),
+                         {"o": old_id, "m": me.id})
+
+        assert c.post("/api/auth/link-ustaz", json={"login": iin, "password": "wrong"}).status_code == 400
+        out = c.ok("POST", "/api/auth/link-ustaz", json={"login": iin, "password": "Secret123"})
+        assert out["id"] == me.id
+
+        db.expunge_all()
+        assert db.scalar(select(User).where(User.id == old_id)) is None
+        me = db.scalar(select(User).where(User.id == out["id"]))
+        assert me.iin == iin and me.ustaz_id and me.library_admin
+        with engine.connect() as conn:
+            assert conn.execute(text("select count(*) from library.lt_materials where owner_id = :m"), {"m": me.id}).scalar() == 2
+            assert sorted(r[0] for r in conn.execute(text("select card_id from library.lt_favs where user_id = :m"), {"m": me.id})) == [1, 2]
+            assert str(conn.execute(text("select end_date from library.platform_subscriptions where user_id = :m"), {"m": me.id}).scalar()) == "2030-01-01"
+        # повторно — уже привязан; вход теперь по ИИН с паролем DaraLearn
+        assert c.post("/api/auth/link-ustaz", json={"login": iin, "password": "Secret123"}).status_code == 409
+        client().ok("POST", "/api/auth/login", json={"login": iin, "password": "secret123"})
+    finally:
+        db.rollback()  # иначе открытая транзакция с users держит блокировку и DROP ждёт вечно
         with engine.begin() as conn:
             conn.execute(text("drop schema library cascade"))

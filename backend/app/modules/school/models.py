@@ -43,6 +43,11 @@ class User(Base):
     freeze_milestone: Mapped[int] = mapped_column(Integer, default=0, server_default="0")  # до какого рубежа (серия // 7) уже начислено
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
+    @property
+    def ustaz_linked(self) -> bool:
+        """Аккаунт связан с библиотекой Ustaz (перенесён или привязан) — блок привязки не нужен."""
+        return self.ustaz_id is not None
+
 
 class StreakFreezeUse(Base):
     """День, когда заморозка серии спасла пропуск — чтобы не списывать повторно и красиво показать в календаре."""

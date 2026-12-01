@@ -41,6 +41,15 @@ export default function Settings() {
     try { await api("/auth/password", { method: "POST", body: { old: f.old, new: f.new } }); setPwdOpen(false); toast(t.me.pwdChanged); }
     catch (ex) { toast(ex.code === "bad_password" ? t.me.badPwd : t.error); }
   }
+  async function linkUstaz(e) {
+    e.preventDefault();
+    const f = Object.fromEntries(new FormData(e.target));
+    setBusy(true);
+    try { setUser(await api("/auth/link-ustaz", { method: "POST", body: { login: f.login, password: f.password } })); toast(s.linkDone); }
+    catch (ex) {
+      toast({ bad_credentials: s.linkBad, other_account_in_use: s.linkBusy, too_many_attempts: s.linkTooMany }[ex.code] || t.error);
+    } finally { setBusy(false); }
+  }
   async function logout() {
     await api("/auth/logout", { method: "POST" }).catch(() => {});
     setUser(null);
@@ -93,6 +102,16 @@ export default function Settings() {
               <input name="code" required minLength={4} maxLength={12} placeholder={t.me.joinCode} aria-label={t.me.joinCode}
                 style={{ flex: 1, minWidth: 0, border: "1px solid var(--line)", borderRadius: 9, padding: 11, textTransform: "uppercase", letterSpacing: 2 }} />
               <button className="btn">{t.save}</button>
+            </form>
+          </Section>
+        )}
+
+        {["teacher", "curator", "admin"].includes(user.role) && !user.ustaz_linked && (
+          <Section title={s.linkUstaz} help={s.linkUstazHelp}>
+            <form className="stack" style={{ gap: 10 }} onSubmit={linkUstaz}>
+              <label className="field">{s.linkLogin}<input name="login" required minLength={10} maxLength={20} inputMode="tel" autoComplete="off" /></label>
+              <label className="field">{s.linkPassword}<input name="password" type="password" required autoComplete="off" /></label>
+              <div><button className="btn" disabled={busy}>{s.linkBtn}</button></div>
             </form>
           </Section>
         )}

@@ -1,4 +1,4 @@
-import { BRAND } from "../brand.js";
+import { BRAND, LIB_ORIGIN } from "../brand.js";
 import { useState } from "react";
 import { api } from "../api.js";
 import { Icon, fox, useApp } from "../ui.jsx";
@@ -72,6 +72,13 @@ export default function Auth() {
             </span>
             {mode !== "login" && <span className="small">{a.min8}</span>}
           </label>
+          {mode === "login" && (
+            <details className="forgot">
+              <summary className="link">{a.forgot}</summary>
+              <p className="small">{a.forgotStudent}</p>
+              <p className="small">{a.forgotTeacher}{" "}<a href={`${LIB_ORIGIN}/reset-password`}>{a.forgotTeacherLink}</a></p>
+            </details>
+          )}
           {mode === "register" && (
             <label className="field">{t.me.codeOpt}
               <input name="code" maxLength={12} defaultValue={new URLSearchParams(window.location.hash.split("?")[1] || "").get("code") || ""}

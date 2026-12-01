@@ -18,6 +18,7 @@ from app.modules.events.router import router as events_router
 from app.modules.leads.router import router as leads_router
 from app.modules.plan.router import router as plan_router
 from app.modules.school.auth import router as auth_router
+from app.modules.school.account_link import router as account_link_router
 from app.modules.school.router import router as school_router
 from app.modules.state.router import router as state_router
 from app.modules.tutor.router import router as tutor_router
@@ -58,7 +59,7 @@ def health():
     return {"status": "ok", "db": "ok"}
 
 
-for r in (results_router, analytics_router, auth_router, school_router, admin_router, content_admin_router, content_router, events_router, state_router,
+for r in (results_router, analytics_router, auth_router, account_link_router, school_router, admin_router, content_admin_router, content_router, events_router, state_router,
           decisions_router, plan_router, tutor_router, verification_router, leads_router, dev_router, xp_router):
     api.include_router(r)
 

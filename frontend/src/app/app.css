@@ -1466,3 +1466,10 @@ svg.i .d { fill: currentColor; fill-opacity: var(--ico-fill, .14); }
   .run-tasks td.run-q { flex: 1 1 80%; }
   .run-tasks td[data-l]::before { content: attr(data-l) ": "; color: var(--muted); font-weight: 400; }
 }
+
+/* «Забыли пароль?» на входе: раскрывается подсказка для ученика и ссылка восстановления для учителя */
+.forgot { margin: -4px 0 4px; }
+.forgot summary { cursor: pointer; font-size: 13px; color: var(--accent); list-style: none; width: fit-content; }
+.forgot summary::-webkit-details-marker { display: none; }
+.forgot[open] summary { margin-bottom: 6px; }
+.forgot p { margin: 4px 0; }
