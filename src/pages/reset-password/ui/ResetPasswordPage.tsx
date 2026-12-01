@@ -1,16 +1,12 @@
 import { ResetPasswordForm } from '@/features/auth/ui/reset-password-form/ui/ResetPasswordForm';
 import s from './ResetPasswordPage.module.scss';
-import Illustration from '@/shared/assets/images/auth-illustration.png';
+import { AuthAside } from '@/widgets/auth-aside';
 
 export const ResetPasswordPage = () => {
     return (
         <div className={s.ResetPasswordPage}>
             <div className={s.illustration}>
-                <img
-                    src={Illustration}
-                    alt="Illustration"
-                    className={s.Illustration}
-                />
+                <AuthAside />
             </div>
             <div className={s.form}>
                 <ResetPasswordForm />

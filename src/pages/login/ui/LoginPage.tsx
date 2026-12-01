@@ -1,16 +1,12 @@
 import s from './LoginPage.module.scss';
-import Illustration from '@/shared/assets/images/auth-illustration.png';
+import { AuthAside } from '@/widgets/auth-aside';
 import { LoginForm } from '@/features/auth/ui/login-form';
 
 export const LoginPage = () => {
     return (
         <div className={s.LoginPage}>
             <div className={s.illustration}>
-                <img
-                    src={Illustration}
-                    alt="Illustration"
-                    className={s.Illustration}
-                />
+                <AuthAside />
             </div>
             <div className={s.form}>
                 <LoginForm />

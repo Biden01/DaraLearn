@@ -34,6 +34,13 @@
     width: auto;
 }
 
+// На десктопе бренд и ссылка на главную — в левой панели (AuthAside)
+@media (min-width: 769px) {
+    .topBar {
+        display: none;
+    }
+}
+
 .content {
     flex: 1 0 auto;
     display: flex;

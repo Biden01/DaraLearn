@@ -70,6 +70,9 @@
 }
 
 .label {
+    // длинные ссылки на документы должны переноситься, а не растягивать форму на телефоне
+    min-width: 0;
+    overflow-wrap: anywhere;
     font-size: $font-size-sm;
     line-height: $line-height-normal;
     color: $color-gray-dark;
