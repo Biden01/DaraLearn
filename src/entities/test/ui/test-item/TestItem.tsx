@@ -234,7 +234,7 @@ export const TestItem = ({
 						level="H"
 						includeMargin
 						bgColor="#ffffff"
-						fgColor="#0058f4"
+						fgColor="#2563eb"
 					/>
 				</div>
 

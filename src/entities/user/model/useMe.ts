@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { getCurrentUser } from '../api/userApi'
-import { useAuthStore } from './store/useAuthStore'
+import { selectIsAuthenticated, useAuthStore } from './store/useAuthStore'
 
 export const meKeys = {
 	me: ['me'] as const
@@ -11,7 +11,7 @@ export const meKeys = {
  * тексереміз: localStorage-тағы persist күйі ескірген болуы мүмкін.
  */
 export const useMe = () => {
-	const isAuthenticated = useAuthStore(state => state.isAuthenticated)
+	const isAuthenticated = useAuthStore(selectIsAuthenticated)
 
 	return useQuery({
 		queryKey: meKeys.me,

@@ -1,7 +1,8 @@
-import { useAuthStore } from '@/entities/user'
+import { useAuthStore, selectIsAuthenticated } from '@/entities/user'
 import { CreateKMZHModal } from '@/features/create-kmzh'
 import { CreateMaterialModal } from '@/features/create-material'
 import { CreateTestModal } from '@/features/create-test'
+import { AppShell } from '@/widgets/app-shell'
 import { Breadcrumb } from '@/widgets/breadcrumb'
 import { Footer } from '@/widgets/footer'
 import { Header } from '@/widgets/header'
@@ -13,8 +14,28 @@ export const MainLayout = () => {
 	// Каталогты қарау логинсіз ашық, ал материал/ҚМЖ/тест құру - тіркелгендерге
 	// ғана. Сондықтан қонақта қалқымалы «+» түймесі мен құру модалдары мүлдем
 	// шықпайды: басылса да API 401 қайтарар еді.
-	const isAuthenticated = useAuthStore(state => state.isAuthenticated)
+	const isAuthenticated = useAuthStore(selectIsAuthenticated)
 	const canCreate = isAuthenticated()
+
+	const createTools = canCreate && (
+		<>
+			<SpeedDial />
+			<CreateMaterialModal />
+			<CreateKMZHModal />
+			<CreateTestModal />
+		</>
+	)
+
+	// Вошедший учитель — оболочка платформы (меню слева, как в кабинете /app).
+	if (canCreate) {
+		return (
+			<AppShell>
+				<Breadcrumb />
+				<Outlet />
+				{createTools}
+			</AppShell>
+		)
+	}
 
 	return (
 		<div className={s.shell}>
@@ -37,14 +58,7 @@ export const MainLayout = () => {
 
 			<Footer />
 
-			{canCreate && (
-				<>
-					<SpeedDial />
-					<CreateMaterialModal />
-					<CreateKMZHModal />
-					<CreateTestModal />
-				</>
-			)}
+			{createTools}
 		</div>
 	)
 }

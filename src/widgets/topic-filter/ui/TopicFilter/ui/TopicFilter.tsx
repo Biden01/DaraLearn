@@ -1,4 +1,4 @@
-import { useAuthStore } from '@/entities/user'
+import { useAuthStore, selectIsAuthenticated } from '@/entities/user'
 import { Button } from '@/shared/ui/button'
 import clsx from 'clsx'
 import { Plus } from 'lucide-react'
@@ -47,7 +47,7 @@ export const TopicFilter = ({
 	onTopicSelect
 }: TopicFilterProps) => {
 	// Тема құру - жазу әрекеті, қонаққа көрсетілмейді (сүзгінің өзі ашық).
-	const canCreateTopic = useAuthStore(state => state.isAuthenticated)()
+	const canCreateTopic = useAuthStore(selectIsAuthenticated)()
 
 	// Ашылған тармақтардың тізбегі: [сынып id, тоқсан id, ...]
 	const [openPath, setOpenPath] = useState<number[]>([])

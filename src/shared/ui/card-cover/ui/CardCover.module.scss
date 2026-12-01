@@ -12,7 +12,7 @@
 	overflow: hidden;
 	background: var(--cover-bg);
 
-	&[data-tone='green']  { --cover-bg: #eaf1fe; --cover-ink: #0058f4; }
+	&[data-tone='green']  { --cover-bg: #eaf1fe; --cover-ink: #2563eb; }
 	&[data-tone='violet'] { --cover-bg: #f1eefb; --cover-ink: #6d4bbd; }
 	&[data-tone='blue']   { --cover-bg: #eaf1fb; --cover-ink: #2f6bbd; }
 	&[data-tone='amber']  { --cover-bg: #fbf3e6; --cover-ink: #a3680d; }

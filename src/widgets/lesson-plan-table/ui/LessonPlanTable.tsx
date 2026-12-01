@@ -1,4 +1,4 @@
-import { useAuthStore } from '@/entities/user'
+import { useAuthStore, selectIsAuthenticated } from '@/entities/user'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useKmzhByQuarter, kmzhApi, type KmzhItem } from '@/entities/kmzh'
 import type { LessonPlanRow, QuarterId } from '@/entities/lesson-plan'
@@ -194,7 +194,7 @@ export const LessonPlanTable = ({
 
 	const navigate = useNavigate()
 	const location = useLocation()
-	const isAuthenticated = useAuthStore(state => state.isAuthenticated)
+	const isAuthenticated = useAuthStore(selectIsAuthenticated)
 
 	const openFiles = useCallback(
 		(row: LessonPlanRow) => {

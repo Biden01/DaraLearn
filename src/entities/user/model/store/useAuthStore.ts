@@ -50,3 +50,11 @@ export const useAuthStore = create<AuthState>()(
 		}
 	)
 )
+
+const yes = () => true
+const no = () => false
+/**
+ * Реактивный селектор: useAuthStore(selectIsAuthenticated)() — компонент перерисуется,
+ * когда профиль появится или пропадёт (сама функция isAuthenticated в сторе не меняется).
+ */
+export const selectIsAuthenticated = (state: AuthState) => (state.user ? yes : no)

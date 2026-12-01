@@ -1,3 +1,5 @@
+import { platformClient } from '@/shared/api/apiClient'
+import { registerLangPersister, useLang, type Lang } from '@/shared/i18n'
 import { useEffect } from 'react'
 import { getCurrentUser } from '../api/userApi'
 import { useAuthStore } from './store/useAuthStore'
@@ -11,6 +13,14 @@ export const useSessionBootstrap = () => {
 
 	useEffect(() => {
 		let cancelled = false
+		// язык храним в профиле платформы — тот же, что в кабинете /app
+		registerLangPersister(lang => platformClient.patch('/auth/me', { lang }))
+		platformClient
+			.get<{ lang?: Lang }>('/auth/me')
+			.then(({ data }) => {
+				if (!cancelled && (data.lang === 'kk' || data.lang === 'ru')) useLang.getState().setLang(data.lang)
+			})
+			.catch(() => undefined)
 		getCurrentUser()
 			.then(me => {
 				if (!cancelled) {

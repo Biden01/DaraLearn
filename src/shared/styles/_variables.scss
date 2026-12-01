@@ -7,23 +7,23 @@
 // ============================================
 // Brand scale (green)
 // ============================================
-$color-green-50: #f4f8ff;
-$color-green-100: #eaf1fe;
-$color-green-200: #d3e2fd;
-$color-green-300: #9fbffb;
-$color-green-400: #4d88f7;
-$color-green-500: #0058f4;
-$color-green-600: #0047c7;
-$color-green-700: #0a3a9e;
-$color-green-800: #0a2a73;
-$color-green-900: #0a1a4a;
+$color-green-50: #f5f8ff;
+$color-green-100: #eff4ff;
+$color-green-200: #dbe6fe;
+$color-green-300: #bfd3fb;
+$color-green-400: #60a5fa;
+$color-green-500: #2563eb;
+$color-green-600: #1d4ed8;
+$color-green-700: #1e40af;
+$color-green-800: #1e3a8a;
+$color-green-900: #172554;
 
 // Legacy aliases (бүкіл жоба бойынша қолданыста)
 $color-green-primary: $color-green-500;
 $color-green-dark: $color-green-700;
-$color-green-light: rgba(0, 88, 244, 0.14);
+$color-green-light: rgba(37, 99, 235, 0.14);
 $color-green-lightest: $color-green-200;
-$color-green-active: #0058f4;
+$color-green-active: #2563eb;
 
 // ============================================
 // Status colors
@@ -38,34 +38,34 @@ $color-blue-info-light: rgba(37, 99, 235, 0.12);
 // ============================================
 // Neutrals
 // ============================================
-$color-gray-dark: #111329;
-$color-gray-medium: #7a7e91;
-$color-gray-light: #f3f5f8;
-$color-gray-border: #edf0f5;
+$color-gray-dark: #0f172a;
+$color-gray-medium: #475569;
+$color-gray-light: #f1f5f9;
+$color-gray-border: #eef0f3;
 
 $color-blue-lightest: #e6f8fe; // legacy, тек жеке жерлерде
 
 // ============================================
 // Semantic surfaces & text
 // ============================================
-$color-bg-page: #f8fbfd;
+$color-bg-page: #f7f8fa;
 $color-surface: #ffffff;
 $color-surface-muted: $color-gray-light;
 $color-surface-brand: $color-green-50;
 
 $color-text: $color-gray-dark;
 $color-text-muted: $color-gray-medium;
-$color-text-subtle: #9a9eb0;
+$color-text-subtle: #94a3b8;
 $color-text-inverse: #ffffff;
 
 $color-border: $color-gray-border;
-$color-border-strong: #dde2ec;
+$color-border-strong: #e2e8f0;
 $color-overlay: rgba(15, 27, 61, 0.48);
 
 // ============================================
 // Typography
 // ============================================
-$font-family-base: 'Onest Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI',
+$font-family-base: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI',
     Roboto, 'Helvetica Neue', Arial, sans-serif;
 
 $font-size-xs: 12px;

@@ -21,7 +21,7 @@ export const ToastProvider = () => {
 				},
 				success: {
 					iconTheme: {
-						primary: '#0058f4',
+						primary: '#2563eb',
 						secondary: '#ffffff'
 					}
 				},

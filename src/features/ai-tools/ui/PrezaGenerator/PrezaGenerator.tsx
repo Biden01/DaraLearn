@@ -191,7 +191,7 @@ export const PrezaGenerator = () => {
             ) : presentation?.status === 'failed' ? (
                 <AlertCircle size={64} color="#dc2626" style={{ marginBottom: '1.5rem' }} />
             ) : (
-                <Loader2 size={64} color="#0058f4" className="animate-pulse" style={{ marginBottom: '1.5rem' }} />
+                <Loader2 size={64} color="#2563eb" className="animate-pulse" style={{ marginBottom: '1.5rem' }} />
             )}
             <h3 style={{ fontSize: '1.5rem', fontWeight: 600, color: '#0a3a9e', marginBottom: '1rem' }}>
                 {presentation?.status === 'ready'
@@ -280,7 +280,7 @@ export const PrezaGenerator = () => {
         <AIGeneratorLayout
             title="Генератор презентаций"
             description="Создавайте красивые презентации для уроков"
-            icon={<Presentation color="#0058f4" size={28} />}
+            icon={<Presentation color="#2563eb" size={28} />}
             form={form}
             preview={error ? errorPreview : (isSuccess ? successPreview : featuresPreview)}
             isGenerating={isGenerating}

@@ -4,7 +4,7 @@ import type { CardListItem } from '@/entities/card/api/cardApi'
 import { useDeleteCard, useToggleFavorite } from '@/entities/card/model/useCards'
 import { useFavoritesStore } from '@/entities/card/model/useFavoritesStore'
 import { MaterialCard } from '@/entities/material'
-import { useAuthStore } from '@/entities/user/model/store/useAuthStore'
+import { useAuthStore, selectIsAuthenticated } from '@/entities/user/model/store/useAuthStore'
 import { Button } from '@/shared/ui/button'
 import { ConfirmModal } from '@/shared/ui/confirm-modal'
 import { useState } from 'react'
@@ -36,7 +36,7 @@ export const FilteredCardsSection = ({
 
 	const navigate = useNavigate()
 	const location = useLocation()
-	const isAuthenticated = useAuthStore(state => state.isAuthenticated)
+	const isAuthenticated = useAuthStore(selectIsAuthenticated)
 
 	const handleFavoriteToggle = (id: number) => {
 		// Таңдаулы - аккаунтқа байланатын әрекет. Қонақ басса, API 401

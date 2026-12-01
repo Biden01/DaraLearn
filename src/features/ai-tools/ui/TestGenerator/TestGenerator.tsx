@@ -235,7 +235,7 @@ export const TestGenerator = () => {
         <AIGeneratorLayout
             title="Генератор тестов"
             description="СОР, СОЧ и проверочные работы за пару кликов"
-            icon={<FileCheck color="#0058f4" size={28} />}
+            icon={<FileCheck color="#2563eb" size={28} />}
             form={form}
             preview={error ? errorPreview : (isSuccess ? successPreview : featuresPreview)}
             isGenerating={isGenerating}

@@ -1,4 +1,4 @@
-import { useAuthStore } from '@/entities/user'
+import { useAuthStore, selectIsAuthenticated } from '@/entities/user'
 import { Navigate, useLocation } from 'react-router-dom'
 
 interface PrivateRouteProps {
@@ -6,7 +6,7 @@ interface PrivateRouteProps {
 }
 
 export const PrivateRoute = ({ children }: PrivateRouteProps) => {
-	const isAuthenticated = useAuthStore(state => state.isAuthenticated)
+	const isAuthenticated = useAuthStore(selectIsAuthenticated)
 	const location = useLocation()
 
 	if (!isAuthenticated()) {

@@ -5,7 +5,7 @@ import {
 	useToggleFavorite
 } from '@/entities/card/model/useCards'
 import { useFavoritesStore } from '@/entities/card/model/useFavoritesStore'
-import { useAuthStore } from '@/entities/user/model/store/useAuthStore'
+import { useAuthStore, selectIsAuthenticated } from '@/entities/user/model/store/useAuthStore'
 import { MaterialCard } from '@/entities/material'
 import ArrowIcon from '@/shared/assets/icons/arrowLeft.svg?react'
 import { ConfirmModal } from '@/shared/ui/confirm-modal'
@@ -75,7 +75,7 @@ export const MaterialsCategorySection = ({
 
 	const navigate = useNavigate()
 	const location = useLocation()
-	const isAuthenticated = useAuthStore(state => state.isAuthenticated)
+	const isAuthenticated = useAuthStore(selectIsAuthenticated)
 
 	const handleFavoriteToggle = (id: number) => {
 		// Таңдаулы - аккаунтқа байланатын әрекет. Қонақ басса, API 401
