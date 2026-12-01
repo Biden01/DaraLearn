@@ -25,7 +25,11 @@ export const registerSchema = z
         phoneNumber: z
             .string()
             .min(1, 'Введите номер телефона')
-            .regex(/^\+?7\d{10}$/, 'Введите корректный номер телефона')
+            .regex(/^\+?7\d{10}$/, 'Введите корректный номер телефона'),
+        acceptTerms: z.boolean().refine(v => v === true, {
+            message:
+                'Необходимо принять условия и дать согласие на обработку персональных данных'
+        })
     })
     .superRefine((data, ctx) => {
         if (data.password) {

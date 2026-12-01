@@ -1,3 +1,4 @@
+import '@fontsource-variable/onest';
 import { createRoot } from 'react-dom/client';
 import { App } from './index';
 

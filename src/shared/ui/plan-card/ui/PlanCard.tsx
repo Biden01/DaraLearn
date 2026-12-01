@@ -17,7 +17,6 @@ export const PlanCard = ({
 	title,
 	kmzhCount,
 	lessonsCount,
-	hours,
 	className,
 	onDetails
 }: Props) => {

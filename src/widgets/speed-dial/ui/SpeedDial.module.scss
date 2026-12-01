@@ -21,12 +21,12 @@
 	align-items: center;
 	border: none;
 	cursor: pointer;
-	box-shadow: 0 4px 12px rgba(47, 132, 80, 0.35);
+	box-shadow: 0 4px 12px rgba(0, 88, 244, 0.35);
 	transition: all $transition-fast;
 
 	&:hover {
 		background: $color-green-dark;
-		box-shadow: 0 6px 16px rgba(47, 132, 80, 0.45);
+		box-shadow: 0 6px 16px rgba(0, 88, 244, 0.45);
 		transform: translateY(-2px);
 	}
 
@@ -96,7 +96,7 @@
 	&:hover {
 		background: $color-green-primary;
 		color: white;
-		box-shadow: 0 4px 12px rgba(47, 132, 80, 0.3);
+		box-shadow: 0 4px 12px rgba(0, 88, 244, 0.3);
 		transform: scale(1.05) translateY(0);
 	}
 }

@@ -44,6 +44,16 @@ apiClient.interceptors.response.use(
 	async error => {
 		const originalRequest = error.config
 
+		// 402: материал жазылымды талап етеді - төлем бетіне жібереміз.
+		if (
+			error.response?.status === 402 &&
+			error.response?.data?.detail === 'subscription_required' &&
+			!window.location.pathname.startsWith('/billing')
+		) {
+			window.location.assign('/billing?reason=subscription')
+			return new Promise(() => {})
+		}
+
 		// A 401 from these endpoints just means "wrong credentials" or
 		// "not logged in yet" - it's not an expired session, so it must
 		// never trigger the refresh-token flow or the redirect below.

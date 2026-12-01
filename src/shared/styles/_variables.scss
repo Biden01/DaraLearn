@@ -7,23 +7,23 @@
 // ============================================
 // Brand scale (green)
 // ============================================
-$color-green-50: #f2f9f5;
-$color-green-100: #e3f4e9;
-$color-green-200: #b8edc8;
-$color-green-300: #86d9a4;
-$color-green-400: #4cb878;
-$color-green-500: #2f8450;
-$color-green-600: #25704a;
-$color-green-700: #1b5a42;
-$color-green-800: #123c2c;
-$color-green-900: #0d2a20;
+$color-green-50: #f4f8ff;
+$color-green-100: #eaf1fe;
+$color-green-200: #d3e2fd;
+$color-green-300: #9fbffb;
+$color-green-400: #4d88f7;
+$color-green-500: #0058f4;
+$color-green-600: #0047c7;
+$color-green-700: #0a3a9e;
+$color-green-800: #0a2a73;
+$color-green-900: #0a1a4a;
 
 // Legacy aliases (бүкіл жоба бойынша қолданыста)
 $color-green-primary: $color-green-500;
 $color-green-dark: $color-green-700;
-$color-green-light: #0d533733;
+$color-green-light: rgba(0, 88, 244, 0.14);
 $color-green-lightest: $color-green-200;
-$color-green-active: #16a34a;
+$color-green-active: #0058f4;
 
 // ============================================
 // Status colors
@@ -38,34 +38,34 @@ $color-blue-info-light: rgba(37, 99, 235, 0.12);
 // ============================================
 // Neutrals
 // ============================================
-$color-gray-dark: #16201b;
-$color-gray-medium: #5f6b64;
-$color-gray-light: #f3f5f4;
-$color-gray-border: #e3e8e5;
+$color-gray-dark: #111329;
+$color-gray-medium: #7a7e91;
+$color-gray-light: #f3f5f8;
+$color-gray-border: #edf0f5;
 
 $color-blue-lightest: #e6f8fe; // legacy, тек жеке жерлерде
 
 // ============================================
 // Semantic surfaces & text
 // ============================================
-$color-bg-page: #f5f8f6;
+$color-bg-page: #f8fbfd;
 $color-surface: #ffffff;
 $color-surface-muted: $color-gray-light;
 $color-surface-brand: $color-green-50;
 
 $color-text: $color-gray-dark;
 $color-text-muted: $color-gray-medium;
-$color-text-subtle: #8a948e;
+$color-text-subtle: #9a9eb0;
 $color-text-inverse: #ffffff;
 
 $color-border: $color-gray-border;
-$color-border-strong: #ccd6d0;
-$color-overlay: rgba(10, 22, 16, 0.48);
+$color-border-strong: #dde2ec;
+$color-overlay: rgba(15, 27, 61, 0.48);
 
 // ============================================
 // Typography
 // ============================================
-$font-family-base: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI',
+$font-family-base: 'Onest Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI',
     Roboto, 'Helvetica Neue', Arial, sans-serif;
 
 $font-size-xs: 12px;
@@ -115,7 +115,7 @@ $spacing-7xl: 80px;
 $radius-xs: 6px;
 $radius-sm: 8px;
 $radius-md: 12px;
-$radius-lg: 16px;
+$radius-lg: 14px;
 $radius-xl: 24px;
 $radius-2xl: 28px;
 $radius-pill: 999px;
@@ -152,13 +152,13 @@ $easing-emphasized: cubic-bezier(0.34, 1.26, 0.64, 1);
 // ============================================
 // Elevation
 // ============================================
-$shadow-xs: 0 1px 2px rgba(16, 32, 24, 0.06);
-$shadow-sm: 0 1px 3px rgba(16, 32, 24, 0.06), 0 1px 2px rgba(16, 32, 24, 0.04);
-$shadow-md: 0 4px 12px rgba(16, 32, 24, 0.08);
-$shadow-lg: 0 10px 28px rgba(16, 32, 24, 0.1);
-$shadow-xl: 0 20px 48px rgba(16, 32, 24, 0.14);
+$shadow-xs: 0 1px 2px rgba(15, 27, 61, 0.06);
+$shadow-sm: 0 1px 3px rgba(15, 27, 61, 0.06), 0 1px 2px rgba(15, 27, 61, 0.04);
+$shadow-md: 0 4px 12px rgba(15, 27, 61, 0.08);
+$shadow-lg: 0 10px 28px rgba(15, 27, 61, 0.1);
+$shadow-xl: 0 20px 48px rgba(15, 27, 61, 0.14);
 
-$shadow-focus: 0 0 0 3px rgba(47, 132, 80, 0.22);
+$shadow-focus: 0 0 0 3px rgba(0, 88, 244, 0.22);
 $shadow-error-focus: 0 0 0 3px rgba(229, 72, 77, 0.2);
 
 // ============================================

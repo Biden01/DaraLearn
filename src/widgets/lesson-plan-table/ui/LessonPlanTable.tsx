@@ -56,9 +56,11 @@ const mapKmzhToLessonPlan = (kmzh: KmzhItem, index: number): LessonPlanRow => ({
 	id: String(kmzh.id),
 	index: index + 1,
 	topic: kmzh.title,
-	objectives: [{ code: kmzh.code, text: '' }],
+	// Бұрын мұнда пән коды тұрған да, кестенің «Оқыту мақсаттары»
+	// бағанында мұғалім «bastau» деген ішкі белгіні көретін.
+	objectives: [{ code: '', text: (kmzh.text ?? '').trim() }],
 	hours: kmzh.hour,
-	author: `Автор #${kmzh.author_id}`,
+	author: kmzh.author_name?.trim() || '—',
 	filesCount: kmzh.files_count
 })
 
@@ -160,7 +162,7 @@ export const LessonPlanTable = ({
 		return localData.filter(
 			row =>
 				row.topic.toLowerCase().includes(query) ||
-				row.objectives.some(o => o.code.toLowerCase().includes(query))
+				row.objectives.some(o => (o.text || o.code).toLowerCase().includes(query))
 		)
 	}, [localData, searchQuery])
 
@@ -327,7 +329,7 @@ export const LessonPlanTable = ({
 								key={`${row.original.id}-${o.code}-${i}`}
 								className={s.objectiveItem}
 							>
-								<div className={s.objectiveCode}>{o.code}</div>
+								{o.code && <div className={s.objectiveCode}>{o.code}</div>}
 								<div className={s.objectiveText}>{o.text}</div>
 							</div>
 						))}

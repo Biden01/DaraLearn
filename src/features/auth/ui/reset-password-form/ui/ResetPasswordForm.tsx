@@ -1,96 +1,169 @@
 import type { ResetPasswordFormData } from '@/entities/user'
-import { resetPassword } from '@/features/auth/api/resetPasswordApi'
+import {
+	confirmPasswordReset,
+	getPasswordResetStatus,
+	requestPasswordReset,
+	type PasswordResetStatus
+} from '@/features/auth/api/resetPasswordApi'
 import ArrowLeft from '@/shared/assets/icons/arrowLeft.svg?react'
 import { Button } from '@/shared/ui/button'
 import { Input } from '@/shared/ui/input'
 import { PasswordInput } from '@/shared/ui/password-input'
 import axios from 'axios'
 import clsx from 'clsx'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import toast from 'react-hot-toast'
 import { Link, useNavigate } from 'react-router-dom'
 import { useResetPasswordForm } from '../../../model/useResetPasswordForm'
 import s from './ResetPasswordForm.module.scss'
 
-type Step = 'phone' | 'code' | 'newPassword'
+type Step = 'document' | 'waiting' | 'newPassword'
+
+const STORAGE_KEY = 'passwordResetToken'
+const POLL_INTERVAL_MS = 20000
+
+const getErrorMessage = (error: unknown, fallback: string) => {
+	if (axios.isAxiosError(error)) {
+		return error.response?.data?.detail || fallback
+	}
+	return fallback
+}
 
 export const ResetPasswordForm = () => {
-	const [step, setStep] = useState<Step>('phone')
+	const [step, setStep] = useState<Step>('document')
+	const [documentFile, setDocumentFile] = useState<File | null>(null)
+	const [token, setToken] = useState<string | null>(null)
+	const [isRequesting, setIsRequesting] = useState(false)
 	const navigate = useNavigate()
+	const pollRef = useRef<ReturnType<typeof setInterval> | null>(null)
 
 	const {
 		register,
-		handlePhoneChange,
+		handleIinChange,
 		onSubmit,
 		formState: { errors, isSubmitting },
 		trigger
 	} = useResetPasswordForm(async (data: ResetPasswordFormData) => {
-		try {
-			if (step === 'phone') {
-				console.log('Phone from form:', data.phoneNumber)
-				toast.success('Код нөміріңізге жіберілді')
-				setStep('code')
-			} else if (step === 'code') {
-				if (!data.code) {
-					toast.error('Кодты енгізіңіз')
-					return
-				}
-				toast.success('Код расталды!')
-				setStep('newPassword')
-			} else if (step === 'newPassword') {
-				const isValid = await trigger(['newPassword', 'confirmPassword'])
+		if (step === 'document') {
+			if (!documentFile) {
+				toast.error('Жеке куәлікті растайтын PDF құжатты жүктеңіз')
+				return
+			}
 
-				if (!isValid) {
-					toast.error('Формадағы қателерді түзетіңіз')
-					return
-				}
+			setIsRequesting(true)
+			try {
+				const res = await requestPasswordReset(data.iin, documentFile)
+				setToken(res.token)
+				localStorage.setItem(STORAGE_KEY, res.token)
+				toast.success('Өтінім әкімшіге тексеруге жіберілді')
+				setStep('waiting')
+			} catch (error) {
+				toast.error(getErrorMessage(error, 'Өтінімді жіберу мүмкін болмады'))
+			} finally {
+				setIsRequesting(false)
+			}
+			return
+		}
 
-				if (!data.newPassword || !data.confirmPassword) {
-					toast.error('Барлық өрістерді толтырыңыз')
-					return
-				}
+		if (step === 'newPassword') {
+			const isValid = await trigger(['newPassword', 'confirmPassword'])
+			if (!isValid) {
+				toast.error('Формадағы қателерді түзетіңіз')
+				return
+			}
+			if (!data.newPassword || !data.confirmPassword || !token) {
+				toast.error('Барлық өрістерді толтырыңыз')
+				return
+			}
 
-				const resetData = {
-					phone: data.phoneNumber,
-					code: data.code || '',
+			try {
+				await confirmPasswordReset({
+					token,
 					new_password: data.newPassword,
 					confirm_password: data.confirmPassword
-				}
-
-				console.log('=== FINAL RESET DATA ===')
-				console.log('Phone:', resetData.phone)
-				console.log('Code:', resetData.code)
-				console.log('Password:', resetData.new_password)
-				console.log('Confirm:', resetData.confirm_password)
-
-				await resetPassword(resetData)
-				navigate('/login')
+				})
+				localStorage.removeItem(STORAGE_KEY)
 				toast.success('Құпиясөз сәтті өзгертілді!')
+				navigate('/login')
+			} catch (error) {
+				toast.error(getErrorMessage(error, 'Құпиясөзді өзгерту мүмкін болмады'))
 			}
-		} catch (error) {
-			console.error('Reset newPassword error:', error)
-			if (axios.isAxiosError(error)) {
-				console.log(
-					'Error response:',
-					JSON.stringify(error.response?.data, null, 2)
-				)
-				console.log('Error status:', error.response?.status)
-			}
-
-			const errorMessages = {
-				phone: 'Кодты жіберу мүмкін болмады',
-				code: 'Қате код',
-				newPassword: 'Құпиясөзді өзгерту мүмкін болмады'
-			}
-			toast.error(errorMessages[step])
 		}
 	})
 
+	const checkStatus = async (activeToken: string) => {
+		try {
+			const res = await getPasswordResetStatus(activeToken)
+			applyStatus(res.status, activeToken)
+		} catch {
+			localStorage.removeItem(STORAGE_KEY)
+			setToken(null)
+			setStep('document')
+		}
+	}
+
+	const applyStatus = (status: PasswordResetStatus, activeToken: string) => {
+		if (status === 'approved') {
+			if (pollRef.current) clearInterval(pollRef.current)
+			setToken(activeToken)
+			setStep('newPassword')
+		} else if (status === 'completed') {
+			if (pollRef.current) clearInterval(pollRef.current)
+			localStorage.removeItem(STORAGE_KEY)
+			setToken(null)
+			setStep('document')
+		} else if (status === 'rejected') {
+			// Әкімші құжатты қабылдамады: шексіз күтудің орнына басынан
+			// бастауға мүмкіндік береміз
+			if (pollRef.current) clearInterval(pollRef.current)
+			localStorage.removeItem(STORAGE_KEY)
+			setToken(null)
+			setStep('document')
+			toast.error(
+				'Өтінім қабылданбады. Құжат нақты оқылатын болуы және ЖСН сәйкес келуі керек.'
+			)
+		} else {
+			setStep('waiting')
+		}
+	}
+
+	// Resume an in-progress request after a page reload.
+	useEffect(() => {
+		const savedToken = localStorage.getItem(STORAGE_KEY)
+		if (savedToken) {
+			setToken(savedToken)
+			checkStatus(savedToken)
+		}
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [])
+
+	useEffect(() => {
+		if (step !== 'waiting' || !token) return
+
+		pollRef.current = setInterval(() => checkStatus(token), POLL_INTERVAL_MS)
+		return () => {
+			if (pollRef.current) clearInterval(pollRef.current)
+		}
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [step, token])
+
+	const handleDocumentChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+		const file = e.target.files?.[0] ?? null
+		if (file && file.type !== 'application/pdf') {
+			toast.error('Тек PDF форматындағы файл жүктеуге болады')
+			e.target.value = ''
+			setDocumentFile(null)
+			return
+		}
+		setDocumentFile(file)
+	}
+
 	const getTitle = () => {
 		switch (step) {
-			case 'phone':
-			case 'code':
+			case 'document':
 				return 'Құпиясөзді қалпына келтіру'
+			case 'waiting':
+				return 'Тексеруде'
 			case 'newPassword':
 				return 'Жаңа құпиясөз'
 		}
@@ -98,12 +171,12 @@ export const ResetPasswordForm = () => {
 
 	const getSubtitle = () => {
 		switch (step) {
-			case 'phone':
-				return 'Құпиясөзді қалпына келтіру үшін деректерді толтырыңыз'
-			case 'code':
-				return 'SMS-тен келген кодты енгізіңіз'
+			case 'document':
+				return 'ЖСН-ды және жеке куәлікті растайтын PDF құжатты жүктеңіз'
+			case 'waiting':
+				return 'Өтінім әкімшіге жіберілді. Құжат тексерілген соң осы бетте жалғастыра аласыз — беттен кетуге болады, қайта ораласыз'
 			case 'newPassword':
-				return 'Жаңа құпиясөз ойлап табыңыз'
+				return 'Өтінім мақұлданды. Жаңа құпиясөз ойлап табыңыз'
 		}
 	}
 
@@ -114,39 +187,46 @@ export const ResetPasswordForm = () => {
 				onSubmit={onSubmit}
 			>
 				<h3 className={s.title}>{getTitle()}</h3>
-				<p className={clsx(s.subtitle, step !== 'phone' && s.subtitleChanged)}>
+				<p className={clsx(s.subtitle, step !== 'document' && s.subtitleChanged)}>
 					{getSubtitle()}
 				</p>
 
-				{(step === 'phone' || step === 'code') && (
-					<Input
-						{...register('phoneNumber')}
-						id="phoneNumber"
-						label="Телефон нөмірі"
-						error={errors.phoneNumber?.message}
-						type="tel"
-						inputMode="tel"
-						placeholder="+7 (7XX) XXX-XX-XX"
-						onChange={handlePhoneChange}
-						disabled={step === 'code'}
-						className={s.input}
-					/>
+				{step === 'document' && (
+					<>
+						<Input
+							{...register('iin')}
+							id="iin"
+							label="ЖСН"
+							error={errors.iin?.message}
+							inputMode="numeric"
+							maxLength={12}
+							placeholder="ЖСН енгізіңіз"
+							onChange={handleIinChange}
+							className={s.input}
+						/>
+
+						<div className={s.fileField}>
+							<label
+								htmlFor="document"
+								className={s.fileLabel}
+							>
+								Жеке куәлік (PDF)
+							</label>
+							<input
+								id="document"
+								type="file"
+								accept="application/pdf"
+								onChange={handleDocumentChange}
+								className={s.fileInput}
+							/>
+							{documentFile && (
+								<span className={s.fileName}>{documentFile.name}</span>
+							)}
+						</div>
+					</>
 				)}
 
-				{step === 'code' && (
-					<div className={s.codeInput}>
-						<Input
-							{...register('code')}
-							id="code"
-							label="Код"
-							error={errors.code?.message}
-							type="text"
-							inputMode="numeric"
-							placeholder="Кодты енгізіңіз"
-							autoFocus
-						/>
-					</div>
-				)}
+				{step === 'waiting' && <div className={s.spinner} />}
 
 				{step === 'newPassword' && (
 					<>
@@ -171,19 +251,17 @@ export const ResetPasswordForm = () => {
 					</>
 				)}
 
-				<Button
-					fullWidth
-					loading={isSubmitting}
-					disabled={isSubmitting}
-					type="submit"
-					className={s.thenBtn}
-				>
-					{step === 'newPassword'
-						? 'Сақтау'
-						: step === 'code'
-							? 'Растау'
-							: 'Әрі қарай'}
-				</Button>
+				{step !== 'waiting' && (
+					<Button
+						fullWidth
+						loading={isSubmitting || isRequesting}
+						disabled={isSubmitting || isRequesting}
+						type="submit"
+						className={s.thenBtn}
+					>
+						{step === 'newPassword' ? 'Сақтау' : 'Жіберу'}
+					</Button>
+				)}
 			</form>
 
 			<div className={s.back}>

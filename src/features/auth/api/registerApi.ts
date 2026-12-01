@@ -6,6 +6,7 @@ interface RegisterData {
     phoneNumber: string;
     password: string;
     confirmPassword: string;
+    acceptTerms: boolean;
 }
 
 interface RegisterResponse {
@@ -21,7 +22,8 @@ export const registerUser = async (
         name: data.name,
         phone: data.phoneNumber,
         password: data.password,
-        confirm_password: data.confirmPassword
+        confirm_password: data.confirmPassword,
+        accept_terms: data.acceptTerms
     });
 
     return response.data;

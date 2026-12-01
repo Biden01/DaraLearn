@@ -1,67 +1,68 @@
 import { apiClient } from '@/shared/api/apiClient';
 
-interface ForgotPasswordData {
-    phone: string;
-}
-
-interface ForgotPasswordResponse {
+interface RequestPasswordResetResponse {
+    token: string;
     message: string;
-    code: string;
 }
 
-export const sendResetCode = async (
-    data: ForgotPasswordData
-): Promise<ForgotPasswordResponse> => {
-    console.log('Sending data:', data);
-    const response = await apiClient.post<ForgotPasswordResponse>(
-        '/auth/forgot-password',
-        data
+export const requestPasswordReset = async (
+    iin: string,
+    document: File
+): Promise<RequestPasswordResetResponse> => {
+    const formData = new FormData();
+    formData.append('iin', iin);
+    formData.append('document', document);
+
+    const response = await apiClient.post<RequestPasswordResetResponse>(
+        '/auth/reset-password/request',
+        formData,
+        { headers: { 'Content-Type': 'multipart/form-data' } }
     );
     return response.data;
 };
 
-interface VerifyCodeData {
-    phone: string;
-    code: string;
-}
+export type PasswordResetStatus =
+    | 'pending'
+    | 'approved'
+    | 'rejected'
+    | 'completed';
 
-interface VerifyCodeResponse {
+interface PasswordResetStatusResponse {
+    status: PasswordResetStatus;
     message: string;
-    code: string;
 }
 
-export const verifyResetCode = async (
-    data: VerifyCodeData
-): Promise<VerifyCodeResponse> => {
-    const response = await apiClient.post<VerifyCodeResponse>(
-        '/auth/verify-reset-code',
-        {
-            phone: data.phone,
-            code: data.code
-        }
+export const getPasswordResetStatus = async (
+    token: string
+): Promise<PasswordResetStatusResponse> => {
+    const response = await apiClient.get<PasswordResetStatusResponse>(
+        `/auth/reset-password/status/${token}`
     );
     return response.data;
 };
 
-interface ResetPasswordData {
-    phone: string;
-    code: string;
+interface ConfirmPasswordResetData {
+    token: string;
     new_password: string;
     confirm_password: string;
 }
 
-interface ResetPasswordResponse {
+interface ConfirmPasswordResetResponse {
     message: string;
-    code: string;
 }
 
-export const resetPassword = async (
-    data: ResetPasswordData
-): Promise<ResetPasswordResponse> => {
-    console.log('Reset password data:', data);
-    const response = await apiClient.post<ResetPasswordResponse>(
-        '/auth/reset-password',
-        data
+export const confirmPasswordReset = async (
+    data: ConfirmPasswordResetData
+): Promise<ConfirmPasswordResetResponse> => {
+    const formData = new FormData();
+    formData.append('token', data.token);
+    formData.append('new_password', data.new_password);
+    formData.append('confirm_password', data.confirm_password);
+
+    const response = await apiClient.post<ConfirmPasswordResetResponse>(
+        '/auth/reset-password/confirm',
+        formData,
+        { headers: { 'Content-Type': 'multipart/form-data' } }
     );
     return response.data;
 };

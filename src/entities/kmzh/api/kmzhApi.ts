@@ -6,9 +6,13 @@ export interface KmzhItem {
 	quarter: number
 	code: string
 	title: string
+	/** Оқу мақсаттары - тізім эндпоинті де қайтарады */
+	text?: string | null
 	hour: number
 	order: number
 	author_id: number
+	/** Автордың есімі - бұрын интерфейсте id көрсетілетін */
+	author_name?: string | null
 	files_count: number
 	created_at: string
 }

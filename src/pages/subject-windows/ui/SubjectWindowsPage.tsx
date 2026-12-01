@@ -2,6 +2,8 @@ import { AlertTriangle, Search } from 'lucide-react'
 import { useMemo, useState } from 'react'
 
 import { useCardSections } from '@/entities/card/model/useCards'
+import { useKmzhList } from '@/entities/kmzh'
+import { useTests } from '@/entities/test/model/useTests'
 import { SubjectCard } from '@/entities/subject'
 import {
 	useSubjectByCode,
@@ -51,20 +53,34 @@ export const SubjectWindowsPage = () => {
 	const [visibleCount, setVisibleCount] = useState(PAGE_SIZE)
 	const [activeFilter, setActiveFilter] = useState<string | null>(null)
 
-	// ҚМЖ (19) мен Тест (18) бөлімдері карточкаға негізделмейді - олар жеке
-	// бетке апарады, сондықтан саны нөл болса да тізімде қалады.
-	const ALWAYS_VISIBLE_WINDOW_IDS = [18, 19]
+	// ҚМЖ (19) мен Тест (18) бөлімдері карточкаға негізделмейді, сондықтан
+	// олардың мазмұны бар-жоғын бөлек сұраймыз. Бұрын олар саны нөл болса
+	// да тізімде тұратын: мұғалім Балабақшадағы «ҚМЖ»-ны басып, бос бет
+	// көретін.
+	const QMJ_WINDOW_ID = 19
+	const TEST_WINDOW_ID = 18
+
+	const { data: qmjProbe } = useKmzhList(
+		subject?.code ? { code: subject.code, limit: 1 } : undefined
+	)
+	const { data: testProbe } = useTests(
+		{ subject: subject?.code, limit: 1 },
+		Boolean(subject?.code)
+	)
+
+	const hasQmj = (qmjProbe?.length ?? 0) > 0
+	const hasTests = (testProbe?.length ?? 0) > 0
 
 	const filteredWindows = useMemo(() => {
 		let filtered = windows
 
 		// Деректер келгенше бәрін көрсетеміз, келген соң бос бөлімдерді жасырамыз
 		if (sections) {
-			filtered = filtered.filter(
-				w =>
-					ALWAYS_VISIBLE_WINDOW_IDS.includes(w.id) ||
-					(countsByWindow.get(w.id) ?? 0) > 0
-			)
+			filtered = filtered.filter(w => {
+				if (w.id === QMJ_WINDOW_ID) return hasQmj
+				if (w.id === TEST_WINDOW_ID) return hasTests
+				return (countsByWindow.get(w.id) ?? 0) > 0
+			})
 		}
 
 		if (search.trim()) {
@@ -73,11 +89,20 @@ export const SubjectWindowsPage = () => {
 			)
 		}
 
-		// Материалы көп бөлім жоғарыда
-		return [...filtered].sort(
-			(a, b) => (countsByWindow.get(b.id) ?? 0) - (countsByWindow.get(a.id) ?? 0)
-		)
-	}, [windows, search, activeFilter, sections, countsByWindow])
+		// ҚМЖ мен Тест - бөлек мазмұн түрлері, карточка саны жоқ. Санмен
+		// сұрыптасақ, олар әрқашан соңына ығысады: Математикада 12 карточка
+		// бөлімі бар да, 7 438 жоспары бар ҚМЖ 13-орынға түсіп, «Көбірек
+		// көрсету» түймесінің астында қалған. Сондықтан алдыға шығарамыз.
+		const PRIORITY = [QMJ_WINDOW_ID, TEST_WINDOW_ID]
+		return [...filtered].sort((a, b) => {
+			const pa = PRIORITY.indexOf(a.id)
+			const pb = PRIORITY.indexOf(b.id)
+			if (pa !== -1 || pb !== -1) {
+				return (pa === -1 ? 99 : pa) - (pb === -1 ? 99 : pb)
+			}
+			return (countsByWindow.get(b.id) ?? 0) - (countsByWindow.get(a.id) ?? 0)
+		})
+	}, [windows, search, activeFilter, sections, countsByWindow, hasQmj, hasTests])
 
 	const visibleWindows = filteredWindows.slice(0, visibleCount)
 	const hasMore = visibleCount < filteredWindows.length
@@ -169,7 +194,7 @@ export const SubjectWindowsPage = () => {
 										if (w.id === 19) {
 											path = `/lesson-plans/${subjectCode}`
 										} else if (w.id === 18) {
-											path = `/tests?code=${subjectCode}`
+											path = `/tests?subject=${subjectCode}`
 										}
 
 										const count = countsByWindow.get(w.id)

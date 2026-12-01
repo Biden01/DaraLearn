@@ -1,22 +1,30 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { aiApi } from '@/shared/api/ai';
-import { Presentation, CheckCircle, LayoutTemplate, Image, List, Edit3, AlertCircle } from 'lucide-react';
+import { presentationApi, usePresentation } from '@/entities/presentation';
+import { Presentation, CheckCircle, LayoutTemplate, Image, List, Edit3, AlertCircle, Loader2, MonitorPlay, Pencil } from 'lucide-react';
 import { AIGeneratorLayout } from '@/features/ai-tools/ui/components/AIGeneratorLayout/AIGeneratorLayout';
 import { AIInput } from '@/features/ai-tools/ui/components/AIInput/AIInput';
 import { AISelect } from '@/features/ai-tools/ui/components/AISelect/AISelect';
 import { AIButton } from '@/features/ai-tools/ui/components/AIButton/AIButton';
-import { AICard } from '@/features/ai-tools/ui/components/AICard/AICard';
+import { TemplatePicker } from '@/features/select-presentation-template';
+import { editorApi } from '@/features/edit-presentation';
 import styles from './PrezaGenerator.module.scss';
 
 export const PrezaGenerator = () => {
+    const navigate = useNavigate();
     const [subject, setSubject] = useState('');
     const [grade, setGrade] = useState('');
     const [topic, setTopic] = useState('');
     const [slidesCount, setSlidesCount] = useState(12);
     const [model, setModel] = useState('gemini-2.5-flash');
+    const [templateId, setTemplateId] = useState<number | null>(null);
     const [isGenerating, setIsGenerating] = useState(false);
     const [isSuccess, setIsSuccess] = useState(false);
+    const [presentationId, setPresentationId] = useState<number | undefined>(undefined);
     const [error, setError] = useState<string | null>(null);
+
+    const { data: presentation } = usePresentation(presentationId, { pollWhileProcessing: true });
 
     const handleGenerate = async () => {
         if (!subject || !grade || !topic) {
@@ -34,27 +42,18 @@ export const PrezaGenerator = () => {
             setIsSuccess(false);
             setError(null);
 
-            const blob = await aiApi.generatePresentation(
+            const created = await presentationApi.generatePresentation(
                 subject,
                 grade,
                 topic,
                 slidesCount,
-                model
+                model,
+                undefined,
+                templateId
             );
 
-            const url = URL.createObjectURL(blob);
-            const link = document.createElement('a');
-            link.href = url;
-            link.download = `${topic.replace(/\s+/g, '_')}_${grade.replace(/\s+/g, '_')}.pptx`;
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-            URL.revokeObjectURL(url);
-
+            setPresentationId(created.id);
             setIsSuccess(true);
-            setSubject('');
-            setTopic('');
-            setSlidesCount(12);
         } catch (err: any) {
             console.error('Error generating presentation:', err);
             if (err.response?.status === 401) {
@@ -71,6 +70,38 @@ export const PrezaGenerator = () => {
         } finally {
             setIsGenerating(false);
         }
+    };
+
+    const handleDownloadPptx = async () => {
+        if (presentationId && presentation?.status === 'ready') {
+            try {
+                await editorApi.download(presentationId, topic);
+                return;
+            } catch {
+                // fall back to generating a fresh file below
+            }
+        }
+        try {
+            const blob = await aiApi.generatePresentation(subject, grade, topic, slidesCount, model, templateId);
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `${topic.replace(/\s+/g, '_')}_${grade.replace(/\s+/g, '_')}.pptx`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        } catch {
+            setError('Не удалось скачать PPTX. Попробуйте еще раз');
+        }
+    };
+
+    const handleReset = () => {
+        setIsSuccess(false);
+        setPresentationId(undefined);
+        setSubject('');
+        setTopic('');
+        setSlidesCount(12);
     };
 
     const form = (
@@ -98,6 +129,13 @@ export const PrezaGenerator = () => {
                 placeholder="Например: Великий шелковый путь"
                 value={topic}
                 onChange={e => setTopic(e.target.value)}
+            />
+
+            <TemplatePicker
+                value={templateId}
+                onChange={setTemplateId}
+                disabled={isGenerating}
+                subjectHint={subject}
             />
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
@@ -148,16 +186,45 @@ export const PrezaGenerator = () => {
 
     const successPreview = isSuccess ? (
         <div style={{ textAlign: 'center', animation: 'fadeIn 0.5s ease' }}>
-            <CheckCircle size={64} color="#16a34a" style={{ marginBottom: '1.5rem' }} />
-            <h3 style={{ fontSize: '1.5rem', fontWeight: 600, color: '#1b5a42', marginBottom: '1rem' }}>
-                Презентация готова!
+            {presentation?.status === 'ready' ? (
+                <CheckCircle size={64} color="#16a34a" style={{ marginBottom: '1.5rem' }} />
+            ) : presentation?.status === 'failed' ? (
+                <AlertCircle size={64} color="#dc2626" style={{ marginBottom: '1.5rem' }} />
+            ) : (
+                <Loader2 size={64} color="#0058f4" className="animate-pulse" style={{ marginBottom: '1.5rem' }} />
+            )}
+            <h3 style={{ fontSize: '1.5rem', fontWeight: 600, color: '#0a3a9e', marginBottom: '1rem' }}>
+                {presentation?.status === 'ready'
+                    ? 'Презентация готова!'
+                    : presentation?.status === 'failed'
+                      ? 'Не удалось обработать презентацию'
+                      : 'Готовим слайды к показу…'}
             </h3>
             <p style={{ color: '#737373', marginBottom: '2rem' }}>
-                Файл PowerPoint (.pptx) успешно скачан.
+                {presentation?.status === 'ready'
+                    ? `Готово: ${presentation.slide_count} слайд(ов). Можно показать в классе или скачать PPTX.`
+                    : presentation?.status === 'failed'
+                      ? presentation.error_message || 'Попробуйте скачать PPTX напрямую.'
+                      : 'Это займёт немного времени.'}
             </p>
-            <AIButton variant="secondary" onClick={() => setIsSuccess(false)}>
-                Создать новую
-            </AIButton>
+            <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'center', flexWrap: 'wrap' }}>
+                {presentation?.status === 'ready' && (
+                    <AIButton onClick={() => navigate(`/presentations/${presentationId}/edit`)} icon={<Pencil />}>
+                        Редактировать слайды
+                    </AIButton>
+                )}
+                {presentation?.status === 'ready' && (
+                    <AIButton variant="secondary" onClick={() => navigate('/presentations')} icon={<MonitorPlay />}>
+                        К моим презентациям
+                    </AIButton>
+                )}
+                <AIButton variant="secondary" onClick={handleDownloadPptx}>
+                    Скачать PPTX
+                </AIButton>
+                <AIButton variant="secondary" onClick={handleReset}>
+                    Создать новую
+                </AIButton>
+            </div>
         </div>
     ) : null;
 
@@ -213,7 +280,7 @@ export const PrezaGenerator = () => {
         <AIGeneratorLayout
             title="Генератор презентаций"
             description="Создавайте красивые презентации для уроков"
-            icon={<Presentation color="#2f8450" size={28} />}
+            icon={<Presentation color="#0058f4" size={28} />}
             form={form}
             preview={error ? errorPreview : (isSuccess ? successPreview : featuresPreview)}
             isGenerating={isGenerating}

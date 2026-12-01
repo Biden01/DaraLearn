@@ -6,6 +6,7 @@ import {
 	CreditCard,
 	KeyRound,
 	LayoutDashboard,
+	LayoutTemplate,
 	Library,
 	Users
 } from 'lucide-react'
@@ -24,10 +25,17 @@ const NAV_ITEMS: NavItem[] = [
 	{ to: '/crm', label: 'Басқару панелі', icon: LayoutDashboard, end: true },
 	{ to: '/crm/users', label: 'Пайдаланушылар', icon: Users, end: false },
 	{ to: '/crm/subscriptions', label: 'Жазылымдар', icon: CreditCard, end: false },
+	{ to: '/crm/payments', label: 'Төлемдер', icon: CreditCard, end: false },
 	{
 		to: '/crm/materials',
 		label: 'Материалдар',
 		icon: Library,
+		end: false
+	},
+	{
+		to: '/crm/presentation-templates',
+		label: 'Презентация шаблондары',
+		icon: LayoutTemplate,
 		end: false
 	},
 	{

@@ -8,14 +8,10 @@ const passwordRegex = {
 
 export const resetPasswordSchema = z
     .object({
-        phoneNumber: z
+        iin: z
             .string()
-            .min(1, 'Введите номер телефона')
-            .regex(
-                /^\+?7\d{10}$/,
-                'Введите корректный номер телефона +7 (7XX) XXX-XX-XX'
-            ),
-        code: z.string().optional(),
+            .length(12, 'ИИН должен содержать 12 цифр')
+            .regex(/^\d{12}$/, 'ИИН содержит только цифры'),
         newPassword: z.string().optional(),
         confirmPassword: z.string().optional()
     })

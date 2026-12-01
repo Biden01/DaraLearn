@@ -266,7 +266,8 @@ export const aiApi = {
         grade: string,
         topic: string,
         slidesCount: number = 12,
-        model: string = 'gemini-2.5-flash'
+        model: string = 'gemini-2.5-flash',
+        templateId?: number | null
     ): Promise<Blob> => {
         const formData = new FormData();
         formData.append('subject', subject);
@@ -274,6 +275,7 @@ export const aiApi = {
         formData.append('topic', topic);
         formData.append('slides_count', slidesCount.toString());
         formData.append('model', model);
+        formData.append('template_id', templateId == null ? 'auto' : templateId === 0 ? 'none' : String(templateId));
 
         const response = await apiClient.post(
             '/ai/generate-presentation',

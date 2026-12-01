@@ -13,7 +13,9 @@ const NAV_LINKS = [
 	{ to: '/subjects', label: 'Пәндер каталогы' },
 	{ to: '/tests', label: 'Тесттер' },
 	{ to: '/lesson-plans-list', label: 'Сабақ жоспарлары' },
-	{ to: '/ai-chat', label: 'ИИ чат' }
+	{ to: '/ai-chat', label: 'ИИ чат' },
+	{ to: '/presentations', label: 'Сабақта көрсету' },
+	{ to: '/billing', label: 'Жазылым' }
 ]
 
 export const Header = () => {

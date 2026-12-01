@@ -36,7 +36,7 @@ const mapKmzhToLessonPlan = (kmzh: KmzhItem, index: number): LessonPlanRow => ({
 	topic: kmzh.title,
 	objectives: [{ code: kmzh.code, text: '' }],
 	hours: kmzh.hour,
-	author: `Автор #${kmzh.author_id}`,
+	author: kmzh.author_name?.trim() || '—',
 	filesCount: kmzh.files_count
 })
 

@@ -1,5 +1,6 @@
 import { registerUser } from '@/features/auth/api/registerApi'
 import { Button } from '@/shared/ui/button'
+import { Checkbox } from '@/shared/ui/checkbox'
 import { Input } from '@/shared/ui/input'
 import { PasswordInput } from '@/shared/ui/password-input'
 import toast from 'react-hot-toast'
@@ -104,6 +105,33 @@ export const RegisterForm = () => {
 						onChange={handlePhoneChange}
 					/>
 				</div>
+
+				<Checkbox
+					{...register('acceptTerms')}
+					id="acceptTerms"
+					error={errors.acceptTerms?.message}
+					label={
+						<>
+							Мен{' '}
+							<Link to="/legal/terms" target="_blank" rel="noreferrer">
+								Пайдаланушылық келісіммен
+							</Link>
+							,{' '}
+							<Link to="/legal/offer" target="_blank" rel="noreferrer">
+								жариялы офертамен
+							</Link>{' '}
+							және{' '}
+							<Link to="/legal/privacy" target="_blank" rel="noreferrer">
+								құпиялылық саясатымен
+							</Link>{' '}
+							таныстым және{' '}
+							<Link to="/legal/consent" target="_blank" rel="noreferrer">
+								дербес деректерімді өңдеуге келісім
+							</Link>{' '}
+							беремін
+						</>
+					}
+				/>
 
 				<Button
 					type="submit"

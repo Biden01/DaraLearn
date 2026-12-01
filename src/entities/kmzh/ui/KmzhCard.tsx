@@ -20,7 +20,6 @@ export const KmzhCard = ({
 	grade,
 	quarter,
 	hour,
-	code,
 	filesCount,
 	path
 }: KmzhCardProps) => {
@@ -35,7 +34,9 @@ export const KmzhCard = ({
 			<div className={s.container}>
 				<h3 className={s.title}>{title}</h3>
 				<div className={s.meta}>
-					<span className={s.metaItem}>Код: {code}</span>
+					{/* Бұрын мұнда «Код: bastau» деген ішкі белгі тұратын. Ол
+					    мұғалімге ештеңе айтпайды, әрі пән бетінде тұрғандықтан
+					    артық - орнына сағат саны мен файл қалады. */}
 					<span className={s.metaItem}>{hour} сағат</span>
 					{/* Бұл серверде ҚМЖ-ға тіркелген файл жоқ, сондықтан «0 файл»
 					    әр карточкада бұзылған сияқты көрінетін. Файл болса - көрсетеміз. */}

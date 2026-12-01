@@ -49,6 +49,20 @@ const AdminPasswordResetsPage = lazy(
 	() => import('@/pages/admin-password-resets')
 )
 const AdminMaterialsPage = lazy(() => import('@/pages/admin-materials'))
+const AdminPaymentsPage = lazy(() => import('@/pages/admin-payments'))
+const AdminPresentationTemplatesPage = lazy(
+	() => import('@/pages/admin-presentation-templates')
+)
+const BillingPage = lazy(() => import('@/pages/billing'))
+const PresentationsListPage = lazy(() => import('@/pages/presentations-list'))
+const PresentationEditorPage = lazy(() => import('@/pages/presentation-editor'))
+
+// Present mode: open pages (no PrivateRoute) outside MainLayout - fullscreen
+// on the classroom computer and the teacher's phone. Access is controlled by
+// the show code and the one-time QR pairing token, checked by the backend.
+const PresentJoinPage = lazy(() => import('@/pages/present-join'))
+const PresentShowPage = lazy(() => import('@/pages/present-show'))
+const PresentControlPage = lazy(() => import('@/pages/present-control'))
 
 export const AppRouter = () => {
 	return (
@@ -68,6 +82,21 @@ export const AppRouter = () => {
 						<Route
 							path="reset-password"
 							element={<ResetPasswordPage />}
+						/>
+					</Route>
+
+					<Route path="present">
+						<Route
+							path="join"
+							element={<PresentJoinPage />}
+						/>
+						<Route
+							path="show/:showCode"
+							element={<PresentShowPage />}
+						/>
+						<Route
+							path="control/:showCode/:pairingToken"
+							element={<PresentControlPage />}
 						/>
 					</Route>
 
@@ -96,12 +125,20 @@ export const AppRouter = () => {
 							element={<AdminSubscriptionsPage />}
 						/>
 						<Route
+							path="payments"
+							element={<AdminPaymentsPage />}
+						/>
+						<Route
 							path="password-resets"
 							element={<AdminPasswordResetsPage />}
 						/>
 						<Route
 							path="materials"
 							element={<AdminMaterialsPage />}
+						/>
+						<Route
+							path="presentation-templates"
+							element={<AdminPresentationTemplatesPage />}
 						/>
 					</Route>
 
@@ -112,6 +149,14 @@ export const AppRouter = () => {
 						<Route
 							index
 							element={<HomePage />}
+						/>
+						<Route
+							path="billing"
+							element={
+								<PrivateRoute>
+									<BillingPage />
+								</PrivateRoute>
+							}
 						/>
 						<Route
 							path="legal/terms"
@@ -162,6 +207,22 @@ export const AppRouter = () => {
 							element={
 								<PrivateRoute>
 									<AIPrezaPage />
+								</PrivateRoute>
+							}
+						/>
+						<Route
+							path="presentations"
+							element={
+								<PrivateRoute>
+									<PresentationsListPage />
+								</PrivateRoute>
+							}
+						/>
+						<Route
+							path="presentations/:id/edit"
+							element={
+								<PrivateRoute>
+									<PresentationEditorPage />
 								</PrivateRoute>
 							}
 						/>

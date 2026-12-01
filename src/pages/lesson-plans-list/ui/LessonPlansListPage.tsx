@@ -71,7 +71,11 @@ export const LessonPlansListPage = () => {
 	return (
 		<div>
 			<Container className={s.container}>
-				<SectionTitle title={`${subject?.name} - ${grade}-сынып`} />
+				{/* Бұл бетке пән кодынсыз да кіруге болады, ондайда `subject`
+				    бос болып, тақырып «undefined - 4-сынып» болып шығатын. */}
+				<SectionTitle
+					title={subject?.name ? `${subject.name} — ${grade}-сынып` : `${grade}-сынып`}
+				/>
 				<p className={s.subtitle}>Қысқа мерзімді жоспарлар (ҚМЖ)</p>
 				<div className={s.filters}>
 					<QuarterTabs code={code} />

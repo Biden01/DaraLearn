@@ -161,7 +161,7 @@ export const TestGenerator = () => {
     const successPreview = isSuccess ? (
         <div style={{ textAlign: 'center', animation: 'fadeIn 0.5s ease' }}>
             <CheckCircle size={64} color="#16a34a" style={{ marginBottom: '1.5rem' }} />
-            <h3 style={{ fontSize: '1.5rem', fontWeight: 600, color: '#1b5a42', marginBottom: '1rem' }}>
+            <h3 style={{ fontSize: '1.5rem', fontWeight: 600, color: '#0a3a9e', marginBottom: '1rem' }}>
                 Тест успешно создан!
             </h3>
             <p style={{ color: '#737373', marginBottom: '2rem' }}>
@@ -235,7 +235,7 @@ export const TestGenerator = () => {
         <AIGeneratorLayout
             title="Генератор тестов"
             description="СОР, СОЧ и проверочные работы за пару кликов"
-            icon={<FileCheck color="#2f8450" size={28} />}
+            icon={<FileCheck color="#0058f4" size={28} />}
             form={form}
             preview={error ? errorPreview : (isSuccess ? successPreview : featuresPreview)}
             isGenerating={isGenerating}

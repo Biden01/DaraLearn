@@ -1,0 +1,254 @@
+@use '@/shared/styles/variables' as *;
+
+.page {
+	display: flex;
+	flex-direction: column;
+	gap: $spacing-2xl;
+	min-width: 0;
+}
+
+.header {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: $spacing-lg;
+	flex-wrap: wrap;
+
+	button {
+		gap: $spacing-sm;
+	}
+}
+
+.title {
+	font-size: $font-size-h3;
+	font-weight: $font-weight-semibold;
+	letter-spacing: $letter-spacing-tight;
+	color: $color-green-800;
+}
+
+.subtitle {
+	max-width: 76ch;
+	font-size: $font-size-sm;
+	line-height: $line-height-relaxed;
+	color: $color-text-muted;
+}
+
+.count {
+	font-size: $font-size-sm;
+	color: $color-text-muted;
+}
+
+.grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+	gap: $spacing-lg;
+	list-style: none;
+	padding: 0;
+	margin: 0;
+}
+
+.card {
+	display: flex;
+	flex-direction: column;
+	background: $color-surface;
+	border: 1px solid $color-border;
+	border-radius: $radius-lg;
+	overflow: hidden;
+}
+
+.cardHidden .preview {
+	opacity: 0.45;
+}
+
+.preview {
+	aspect-ratio: 16 / 10;
+	background: $color-surface-muted;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border-bottom: 1px solid $color-border;
+
+	img {
+		width: 100%;
+		height: 100%;
+		object-fit: contain;
+	}
+}
+
+.noPreview {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: $spacing-sm;
+	color: $color-text-subtle;
+	font-size: $font-size-sm;
+
+	button {
+		display: inline-flex;
+		align-items: center;
+		gap: $spacing-xs;
+		padding: $spacing-xs $spacing-md;
+		border: 1px solid $color-border-strong;
+		border-radius: $radius-pill;
+		background: $color-surface;
+		color: $color-text;
+		cursor: pointer;
+	}
+}
+
+.body {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: $spacing-sm;
+	padding: $spacing-lg;
+	flex: 1;
+}
+
+.nameRow {
+	display: flex;
+	align-items: center;
+	gap: $spacing-sm;
+	flex-wrap: wrap;
+}
+
+.name {
+	font-size: $font-size-base;
+	font-weight: $font-weight-semibold;
+	color: $color-text;
+}
+
+.description {
+	font-size: $font-size-sm;
+	color: $color-text-muted;
+	line-height: $line-height-normal;
+}
+
+.meta {
+	font-size: $font-size-xs;
+	color: $color-text-subtle;
+	word-break: break-all;
+}
+
+.actions {
+	display: flex;
+	align-items: center;
+	gap: $spacing-xs;
+	padding: $spacing-sm $spacing-md;
+	border-top: 1px solid $color-border;
+}
+
+.spacer {
+	flex: 1;
+}
+
+.iconButton {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 34px;
+	height: 34px;
+	border: 0;
+	border-radius: $radius-sm;
+	background: transparent;
+	color: $color-text-muted;
+	cursor: pointer;
+
+	&:hover:not(:disabled) {
+		background: $color-surface-muted;
+		color: $color-text;
+	}
+
+	&:disabled {
+		opacity: 0.4;
+		cursor: default;
+	}
+}
+
+.danger:hover:not(:disabled) {
+	background: $color-red-error-light;
+	color: $color-red-error;
+}
+
+.empty {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: $spacing-md;
+	padding: $spacing-5xl $spacing-2xl;
+	background: $color-surface;
+	border: 1px dashed $color-border-strong;
+	border-radius: $radius-lg;
+	text-align: center;
+	color: $color-green-500;
+
+	button {
+		gap: $spacing-sm;
+		margin-top: $spacing-sm;
+	}
+}
+
+.emptyTitle {
+	font-size: $font-size-lg;
+	font-weight: $font-weight-semibold;
+	color: $color-text;
+}
+
+.emptyText {
+	max-width: 52ch;
+	font-size: $font-size-sm;
+	color: $color-text-muted;
+}
+
+.form {
+	display: flex;
+	flex-direction: column;
+	gap: $spacing-lg;
+	min-width: min(480px, 80vw);
+}
+
+.field {
+	display: flex;
+	flex-direction: column;
+	gap: $spacing-xs;
+	font-size: $font-size-sm;
+	font-weight: $font-weight-medium;
+	color: $color-text;
+
+	input:not([type='file']),
+	textarea {
+		padding: $spacing-md;
+		border: 1px solid $color-border-strong;
+		border-radius: $radius-md;
+		font: inherit;
+		font-weight: $font-weight-normal;
+		resize: vertical;
+
+		&:focus {
+			outline: none;
+			border-color: $color-green-500;
+		}
+	}
+
+	small {
+		font-weight: $font-weight-normal;
+		color: $color-text-subtle;
+		line-height: $line-height-snug;
+	}
+}
+
+.formError {
+	color: $color-red-error;
+	font-size: $font-size-sm;
+}
+
+.formHint {
+	color: $color-text-muted;
+	font-size: $font-size-sm;
+}
+
+.formActions {
+	display: flex;
+	justify-content: flex-end;
+	gap: $spacing-sm;
+}

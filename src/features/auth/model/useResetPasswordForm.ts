@@ -4,7 +4,7 @@ import {
     resetPasswordSchema,
     type ResetPasswordFormData
 } from '@/entities/user';
-import { formatPhoneNumber } from '../lib/formatters';
+import { formatNumericInput } from '../lib/formatters';
 
 export const useResetPasswordForm = (
     onSubmit: (data: ResetPasswordFormData) => void
@@ -15,16 +15,16 @@ export const useResetPasswordForm = (
         reValidateMode: 'onSubmit'
     });
 
-    const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const formatted = formatPhoneNumber(e.target.value);
-        form.setValue('phoneNumber', formatted, {
+    const handleIinChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const formatted = formatNumericInput(e.target.value, 12);
+        form.setValue('iin', formatted, {
             shouldValidate: form.formState.isSubmitted
         });
     };
 
     return {
         ...form,
-        handlePhoneChange,
+        handleIinChange,
         onSubmit: form.handleSubmit(onSubmit)
     };
 };
