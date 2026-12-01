@@ -39,7 +39,9 @@ export default function Profile() {
           <div className="grow" style={{ minWidth: 200 }}>
             <h1 style={{ margin: "0 0 4px", color: "#fff" }}>{user.name}</h1>
             <div style={{ opacity: 0.9 }}>{sub}</div>
-            <div className="small" style={{ opacity: 0.75, marginTop: 4 }}>{pr.login}: {user.login || user.email}</div>
+            {(user.login || user.email || user.phone) && (
+              <div className="small" style={{ opacity: 0.75, marginTop: 4 }}>{pr.login}: {user.login || user.email || user.phone}</div>
+            )}
           </div>
           <a href="#/settings" className="btn ghost" style={{ background: "rgba(255,255,255,.16)", color: "#fff", borderColor: "rgba(255,255,255,.4)" }}>
             <Icon n="gear" s={16} /> {pr.settings}

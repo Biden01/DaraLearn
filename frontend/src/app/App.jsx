@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api } from "./api.js";
 import { STRINGS } from "./i18n.js";
+import { BRAND, LIB_ORIGIN } from "./brand.js";
 import { Ctx, Icon, fox, pick, useApp } from "./ui.jsx";
 import { dateKk } from "./kk.js";
 import { actionHref } from "./pages/actions.js";
@@ -96,6 +97,9 @@ const ROLES = {
     pages: { "": ParentHome, child: ParentChild },
   },
 };
+const LIBRARY = [["/subjects", "catalog", "book"], ["/lesson-plans-list", "plans", "doc"], ["/tests", "tests", "checkc"],
+  ["/ai-chat", "ai", "spark"], ["/presentations", "show", "board"]];
+const LIBRARY_ROLES = ["teacher", "curator", "admin"];
 const ACTIVE = { lesson: "courses", result: "quiz", class: "classes", student: "classes", edit: "content", child: "" };
 
 // «Установить приложение» (PWA): видна, только когда браузер разрешил установку (Chrome/Edge/Android).
@@ -283,13 +287,24 @@ export default function App() {
         </div>
       ))
       : NAV.map(link);
+    // учителям — раздел «Кітапхана»: материалы, КМЖ, тесты, ИИ и показ на уроке
+    const library = LIBRARY_ROLES.includes(user.role) && (
+      <div className="nav-group" key="library" role="group" aria-label={t.navGroups.library}>
+        <div className="nav-group-title" aria-hidden="true">{t.navGroups.library}</div>
+        {LIBRARY.map(([path, label, icon]) => (
+          <a key={path} href={LIB_ORIGIN + path} title={collapsed ? t.lib[label] : undefined}>
+            <i className="nav-ico"><Icon n={icon} /></i><span>{t.lib[label]}</span>
+          </a>
+        ))}
+      </div>
+    );
     const tabs = role.tabs;
     const moreActive = tabs && !tabs.includes(active);
     body = (
       <div className={`${menuOpen ? "menu-open" : ""} ${collapsed ? "nav-min" : ""}`}>
         <aside className="sidebar" style={menuOpen ? { transform: "none" } : undefined}>
-          <a href="#/" className="brand"><img src="/logo.png" alt="" /> <span>DaraLearn</span></a>
-          <nav className="nav" aria-label={t.menu}>{navMain}</nav>
+          <a href="#/" className="brand"><img src="/logo.png" alt="" /> <span>{BRAND}</span></a>
+          <nav className="nav" aria-label={t.menu}>{navMain}{library}</nav>
           <nav className="nav nav-bottom">
             {NAV_BOTTOM.map(link)}
             <InstallLink collapsed={collapsed} label={t.install} />
@@ -536,7 +551,7 @@ function Header({ alerts, onSeen, onMenu, collapsed }) {
   return (
     <header className={`header ${searchOpen ? "search-open" : ""}`}>
       <button className="burger" aria-label={t.menu} aria-expanded={!collapsed} onClick={onMenu}><Icon n="menu" s={22} /></button>
-      <a href="#/" className="m-brand" aria-label="DaraLearn"><img src="/logo.png" alt="" /></a>
+      <a href="#/" className="m-brand" aria-label={BRAND}><img src="/logo.png" alt="" /></a>
       <label className="search">
         <Icon n="search" s={18} />
         <input ref={input} value={q} placeholder={t.search} aria-label={t.search}
