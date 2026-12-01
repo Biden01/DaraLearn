@@ -52,6 +52,18 @@ class Settings(BaseSettings):
     # AI (Anthropic)
     ANTHROPIC_API_KEY: str = ""
 
+    # Billing / subscriptions (Kaspi Pay)
+    SUBSCRIPTION_PRICE_KZT: int = 2990  # monthly price
+    # Provider: "kaspi_manual" - the user pays by Kaspi link/QR and an admin
+    # confirms in the CRM. Switch to "kaspi_api" once Kaspi issues API access.
+    BILLING_PROVIDER: str = "kaspi_manual"
+    KASPI_PAY_LINK: str = ""  # payment link or QR image URL from Kaspi Pay
+    KASPI_PHONE: str = ""  # Kaspi transfer phone, shown as a fallback
+    KASPI_RECIPIENT: str = ""  # who the user sees as payee
+    KASPI_WEBHOOK_SECRET: str = ""  # HMAC secret for Kaspi payment webhook
+    # When False nothing is gated behind a subscription (current behaviour).
+    SUBSCRIPTION_ENFORCEMENT: bool = False
+
     class Config:
         env_file = ".env"
         case_sensitive = True

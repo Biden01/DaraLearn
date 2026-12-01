@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from src.api.deps import get_current_user, get_db
+from src.api.deps import get_current_user, get_db, get_subscribed_user
 from src.models.user import User
 from src.schemas.qmj import (
     QMJCreate,
@@ -80,7 +80,7 @@ async def get_qmj(
     qmj_id: int,
     db: AsyncSession = Depends(get_db),
     # Толық жауапта жоспардың файлдары бар - тіркелгендерге ғана.
-    _current_user: User = Depends(get_current_user),
+    _current_user: User = Depends(get_subscribed_user),
 ):
     """Get QMJ by ID with all details"""
     qmj = await qmj_service.get_qmj_by_id(db, qmj_id)

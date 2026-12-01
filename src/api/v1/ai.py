@@ -779,45 +779,11 @@ async def generate_presentation_outline(
     Returns JSON structure of the presentation
     """
     try:
-        from src.prompts.teacher_prompts import QUICK_PROMPTS
-        import json
-        import re
+        from src.services.presentation_service import build_presentation_data
 
-        # Get presentation generation prompt
-        presentation_prompt = QUICK_PROMPTS["presentation"]["prompt"]
-
-        # Create user message
-        user_message = f"""Предмет: {subject}
-Класс: {grade}
-Тема урока: {topic}
-Количество слайдов: {slides_count}
-
-{presentation_prompt}"""
-
-        # Generate structure using AI
-        result = await ai_service.chat(
-            message=user_message,
-            history=None,
-            system_instruction="Ты - эксперт по созданию образовательных презентаций. Верни ТОЛЬКО валидный JSON без дополнительного текста.",
-            model=model
+        presentation_data = await build_presentation_data(
+            subject, grade, topic, slides_count, None, model, ai_service
         )
-
-        # Extract JSON
-        ai_response = result["text"].strip()
-        ai_response = re.sub(r'```json\s*', '', ai_response)
-        ai_response = re.sub(r'```\s*$', '', ai_response)
-        ai_response = ai_response.strip()
-
-        # Parse JSON to validate
-        try:
-            presentation_data = json.loads(ai_response)
-        except json.JSONDecodeError:
-            json_match = re.search(r'\{[\s\S]*\}', ai_response)
-            if json_match:
-                presentation_data = json.loads(json_match.group())
-            else:
-                raise ValueError("Failed to parse JSON from AI response")
-
         return presentation_data
 
     except Exception as e:
@@ -836,6 +802,8 @@ async def generate_presentation(
     slides_count: int = Form(12),
     outline: str | None = Form(None),
     model: str = Form("gemini-2.5-flash"),
+    template_id: str | None = Form(None),
+    db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
     """
@@ -845,60 +813,28 @@ async def generate_presentation(
     Otherwise manages full generation cycle.
     """
     try:
-        import json
         import urllib.parse
         from fastapi.responses import Response
-        from src.services.presentation_service import presentation_service
+        from src.services.presentation_service import presentation_service, build_presentation_data
 
-        presentation_data = None
+        presentation_data = await build_presentation_data(
+            subject, grade, topic, slides_count, outline, model, ai_service
+        )
 
-        if outline:
-            # Use provided outline
+        # Lay the slides out in a design template: the chosen one, or (empty / "auto")
+        # one picked from the subject and topic; "none" keeps the plain design.
+        # Old clients send nothing and keep getting the plain design.
+        from src.services.presentation_draft_service import build_pptx, parse_template_choice, pick_template
+        from src.services.presentation_template_service import TemplateError, active_template_path
+        auto, chosen = parse_template_choice(template_id) if template_id is not None else (False, None)
+        if chosen:
             try:
-                presentation_data = json.loads(outline)
-            except json.JSONDecodeError:
-                raise ValueError("Invalid outline JSON provided")
-        else:
-            # Fallback to full generation (Legacy support)
-            # Call generate_presentation_outline logic inline or reuse code
-            # For simplicity, we'll just error or duplicate for now, but 
-            # ideally better to reuse. Let's redirect to outline logic.
-             # Get presentation generation prompt
-            from src.prompts.teacher_prompts import QUICK_PROMPTS
-            import re
-            
-            presentation_prompt = QUICK_PROMPTS["presentation"]["prompt"]
-
-            user_message = f"""Предмет: {subject}
-Класс: {grade}
-Тема урока: {topic}
-Количество слайдов: {slides_count}
-
-{presentation_prompt}"""
-
-            result = await ai_service.chat(
-                message=user_message,
-                history=None,
-                system_instruction="Ты - эксперт по созданию образовательных презентаций. Верни ТОЛЬКО валидный JSON без дополнительного текста.",
-                model=model
-            )
-
-            ai_response = result["text"].strip()
-            ai_response = re.sub(r'```json\s*', '', ai_response)
-            ai_response = re.sub(r'```\s*$', '', ai_response)
-            ai_response = ai_response.strip()
-
-            try:
-                presentation_data = json.loads(ai_response)
-            except json.JSONDecodeError:
-                json_match = re.search(r'\{[\s\S]*\}', ai_response)
-                if json_match:
-                    presentation_data = json.loads(json_match.group())
-                else:
-                    raise ValueError("Failed to parse JSON from AI response")
-
-        # Generate PowerPoint presentation from data
-        pptx_output = presentation_service.create_presentation(presentation_data)
+                await active_template_path(db, chosen)
+            except TemplateError as e:
+                raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        elif auto:
+            chosen = await pick_template(db, subject, topic, seed=f"{current_user.id}|{topic}")
+        pptx_output = await build_pptx(db, chosen, presentation_data)
 
         # Return PPTX as downloadable file
         safe_filename = f"{topic.replace(' ', '_')}_{grade.replace(' ', '_')}.pptx"
@@ -911,6 +847,8 @@ async def generate_presentation(
                 "Content-Disposition": f"attachment; filename*=UTF-8''{encoded_filename}"
             }
         )
+    except HTTPException:
+        raise
     except Exception as e:
         logger.error(f"Error generating presentation: {e}")
         raise HTTPException(

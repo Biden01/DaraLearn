@@ -31,6 +31,12 @@ from src.models import (
     Answer,
     QMJ,
     QMJFile,
+    Presentation,
+    PresentationSource,
+    PresentationStatus,
+    PresentationSession,
+    PresentationTemplate,
+    PresentationDraft,
 )
 
 # this is the Alembic Config object, which provides

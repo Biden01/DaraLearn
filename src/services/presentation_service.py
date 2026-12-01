@@ -3,6 +3,7 @@ Presentation Generation Service for creating PowerPoint presentations
 """
 import logging
 import json
+import re
 from io import BytesIO
 from pptx import Presentation
 from pptx.util import Inches, Pt
@@ -10,6 +11,61 @@ from pptx.enum.text import PP_ALIGN
 from pptx.dml.color import RGBColor
 
 logger = logging.getLogger(__name__)
+
+
+async def build_presentation_data(
+    subject: str,
+    grade: str,
+    topic: str,
+    slides_count: int,
+    outline: str | None,
+    model: str,
+    ai_service,
+) -> dict:
+    """
+    Build the structured slide-by-slide dict that PresentationService.create_presentation
+    expects - either by parsing a client-supplied outline JSON string, or by asking the
+    AI model to produce one from the lesson parameters.
+
+    Shared by /ai/generate-presentation (outline param) and
+    /present/presentations/generate (always regenerates), so the outline
+    generation prompt/parsing logic lives in one place.
+    """
+    if outline:
+        try:
+            return json.loads(outline)
+        except json.JSONDecodeError:
+            raise ValueError("Invalid outline JSON provided")
+
+    from src.prompts.teacher_prompts import QUICK_PROMPTS
+
+    presentation_prompt = QUICK_PROMPTS["presentation"]["prompt"]
+    user_message = f"""Предмет: {subject}
+Класс: {grade}
+Тема урока: {topic}
+Количество слайдов: {slides_count}
+
+{presentation_prompt}"""
+
+    result = await ai_service.chat(
+        message=user_message,
+        history=None,
+        system_instruction="Ты - эксперт по созданию образовательных презентаций. Верни ТОЛЬКО валидный JSON без дополнительного текста.",
+        model=model,
+    )
+
+    ai_response = result["text"].strip()
+    ai_response = re.sub(r'```json\s*', '', ai_response)
+    ai_response = re.sub(r'```\s*$', '', ai_response)
+    ai_response = ai_response.strip()
+
+    try:
+        return json.loads(ai_response)
+    except json.JSONDecodeError:
+        json_match = re.search(r'\{[\s\S]*\}', ai_response)
+        if json_match:
+            return json.loads(json_match.group())
+        raise ValueError("Failed to parse JSON from AI response")
 
 
 class PresentationService:

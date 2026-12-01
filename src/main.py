@@ -46,6 +46,7 @@ setup_admin(app)
 # Статическая раздача файлов
 MEDIA_DIR = Path("media")
 MEDIA_DIR.mkdir(exist_ok=True)
+(MEDIA_DIR / "presentations").mkdir(parents=True, exist_ok=True)
 
 
 # Документы, удостоверяющие личность, лежат внутри uploads/, но раздавать их

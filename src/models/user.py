@@ -20,6 +20,15 @@ class User(Base):
     is_admin: Mapped[bool] = mapped_column(Boolean, default=False)
     is_superuser: Mapped[bool] = mapped_column(Boolean, default=False)
 
+    # Доказательство согласия с офертой/пользовательским соглашением/политикой
+    # конфиденциальности при регистрации. terms_version фиксирует, какую
+    # редакцию документов пользователь принял - нужно для юридических споров.
+    terms_accepted_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    terms_version: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    terms_accepted_ip: Mapped[str | None] = mapped_column(String(45), nullable=True)
+
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=lambda: datetime.now(timezone.utc)
     )
@@ -33,6 +42,7 @@ class User(Base):
     subscriptions = relationship("Subscribe", back_populates="user", cascade="all, delete-orphan")
     chat_conversations = relationship("ChatConversation", back_populates="user", cascade="all, delete-orphan")
     teaching_materials = relationship("TeachingMaterial", back_populates="user", cascade="all, delete-orphan")
+    presentations = relationship("Presentation", back_populates="owner", cascade="all, delete-orphan")
 
 
 class VerificationCode(Base):

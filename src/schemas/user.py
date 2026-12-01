@@ -13,6 +13,17 @@ class UserBase(BaseModel):
 class UserCreate(UserBase):
     password: str
     confirm_password: str
+    accept_terms: bool
+
+    @field_validator("accept_terms")
+    @classmethod
+    def validate_accept_terms(cls, v: bool) -> bool:
+        if not v:
+            raise ValueError(
+                "Необходимо принять Пользовательское соглашение, Публичную оферту "
+                "и дать согласие на обработку персональных данных"
+            )
+        return v
 
     @field_validator("iin")
     @classmethod
@@ -108,31 +119,14 @@ class VerifyCodeRequest(BaseModel):
     code: str
 
 
-class ResetPasswordRequest(BaseModel):
-    phone: str
-    code: str
-    new_password: str
-    confirm_password: str
+class PasswordResetRequestResponse(BaseModel):
+    token: str
+    message: str
 
-    @field_validator("new_password")
-    @classmethod
-    def validate_password(cls, v: str) -> str:
-        if len(v) < 8:
-            raise ValueError("Пароль должен содержать минимум 8 символов")
-        if not re.search(r"[A-Z]", v):
-            raise ValueError("Пароль должен содержать хотя бы одну заглавную букву")
-        if not re.search(r"[a-z]", v):
-            raise ValueError("Пароль должен содержать хотя бы одну строчную букву")
-        if not re.search(r"\d", v):
-            raise ValueError("Пароль должен содержать хотя бы одну цифру")
-        return v
 
-    @field_validator("confirm_password")
-    @classmethod
-    def passwords_match(cls, v: str, info) -> str:
-        if "new_password" in info.data and v != info.data["new_password"]:
-            raise ValueError("Пароли не совпадают")
-        return v
+class PasswordResetStatusResponse(BaseModel):
+    status: str  # "pending" | "approved" | "completed"
+    message: str
 
 
 class UserUpdate(BaseModel):

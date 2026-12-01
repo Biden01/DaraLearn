@@ -31,7 +31,8 @@ async def migrate_users(db: AsyncSession, sqlite_conn: sqlite3.Connection):
     """)
 
     users_migrated = 0
-    used_phones = set()
+    existing_phones = await db.execute(select(User.phone))
+    used_phones = {p for (p,) in existing_phones.all() if p}
     used_iins = set()
 
     for row in cursor:

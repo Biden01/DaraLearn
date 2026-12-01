@@ -1,6 +1,9 @@
+from datetime import datetime, timezone
+
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from src.core.legal import CURRENT_TERMS_VERSION
 from src.core.security import get_password_hash, verify_and_upgrade_password
 from src.models.user import User
 from src.schemas.user import UserCreate, UserUpdate
@@ -21,13 +24,16 @@ async def get_user_by_id(db: AsyncSession, user_id: int) -> User | None:
     return result.scalar_one_or_none()
 
 
-async def create_user(db: AsyncSession, user_data: UserCreate) -> User:
+async def create_user(db: AsyncSession, user_data: UserCreate, ip_address: str | None = None) -> User:
     hashed_password = get_password_hash(user_data.password)
     user = User(
         iin=user_data.iin,
         name=user_data.name,
         phone=user_data.phone,
         hashed_password=hashed_password,
+        terms_accepted_at=datetime.now(timezone.utc),
+        terms_version=CURRENT_TERMS_VERSION,
+        terms_accepted_ip=ip_address,
     )
     db.add(user)
     await db.commit()

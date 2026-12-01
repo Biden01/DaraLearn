@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from src.api.deps import get_current_user, get_db
+from src.api.deps import get_current_user, get_db, get_subscribed_user
 from src.models.user import User
 from src.schemas.card import (
     CardCreate,
@@ -176,7 +176,7 @@ async def get_card(
     db: AsyncSession = Depends(get_db),
     # Карточканың толық жауабында file_path пен url бар, яғни материалдың
     # өзі. Тізім ашық болғанымен, ашу/жүктеу тіркелуді талап етеді.
-    _current_user: User = Depends(get_current_user),
+    _current_user: User = Depends(get_subscribed_user),
 ):
     """Get card by ID with full details"""
     card = await card_service.get_card_by_id(db, card_id)

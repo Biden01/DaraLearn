@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from src.api.deps import get_current_user, get_db
+from src.api.deps import get_current_user, get_db, get_subscribed_user
 from src.models.user import User
 from src.schemas.test import (
     TestCreate,
@@ -102,7 +102,7 @@ async def get_test_public(
 async def get_test_to_take(
     test_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_subscribed_user),
 ):
     """Get test with questions for taking (without correct answers marked)"""
     test = await test_service.get_test_by_id(db, test_id)
@@ -298,7 +298,7 @@ async def submit_test(
     test_id: int,
     submission: TestSubmission,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_subscribed_user),
 ):
     """Submit test answers and get results"""
     if submission.test_id != test_id:
