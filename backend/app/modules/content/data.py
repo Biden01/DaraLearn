@@ -25,6 +25,13 @@ SUBJECTS = [
     {"slug": "bio", "title": T("Биология", "Биология"), "sym": "❦", "color": "green"},
     {"slug": "hist", "title": T("Қазақстан тарихы", "История Казахстана"), "sym": "⌛", "color": "orange"},
     {"slug": "it", "title": T("Информатика", "Информатика"), "sym": "</>", "color": "purple"},
+    # DaraUstaz: предметы библиотеки учителя (бывший Ustaz). Неактивны для учеников, пока нет уроков.
+    {"slug": "geo", "title": T("География", "География"), "sym": "⌖", "color": "green"},
+    {"slug": "rus", "title": T("Орыс тілі", "Русский язык"), "sym": "Яя", "color": "red"},
+    {"slug": "kaz_lit", "title": T("Қазақ әдебиеті", "Казахская литература"), "sym": "❡", "color": "red"},
+    {"slug": "world_hist", "title": T("Дүниежүзі тарихы", "Всемирная история"), "sym": "◍", "color": "orange"},
+    {"slug": "enbek", "title": T("Еңбекке баулу", "Труд"), "sym": "✂", "color": "orange"},
+    {"slug": "dene", "title": T("Дене шынықтыру", "Физкультура"), "sym": "◎", "color": "green"},
 ]
 
 COURSES = [
