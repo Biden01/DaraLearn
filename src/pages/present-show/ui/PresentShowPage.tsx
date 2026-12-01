@@ -156,7 +156,7 @@ export const PresentShowPage = () => {
 	}, [slide, slides])
 
 	useEffect(() => {
-		document.title = title ? `${title} — UstazOn` : 'Көрсетілім — UstazOn'
+		document.title = title ? `${title} — DaraUstaz` : 'Көрсетілім — DaraUstaz'
 	}, [title])
 
 	if (status === 'closed') {

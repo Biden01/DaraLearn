@@ -2,9 +2,10 @@ import { apiClient } from '@/shared/api/apiClient'
 
 export interface UserResponse {
 	id: number
-	iin: string
+	iin: string | null
 	name: string
-	phone: string
+	phone: string | null
+	role?: string
 	is_active: boolean
 	is_verified: boolean
 	is_admin: boolean

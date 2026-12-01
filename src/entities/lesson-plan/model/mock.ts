@@ -13,7 +13,7 @@ const makeRows = (quarter: QuarterId, count: number): LessonPlanRow[] => {
                 { code: `5.${n}.1.2`, text: `Мақсат ${n}.2` }
             ],
             hours: 1,
-            author: 'UstazOn',
+            author: 'DaraUstaz',
             filesCount: n % 3
         };
     });

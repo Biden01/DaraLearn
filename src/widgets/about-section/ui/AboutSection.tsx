@@ -9,7 +9,7 @@ export const AboutSection = () => {
 				<div className={s.content}>
 					<div className={s.textBlock}>
 						<h2 className={s.title}>
-							UstazOn — мұғалімдердің жұмысына қажетті 2 миллионнан астам
+							DaraUstaz — мұғалімдердің жұмысына қажетті 2 миллионнан астам
 							материалды бір жерге біріктіретін ИИ орнатылған қуатты кәсіби
 							платформа
 						</h2>

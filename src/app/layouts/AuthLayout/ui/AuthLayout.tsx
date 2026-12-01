@@ -9,11 +9,11 @@ export const AuthLayout = () => {
 				<Link
 					to="/"
 					className={s.logoLink}
-					aria-label="UstazOn — басты бет"
+					aria-label="DaraUstaz — басты бет"
 				>
 					<img
 						src={logo}
-						alt="UstazOn"
+						alt="DaraUstaz"
 						className={s.logo}
 					/>
 				</Link>

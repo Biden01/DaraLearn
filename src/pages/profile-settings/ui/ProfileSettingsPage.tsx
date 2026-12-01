@@ -1,3 +1,4 @@
+import { logoutUser } from '@/features/auth/api/loginApi'
 import { getCurrentUser, updateUserProfile } from '@/entities/user/api/userApi'
 import { useAuthStore } from '@/entities/user/model/store/useAuthStore'
 import { LoaderPage } from '@/pages/loader-page'
@@ -50,7 +51,7 @@ export const ProfileSettingsPage = () => {
 		values: userData
 			? {
 					name: userData.name,
-					phone: userData.phone
+					phone: userData.phone ?? ''
 				}
 			: undefined
 	})
@@ -85,9 +86,13 @@ export const ProfileSettingsPage = () => {
 	}
 
 	const handleLogout = () => {
-		logout()
-		toast.success('Сіз аккаунттан шықтыңыз')
-		navigate('/login')
+		void logoutUser()
+			.catch(() => undefined)
+			.finally(() => {
+				logout()
+				toast.success('Сіз аккаунттан шықтыңыз')
+				navigate('/login')
+			})
 	}
 
 	if (isLoading) {

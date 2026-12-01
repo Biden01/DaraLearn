@@ -1,46 +1,52 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 
+/**
+ * DaraUstaz: сессия — httpOnly-cookie платформы (dl_session), её ставит /api/auth/login.
+ * Токенов во фронтенде больше нет. Здесь хранится только профиль — как подсказка,
+ * чтобы не мигал интерфейс; истину даёт /users/me (см. useSessionBootstrap).
+ */
+interface AuthUser {
+	id: number
+	iin: string | null
+	name: string
+	phoneNumber: string | null
+	role?: string
+}
+
 interface AuthState {
-	accessToken: string | null
-	refreshToken: string | null
-	user: {
-		id: number
-		iin: string
-		name: string
-		phoneNumber: string
-	} | null
-	setTokens: (accessToken: string, refreshToken: string) => void
-	setUser: (user: AuthState['user']) => void
+	user: AuthUser | null
+	setUser: (user: AuthUser | null) => void
 	logout: () => void
 	isAuthenticated: () => boolean
+}
+
+// Старое хранилище Ustaz с bearer-токенами: после переноса id пользователей другие.
+try {
+	localStorage.removeItem('auth-storage')
+} catch {
+	/* localStorage недоступен — нечего чистить */
 }
 
 export const useAuthStore = create<AuthState>()(
 	persist(
 		(set, get) => ({
-			accessToken: null,
-			refreshToken: null,
 			user: null,
-
-			setTokens: (accessToken, refreshToken) => {
-				set({ accessToken, refreshToken })
-			},
 
 			setUser: user => {
 				set({ user })
 			},
 
 			logout: () => {
-				set({ accessToken: null, refreshToken: null, user: null })
+				set({ user: null })
 			},
 
 			isAuthenticated: () => {
-				return !!get().accessToken
+				return !!get().user
 			}
 		}),
 		{
-			name: 'auth-storage'
+			name: 'daraustaz-auth'
 		}
 	)
 )

@@ -115,10 +115,10 @@ export const aiApi = {
         request: ChatRequest
     ): Promise<ReadableStream<Uint8Array>> => {
         const response = await fetch(
-            `${import.meta.env.VITE_API_URL || 'http://localhost:8000'
-            }/api/v1/ai/chat/stream`,
+            `${apiClient.defaults.baseURL}/ai/chat/stream`,
             {
                 method: 'POST',
+                credentials: 'include', // сессия платформы — cookie dl_session
                 headers: {
                     'Content-Type': 'application/json'
                 },

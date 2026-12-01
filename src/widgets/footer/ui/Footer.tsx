@@ -28,10 +28,10 @@ export const Footer = () => {
 					<div className={s.brand}>
 						<img
 							src={Logo}
-							alt="UstazOn"
+							alt="DaraUstaz"
 							className={s.logo}
 						/>
-						<span className={s.name}>UstazOn</span>
+						<span className={s.name}>DaraUstaz</span>
 					</div>
 
 					<nav
@@ -55,7 +55,7 @@ export const Footer = () => {
 							target="_blank"
 							rel="noreferrer noopener"
 							className={s.socialButton}
-							aria-label="Instagram-дағы UstazOn"
+							aria-label="Instagram-дағы DaraUstaz"
 						>
 							<Instagram
 								size={20}
@@ -94,7 +94,7 @@ export const Footer = () => {
 
 				<div className={s.bottom}>
 					<span className={s.copyright}>
-						© {year} UstazOn. Барлық құқықтар сақталған.
+						© {year} DaraUstaz. Барлық құқықтар сақталған.
 					</span>
 					<span className={s.tagline}>Платформа мұғалімдер үшін жасалған</span>
 				</div>

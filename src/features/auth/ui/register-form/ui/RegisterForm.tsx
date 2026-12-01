@@ -1,4 +1,6 @@
-import { registerUser } from '@/features/auth/api/registerApi'
+import { authErrorText, registerUser } from '@/features/auth/api/registerApi'
+import { getCurrentUser } from '@/entities/user/api/userApi'
+import { useAuthStore } from '@/entities/user/model/store/useAuthStore'
 import { Button } from '@/shared/ui/button'
 import { Checkbox } from '@/shared/ui/checkbox'
 import { Input } from '@/shared/ui/input'
@@ -10,6 +12,7 @@ import s from './RegisterForm.module.scss'
 
 export const RegisterForm = () => {
 	const navigate = useNavigate()
+	const setUser = useAuthStore(state => state.setUser)
 
 	const {
 		register,
@@ -20,28 +23,13 @@ export const RegisterForm = () => {
 	} = useRegisterForm(async data => {
 		try {
 			await registerUser(data)
-			console.log('Valid data:', data)
+			// платформа сразу открывает сессию — подтягиваем профиль и ведём на главную
+			const me = await getCurrentUser()
+			setUser({ id: me.id, iin: me.iin, name: me.name, phoneNumber: me.phone, role: me.role })
 			toast.success('Тіркелу сәтті өтті!')
-			navigate('/login')
+			navigate('/', { replace: true })
 		} catch (error) {
-			console.error('Registration error:', error)
-
-			if (error instanceof Error) {
-				toast.error(error.message)
-			} else if (
-				typeof error === 'object' &&
-				error !== null &&
-				'response' in error
-			) {
-				const apiError = error as {
-					response?: { data?: { message?: string } }
-				}
-				toast.error(
-					apiError.response?.data?.message || 'Тіркелу барысында қате болды'
-				)
-			} else {
-				toast.error('Белгісіз қате орын алды')
-			}
+			toast.error(authErrorText(error, 'Тіркелу барысында қате болды'))
 		}
 	})
 

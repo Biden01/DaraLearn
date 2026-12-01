@@ -24,7 +24,7 @@ export type PresentHello =
 	| { role: 'screen' }
 	| { role: 'controller'; pairing_token: string }
 	| { role: 'controller'; controller_key: string }
-	| { role: 'controller'; access_token: string }
+	| { role: 'controller' } // владелец показа: узнаётся по cookie сессии
 
 export interface LaserState {
 	x: number

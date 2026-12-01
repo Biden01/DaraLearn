@@ -48,13 +48,16 @@ export const Header = () => {
 					<Link
 						to="/"
 						className={s.logoLink}
-						aria-label="UstazOn — басты бет"
+						aria-label="DaraUstaz — басты бет"
 					>
 						<img
 							className={s.logo}
 							src={logo}
-							alt="UstazOn"
+							alt=""
 						/>
+						<span className={s.wordmark}>
+							Dara<span className={s.wordmarkAccent}>Ustaz</span>
+						</span>
 					</Link>
 
 					<nav
@@ -76,6 +79,15 @@ export const Header = () => {
 				</div>
 
 				<div className={s.rightSide}>
+					{isAuth && (
+						// Кабинет платформы (классы, ученики, расписание) — отдельное приложение на /app
+						<a
+							href="/app/"
+							className={s.cabinetLink}
+						>
+							Кабинет
+						</a>
+					)}
 					{isAuth ? (
 						<UserMenu />
 					) : (

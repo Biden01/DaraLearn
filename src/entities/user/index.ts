@@ -14,3 +14,4 @@ export { useAuthStore } from './model/store/useAuthStore';
 export { getCurrentUser, updateUserProfile } from './api/userApi';
 export type { UserResponse } from './api/userApi';
 export { meKeys, useIsAdmin, useMe } from './model/useMe';
+export { useSessionBootstrap } from './model/useSessionBootstrap'

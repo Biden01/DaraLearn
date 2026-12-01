@@ -12,7 +12,7 @@ export const HeroSection = () => {
 		<section className={s.heroSection}>
 			<Container className={s.container}>
 				<div className={s.content}>
-					<p className={s.eyebrow}>UstazOn платформасы</p>
+					<p className={s.eyebrow}>DaraUstaz платформасы</p>
 
 					<h1 className={s.title}>
 						Мұғалімдерге арналған дайын сабақ{' '}

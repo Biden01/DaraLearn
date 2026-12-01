@@ -1,7 +1,6 @@
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { loginSchema, type LoginFormData } from '@/entities/user';
-import { formatNumericInput } from '../lib/formatters';
 
 export const useLoginForm = (onSubmit: (data: LoginFormData) => void) => {
     const form = useForm<LoginFormData>({
@@ -10,9 +9,9 @@ export const useLoginForm = (onSubmit: (data: LoginFormData) => void) => {
         reValidateMode: 'onChange'
     });
 
+    // Поле принимает ИИН, телефон или email — ничего не обрезаем, только убираем пробелы по краям.
     const handleIinChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const formatted = formatNumericInput(e.target.value, 12);
-        form.setValue('iin', formatted, {
+        form.setValue('iin', e.target.value.trimStart(), {
             shouldValidate: form.formState.isSubmitted
         });
     };

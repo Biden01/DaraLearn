@@ -18,7 +18,7 @@ export const OrientationSection = () => {
 			<Container>
 				<SectionTitle
 					className={s.title}
-					title="UstazOn платформасының 3 негізгі бағыты"
+					title="DaraUstaz платформасының 3 негізгі бағыты"
 					align="center"
 				/>
 				<div className={s.block}>

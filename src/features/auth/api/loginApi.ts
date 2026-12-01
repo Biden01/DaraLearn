@@ -1,21 +1,18 @@
-import { apiClient } from '@/shared/api/apiClient';
+import { platformClient } from '@/shared/api/apiClient';
 
 interface LoginData {
     iin: string;
     password: string;
 }
 
-interface LoginResponse {
-    access_token: string;
-    refresh_token: string;
-    token_type: string;
-}
-
-export const loginUser = async (data: LoginData): Promise<LoginResponse> => {
-    const response = await apiClient.post<LoginResponse>('/auth/login', {
-        iin: data.iin,
+/** Вход на платформе DaraUstaz: ИИН, телефон или email + пароль. Сессия — cookie. */
+export const loginUser = async (data: LoginData): Promise<void> => {
+    await platformClient.post('/auth/login', {
+        login: data.iin.trim(),
         password: data.password
     });
+};
 
-    return response.data;
+export const logoutUser = async (): Promise<void> => {
+    await platformClient.post('/auth/logout');
 };

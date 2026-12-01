@@ -1,3 +1,4 @@
+import { logoutUser } from '@/features/auth/api/loginApi'
 import { useAuthStore, useIsAdmin } from '@/entities/user'
 import defaultAvatar from '@/shared/assets/images/profile-image.jpg'
 import { ChevronDown, LayoutDashboard, LogOut, Settings, User } from 'lucide-react'
@@ -40,9 +41,14 @@ export const UserMenu = () => {
 	}
 
 	const handleLogout = () => {
-		logout()
 		setIsOpen(false)
-		navigate('/login')
+		// выход из всей платформы: снимаем cookie и в кабинете /app тоже
+		void logoutUser()
+			.catch(() => undefined)
+			.finally(() => {
+				logout()
+				navigate('/login')
+			})
 	}
 
 	return (

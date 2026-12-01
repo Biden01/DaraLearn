@@ -147,7 +147,7 @@ export const PresentControlPage = () => {
 	}, [])
 
 	useEffect(() => {
-		document.title = 'Пульт — UstazOn'
+		document.title = 'Пульт — DaraUstaz'
 	}, [])
 
 	// ---------------- touchpad laser ----------------

@@ -41,9 +41,44 @@
 	@include focus-ring;
 }
 
+.logoLink {
+	gap: $spacing-sm;
+	text-decoration: none;
+}
+
 .logo {
 	width: auto;
-	height: 44px;
+	height: 36px;
+}
+
+.wordmark {
+	font-size: $font-size-lg;
+	font-weight: $font-weight-bold;
+	letter-spacing: -0.02em;
+	color: $color-text;
+	white-space: nowrap;
+}
+
+.wordmarkAccent {
+	color: $color-green-primary;
+}
+
+.cabinetLink {
+	padding: $spacing-sm $spacing-md;
+	border-radius: $radius-sm;
+	font-size: $font-size-sm;
+	font-weight: $font-weight-medium;
+	color: $color-text-muted;
+	text-decoration: none;
+	white-space: nowrap;
+	transition: color $transition-fast, background-color $transition-fast;
+
+	&:hover {
+		color: $color-text;
+		background-color: $color-surface-brand;
+	}
+
+	@include focus-ring;
 }
 
 .nav {
@@ -168,7 +203,11 @@
 	}
 
 	.logo {
-		height: 36px;
+		height: 30px;
+	}
+
+	.cabinetLink {
+		display: none;
 	}
 
 	.nav {

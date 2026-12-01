@@ -22,7 +22,7 @@ export const PresentJoinPage = () => {
 	const [loading, setLoading] = useState(false)
 
 	useEffect(() => {
-		document.title = 'Көрсетілімге қосылу — UstazOn'
+		document.title = 'Көрсетілімге қосылу — DaraUstaz'
 	}, [])
 
 	const onSubmit = async (e: FormEvent) => {

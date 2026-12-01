@@ -350,7 +350,7 @@ export const WINDOW_DATA: WindowData[] = [
         }
     },
     {
-        name: 'UstazOn AI chat',
+        name: 'DaraUstaz AI chat',
         template_id: 5,
         link: 'https://ustazon.com/ai/chat',
         nsub: false,

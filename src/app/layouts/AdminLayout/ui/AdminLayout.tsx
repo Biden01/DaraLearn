@@ -56,7 +56,7 @@ export const AdminLayout = () => {
 		<div className={s.shell}>
 			<aside className={s.sidebar}>
 				<div className={s.brand}>
-					<span className={s.brandName}>UstazOn CRM</span>
+					<span className={s.brandName}>DaraUstaz CRM</span>
 					<span className={s.brandHint}>Әкімші панелі</span>
 				</div>
 

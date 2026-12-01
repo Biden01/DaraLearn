@@ -10,9 +10,10 @@ services:
     restart: unless-stopped
     networks:
       - default
-      - ustazon-backend
+      - daralearn
 
+# DaraUstaz: бэкенд библиотеки (ustazon_backend) теперь в сети платформы
 networks:
-  ustazon-backend:
+  daralearn:
     external: true
-    name: ustazon-backend_default
+    name: daralearn_default

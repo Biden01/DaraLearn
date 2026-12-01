@@ -8,10 +8,12 @@ const passwordRegex = {
 
 export const loginSchema = z
     .object({
+        // ИИН (12 цифр), телефон (+7…) или email учителя платформы
         iin: z
             .string()
-            .length(12, 'ИИН должен содержать 12 цифр')
-            .regex(/^\d{12}$/, 'ИИН содержит только цифры'),
+            .trim()
+            .min(5, 'ЖСН, телефон немесе email енгізіңіз')
+            .max(320),
         password: z.string()
     })
     .superRefine((data, ctx) => {

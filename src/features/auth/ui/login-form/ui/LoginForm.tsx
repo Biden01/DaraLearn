@@ -2,10 +2,10 @@ import type { LoginFormData } from '@/entities/user'
 import { getCurrentUser } from '@/entities/user/api/userApi'
 import { useAuthStore } from '@/entities/user/model/store/useAuthStore'
 import { loginUser } from '@/features/auth/api/loginApi'
+import { authErrorText } from '@/features/auth/api/registerApi'
 import { Button } from '@/shared/ui/button'
 import { Input } from '@/shared/ui/input'
 import { PasswordInput } from '@/shared/ui/password-input'
-import axios from 'axios'
 import toast from 'react-hot-toast'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useLoginForm } from '../../../model/useLoginForm'
@@ -14,14 +14,20 @@ import s from './LoginForm.module.scss'
 export const LoginForm = () => {
 	const navigate = useNavigate()
 	const location = useLocation()
-	const { setTokens, setUser } = useAuthStore()
+	const { setUser } = useAuthStore()
 
 	// Каталог тізімі логинсіз ашық, ал материалдың өзін ашу үшін PrivateRoute
 	// адамды осында жібереді де, қай беттен келгенін state.from-ға салады.
 	// Кіргеннен кейін сол материалға қайтарамыз - әйтпесе адам басты беттен
 	// іздеуді қайта бастауға мәжбүр болады.
 	const from = (location.state as { from?: { pathname: string; search?: string } } | null)?.from
-	const redirectTo = from ? `${from.pathname}${from.search ?? ''}` : '/'
+	// apiClient при истёкшей сессии шлёт сюда с ?from=…
+	const fromQuery = new URLSearchParams(location.search).get('from')
+	const redirectTo = from
+		? `${from.pathname}${from.search ?? ''}`
+		: fromQuery?.startsWith('/') && !fromQuery.startsWith('//')
+			? fromQuery
+			: '/'
 
 	const {
 		register,
@@ -30,9 +36,7 @@ export const LoginForm = () => {
 		formState: { errors, isSubmitting }
 	} = useLoginForm(async (data: LoginFormData) => {
 		try {
-			const response = await loginUser(data)
-
-			setTokens(response.access_token, response.refresh_token)
+			await loginUser(data)
 
 			const userData = await getCurrentUser()
 
@@ -40,7 +44,8 @@ export const LoginForm = () => {
 				id: userData.id,
 				iin: userData.iin,
 				name: userData.name,
-				phoneNumber: userData.phone
+				phoneNumber: userData.phone,
+				role: userData.role
 			})
 
 			navigate(redirectTo, { replace: true })
@@ -48,17 +53,7 @@ export const LoginForm = () => {
 		} catch (error) {
 			console.error('Login error:', error)
 
-			if (axios.isAxiosError(error)) {
-				const message =
-					error.response?.data?.detail ||
-					error.response?.data?.message ||
-					'Қате ИИН немесе құпиясөз'
-				toast.error(message)
-			} else if (error instanceof Error) {
-				toast.error(error.message)
-			} else {
-				toast.error('Кіру кезінде қате орын алды')
-			}
+			toast.error(authErrorText(error, 'Кіру кезінде қате орын алды'))
 		}
 	})
 
@@ -77,11 +72,12 @@ export const LoginForm = () => {
 					<Input
 						{...register('iin')}
 						id="iin"
-						label="ЖСН"
+						label="ЖСН, телефон немесе email"
 						error={errors.iin?.message}
 						inputMode="text"
-						maxLength={12}
-						placeholder="ЖСН енгізіңіз"
+						maxLength={320}
+						autoComplete="username"
+						placeholder="ЖСН, +7 700 000 00 00 немесе email"
 						autoFocus
 						onChange={handleIinChange}
 					/>

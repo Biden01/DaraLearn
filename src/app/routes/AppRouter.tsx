@@ -5,6 +5,7 @@ import LessonPlansPage from '@/pages/lesson-plans'
 import { LoaderPage } from '@/pages/loader-page/ui/LoaderPage'
 import { lazy, Suspense, useEffect } from 'react'
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { useSessionBootstrap } from '@/entities/user'
 import { AdminRoute } from './AdminRoute'
 import { PrivateRoute } from './PrivateRoute'
 
@@ -65,6 +66,7 @@ const PresentShowPage = lazy(() => import('@/pages/present-show'))
 const PresentControlPage = lazy(() => import('@/pages/present-control'))
 
 export const AppRouter = () => {
+	useSessionBootstrap()
 	return (
 		<>
 			<ScrollToTop />

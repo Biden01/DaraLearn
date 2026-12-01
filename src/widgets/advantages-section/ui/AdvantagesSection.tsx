@@ -10,7 +10,7 @@ export const AdvantagesSection = () => {
 			<Container>
 				<SectionTitle
 					className={s.title}
-					title="UstazOn платформасының артықшылықтары"
+					title="DaraUstaz платформасының артықшылықтары"
 					align="center"
 				/>
 				<div className={s.advantagesBlock}>
