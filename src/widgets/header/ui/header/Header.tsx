@@ -9,7 +9,7 @@ import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { UserMenu } from '../user-menu/UserMenu'
 import s from './Header.module.scss'
 
-import { t } from '@/shared/i18n'
+import { t, useLang } from '@/shared/i18n'
 const NAV_LINKS = [
 	{ to: '/subjects', label: t('Пәндер каталогы') },
 	{ to: '/tests', label: t('Тесттер') },
@@ -25,6 +25,7 @@ export const Header = () => {
 	const { isAuthenticated } = useAuthStore()
 	const isAuth = isAuthenticated()
 	const [isMenuOpen, setIsMenuOpen] = useState(false)
+	const { lang, setLang } = useLang()
 
 	// Бет ауысқанда мобильді мәзірді жабамыз
 	useEffect(() => {
@@ -80,6 +81,18 @@ export const Header = () => {
 				</div>
 
 				<div className={s.rightSide}>
+					<div className={s.lang} role="group" aria-label={t('Тіл')}>
+						{(['kk', 'ru'] as const).map(l => (
+							<button
+								key={l}
+								type="button"
+								aria-pressed={lang === l}
+								onClick={() => lang !== l && setLang(l, { persist: true, reload: true })}
+							>
+								{l === 'kk' ? 'ҚАЗ' : 'РУС'}
+							</button>
+						))}
+					</div>
 					{isAuth && (
 						// Кабинет платформы (классы, ученики, расписание) — отдельное приложение на /app
 						<a

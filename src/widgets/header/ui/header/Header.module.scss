@@ -63,6 +63,33 @@
 	color: $color-green-primary;
 }
 
+.lang {
+	display: inline-flex;
+	padding: 3px;
+	border-radius: 10px;
+	background: #eef1f5;
+
+	button {
+		padding: 5px 10px;
+		border: 0;
+		border-radius: 8px;
+		background: none;
+		font: inherit;
+		font-size: 12px;
+		font-weight: 600;
+		color: $color-text-muted;
+		cursor: pointer;
+
+		&[aria-pressed='true'] {
+			background: $color-surface;
+			color: $color-text;
+			box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+		}
+
+		@include focus-ring;
+	}
+}
+
 .cabinetLink {
 	padding: $spacing-sm $spacing-md;
 	border-radius: $radius-sm;
