@@ -15,6 +15,7 @@ interface RouteConfig {
 }
 
 const routeConfig: Record<string, RouteConfig> = {
+	library: { label: t('Кітапхана'), navigable: true },
 	subjects: { label: t('Пәндер каталогы'), navigable: true },
 	'subjects-materials': { label: t('Материалдар'), navigable: true },
 	'subject-windows': { label: t('Терезелер'), navigable: true },

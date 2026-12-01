@@ -26,6 +26,7 @@ const ResetPasswordPage = lazy(() => import('@/pages/reset-password'))
 const HomePage = lazy(() => import('@/pages/home'))
 const SubjectsMaterialsPage = lazy(() => import('@/pages/subjects-materials'))
 const SubjectsPage = lazy(() => import('@/pages/subjects'))
+const LibraryPage = lazy(() => import('@/pages/library'))
 const SubjectDetailPage = lazy(() => import('@/pages/subject-detail'))
 const SubjectWindowsPage = lazy(() => import('@/pages/subject-windows'))
 const AIChatPage = lazy(() => import('@/pages/ai-chat'))
@@ -178,6 +179,10 @@ export const AppRouter = () => {
 						<Route
 							path="legal/consent"
 							element={<LegalConsentPage />}
+						/>
+						<Route
+							path="library"
+							element={<LibraryPage />}
 						/>
 						<Route
 							path="/subjects"

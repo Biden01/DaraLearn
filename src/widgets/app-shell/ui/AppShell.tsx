@@ -43,7 +43,7 @@ export const AppShell = ({ children }: { children: ReactNode }) => {
 	const onSearch = (e: FormEvent) => {
 		e.preventDefault()
 		const q = query.trim()
-		if (q) navigate(`/subjects?q=${encodeURIComponent(q)}`)
+		if (q) navigate(`/library?q=${encodeURIComponent(q)}`)
 	}
 
 	const onLogout = () => {

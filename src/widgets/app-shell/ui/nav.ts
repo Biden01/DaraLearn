@@ -5,6 +5,7 @@ import {
 	FileText,
 	Home,
 	LayoutDashboard,
+	Library,
 	ListChecks,
 	MonitorPlay,
 	Presentation,
@@ -44,6 +45,7 @@ export const NAV_GROUPS: NavGroup[] = [
 		kk: 'Кітапхана',
 		ru: 'Библиотека',
 		items: [
+			{ to: '/library', kk: 'Материалдар', ru: 'Материалы', icon: Library },
 			{ to: '/subjects', kk: 'Пәндер каталогы', ru: 'Каталог предметов', icon: BookOpen },
 			{ to: '/lesson-plans-list', kk: 'Сабақ жоспарлары', ru: 'Планы уроков (КСП)', icon: FileText },
 			{ to: '/tests', kk: 'Тесттер', ru: 'Тесты', icon: ListChecks }
