@@ -4,6 +4,7 @@ import { clsx } from 'clsx'
 import { forwardRef, useId, useState } from 'react'
 import s from './PasswordInput.module.scss'
 
+import { t } from '@/shared/i18n'
 interface PasswordInputProps
 	extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'type'> {
 	label?: string
@@ -43,7 +44,7 @@ export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
 						className={s.eyeButton}
 						onClick={() => setShowPassword(prev => !prev)}
 						aria-label={
-							showPassword ? 'Құпиясөзді жасыру' : 'Құпиясөзді көрсету'
+							showPassword ? t('Құпиясөзді жасыру') : t('Құпиясөзді көрсету')
 						}
 					>
 						<img

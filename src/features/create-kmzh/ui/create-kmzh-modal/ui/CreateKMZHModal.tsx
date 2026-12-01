@@ -34,6 +34,7 @@ import { useCreateKMZHForm } from '../../../model/useCreateKMZHForm'
 import { useCreateKMZHStore } from '../../../model/useCreateKMZHStore'
 import s from './CreateKMZHModal.module.scss'
 
+import { t, tr } from '@/shared/i18n'
 const formatFileSize = (bytes: number): string => {
 	if (bytes < 1024) return `${bytes} B`
 	if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
@@ -95,7 +96,7 @@ export const CreateKMZHModal = () => {
 	} = useCreateKMZHForm(
 		async () => {
 			queryClient.invalidateQueries({ queryKey: ['qmj'] })
-			toast.success('ҚМЖ сәтті қосылды!')
+			toast.success(t('ҚМЖ сәтті қосылды!'))
 			handleClose()
 		},
 		{ getSubjectIdByCode }
@@ -123,7 +124,7 @@ export const CreateKMZHModal = () => {
 			const droppedFiles = Array.from(e.dataTransfer.files)
 			const validFiles = droppedFiles.filter(file => {
 				if (file.size > MAX_FILE_SIZE) {
-					toast.error(`"${file.name}" файлы тым үлкен (макс. 20MB)`)
+					toast.error(tr(`"${file.name}" файлы тым үлкен (макс. 20MB)`, `Файл «${file.name}» слишком большой (до 20 МБ)`))
 					return false
 				}
 				return true
@@ -137,7 +138,7 @@ export const CreateKMZHModal = () => {
 			const selectedFiles = Array.from(e.target.files)
 			const validFiles = selectedFiles.filter(file => {
 				if (file.size > MAX_FILE_SIZE) {
-					toast.error(`"${file.name}" файлы тым үлкен (макс. 20MB)`)
+					toast.error(tr(`"${file.name}" файлы тым үлкен (макс. 20MB)`, `Файл «${file.name}» слишком большой (до 20 МБ)`))
 					return false
 				}
 				return true
@@ -157,8 +158,8 @@ export const CreateKMZHModal = () => {
 					<FileText size={28} />
 				</div>
 				<div className={s.headerContent}>
-					<h3 className={s.headerTitle}>Жаңа ҚМЖ қосу</h3>
-					<p className={s.headerSubtitle}>Сабақ жоспарын толтырыңыз</p>
+					<h3 className={s.headerTitle}>{t('Жаңа ҚМЖ қосу')}</h3>
+					<p className={s.headerSubtitle}>{t('Сабақ жоспарын толтырыңыз')}</p>
 				</div>
 				<img
 					src={logo}
@@ -175,10 +176,10 @@ export const CreateKMZHModal = () => {
 						if (error instanceof AxiosError) {
 							toast.error(
 								error.response?.data?.detail ||
-									'ҚМЖ қосу кезінде қате орын алды'
+									tr('ҚМЖ қосу кезінде қате орын алды', 'Не удалось добавить КСП')
 							)
 						} else {
-							toast.error('ҚМЖ қосу кезінде қате орын алды')
+							toast.error(t('ҚМЖ қосу кезінде қате орын алды'))
 						}
 					}
 				}}
@@ -187,12 +188,12 @@ export const CreateKMZHModal = () => {
 				<div className={s.field}>
 					<label className={s.label}>
 						<BookMarked size={16} />
-						Пән
+						{t('Пән')}
 					</label>
 					<Dropdown
 						items={subjectItems}
 						value={getSubjectNameByCode(watch('subjectCode'))}
-						placeholder="Пәнді таңдаңыз"
+						placeholder={t('Пәнді таңдаңыз')}
 						onChange={name => {
 							const code = getSubjectCodeByName(name)
 							setValue('subjectCode', code, { shouldValidate: true })
@@ -207,12 +208,12 @@ export const CreateKMZHModal = () => {
 					<div className={s.field}>
 						<label className={s.label}>
 							<GraduationCap size={16} />
-							Сынып
+							{t('Сынып')}
 						</label>
 						<Dropdown
 							items={[...CLASS_LEVELS]}
 							value={watch('classLevel')}
-							placeholder="Сыныпты таңдаңыз"
+							placeholder={t('Сыныпты таңдаңыз')}
 							onChange={v =>
 								setValue('classLevel', v as ClassLevel, {
 									shouldValidate: true
@@ -227,12 +228,12 @@ export const CreateKMZHModal = () => {
 					<div className={s.field}>
 						<label className={s.label}>
 							<Calendar size={16} />
-							Тоқсан
+							{t('Тоқсан')}
 						</label>
 						<Dropdown
 							items={[...QUARTERS]}
 							value={watch('quarter')}
-							placeholder="Тоқсанды таңдаңыз"
+							placeholder={t('Тоқсанды таңдаңыз')}
 							onChange={v =>
 								setValue('quarter', v as Quarter, { shouldValidate: true })
 							}
@@ -246,7 +247,7 @@ export const CreateKMZHModal = () => {
 				<div className={s.field}>
 					<label className={s.label}>
 						<Clock size={16} />
-						Сағат саны
+						{t('Сағат саны')}
 					</label>
 					<div className={s.hoursInput}>
 						<button
@@ -272,7 +273,7 @@ export const CreateKMZHModal = () => {
 							+
 						</button>
 					</div>
-					<span className={s.hint}>Сабаққа бөлінген сағат саны (1-10)</span>
+					<span className={s.hint}>{t('Сабаққа бөлінген сағат саны (1-10)')}</span>
 					{errors.hours && (
 						<span className={s.error}>{errors.hours.message}</span>
 					)}
@@ -281,20 +282,20 @@ export const CreateKMZHModal = () => {
 				<div className={s.field}>
 					<label className={s.label}>
 						<BookOpen size={16} />
-						Сабақ тақырыбы
+						{t('Сабақ тақырыбы')}
 					</label>
 					<Input
 						{...register('lessonTopic')}
-						placeholder="Сабақ тақырыбын енгізіңіз"
+						placeholder={t('Сабақ тақырыбын енгізіңіз')}
 						error={errors.lessonTopic?.message}
 					/>
-					<span className={s.hint}>Сабақтың толық тақырыбын жазыңыз</span>
+					<span className={s.hint}>{t('Сабақтың толық тақырыбын жазыңыз')}</span>
 				</div>
 
 				<div className={s.field}>
 					<label className={s.label}>
 						<Target size={16} />
-						Оқу мақсаттары
+						{t('Оқу мақсаттары')}
 					</label>
 					<textarea
 						{...register('learningObjectives')}
@@ -302,11 +303,11 @@ export const CreateKMZHModal = () => {
 							s.textarea,
 							errors.learningObjectives && s.textareaError
 						)}
-						placeholder="Оқу мақсаттарын енгізіңіз"
+						placeholder={t('Оқу мақсаттарын енгізіңіз')}
 						rows={4}
 					/>
 					<span className={s.hint}>
-						Оқу бағдарламасындағы мақсаттарды көрсетіңіз
+						{t('Оқу бағдарламасындағы мақсаттарды көрсетіңіз')}
 					</span>
 					{errors.learningObjectives && (
 						<span className={s.error}>{errors.learningObjectives.message}</span>
@@ -314,7 +315,7 @@ export const CreateKMZHModal = () => {
 				</div>
 
 				<div className={s.field}>
-					<label className={s.label}>Файлдар</label>
+					<label className={s.label}>{t('Файлдар')}</label>
 					<input
 						ref={fileInputRef}
 						type="file"
@@ -336,9 +337,9 @@ export const CreateKMZHModal = () => {
 						<Upload size={32} />
 						<div className={s.dropzoneText}>
 							<span className={s.dropzoneTitle}>
-								Файлдарды осында сүйреңіз немесе таңдаңыз
+								{t('Файлдарды осында сүйреңіз немесе таңдаңыз')}
 							</span>
-							<span className={s.dropzoneHint}>Максималды өлшемі: 20MB</span>
+							<span className={s.dropzoneHint}>{t('Максималды өлшемі: 20MB')}</span>
 						</div>
 					</div>
 					{errors.files && (
@@ -377,8 +378,8 @@ export const CreateKMZHModal = () => {
 
 				<div className={s.subjectsSection}>
 					<div className={s.subjectsHeader}>
-						<span className={s.sectionTitle}>Оқу орнының түрі</span>
-						<span className={s.sectionHint}>Бірнеше түрді таңдауға болады</span>
+						<span className={s.sectionTitle}>{t('Оқу орнының түрі')}</span>
+						<span className={s.sectionHint}>{t('Бірнеше түрді таңдауға болады')}</span>
 					</div>
 
 					<div className={s.subjectsGrid}>
@@ -409,14 +410,14 @@ export const CreateKMZHModal = () => {
 						variant="outline"
 						onClick={handleClose}
 					>
-						Бас тарту
+						{t('Бас тарту')}
 					</Button>
 					<Button
 						type="submit"
 						variant="primary"
 						loading={isSubmitting}
 					>
-						ҚМЖ қосу
+						{t('ҚМЖ қосу')}
 					</Button>
 				</div>
 			</form>

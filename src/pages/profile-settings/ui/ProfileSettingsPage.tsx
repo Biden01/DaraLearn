@@ -13,18 +13,19 @@ import { useNavigate } from 'react-router-dom'
 import { z } from 'zod'
 import s from './ProfileSettingsPage.module.scss'
 
+import { t, tr } from '@/shared/i18n'
 const profileSchema = z.object({
 	name: z
 		.string()
-		.min(2, 'Аты кемінде 2 таңбадан тұруы тиіс')
-		.max(50, 'Аты 50 таңбадан аспауы тиіс')
+		.min(2, tr('Аты кемінде 2 таңбадан тұруы тиіс', 'Имя — минимум 2 символа'))
+		.max(50, tr('Аты 50 таңбадан аспауы тиіс', 'Имя — не больше 50 символов'))
 		.regex(
 			/^[а-яА-ЯёЁa-zA-Z\s\-]+$/,
-			'Аты тек әріптерден, бос орындардан және сызықшадан тұра алады'
+			tr('Аты тек әріптерден, бос орындардан және сызықшадан тұра алады', 'Имя может содержать только буквы, пробелы и дефис')
 		),
 	phone: z
 		.string()
-		.regex(/^\+?7\d{10}$/, 'Телефон нөмірінің форматы қате')
+		.regex(/^\+?7\d{10}$/, tr('Телефон нөмірінің форматы қате', 'Неверный формат телефона'))
 		.transform(val => (val.startsWith('+') ? val : `+${val}`))
 })
 
@@ -67,11 +68,11 @@ export const ProfileSettingsPage = () => {
 				phoneNumber: data.phone
 			})
 			setIsEditing(false)
-			toast.success('Профиль сәтті жаңартылды')
+			toast.success(t('Профиль сәтті жаңартылды'))
 		},
 		onError: (error: any) => {
 			const message =
-				error.response?.data?.detail || 'Профильді жаңарту кезінде қате болды'
+				error.response?.data?.detail || t('Профильді жаңарту кезінде қате болды')
 			toast.error(message)
 		}
 	})
@@ -90,7 +91,7 @@ export const ProfileSettingsPage = () => {
 			.catch(() => undefined)
 			.finally(() => {
 				logout()
-				toast.success('Сіз аккаунттан шықтыңыз')
+				toast.success(t('Сіз аккаунттан шықтыңыз'))
 				navigate('/login')
 			})
 	}
@@ -103,7 +104,7 @@ export const ProfileSettingsPage = () => {
 		return (
 			<div className={s.container}>
 				<div className={s.card}>
-					<p>Профиль деректерін жүктеу мүмкін болмады</p>
+					<p>{t('Профиль деректерін жүктеу мүмкін болмады')}</p>
 				</div>
 			</div>
 		)
@@ -114,9 +115,9 @@ export const ProfileSettingsPage = () => {
 			<div className={s.header}>
 				<div className={s.headerContent}>
 					<div>
-						<h1 className={s.title}>Профиль</h1>
+						<h1 className={s.title}>{t('Профиль')}</h1>
 						<p className={s.subtitle}>
-							Жеке деректерді және параметрлерді басқарыңыз
+							{t('Жеке деректерді және параметрлерді басқарыңыз')}
 						</p>
 					</div>
 					<div className={s.avatarSection}>
@@ -136,16 +137,16 @@ export const ProfileSettingsPage = () => {
 						<Input
 							{...register('name')}
 							id="name"
-							label="Аты"
+							label={t('Аты')}
 							error={errors.name?.message}
-							placeholder="Атыңызды енгізіңіз"
+							placeholder={t('Атыңызды енгізіңіз')}
 							disabled={!isEditing}
 						/>
 
 						<Input
 							{...register('phone')}
 							id="phone"
-							label="Телефон нөмірі"
+							label={t('Телефон нөмірі')}
 							error={errors.phone?.message}
 							placeholder="+7XXXXXXXXXX"
 							disabled={!isEditing}
@@ -158,7 +159,7 @@ export const ProfileSettingsPage = () => {
 							onClick={() => setIsEditing(true)}
 							fullWidth
 						>
-							Профильді өңдеу
+							{t('Профильді өңдеу')}
 						</Button>
 					) : (
 						<div className={s.buttonGroup}>
@@ -168,7 +169,7 @@ export const ProfileSettingsPage = () => {
 								loading={updateMutation.isPending}
 								fullWidth
 							>
-								Өзгерістерді сақтау
+								{t('Өзгерістерді сақтау')}
 							</Button>
 							<Button
 								type="button"
@@ -176,31 +177,31 @@ export const ProfileSettingsPage = () => {
 								className={s.cancelButton}
 								fullWidth
 							>
-								Болдырмау
+								{t('Болдырмау')}
 							</Button>
 						</div>
 					)}
 				</form>
 
 				<div className={s.infoSection}>
-					<h2 className={s.infoTitle}>Аккаунт туралы ақпарат</h2>
+					<h2 className={s.infoTitle}>{t('Аккаунт туралы ақпарат')}</h2>
 					<div className={s.infoGrid}>
 						<div className={s.infoItem}>
-							<span className={s.infoLabel}>ЖСН</span>
+							<span className={s.infoLabel}>{t('ЖСН')}</span>
 							<span className={s.infoValue}>{userData.iin}</span>
 						</div>
 						<div className={s.infoItem}>
-							<span className={s.infoLabel}>Телефон статусы</span>
+							<span className={s.infoLabel}>{t('Телефон статусы')}</span>
 							{userData.is_verified ? (
-								<span className={s.verifiedBadge}>✓ Расталған</span>
+								<span className={s.verifiedBadge}>{t('✓ Расталған')}</span>
 							) : (
-								<span className={s.unverifiedBadge}>! Расталмаған</span>
+								<span className={s.unverifiedBadge}>{t('! Расталмаған')}</span>
 							)}
 						</div>
 						<div className={s.infoItem}>
-							<span className={s.infoLabel}>Тіркелу күні</span>
+							<span className={s.infoLabel}>{t('Тіркелу күні')}</span>
 							<span className={s.infoValue}>
-								{new Date(userData.created_at).toLocaleDateString('kk-KZ', {
+								{new Date(userData.created_at).toLocaleDateString(tr('kk-KZ', 'ru-RU'), {
 									year: 'numeric',
 									month: 'long',
 									day: 'numeric'
@@ -211,12 +212,12 @@ export const ProfileSettingsPage = () => {
 				</div>
 
 				<div className={s.dangerZone}>
-					<h2 className={s.dangerTitle}>Аккаунтты басқару</h2>
+					<h2 className={s.dangerTitle}>{t('Аккаунтты басқару')}</h2>
 					<div className={s.dangerContent}>
 						<div>
-							<p className={s.dangerText}>Аккаунттан шығу</p>
+							<p className={s.dangerText}>{t('Аккаунттан шығу')}</p>
 							<p className={s.dangerDescription}>
-								Сіз кіру бетіне қайта бағытталасыз
+								{t('Сіз кіру бетіне қайта бағытталасыз')}
 							</p>
 						</div>
 						<Button
@@ -224,7 +225,7 @@ export const ProfileSettingsPage = () => {
 							className={s.logoutButton}
 							variant="outline"
 						>
-							Шығу
+							{t('Шығу')}
 						</Button>
 					</div>
 				</div>

@@ -1,3 +1,4 @@
+import { t, tr } from '@/shared/i18n'
 import UpIcon from '@/shared/assets/icons/up.svg?react'
 import clsx from 'clsx'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -14,7 +15,7 @@ export type DropdownProps = {
 export const Dropdown = ({
 	items,
 	value,
-	placeholder = 'Выбрать',
+	placeholder = tr('Таңдау', 'Выбрать'),
 	onChange,
 	className
 }: DropdownProps) => {
@@ -67,7 +68,8 @@ export const Dropdown = ({
 				aria-expanded={isOpen}
 				aria-haspopup="listbox"
 			>
-				<span className={s.buttonText}>{label}</span>
+				{/* значения остаются как есть (их сравнивает вызывающий код), переводится только подпись */}
+				<span className={s.buttonText}>{t(label)}</span>
 				<UpIcon className={clsx(s.chevron, isOpen && s.chevronOpen)} />
 			</button>
 
@@ -85,7 +87,7 @@ export const Dropdown = ({
 							role="option"
 							aria-selected={value === item}
 						>
-							{item}
+							{t(item)}
 						</button>
 					))}
 				</div>

@@ -11,6 +11,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useLoginForm } from '../../../model/useLoginForm'
 import s from './LoginForm.module.scss'
 
+import { t, tr } from '@/shared/i18n'
 export const LoginForm = () => {
 	const navigate = useNavigate()
 	const location = useLocation()
@@ -49,11 +50,11 @@ export const LoginForm = () => {
 			})
 
 			navigate(redirectTo, { replace: true })
-			toast.success('Кіру сәтті орындалды!')
+			toast.success(t('Кіру сәтті орындалды!'))
 		} catch (error) {
 			console.error('Login error:', error)
 
-			toast.error(authErrorText(error, 'Кіру кезінде қате орын алды'))
+			toast.error(authErrorText(error, tr('Кіру кезінде қате орын алды', 'Не удалось войти')))
 		}
 	})
 
@@ -63,21 +64,21 @@ export const LoginForm = () => {
 				className={s.form}
 				onSubmit={onSubmit}
 			>
-				<h3 className={s.title}>Қош келдіңіз</h3>
+				<h3 className={s.title}>{t('Қош келдіңіз')}</h3>
 				<p className={s.subtitle}>
-					Жеке есепке кіру үшін деректерді толтырыңыз
+					{t('Жеке есепке кіру үшін деректерді толтырыңыз')}
 				</p>
 
 				<div className={s.inputsWrapper}>
 					<Input
 						{...register('iin')}
 						id="iin"
-						label="ЖСН, телефон немесе email"
+						label={t('ЖСН, телефон немесе email')}
 						error={errors.iin?.message}
 						inputMode="text"
 						maxLength={320}
 						autoComplete="username"
-						placeholder="ЖСН, +7 700 000 00 00 немесе email"
+						placeholder={t('ЖСН, +7 700 000 00 00 немесе email')}
 						autoFocus
 						onChange={handleIinChange}
 					/>
@@ -85,9 +86,9 @@ export const LoginForm = () => {
 					<PasswordInput
 						{...register('password')}
 						id="password"
-						label="Құпиясөз"
+						label={t('Құпиясөз')}
 						error={errors.password?.message}
-						placeholder="Құпиясөз енгізіңіз"
+						placeholder={t('Құпиясөз енгізіңіз')}
 					/>
 				</div>
 
@@ -96,7 +97,7 @@ export const LoginForm = () => {
 						to="/reset-password"
 						className={s.forgotPasswordLink}
 					>
-						Құпиясөзді ұмыттыңыз ба?
+						{t('Құпиясөзді ұмыттыңыз ба?')}
 					</Link>
 				</div>
 
@@ -107,17 +108,17 @@ export const LoginForm = () => {
 					fullWidth
 					className={s.submitBtn}
 				>
-					Кіру
+					{t('Кіру')}
 				</Button>
 			</form>
 
 			<div className={s.register}>
-				<p> Тіркелмегенсіз бе? </p>
+				<p> {t('Тіркелмегенсіз бе?')} </p>
 				<Link
 					className={s.registerLink}
 					to="/register"
 				>
-					Тіркелу.
+					{t('Тіркелу.')}
 				</Link>
 			</div>
 		</>

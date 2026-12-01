@@ -10,6 +10,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useRegisterForm } from '../../../model/useRegisterForm'
 import s from './RegisterForm.module.scss'
 
+import { t, tr } from '@/shared/i18n'
 export const RegisterForm = () => {
 	const navigate = useNavigate()
 	const setUser = useAuthStore(state => state.setUser)
@@ -26,10 +27,10 @@ export const RegisterForm = () => {
 			// платформа сразу открывает сессию — подтягиваем профиль и ведём на главную
 			const me = await getCurrentUser()
 			setUser({ id: me.id, iin: me.iin, name: me.name, phoneNumber: me.phone, role: me.role })
-			toast.success('Тіркелу сәтті өтті!')
+			toast.success(t('Тіркелу сәтті өтті!'))
 			navigate('/', { replace: true })
 		} catch (error) {
-			toast.error(authErrorText(error, 'Тіркелу барысында қате болды'))
+			toast.error(authErrorText(error, tr('Тіркелу барысында қате болды', 'Не удалось зарегистрироваться')))
 		}
 	})
 
@@ -39,53 +40,53 @@ export const RegisterForm = () => {
 				className={s.form}
 				onSubmit={onSubmit}
 			>
-				<h3 className={s.title}>Тіркелу</h3>
+				<h3 className={s.title}>{t('Тіркелу')}</h3>
 				<p className={s.subtitle}>
-					Аккаунтны тіркеу үшін деректерді толтырыңыз
+					{t('Аккаунтны тіркеу үшін деректерді толтырыңыз')}
 				</p>
 
 				<div className={s.inputsWrapper}>
 					<Input
 						{...register('iin')}
 						id="iin"
-						label="ЖСН"
+						label={t('ЖСН')}
 						error={errors.iin?.message}
 						inputMode="numeric"
 						maxLength={12}
-						placeholder="ЖСН енгізіңіз"
+						placeholder={t('ЖСН енгізіңіз')}
 						onChange={handleIinChange}
 					/>
 
 					<Input
 						{...register('name')}
 						id="name"
-						label="Аты"
+						label={t('Аты')}
 						error={errors.name?.message}
 						type="text"
-						placeholder="Атыңызды енгізіңіз"
+						placeholder={t('Атыңызды енгізіңіз')}
 					/>
 
 					<PasswordInput
 						{...register('password')}
 						id="password"
-						label="Құпиясөз"
+						label={t('Құпиясөз')}
 						error={errors.password?.message}
-						placeholder="Құпиясөз енгізіңіз"
+						placeholder={t('Құпиясөз енгізіңіз')}
 					/>
 
 					<Input
 						{...register('confirmPassword')}
 						id="passwordConfirm"
-						label="Құпиясөзді растаңыз"
+						label={t('Құпиясөзді растаңыз')}
 						error={errors.confirmPassword?.message}
-						placeholder="Құпиясөзді растаңыз"
+						placeholder={t('Құпиясөзді растаңыз')}
 						type="password"
 					/>
 
 					<Input
 						{...register('phoneNumber')}
 						id="phoneNumber"
-						label="Телефон нөмірі"
+						label={t('Телефон нөмірі')}
 						error={errors.phoneNumber?.message}
 						type="tel"
 						inputMode="tel"
@@ -100,23 +101,23 @@ export const RegisterForm = () => {
 					error={errors.acceptTerms?.message}
 					label={
 						<>
-							Мен{' '}
+							{t('Мен')}{' '}
 							<Link to="/legal/terms" target="_blank" rel="noreferrer">
-								Пайдаланушылық келісіммен
+								{t('Пайдаланушылық келісіммен')}
 							</Link>
 							,{' '}
 							<Link to="/legal/offer" target="_blank" rel="noreferrer">
-								жариялы офертамен
+								{t('жариялы офертамен')}
 							</Link>{' '}
-							және{' '}
+							{t('және')}{' '}
 							<Link to="/legal/privacy" target="_blank" rel="noreferrer">
-								құпиялылық саясатымен
+								{t('құпиялылық саясатымен')}
 							</Link>{' '}
-							таныстым және{' '}
+							{t('таныстым және')}{' '}
 							<Link to="/legal/consent" target="_blank" rel="noreferrer">
-								дербес деректерімді өңдеуге келісім
+								{t('дербес деректерімді өңдеуге келісім')}
 							</Link>{' '}
-							беремін
+							{t('беремін')}
 						</>
 					}
 				/>
@@ -128,17 +129,17 @@ export const RegisterForm = () => {
 					fullWidth
 					className={s.submitButton}
 				>
-					Тіркелу
+					{t('Тіркелу')}
 				</Button>
 			</form>
 
 			<div className={s.login}>
-				<p>Бұрын тіркелгенсіз бе?</p>
+				<p>{t('Бұрын тіркелгенсіз бе?')}</p>
 				<Link
 					className={s.loginLink}
 					to="/login"
 				>
-					Кіру.
+					{t('Кіру.')}
 				</Link>
 			</div>
 		</>

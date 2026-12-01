@@ -10,13 +10,14 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import s from './PresentControlPage.module.scss'
 
+import { t, tr } from '@/shared/i18n'
 const CLOSE_TEXT: Record<string, string> = {
 	forbidden:
-		'Бұл QR-код ескірген. Тақтадағы экранда «Q» басып, жаңа кодты сканерлеңіз.',
-	not_found: 'Көрсетілім табылмады немесе оның уақыты бітті.',
-	ended: 'Көрсетілім аяқталды.',
-	rate_limited: 'Тым көп әрекет. Біраздан кейін қайталаңыз.',
-	bad_request: 'Байланыс қатесі. Бетті жаңартып көріңіз.'
+		tr('Бұл QR-код ескірген. Тақтадағы экранда «Q» басып, жаңа кодты сканерлеңіз.', 'Этот QR-код устарел. Нажмите «Q» на экране в классе и отсканируйте новый код.'),
+	not_found: t('Көрсетілім табылмады немесе оның уақыты бітті.'),
+	ended: t('Көрсетілім аяқталды.'),
+	rate_limited: t('Тым көп әрекет. Біраздан кейін қайталаңыз.'),
+	bad_request: t('Байланыс қатесі. Бетті жаңартып көріңіз.')
 }
 
 // How far the dot travels for a finger moving across the whole touchpad,
@@ -147,7 +148,7 @@ export const PresentControlPage = () => {
 	}, [])
 
 	useEffect(() => {
-		document.title = 'Пульт — DaraUstaz'
+		document.title = tr('Пульт — DaraUstaz', 'Пульт — DaraUstaz')
 	}, [])
 
 	// ---------------- touchpad laser ----------------
@@ -249,7 +250,7 @@ export const PresentControlPage = () => {
 	return (
 		<div className={s.page}>
 			<header className={s.header}>
-				<span className={s.title}>{title || 'Пульт'}</span>
+				<span className={s.title}>{title || t('Пульт')}</span>
 				<span className={clsx(s.dot, connected ? s.dotOn : s.dotOff)} />
 			</header>
 
@@ -257,13 +258,13 @@ export const PresentControlPage = () => {
 				<div className={s.hint}>
 					<MonitorSmartphone size={20} />
 					<span>
-						Сынып компьютерінде <b>{window.location.host}{presentPaths.join()}</b>{' '}
-						ашып, кодты енгізіңіз: <b className={s.hintCode}>{showCode}</b>
+						{t('Сынып компьютерінде')} <b>{window.location.host}{presentPaths.join()}</b>{' '}
+						{t('ашып, кодты енгізіңіз:')} <b className={s.hintCode}>{showCode}</b>
 					</span>
 				</div>
 			)}
 
-			{!connected && <div className={s.reconnecting}>Қосылуда…</div>}
+			{!connected && <div className={s.reconnecting}>{t('Қосылуда…')}</div>}
 
 			<div className={s.tabs}>
 				<button
@@ -271,14 +272,14 @@ export const PresentControlPage = () => {
 					className={clsx(s.tab, mode === 'slides' && s.tabActive)}
 					onClick={() => switchMode('slides')}
 				>
-					Слайдтар
+					{t('Слайдтар')}
 				</button>
 				<button
 					type="button"
 					className={clsx(s.tab, mode === 'laser' && s.tabActive)}
 					onClick={() => switchMode('laser')}
 				>
-					Лазер
+					{t('Лазер')}
 				</button>
 			</div>
 
@@ -287,7 +288,7 @@ export const PresentControlPage = () => {
 					{current ? (
 						<img
 							src={current}
-							alt={`${slide + 1}-слайд`}
+							alt={tr(`${slide + 1}-слайд`, `Слайд ${slide + 1}`)}
 							draggable={false}
 						/>
 					) : (
@@ -305,8 +306,8 @@ export const PresentControlPage = () => {
 				>
 					<span className={s.padHint}>
 						{laserOn
-							? 'Саусақты жылжытыңыз'
-							: 'Лазерді көрсету үшін осында басып тұрыңыз'}
+							? t('Саусақты жылжытыңыз')
+							: t('Лазерді көрсету үшін осында басып тұрыңыз')}
 					</span>
 				</div>
 			)}
@@ -319,7 +320,7 @@ export const PresentControlPage = () => {
 					className={s.navButton}
 					disabled={!connected || slide <= 0}
 					onClick={() => send({ type: 'prev' })}
-					aria-label="Алдыңғы слайд"
+					aria-label={t('Алдыңғы слайд')}
 				>
 					<ChevronLeft size={40} />
 				</button>
@@ -328,7 +329,7 @@ export const PresentControlPage = () => {
 					className={clsx(s.navButton, s.navNext)}
 					disabled={!connected || slide >= count - 1}
 					onClick={() => send({ type: 'next' })}
-					aria-label="Келесі слайд"
+					aria-label={t('Келесі слайд')}
 				>
 					<ChevronRight size={40} />
 				</button>

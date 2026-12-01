@@ -13,6 +13,7 @@ import { ErrorState } from '@/shared/ui/error-state/ui/ErrorState'
 import { Loader } from '@/shared/ui/loader'
 import s from './SubjectsPage.module.scss'
 
+import { t } from '@/shared/i18n'
 const PAGE_SIZE = 9
 
 export const SubjectsPage = () => {
@@ -57,13 +58,13 @@ export const SubjectsPage = () => {
 				<div className={s.header}>
 					<SectionTitle
 						className={s.title}
-						title="Пәндер каталогы"
+						title={t('Пәндер каталогы')}
 					/>
 
 					<div className={s.searchContainer}>
 						<SearchInput
 							className={s.searchInput}
-							placeholder="Курс атауы бойынша іздеу..."
+							placeholder={t('Курс атауы бойынша іздеу...')}
 							value={search}
 							onChange={e => handleSearch(e.target.value)}
 							onSubmit={() => {}}
@@ -76,28 +77,28 @@ export const SubjectsPage = () => {
                                 !activeFilter ? s.active : ''
                             }`}
                             onClick={() => setActiveFilter(null)}>
-                            Все курсы
+                            {t('Все курсы')}
                         </button>
                         <button
                             className={`${s.filterChip} ${
                                 activeFilter === 'school' ? s.active : ''
                             }`}
                             onClick={() => setActiveFilter('school')}>
-                            Для школы
+                            {t('Для школы')}
                         </button>
                         <button
                             className={`${s.filterChip} ${
                                 activeFilter === 'university' ? s.active : ''
                             }`}
                             onClick={() => setActiveFilter('university')}>
-                            Для университета
+                            {t('Для университета')}
                         </button>
                         <button
                             className={`${s.filterChip} ${
                                 activeFilter === 'programming' ? s.active : ''
                             }`}
                             onClick={() => setActiveFilter('programming')}>
-                            Программирование
+                            {t('Программирование')}
                         </button>
                     </div> */}
 				</div>
@@ -128,7 +129,7 @@ export const SubjectsPage = () => {
 											className={s.loadMoreButton}
 											onClick={handleLoadMore}
 										>
-											Көбірек көрсету
+											{t('Көбірек көрсету')}
 										</Button>
 									</div>
 								)}

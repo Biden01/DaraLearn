@@ -4,6 +4,7 @@ import s from './NavigationCard.module.scss';
 import ArrowIcon from '@/shared/assets/icons/arrowLeft.svg?react';
 import type { ComponentType } from 'react';
 
+import { t } from '@/shared/i18n'
 interface NavigationCardProps {
     icon: ComponentType<{ className?: string }>;
     title: string;
@@ -22,7 +23,7 @@ export const NavigationCard = ({
             <Link
                 className={s.link}
                 to={path}>
-                Перейти
+                {t('Перейти')}
                 <ArrowIcon className={s.arrow} />
             </Link>
         </div>

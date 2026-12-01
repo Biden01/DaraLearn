@@ -14,6 +14,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import s from './TestsPage.module.scss'
 
+import { t, tr } from '@/shared/i18n'
 const DIFFICULTY_MAP: Record<string, TestDifficulty | ''> = {
 	Барлығы: '',
 	Оңай: 'easy',
@@ -24,10 +25,10 @@ const DIFFICULTY_MAP: Record<string, TestDifficulty | ''> = {
 const DIFFICULTY_LABELS = ['Барлығы', 'Оңай', 'Орташа', 'Қиын']
 
 const DIFFICULTY_REVERSE_MAP: Record<TestDifficulty | '', string> = {
-	'': 'Барлығы',
-	easy: 'Оңай',
-	medium: 'Орташа',
-	hard: 'Қиын'
+	'': t('Барлығы (сүзгі)'),
+	easy: t('Оңай'),
+	medium: t('Орташа'),
+	hard: t('Қиын')
 }
 
 const SUBJECT_LABELS = [
@@ -50,15 +51,15 @@ const SUBJECT_LABELS = [
 
 const SUBJECT_MAP: Record<string, string> = {
 	Барлығы: '',
-	Математика: 'Математика',
+	Математика: t('Математика'),
 	phys: 'phys',
 	chem: 'chem',
 	bastau: 'bastau',
 	math: 'math',
 	kaz: 'kaz',
 	bio: 'bio',
-	'қазақ тілі | әдебиеті': 'қазақ тілі | әдебиеті',
-	Биология: 'Биология',
+	'қазақ тілі | әдебиеті': t('қазақ тілі | әдебиеті'),
+	Биология: t('Биология'),
 	geo: 'geo',
 	history: 'history',
 	rus: 'rus',
@@ -131,7 +132,7 @@ export const TestsPage = () => {
 	}
 
 	const currentDifficultyLabel = DIFFICULTY_REVERSE_MAP[difficultyFilter || '']
-	const currentSubjectLabel = subjectFilter || 'Барлығы'
+	const currentSubjectLabel = subjectFilter || t('Барлығы (сүзгі)')
 
 	const filteredTests = useMemo(() => {
 		if (!tests) return []
@@ -149,7 +150,7 @@ export const TestsPage = () => {
 		<div className={`${s.testPage} ${isMounted ? s.mounted : ''}`}>
 			<Container>
 				<div className={s.header}>
-					<SectionTitle title="Тесттер тізімі" />
+					<SectionTitle title={t('Тесттер тізімі')} />
 					<div className={s.subjectInfo}>
 						<div className={s.subjectHeader}>
 							<BookOpen
@@ -158,12 +159,14 @@ export const TestsPage = () => {
 							/>
 							<h1 className={s.subjectName}>
 								{subject?.name ||
-									(subjectFilter ? subjectFilter : 'Барлық пәндер')}
+									(subjectFilter ? subjectFilter : t('Барлық пәндер'))}
 							</h1>
 						</div>
 						<p className={s.subtitle}>
-							Білімді тексеру және дайындық деңгейін бағалау үшін арналған
-							интерактивті тестілер
+							{tr(
+								'Білімді тексеру және дайындық деңгейін бағалау үшін арналған интерактивті тестілер',
+								'Интерактивные тесты для проверки знаний и оценки уровня подготовки'
+							)}
 						</p>
 					</div>
 				</div>
@@ -173,12 +176,12 @@ export const TestsPage = () => {
 						<div className={s.testsCount}>
 							<TextSelectionIcon size={20} />
 							<span className={s.countNumber}>{tests?.length || 0}</span>
-							<span className={s.countText}>тест табылды</span>
+							<span className={s.countText}>{t('тест табылды')}</span>
 						</div>
 
 						<div className={s.searchContainer}>
 							<SearchInput
-								placeholder="Тест іздеу..."
+								placeholder={t('Тест іздеу...')}
 								value={searchQuery}
 								onChange={e => setSearchQuery(e.target.value)}
 								className={s.searchInput}
@@ -187,16 +190,16 @@ export const TestsPage = () => {
 
 						<Dropdown
 							items={SUBJECT_LABELS}
-							value={currentSubjectLabel === 'Барлығы' ? 'Барлық пәндер' : currentSubjectLabel}
-							placeholder="Барлық пәндер"
+							value={currentSubjectLabel === 'Барлығы' ? t('Барлық пәндер') : currentSubjectLabel}
+							placeholder={t('Барлық пәндер')}
 							onChange={handleSubjectChange}
 							className={s.dropdown}
 						/>
 
 						<Dropdown
 							items={DIFFICULTY_LABELS}
-							value={currentDifficultyLabel === 'Барлығы' ? 'Барлық деңгейлер' : currentDifficultyLabel}
-							placeholder="Барлық деңгейлер"
+							value={currentDifficultyLabel === 'Барлығы' ? t('Барлық деңгейлер') : currentDifficultyLabel}
+							placeholder={t('Барлық деңгейлер')}
 							onChange={handleDifficultyChange}
 							className={s.dropdown}
 						/>
@@ -208,7 +211,7 @@ export const TestsPage = () => {
 							onClick={openCreateTestModal}
 						>
 							<Plus size={20} />
-							<span>Жаңа тест жасау</span>
+							<span>{t('Жаңа тест жасау')}</span>
 						</Button>
 					</div>
 				</div>
@@ -238,7 +241,7 @@ export const TestsPage = () => {
 									onClick={handleLoadMore}
 									disabled={isFetchingNextPage}
 								>
-									{isFetchingNextPage ? 'Жүктелуде...' : 'Көбірек көрсету'}
+									{isFetchingNextPage ? t('Жүктелуде...') : t('Көбірек көрсету')}
 								</Button>
 							</div>
 						)}

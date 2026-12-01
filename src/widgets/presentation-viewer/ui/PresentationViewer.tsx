@@ -12,6 +12,7 @@ import '@cyntler/react-doc-viewer/dist/index.css'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import s from './PresentationViewer.module.scss'
 
+import { t } from '@/shared/i18n'
 interface PresentationViewerProps {
 	fileUrl: string
 	fileName?: string
@@ -92,7 +93,7 @@ export const PresentationViewer = ({
 							y2="15"
 						/>
 					</svg>
-					<p>Файл не найден</p>
+					<p>{t('Файл не найден')}</p>
 				</div>
 			</div>
 		)
@@ -118,8 +119,8 @@ export const PresentationViewer = ({
 				onClick={toggleFullscreen}
 				title={
 					isFullscreen
-						? 'Выйти из полноэкранного режима'
-						: 'Полноэкранный режим'
+						? t('Выйти из полноэкранного режима')
+						: t('Полноэкранный режим')
 				}
 			>
 				<svg
@@ -141,7 +142,7 @@ export const PresentationViewer = ({
 			<button
 				className={s.downloadButton}
 				onClick={() => window.open(absoluteUrl, '_blank')}
-				title="Скачать файл"
+				title={t('Скачать файл')}
 			>
 				<svg
 					width="20"

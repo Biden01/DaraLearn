@@ -2,11 +2,12 @@ import { useEffect, useRef, useState } from 'react'
 import { NavLink, useParams } from 'react-router-dom'
 import s from './QuarterTabs.module.scss'
 
+import { t } from '@/shared/i18n'
 const items = [
-	{ id: 'q1', label: '1 тоқсан' },
-	{ id: 'q2', label: '2 тоқсан' },
-	{ id: 'q3', label: '3 тоқсан' },
-	{ id: 'q4', label: '4 тоқсан' }
+	{ id: 'q1', label: t('1 тоқсан') },
+	{ id: 'q2', label: t('2 тоқсан') },
+	{ id: 'q3', label: t('3 тоқсан') },
+	{ id: 'q4', label: t('4 тоқсан') }
 ] as const
 
 type QuarterTabsProps = {

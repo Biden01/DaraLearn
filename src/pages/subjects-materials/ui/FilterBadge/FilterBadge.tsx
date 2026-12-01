@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import s from './FilterBadge.module.scss';
 
+import { t } from '@/shared/i18n'
 interface FilterBadgeProps {
     label: string;
     resetLink: string;
@@ -16,7 +17,7 @@ export const FilterBadge = ({
         <div className={`${s.badge} ${s[variant]}`}>
             <span className={s.label}>{label}</span>
             <Link to={resetLink} className={s.resetLink}>
-                Сбросить фильтр
+                {t('Сбросить фильтр')}
             </Link>
         </div>
     );

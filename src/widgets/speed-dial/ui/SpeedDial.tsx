@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import s from './SpeedDial.module.scss'
 
+import { t } from '@/shared/i18n'
 interface SpeedDialAction {
 	icon: React.ReactNode
 	label: string
@@ -41,22 +42,22 @@ export function SpeedDial() {
 	const actions: SpeedDialAction[] = [
 		{
 			icon: <FileText size={20} />,
-			label: 'ҚМЖ құру',
+			label: t('ҚМЖ құру'),
 			onClick: () => openKMZHModal()
 		},
 		{
 			icon: <Book size={20} />,
-			label: 'Материал құру',
+			label: t('Материал құру'),
 			onClick: () => openMaterialModal()
 		},
 		{
 			icon: <CheckCircle size={20} />,
-			label: 'Тест құру',
+			label: t('Тест құру'),
 			onClick: () => openTestModal()
 		},
 		{
 			icon: <Brain size={20} />,
-			label: 'AI чат',
+			label: t('AI чат'),
 			onClick: () => navigate('/ai-chat')
 		}
 	]
@@ -109,7 +110,7 @@ export function SpeedDial() {
 				className={s.fab}
 				onClick={() => setOpen(v => !v)}
 				aria-expanded={open}
-				aria-label={open ? 'Құру мәзірін жабу' : 'Құру мәзірін ашу'}
+				aria-label={open ? t('Құру мәзірін жабу') : t('Құру мәзірін ашу')}
 			>
 				<Plus
 					size={28}

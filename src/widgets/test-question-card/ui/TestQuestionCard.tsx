@@ -2,6 +2,7 @@ import type { Question } from '@/features/take-test'
 import { AlertCircle, CheckCircle } from 'lucide-react'
 import s from './TestQuestionCard.module.scss'
 
+import { t } from '@/shared/i18n'
 interface TestQuestionCardProps {
 	question: Question
 	questionIndex: number
@@ -25,18 +26,18 @@ export const TestQuestionCard = ({
 	return (
 		<div className={s.questionCard}>
 			<div className={s.questionHeader}>
-				<div className={s.questionNumber}>Сұрақ №{questionIndex + 1}</div>
+				<div className={s.questionNumber}>{t('Сұрақ №')}{questionIndex + 1}</div>
 				{currentAnswer === null && (
 					<div className={s.unansweredHint}>
 						<AlertCircle size={16} />
-						Жауап таңдаңыз
+						{t('Жауап таңдаңыз')}
 					</div>
 				)}
 			</div>
 
 			{question.photo && (
 				<div className={s.questionMedia}>
-					<img src={question.photo} alt="Сұрақ суреті" />
+					<img src={question.photo} alt={t('Сұрақ суреті')} />
 				</div>
 			)}
 

@@ -5,6 +5,7 @@ import { SectionTitle } from '@/shared/ui/section-title'
 import { Link } from 'react-router-dom'
 import s from '../SubjectsMaterialsPage.module.scss'
 
+import { t } from '@/shared/i18n'
 interface KmzhSectionProps {
 	kmzhData: KmzhItem[]
 	subjectCode: string
@@ -18,7 +19,7 @@ export const KmzhSection = ({ kmzhData, subjectCode }: KmzhSectionProps) => {
 		<div className={s.windowSection}>
 			<SectionTitle
 				className={s.rowTitle}
-				title="ҚМЖ"
+				title={t('ҚМЖ')}
 			/>
 			<div className={s.container}>
 				{displayItems.map(kmzh => (
@@ -41,7 +42,7 @@ export const KmzhSection = ({ kmzhData, subjectCode }: KmzhSectionProps) => {
 						to={`/lesson-plans/${subjectCode}`}
 						className={s.showMoreLink}
 					>
-						Көбірек көру
+						{t('Көбірек көру')}
 						<ArrowIcon className={s.arrowIcon} />
 					</Link>
 				</div>

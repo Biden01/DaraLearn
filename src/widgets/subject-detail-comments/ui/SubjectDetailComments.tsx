@@ -3,6 +3,7 @@ import { useCommentsStore } from '@/entities/comment';
 import { formatTimeAgo } from '@/shared/lib/formatTimeAgo';
 import s from './SubjectDetailComments.module.scss';
 
+import { t, useLang } from '@/shared/i18n'
 interface SubjectDetailCommentsProps {
     lessonId?: string;
 }
@@ -37,6 +38,7 @@ export const SubjectDetailComments = ({
     };
 
     const getCommentCountText = (count: number): string => {
+        if (useLang.getState().lang === 'kk') return `${count} пікір`;
         if (count % 10 === 1 && count % 100 !== 11)
             return `${count} комментарий`;
         if (
@@ -50,18 +52,18 @@ export const SubjectDetailComments = ({
     return (
         <section className={s.root}>
             <div className={s.header}>
-                <h3 className={s.title}>Комментарии</h3>
+                <h3 className={s.title}>{t('Комментарии')}</h3>
                 <span className={s.count}>
                     {getCommentCountText(comments.length)}
                 </span>
             </div>
 
             <div className={s.inputWrapper}>
-                <label className={s.label}>Оставить комментарий</label>
+                <label className={s.label}>{t('Оставить комментарий')}</label>
                 <div className={s.inputGroup}>
                     <input
                         className={s.input}
-                        placeholder="Напишите ваш комментарий..."
+                        placeholder={t('Напишите ваш комментарий...')}
                         value={inputValue}
                         onChange={e => setInputValue(e.target.value)}
                         onKeyDown={handleKeyDown}
@@ -71,7 +73,7 @@ export const SubjectDetailComments = ({
                         className={s.sendBtn}
                         onClick={handleSubmit}
                         disabled={isLoading || !inputValue.trim()}>
-                        {isLoading ? 'Отправка...' : 'Отправить'}
+                        {isLoading ? t('Отправка...') : t('Отправить')}
                     </button>
                 </div>
             </div>
@@ -98,7 +100,7 @@ export const SubjectDetailComments = ({
 
                 {comments.length === 0 && !isLoading && (
                     <div className={s.emptyState}>
-                        Пока нет комментариев. Будьте первым!
+                        {t('Пока нет комментариев. Будьте первым!')}
                     </div>
                 )}
             </div>

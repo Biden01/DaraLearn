@@ -7,6 +7,7 @@ import { AISelect } from '@/features/ai-tools/ui/components/AISelect/AISelect';
 import { AIButton } from '@/features/ai-tools/ui/components/AIButton/AIButton';
 import styles from './TestGenerator.module.scss';
 
+import { t, tr } from '@/shared/i18n'
 export const TestGenerator = () => {
     const [subject, setSubject] = useState('');
     const [grade, setGrade] = useState('');
@@ -20,12 +21,12 @@ export const TestGenerator = () => {
 
     const handleGenerate = async () => {
         if (!subject || !grade || !topic) {
-            setError('Пожалуйста, заполните все обязательные поля');
+            setError(tr('Барлық міндетті өрістерді толтырыңыз', 'Пожалуйста, заполните все обязательные поля'));
             return;
         }
 
         if (questionCount < 5 || questionCount > 50) {
-            setError('Количество вопросов должно быть от 5 до 50');
+            setError(tr('Сұрақтар саны 5-тен 50-ге дейін болуы керек', 'Количество вопросов должно быть от 5 до 50'));
             return;
         }
 
@@ -59,15 +60,15 @@ export const TestGenerator = () => {
         } catch (err: any) {
             console.error('Error generating test:', err);
             if (err.response?.status === 401) {
-                setError('Сессия истекла. Пожалуйста, войдите снова');
+                setError(tr('Сессия аяқталды. Қайта кіріңіз', 'Сессия истекла. Пожалуйста, войдите снова'));
             } else if (err.response?.status === 500) {
-                setError('Ошибка на сервере. Попробуйте еще раз');
+                setError(tr('Сервер қатесі. Қайталап көріңіз', 'Ошибка на сервере. Попробуйте еще раз'));
             } else if (err.code === 'ECONNABORTED' || err.message?.includes('timeout')) {
-                setError('Превышено время ожидания. Попробуйте уменьшить количество вопросов');
+                setError(tr('Күту уақыты бітті. Сұрақтар санын азайтып көріңіз', 'Превышено время ожидания. Попробуйте уменьшить количество вопросов'));
             } else if (!navigator.onLine) {
-                setError('Нет подключения к интернету');
+                setError(tr('Интернет байланысы жоқ', 'Нет подключения к интернету'));
             } else {
-                setError(err.response?.data?.detail || 'Не удалось создать тест. Попробуйте еще раз');
+                setError(err.response?.data?.detail || t('Не удалось создать тест. Попробуйте еще раз'));
             }
         } finally {
             setIsGenerating(false);
@@ -77,33 +78,33 @@ export const TestGenerator = () => {
     const form = (
         <>
             <AIInput
-                label="Предмет"
-                placeholder="Например: Физика"
+                label={t('Предмет')}
+                placeholder={t('Например: Физика')}
                 value={subject}
                 onChange={e => setSubject(e.target.value)}
             />
 
             <AISelect
-                label="Класс"
+                label={t('Класс')}
                 value={grade}
                 onChange={e => setGrade(e.target.value)}
             >
-                <option value="">Выберите класс</option>
+                <option value="">{t('Выберите класс')}</option>
                 {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(n => (
-                    <option key={n} value={`${n} класс`}>{n} класс</option>
+                    <option key={n} value={`${n} класс`}>{tr(`${n} сынып`, `${n} класс`)}</option>
                 ))}
             </AISelect>
 
             <AIInput
-                label="Тема теста"
-                placeholder="Например: Законы Ньютона"
+                label={t('Тема теста')}
+                placeholder={t('Например: Законы Ньютона')}
                 value={topic}
                 onChange={e => setTopic(e.target.value)}
             />
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
                 <AIInput
-                    label="Количество вопросов"
+                    label={t('Количество вопросов')}
                     type="number"
                     min={5}
                     max={50}
@@ -111,19 +112,19 @@ export const TestGenerator = () => {
                     onChange={e => setQuestionCount(parseInt(e.target.value))}
                 />
                 <AISelect
-                    label="Сложность"
+                    label={t('Сложность')}
                     value={difficulty}
                     onChange={e => setDifficulty(e.target.value)}
                 >
-                    <option value="easy">Базовый</option>
-                    <option value="medium">Средний</option>
-                    <option value="hard">Высокий</option>
-                    <option value="mixed">Смешанный</option>
+                    <option value="easy">{t('Базовый')}</option>
+                    <option value="medium">{t('Средний')}</option>
+                    <option value="hard">{t('Высокий')}</option>
+                    <option value="mixed">{t('Смешанный')}</option>
                 </AISelect>
             </div>
 
             <AISelect
-                label="AI Модель"
+                label={t('AI Модель')}
                 value={model}
                 onChange={e => setModel(e.target.value)}
             >
@@ -138,7 +139,7 @@ export const TestGenerator = () => {
                 style={{ marginTop: '1rem' }}
                 icon={isGenerating ? <FileCheck className="animate-pulse" /> : <FileCheck />}
             >
-                {isGenerating ? 'Создаем тест...' : 'Сгенерировать тест'}
+                {isGenerating ? t('Создаем тест...') : t('Сгенерировать тест')}
             </AIButton>
         </>
     );
@@ -147,13 +148,13 @@ export const TestGenerator = () => {
         <div style={{ textAlign: 'center', animation: 'fadeIn 0.5s ease' }}>
             <AlertCircle size={64} color="#dc2626" style={{ marginBottom: '1.5rem' }} />
             <h3 style={{ fontSize: '1.5rem', fontWeight: 600, color: '#991b1b', marginBottom: '1rem' }}>
-                Ошибка
+                {t('Ошибка')}
             </h3>
             <p style={{ color: '#737373', marginBottom: '2rem' }}>
                 {error}
             </p>
             <AIButton variant="secondary" onClick={() => setError(null)}>
-                Попробовать снова
+                {t('Попробовать снова')}
             </AIButton>
         </div>
     ) : null;
@@ -162,13 +163,13 @@ export const TestGenerator = () => {
         <div style={{ textAlign: 'center', animation: 'fadeIn 0.5s ease' }}>
             <CheckCircle size={64} color="#16a34a" style={{ marginBottom: '1.5rem' }} />
             <h3 style={{ fontSize: '1.5rem', fontWeight: 600, color: '#0a3a9e', marginBottom: '1rem' }}>
-                Тест успешно создан!
+                {t('Тест успешно создан!')}
             </h3>
             <p style={{ color: '#737373', marginBottom: '2rem' }}>
-                Файл с заданиями и ответами скачан на ваше устройство.
+                {t('Файл с заданиями и ответами скачан на ваше устройство.')}
             </p>
             <AIButton variant="secondary" onClick={() => setIsSuccess(false)}>
-                Создать еще один
+                {t('Создать еще один')}
             </AIButton>
         </div>
     ) : null;
@@ -176,7 +177,7 @@ export const TestGenerator = () => {
     const featuresPreview = !isSuccess && !error ? (
 <div className={styles.featuresPreview}>
     <h3 className={styles.featuresHeading}>
-        Структура теста:
+        {t('Структура теста:')}
     </h3>
 
     <div className={styles.featuresGrid}>
@@ -185,9 +186,9 @@ export const TestGenerator = () => {
                 <ListChecks size={22} />
             </div>
             <div>
-                <div className={styles.featureTitle}>Тесты</div>
+                <div className={styles.featureTitle}>{t('Тесты')}</div>
                 <div className={styles.featureText}>
-                    Вопросы с выбором
+                    {t('Вопросы с выбором')}
                 </div>
             </div>
         </div>
@@ -197,9 +198,9 @@ export const TestGenerator = () => {
                 <HelpCircle size={22} />
             </div>
             <div>
-                <div className={styles.featureTitle}>Открытые</div>
+                <div className={styles.featureTitle}>{t('Открытые')}</div>
                 <div className={styles.featureText}>
-                    Вопросы на размышление
+                    {t('Вопросы на размышление')}
                 </div>
             </div>
         </div>
@@ -209,9 +210,9 @@ export const TestGenerator = () => {
                 <Calculator size={22} />
             </div>
             <div>
-                <div className={styles.featureTitle}>Задачи</div>
+                <div className={styles.featureTitle}>{t('Задачи')}</div>
                 <div className={styles.featureText}>
-                    Практическое применение
+                    {t('Практическое применение')}
                 </div>
             </div>
         </div>
@@ -221,9 +222,9 @@ export const TestGenerator = () => {
                 <Brain size={22} />
             </div>
             <div>
-                <div className={styles.featureTitle}>Ответы</div>
+                <div className={styles.featureTitle}>{t('Ответы')}</div>
                 <div className={styles.featureText}>
-                    Ключи ко всем заданиям
+                    {t('Ключи ко всем заданиям')}
                 </div>
             </div>
         </div>
@@ -233,8 +234,8 @@ export const TestGenerator = () => {
 
     return (
         <AIGeneratorLayout
-            title="Генератор тестов"
-            description="СОР, СОЧ и проверочные работы за пару кликов"
+            title={t('Генератор тестов')}
+            description={t('СОР, СОЧ и проверочные работы за пару кликов')}
             icon={<FileCheck color="#2563eb" size={28} />}
             form={form}
             preview={error ? errorPreview : (isSuccess ? successPreview : featuresPreview)}

@@ -5,6 +5,7 @@ import { SectionTitle } from '@/shared/ui/section-title'
 import { VideoPlaceholder } from '@/shared/ui/video-placeholder'
 import s from './OrientationSection.module.scss'
 
+import { t } from '@/shared/i18n'
 // Демо видео для каждого направления
 const VIDEO_URLS = [
 	'https://www.youtube.com/watch?v=EngW7tLk6R8',
@@ -18,7 +19,7 @@ export const OrientationSection = () => {
 			<Container>
 				<SectionTitle
 					className={s.title}
-					title="DaraUstaz платформасының 3 негізгі бағыты"
+					title={t('DaraUstaz платформасының 3 негізгі бағыты')}
 					align="center"
 				/>
 				<div className={s.block}>

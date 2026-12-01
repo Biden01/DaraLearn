@@ -24,6 +24,7 @@ import { useCreateMaterialForm } from '../../../model/useCreateMaterialForm'
 import { useCreateMaterialStore } from '../../../model/useCreateMaterialStore'
 import s from './CreateMaterialModal.module.scss'
 
+import { t as tt } from '@/shared/i18n'
 const parseGrade = (classLevel?: string): number | undefined => {
 	if (!classLevel) return undefined
 	const match = classLevel.match(/^(\d+)/)
@@ -90,10 +91,10 @@ export const CreateMaterialModal = () => {
 			console.log('➡️ Отправляемый payload:', cardData)
 
 			await cardApi.createCard(cardData)
-			toast.success('Материал сәтті сақталды!')
+			toast.success(tt('Материал сәтті сақталды!'))
 			handleClose()
 		} catch {
-			toast.error('Материалды сақтау кезінде қате орын алды')
+			toast.error(tt('Материалды сақтау кезінде қате орын алды'))
 		}
 	})
 
@@ -145,8 +146,8 @@ export const CreateMaterialModal = () => {
 					<BookMarked size={28} />
 				</div>
 				<div className={s.headerContent}>
-					<h3 className={s.headerTitle}>Материал құру</h3>
-					<p className={s.headerSubtitle}>Жаңа оқу материалын қосыңыз</p>
+					<h3 className={s.headerTitle}>{tt('Материал құру')}</h3>
+					<p className={s.headerSubtitle}>{tt('Жаңа оқу материалын қосыңыз')}</p>
 				</div>
 				<img
 					src={logo}
@@ -162,15 +163,15 @@ export const CreateMaterialModal = () => {
 				<div className={clsx(s.row, s.inputsWrapper)}>
 					<Input
 						{...register('name')}
-						label="Аты *"
-						placeholder="Материалдың атауын жазыңыз"
+						label={tt('Аты *')}
+						placeholder={tt('Материалдың атауын жазыңыз')}
 						error={errors.name?.message}
 					/>
 					<div className={s.textareaWrapper}>
-						<label className={s.textareaLabel}>Сипаттама</label>
+						<label className={s.textareaLabel}>{tt('Сипаттама')}</label>
 						<textarea
 							{...register('description')}
-							placeholder="Материал туралы қысқаша сипаттама"
+							placeholder={tt('Материал туралы қысқаша сипаттама')}
 							className={clsx(s.textarea, errors.description && s.hasError)}
 							maxLength={50}
 						/>
@@ -188,12 +189,12 @@ export const CreateMaterialModal = () => {
 						<div className={s.dropdownItem}>
 							<span className={s.dropdownLabel}>
 								<GraduationCap size={16} />
-								Сынып/Курс
+								{tt('Сынып/Курс')}
 							</span>
 							<Dropdown
 								items={[...CLASS_OPTIONS]}
 								value={watch('classLevel')}
-								placeholder="Таңдаңыз"
+								placeholder={tt('Таңдаңыз')}
 								onChange={value =>
 									setValue(
 										'classLevel',
@@ -205,12 +206,12 @@ export const CreateMaterialModal = () => {
 						<div className={s.dropdownItem}>
 							<span className={s.dropdownLabel}>
 								<Calendar size={16} />
-								Тоқсан/Семестр
+								{tt('Тоқсан/Семестр')}
 							</span>
 							<Dropdown
 								items={[...TERM_OPTIONS]}
 								value={watch('term')}
-								placeholder="Таңдаңыз"
+								placeholder={tt('Таңдаңыз')}
 								onChange={value =>
 									setValue('term', value as (typeof TERM_OPTIONS)[number])
 								}
@@ -219,12 +220,12 @@ export const CreateMaterialModal = () => {
 						<div className={s.dropdownItem}>
 							<span className={s.dropdownLabel}>
 								<LayoutGrid size={16} />
-								Бөлім
+								{tt('Бөлім')}
 							</span>
 							<Dropdown
 								items={windows.map(w => w.name)}
 								value={windows.find(w => w.id === watch('windowId'))?.name}
-								placeholder="Таңдаңыз"
+								placeholder={tt('Таңдаңыз')}
 								onChange={value => {
 									const window = windows.find(w => w.name === value)
 									setValue('windowId', window?.id)
@@ -234,12 +235,12 @@ export const CreateMaterialModal = () => {
 						<div className={s.dropdownItem}>
 							<span className={s.dropdownLabel}>
 								<BookMarked size={16} />
-								Тақырып
+								{tt('Тақырып')}
 							</span>
 							<Dropdown
 								items={topics.map(t => t.topic)}
 								value={topics.find(t => t.id === watch('topicId'))?.topic}
-								placeholder="Таңдаңыз"
+								placeholder={tt('Таңдаңыз')}
 								onChange={value => {
 									const topic = topics.find(t => t.topic === value)
 									setValue('topicId', topic?.id)
@@ -259,7 +260,7 @@ export const CreateMaterialModal = () => {
 							)}
 							onClick={() => handleSourceTypeChange('link')}
 						>
-							Сілтеме
+							{tt('Сілтеме')}
 						</button>
 						<button
 							type="button"
@@ -269,7 +270,7 @@ export const CreateMaterialModal = () => {
 							)}
 							onClick={() => handleSourceTypeChange('file')}
 						>
-							Файл
+							{tt('Файл')}
 						</button>
 					</div>
 
@@ -277,12 +278,12 @@ export const CreateMaterialModal = () => {
 						<div className={s.linkSection}>
 							<Input
 								{...register('link')}
-								label="Сілтеме *"
+								label={tt('Сілтеме *')}
 								placeholder="https://example.com"
 								error={errors.link?.message}
 							/>
 							<span className={s.sectionHint}>
-								Материалға сілтемені енгізіңіз
+								{tt('Материалға сілтемені енгізіңіз')}
 							</span>
 						</div>
 					) : (
@@ -368,10 +369,10 @@ export const CreateMaterialModal = () => {
 									</svg>
 									<div className={s.fileText}>
 										<span className={s.fileTitle}>
-											Файлды осында сүйреңіз немесе таңдаңыз
+											{tt('Файлды осында сүйреңіз немесе таңдаңыз')}
 										</span>
 										<span className={s.fileHint}>
-											Файлды жүктеу үшін басыңыз
+											{tt('Файлды жүктеу үшін басыңыз')}
 										</span>
 									</div>
 								</div>
@@ -385,8 +386,8 @@ export const CreateMaterialModal = () => {
 
 				<div className={s.subjectsSection}>
 					<div className={s.subjectsHeader}>
-						<span className={s.sectionTitle}>Оқу орнының түрі</span>
-						<span className={s.sectionHint}>Бірнеше түрді таңдауға болады</span>
+						<span className={s.sectionTitle}>{tt('Оқу орнының түрі')}</span>
+						<span className={s.sectionHint}>{tt('Бірнеше түрді таңдауға болады')}</span>
 					</div>
 
 					<div className={s.subjectsGrid}>
@@ -413,8 +414,8 @@ export const CreateMaterialModal = () => {
 
 				<div className={s.subjectsSection}>
 					<div className={s.subjectsHeader}>
-						<span className={s.sectionTitle}>Пәндер</span>
-						<span className={s.sectionHint}>Бірнеше пәнді таңдауға болады</span>
+						<span className={s.sectionTitle}>{tt('Пәндер')}</span>
+						<span className={s.sectionHint}>{tt('Бірнеше пәнді таңдауға болады')}</span>
 					</div>
 
 					<div className={s.subjectsGrid}>
@@ -445,7 +446,7 @@ export const CreateMaterialModal = () => {
 						variant="primary"
 						loading={isSubmitting}
 					>
-						Материал сақтау
+						{tt('Материал сақтау')}
 					</Button>
 				</div>
 			</form>

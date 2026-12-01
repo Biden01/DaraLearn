@@ -2,6 +2,7 @@ import s from './LessonPlanFile.module.scss'
 import FileIcon from '@/shared/assets/icons/document2.svg?react'
 import DownloadIcon from '@/shared/assets/icons/download.svg?react'
 
+import { t, tr } from '@/shared/i18n'
 export type LessonPlanFileItem = {
 	id: string
 	name: string
@@ -29,7 +30,7 @@ export const LessonPlanFile = ({ file, onDownloadClick }: Props) => {
 					className={s.downloadBtn}
 					href={file.url}
 					download
-					aria-label={`Скачать файл ${file.name}`}
+					aria-label={tr(`${file.name} файлын жүктеп алу`, `Скачать файл ${file.name}`)}
 					onPointerDown={e => e.stopPropagation()}
 					onClick={() => onDownloadClick?.(file)}
 				>
@@ -40,7 +41,7 @@ export const LessonPlanFile = ({ file, onDownloadClick }: Props) => {
 					className={s.downloadBtnDisabled}
 					type="button"
 					disabled
-					aria-label="Скачать файл (недоступно)"
+					aria-label={t('Скачать файл (недоступно)')}
 					onPointerDown={e => e.stopPropagation()}
 				>
 					<DownloadIcon className={s.downloadIcon} />

@@ -2,6 +2,7 @@ import { Button } from '@/shared/ui/button'
 import { ChevronLeft, ChevronRight, Flag } from 'lucide-react'
 import s from './TestNavigation.module.scss'
 
+import { t } from '@/shared/i18n'
 interface TestNavigationProps {
 	currentQuestionIndex: number
 	totalQuestions: number
@@ -31,11 +32,11 @@ export const TestNavigation = ({
 					disabled={isFirstQuestion}
 				>
 					<ChevronLeft size={20} />
-					Алдыңғы
+					{t('Алдыңғы')}
 				</Button>
 
 				<div className={s.navInfo}>
-					Сұрақ {currentQuestionIndex + 1} / {totalQuestions}
+					{t('Сұрақ')} {currentQuestionIndex + 1} / {totalQuestions}
 				</div>
 
 				<Button
@@ -43,7 +44,7 @@ export const TestNavigation = ({
 					onClick={onNext}
 					disabled={isLastQuestion}
 				>
-					Келесі
+					{t('Келесі')}
 					<ChevronRight size={20} />
 				</Button>
 			</div>
@@ -55,7 +56,7 @@ export const TestNavigation = ({
 					disabled={!allQuestionsAnswered}
 				>
 					<Flag size={20} />
-					Тестті аяқтау
+					{t('Тестті аяқтау')}
 				</Button>
 			</div>
 		</>

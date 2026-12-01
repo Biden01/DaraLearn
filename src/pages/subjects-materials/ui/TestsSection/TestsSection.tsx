@@ -5,6 +5,7 @@ import { SectionTitle } from '@/shared/ui/section-title'
 import { Link } from 'react-router-dom'
 import s from '../SubjectsMaterialsPage.module.scss'
 
+import { t } from '@/shared/i18n'
 interface TestsSectionProps {
 	testsData: Test[]
 	subjectCode: string
@@ -18,7 +19,7 @@ export const TestsSection = ({ testsData }: TestsSectionProps) => {
 		<div className={s.windowSection}>
 			<SectionTitle
 				className={s.rowTitle}
-				title="Тесттер"
+				title={t('Тесттер')}
 			/>
 			<div className={s.container}>
 				{displayItems.map(test => (
@@ -40,7 +41,7 @@ export const TestsSection = ({ testsData }: TestsSectionProps) => {
 						to={`/tests`}
 						className={s.showMoreLink}
 					>
-						Көбірек көру
+						{t('Көбірек көру')}
 						<ArrowIcon className={s.arrowIcon} />
 					</Link>
 				</div>

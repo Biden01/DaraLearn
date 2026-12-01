@@ -10,6 +10,7 @@ import toast from 'react-hot-toast'
 import { useUploadPresentationStore } from '../../../model/useUploadPresentationStore'
 import s from './UploadPresentationModal.module.scss'
 
+import { t, tr } from '@/shared/i18n'
 const ALLOWED_EXTENSIONS = ['.pdf', '.pptx']
 const MAX_SIZE_BYTES = 50 * 1024 * 1024
 
@@ -39,11 +40,11 @@ export const UploadPresentationModal = () => {
     const validateAndSetFile = (candidate: File) => {
         const ext = candidate.name.slice(candidate.name.lastIndexOf('.')).toLowerCase()
         if (!ALLOWED_EXTENSIONS.includes(ext)) {
-            setError('Тек PDF немесе PPTX форматын жүктей аласыз')
+            setError(tr('Тек PDF немесе PPTX форматын жүктей аласыз', 'Можно загрузить только PDF или PPTX'))
             return
         }
         if (candidate.size > MAX_SIZE_BYTES) {
-            setError('Файл көлемі 50МБ-тан аспауы керек')
+            setError(tr('Файл көлемі 50МБ-тан аспауы керек', 'Размер файла — не больше 50 МБ'))
             return
         }
         setError(null)
@@ -76,7 +77,7 @@ export const UploadPresentationModal = () => {
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault()
         if (!file) {
-            setError('Файлды таңдаңыз')
+            setError(tr('Файлды таңдаңыз', 'Выберите файл'))
             return
         }
 
@@ -84,21 +85,21 @@ export const UploadPresentationModal = () => {
             setIsSubmitting(true)
             await presentationApi.uploadPresentation(file, title || undefined)
             await queryClient.invalidateQueries({ queryKey: presentationKeys.lists() })
-            toast.success('Презентация жүктелді, өңделіп жатыр')
+            toast.success(t('Презентация жүктелді, өңделіп жатыр'))
             handleClose()
         } catch (err: any) {
-            toast.error(err?.response?.data?.detail || 'Жүктеу кезінде қате орын алды')
+            toast.error(err?.response?.data?.detail || t('Жүктеу кезінде қате орын алды'))
         } finally {
             setIsSubmitting(false)
         }
     }
 
     return (
-        <Modal open={isOpen} onClose={handleClose} title="Презентация жүктеу">
+        <Modal open={isOpen} onClose={handleClose} title={t('Презентация жүктеу')}>
             <form onSubmit={handleSubmit} className={s.form}>
                 <Input
-                    label="Атауы"
-                    placeholder="Мысалы: Фотосинтез, 7 сынып"
+                    label={t('Атауы')}
+                    placeholder={t('Мысалы: Фотосинтез, 7 сынып')}
                     value={title}
                     onChange={e => setTitle(e.target.value)}
                 />
@@ -132,8 +133,8 @@ export const UploadPresentationModal = () => {
                         onClick={() => fileInputRef.current?.click()}
                     >
                         <Upload className={s.dropzoneIcon} />
-                        <span className={s.dropzoneTitle}>Файлды осында сүйреңіз немесе таңдаңыз</span>
-                        <span className={s.dropzoneHint}>PDF немесе PPTX, 50МБ-қа дейін</span>
+                        <span className={s.dropzoneTitle}>{t('Файлды осында сүйреңіз немесе таңдаңыз')}</span>
+                        <span className={s.dropzoneHint}>{t('PDF немесе PPTX, 50МБ-қа дейін')}</span>
                     </div>
                 )}
 
@@ -141,7 +142,7 @@ export const UploadPresentationModal = () => {
 
                 <div className={s.actions}>
                     <Button type="submit" variant="primary" loading={isSubmitting} disabled={!file}>
-                        Жүктеу
+                        {t('Жүктеу')}
                     </Button>
                 </div>
             </form>

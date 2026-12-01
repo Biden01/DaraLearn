@@ -1,5 +1,6 @@
 import s from './QuickCommandsCompact.module.scss';
 
+import { t } from '@/shared/i18n'
 interface QuickCommandsCompactProps {
     onSelectCommand: (command: string) => void;
 }
@@ -8,44 +9,44 @@ const quickActions = [
     {
         id: 'lesson_plan',
         icon: '📝',
-        title: 'План урока',
-        description: 'Создать подробный план урока',
-        prompt: 'Создать план урока'
+        title: t('План урока'),
+        description: t('Создать подробный план урока'),
+        prompt: t('Создать план урока')
     },
     {
         id: 'test',
         icon: '📋',
-        title: 'Тест / СОР',
-        description: 'Сгенерировать тест или проверочную работу',
-        prompt: 'Создать тест'
+        title: t('Тест / СОР'),
+        description: t('Сгенерировать тест или проверочную работу'),
+        prompt: t('Создать тест')
     },
     {
         id: 'homework',
         icon: '✏️',
-        title: 'Домашнее задание',
-        description: 'Создать интересное домашнее задание',
-        prompt: 'Создать домашнее задание'
+        title: t('Домашнее задание'),
+        description: t('Создать интересное домашнее задание'),
+        prompt: t('Создать домашнее задание')
     },
     {
         id: 'presentation',
         icon: '📊',
-        title: 'Презентация',
-        description: 'Создать презентацию PowerPoint',
-        prompt: 'Создать презентацию'
+        title: t('Презентация'),
+        description: t('Создать презентацию PowerPoint'),
+        prompt: t('Создать презентацию')
     },
     {
         id: 'rubric',
         icon: '⭐',
-        title: 'Критерии оценивания',
-        description: 'Разработать критерии оценивания',
-        prompt: 'Создать критерии оценивания'
+        title: t('Критерии оценивания'),
+        description: t('Разработать критерии оценивания'),
+        prompt: t('Создать критерии оценивания')
     },
     {
         id: 'explain',
         icon: '💡',
-        title: 'Объяснить тему',
-        description: 'Помочь объяснить сложную тему',
-        prompt: 'Помоги объяснить сложную тему ученикам'
+        title: t('Объяснить тему'),
+        description: t('Помочь объяснить сложную тему'),
+        prompt: t('Помоги объяснить сложную тему ученикам')
     }
 ];
 
@@ -53,9 +54,9 @@ export const QuickCommandsCompact = ({ onSelectCommand }: QuickCommandsCompactPr
     return (
         <div className={s.quickCommands}>
             <div className={s.welcome}>
-                <h2 className={s.welcomeTitle}>Чем могу помочь сегодня?</h2>
+                <h2 className={s.welcomeTitle}>{t('Чем могу помочь сегодня?')}</h2>
                 <p className={s.welcomeSubtitle}>
-                    Выберите действие или напишите свой запрос
+                    {t('Выберите действие или напишите свой запрос')}
                 </p>
             </div>
 
@@ -76,7 +77,7 @@ export const QuickCommandsCompact = ({ onSelectCommand }: QuickCommandsCompactPr
             </div>
 
             <div className={s.examples}>
-                <div className={s.examplesTitle}>Или попробуйте:</div>
+                <div className={s.examplesTitle}>{t('Или попробуйте:')}</div>
                 <div className={s.examplesList}>
                     <button
                         className={s.exampleChip}
@@ -84,7 +85,7 @@ export const QuickCommandsCompact = ({ onSelectCommand }: QuickCommandsCompactPr
                             onSelectCommand('Как мотивировать учеников к изучению математики?')
                         }
                     >
-                        Как мотивировать учеников?
+                        {t('Как мотивировать учеников?')}
                     </button>
                     <button
                         className={s.exampleChip}
@@ -94,7 +95,7 @@ export const QuickCommandsCompact = ({ onSelectCommand }: QuickCommandsCompactPr
                             )
                         }
                     >
-                        Интерактивная активность
+                        {t('Интерактивная активность')}
                     </button>
                     <button
                         className={s.exampleChip}
@@ -102,7 +103,7 @@ export const QuickCommandsCompact = ({ onSelectCommand }: QuickCommandsCompactPr
                             onSelectCommand('Дифференцированные задания по русскому языку')
                         }
                     >
-                        Дифференциация заданий
+                        {t('Дифференциация заданий')}
                     </button>
                 </div>
             </div>

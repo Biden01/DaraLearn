@@ -6,6 +6,7 @@ import { aiApi } from '@/shared/api/ai';
 import type { ConversationListItem } from '@/shared/api/ai';
 import { ChatSidebar } from '../ChatSidebar/ChatSidebar';
 
+import { t } from '@/shared/i18n'
 interface Message {
     id: string;
     text: string;
@@ -95,7 +96,7 @@ export const AIChat = () => {
 
     const handleDeleteConversation = async (id: number, e: React.MouseEvent) => {
         e.stopPropagation();
-        if (window.confirm('Вы уверены, что хотите удалить этот чат?')) {
+        if (window.confirm(t('Вы уверены, что хотите удалить этот чат?'))) {
             try {
                 await aiApi.deleteConversation(id);
                 setConversations(prev => prev.filter(c => c.id !== id));
@@ -169,7 +170,7 @@ export const AIChat = () => {
             console.error('Error sending message:', error);
             const errorMessage: Message = {
                 id: `error-${Date.now()}`,
-                text: 'Извините, произошла ошибка. Попробуйте еще раз.',
+                text: t('Извините, произошла ошибка. Попробуйте еще раз.'),
                 sender: 'ai',
                 timestamp: new Date()
             };
@@ -204,7 +205,7 @@ export const AIChat = () => {
                     {messages.length === 0 ? (
                         <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', opacity: 0.6 }}>
                             <Sparkles size={48} color="#cbd5e1" />
-                            <p style={{ marginTop: '1rem', color: '#64748b' }}>Начните общение с DaraUstaz AI</p>
+                            <p style={{ marginTop: '1rem', color: '#64748b' }}>{t('Начните общение с DaraUstaz AI')}</p>
                         </div>
                     ) : (
                         messages.map(m => (
@@ -276,7 +277,7 @@ export const AIChat = () => {
                         />
                         <button
                             className={s.attachBtn}
-                            title="Прикрепить файл"
+                            title={t('Прикрепить файл')}
                             onClick={() => fileInputRef.current?.click()}
                         >
                             <Paperclip size={20} />
@@ -284,7 +285,7 @@ export const AIChat = () => {
                         <textarea
                             ref={textareaRef}
                             className={s.textarea}
-                            placeholder="Сообщение для AI..."
+                            placeholder={t('Сообщение для AI...')}
                             value={inputValue}
                             onChange={e => setInputValue(e.target.value)}
                             onKeyDown={handleKeyDown}

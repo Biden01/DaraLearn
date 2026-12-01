@@ -6,6 +6,7 @@ import { LoaderPage } from '@/pages/loader-page/ui/LoaderPage'
 import { lazy, Suspense, useEffect } from 'react'
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { useSessionBootstrap } from '@/entities/user'
+import { useLang } from '@/shared/i18n'
 import { AdminRoute } from './AdminRoute'
 import { PrivateRoute } from './PrivateRoute'
 
@@ -67,11 +68,13 @@ const PresentControlPage = lazy(() => import('@/pages/present-control'))
 
 export const AppRouter = () => {
 	useSessionBootstrap()
+	// смена языка пересоздаёт страницы: строки t('…') читаются при рендере
+	const lang = useLang(state => state.lang)
 	return (
 		<>
 			<ScrollToTop />
 			<Suspense fallback={<LoaderPage />}>
-				<Routes>
+				<Routes key={lang}>
 					<Route element={<AuthLayout />}>
 						<Route
 							path="login"

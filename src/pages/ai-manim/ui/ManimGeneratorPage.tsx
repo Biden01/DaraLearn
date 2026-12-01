@@ -6,6 +6,7 @@ import { AIButton } from '@/features/ai-tools/ui/components/AIButton/AIButton';
 import { aiApi } from '@/shared/api/ai';
 import { Download, Video, Film, AlertCircle } from 'lucide-react';
 
+import { t } from '@/shared/i18n'
 export const ManimGeneratorPage = () => {
     const [topic, setTopic] = useState('');
     const [model, setModel] = useState('gemini-2.5-flash');
@@ -57,12 +58,12 @@ export const ManimGeneratorPage = () => {
         <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
             <div>
                 <label style={{ display: 'block', marginBottom: '8px', fontWeight: 500, color: '#334155' }}>
-                    Что нужно визуализировать?
+                    {t('Что нужно визуализировать?')}
                 </label>
                 <textarea
                     value={topic}
                     onChange={(e) => setTopic(e.target.value)}
-                    placeholder="Например: Показать вращение куба, график синуса, теорема Пифагора..."
+                    placeholder={t('Например: Показать вращение куба, график синуса, теорема Пифагора...')}
                     style={{
                         width: '100%',
                         padding: '12px',
@@ -76,26 +77,26 @@ export const ManimGeneratorPage = () => {
                     }}
                 />
                 <p style={{ marginTop: '8px', fontSize: '13px', color: '#64748b' }}>
-                    💡 Совет: Используйте простые запросы. LaTeX формулы пока поддерживаются ограниченно.
+                    {t('💡 Совет: Используйте простые запросы. LaTeX формулы пока поддерживаются ограниченно.')}
                 </p>
             </div>
 
             <div style={{ display: 'flex', gap: '16px' }}>
                 <div style={{ flex: 1 }}>
                     <AISelect
-                        label="Детализация"
+                        label={t('Детализация')}
                         value={detailLevel}
                         onChange={(e) => setDetailLevel(e.target.value)}
                         options={[
-                            { value: 'low', label: 'Быстрая' },
-                            { value: 'medium', label: 'Стандартная' },
-                            { value: 'high', label: 'Высокая' }
+                            { value: 'low', label: t('Быстрая') },
+                            { value: 'medium', label: t('Стандартная') },
+                            { value: 'high', label: t('Высокая') }
                         ]}
                     />
                 </div>
                 <div style={{ flex: 1 }}>
                     <AISelect
-                        label="Модель AI"
+                        label={t('Модель AI')}
                         value={model}
                         onChange={(e) => setModel(e.target.value)}
                         options={[
@@ -133,7 +134,7 @@ export const ManimGeneratorPage = () => {
                 icon={<Film size={20} />}
                 fullWidth
             >
-                {isLoading ? 'Рендеринг (это займет 1-2 мин)...' : 'Создать видео'}
+                {isLoading ? t('Рендеринг (это займет 1-2 мин)...') : t('Создать видео')}
             </AIButton>
         </div>
     );
@@ -184,9 +185,9 @@ export const ManimGeneratorPage = () => {
                 }}>
                     <Film size={64} color="#cbd5e1" />
                     <div style={{ textAlign: 'center' }}>
-                        <h3 style={{ margin: '0 0 8px 0', color: '#64748b' }}>Видео-генератор Manim</h3>
+                        <h3 style={{ margin: '0 0 8px 0', color: '#64748b' }}>{t('Видео-генератор Manim')}</h3>
                         <p style={{ margin: 0, maxWidth: '300px' }}>
-                            Создавайте настоящие математические анимации.
+                            {t('Создавайте настоящие математические анимации.')}
                         </p>
                     </div>
                 </div>
@@ -198,7 +199,7 @@ export const ManimGeneratorPage = () => {
         <AIToolLayout>
             <AIGeneratorLayout
                 title="Manim Visualizer"
-                description="Генерация видео-анимаций (без LaTeX)"
+                description={t('Генерация видео-анимаций (без LaTeX)')}
                 icon={<Video size={24} color="#10b981" />}
                 form={renderForm()}
                 preview={renderPreview()}

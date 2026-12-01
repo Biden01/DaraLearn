@@ -4,6 +4,7 @@ import { Button } from '@/shared/ui/button'
 import { Link } from 'react-router-dom'
 import s from './SubjectCard.module.scss'
 
+import { t } from '@/shared/i18n'
 interface SubjectCardProps {
 	id?: string | number
 	title: string
@@ -45,7 +46,7 @@ export const SubjectCard = ({
 					className={s.link}
 				>
 					<Button className={s.button}>
-						Өту
+						{t('Өту')}
 						<Arrow className={s.arrowIcon} />
 					</Button>
 				</Link>

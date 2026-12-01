@@ -11,6 +11,7 @@ import { useState } from 'react'
 import toast from 'react-hot-toast'
 import s from '../SubjectsMaterialsPage.module.scss'
 
+import { t } from '@/shared/i18n'
 interface FilteredCardsSectionProps {
 	cards: CardListItem[]
 	subjectCode: string
@@ -42,7 +43,7 @@ export const FilteredCardsSection = ({
 		// Таңдаулы - аккаунтқа байланатын әрекет. Қонақ басса, API 401
 		// қайтарады да жұлдызша кері қайтады; оның орнына логинге шақырамыз.
 		if (!isAuthenticated()) {
-			toast('Таңдаулыға қосу үшін кіріңіз')
+			toast(t('Таңдаулыға қосу үшін кіріңіз'))
 			navigate('/login', { state: { from: location } })
 			return
 		}
@@ -52,12 +53,12 @@ export const FilteredCardsSection = ({
 		toggleFavoriteApi(id, {
 			onSuccess: () => {
 				toast.success(
-					isNowFavorite ? 'Таңдаулыға қосылды' : 'Таңдаулыдан алынды'
+					isNowFavorite ? t('Таңдаулыға қосылды') : t('Таңдаулыдан алынды')
 				)
 			},
 			onError: () => {
 				toggleFavoriteLocal(id)
-				toast.error('Қате орын алды')
+				toast.error(t('Қате орын алды'))
 			}
 		})
 	}
@@ -72,12 +73,12 @@ export const FilteredCardsSection = ({
 
 		deleteCard(cardToDelete, {
 			onSuccess: () => {
-				toast.success('Карточка сәтті жойылды')
+				toast.success(t('Карточка сәтті жойылды'))
 				setDeleteModalOpen(false)
 				setCardToDelete(null)
 			},
 			onError: () => {
-				toast.error('Карточканы жою кезінде қате орын алды')
+				toast.error(t('Карточканы жою кезінде қате орын алды'))
 			}
 		})
 	}
@@ -115,7 +116,7 @@ export const FilteredCardsSection = ({
 						onClick={onLoadMore}
 						disabled={isFetchingNextPage}
 					>
-						{isFetchingNextPage ? 'Жүктелуде...' : 'Көбірек көрсету'}
+						{isFetchingNextPage ? t('Жүктелуде...') : t('Көбірек көрсету')}
 					</Button>
 				</div>
 			)}
@@ -124,10 +125,10 @@ export const FilteredCardsSection = ({
 				open={deleteModalOpen}
 				onClose={handleDeleteCancel}
 				onConfirm={handleDeleteConfirm}
-				title="Карточканы жою"
-				message="Карточканы жоюға сенімдісіз бе? Бұл әрекетті қайтару мүмкін емес."
-				confirmText="Жою"
-				cancelText="Бас тарту"
+				title={t('Карточканы жою')}
+				message={t('Карточканы жоюға сенімдісіз бе? Бұл әрекетті қайтару мүмкін емес.')}
+				confirmText={t('Жою')}
+				cancelText={t('Бас тарту')}
 				variant="danger"
 				loading={isDeleting}
 			/>

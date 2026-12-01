@@ -1,4 +1,6 @@
 import { create } from 'zustand'
+import { KK } from './kk'
+import { RU } from './ru'
 
 /**
  * Язык DaraUstaz — общий с кабинетом платформы (/app):
@@ -24,8 +26,11 @@ const initialLang = (): Lang => {
 
 interface LangState {
 	lang: Lang
-	/** Сменить язык; persist=true — сохранить в профиле платформы (если вошёл). */
-	setLang: (lang: Lang, opts?: { persist?: boolean }) => void
+	/**
+	 * Сменить язык. persist — сохранить в профиле платформы (если вошёл);
+	 * reload — перезагрузить страницу, чтобы перевелись и константы модулей.
+	 */
+	setLang: (lang: Lang, opts?: { persist?: boolean; reload?: boolean }) => void
 }
 
 type Persist = (lang: Lang) => Promise<unknown>
@@ -49,7 +54,8 @@ export const useLang = create<LangState>()(set => ({
 	setLang: (lang, opts) => {
 		apply(lang)
 		set({ lang })
-		if (opts?.persist) void persistToProfile?.(lang)?.catch(() => undefined)
+		const saved = opts?.persist && persistToProfile ? persistToProfile(lang).catch(() => undefined) : Promise.resolve()
+		if (opts?.reload) void saved.finally(() => window.location.reload())
 	}
 }))
 
@@ -65,3 +71,16 @@ export const useTr = () => {
 
 /** Вне React (toast в обработчиках, document.title). */
 export const tr = (kk: string, ru: string) => translate(useLang.getState().lang, kk, ru)
+
+// ---------------------------------------------------------------- словарный перевод
+// Казахский — исходный язык интерфейса (строки в коде), русский берётся из словаря ru.ts.
+// Нет перевода — показываем казахский (видно сразу, что слово пропущено).
+/** Ключ — строка из кода (обычно казахская; у ИИ-инструментов исторически русская). */
+export const t = (key: string): string =>
+	useLang.getState().lang === 'ru' ? (RU[key] ?? key) : (KK[key] ?? key)
+
+/** Хук: компонент перерисуется при смене языка. */
+export const useT = () => {
+	useLang(state => state.lang)
+	return t
+}

@@ -4,13 +4,14 @@ import { ReviewItem } from '@/shared/ui/review-item'
 import { SectionTitle } from '@/shared/ui/section-title'
 import s from './ReviewSection.module.scss'
 
+import { t } from '@/shared/i18n'
 export const ReviewSection = () => {
 	return (
 		<section className={s.reviewSection}>
 			<Container>
 				<SectionTitle
 					className={s.title}
-					title="Пайдаланушылардың пікірлері"
+					title={t('Пайдаланушылардың пікірлері')}
 					align="center"
 				/>
 				<div className={s.reviewsGrid}>

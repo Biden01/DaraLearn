@@ -26,6 +26,7 @@ import {
 } from '../../../model/types';
 import s from './EditKMJModal.module.scss';
 
+import { t } from '@/shared/i18n'
 const parseGrade = (classLevel: string): number => {
     const match = classLevel.match(/(\d+)/);
     return match ? parseInt(match[1], 10) : 1;
@@ -106,10 +107,10 @@ export const EditKMJModal = () => {
 
             queryClient.invalidateQueries({ queryKey: ['qmj'] });
             queryClient.invalidateQueries({ queryKey: ['kmzh'] });
-            toast.success('ҚМЖ сәтті сақталды!');
+            toast.success(t('ҚМЖ сәтті сақталды!'));
             handleClose();
         } catch {
-            toast.error('ҚМЖ сақтау кезінде қате орын алды');
+            toast.error(t('ҚМЖ сақтау кезінде қате орын алды'));
         }
     });
 
@@ -132,11 +133,11 @@ export const EditKMJModal = () => {
         try {
             // TODO: API call to delete KMJ
             console.log('Deleting KMJ:', kmjData.id);
-            toast.success('ҚМЖ сәтті жойылды!');
+            toast.success(t('ҚМЖ сәтті жойылды!'));
             setIsDeleteConfirmOpen(false);
             handleClose();
         } catch {
-            toast.error('ҚМЖ жою кезінде қате орын алды');
+            toast.error(t('ҚМЖ жою кезінде қате орын алды'));
         } finally {
             setIsDeleting(false);
         }
@@ -152,7 +153,7 @@ export const EditKMJModal = () => {
         if (file) {
             const ext = file.name.split('.').pop()?.toLowerCase();
             if (!['doc', 'docx', 'pdf'].includes(ext || '')) {
-                toast.error('Тек DOC, DOCX немесе PDF форматы қолдау көрсетіледі');
+                toast.error(t('Тек DOC, DOCX немесе PDF форматы қолдау көрсетіледі'));
                 return;
             }
             handleMainFileChange(file);
@@ -196,7 +197,7 @@ export const EditKMJModal = () => {
     if (!kmjData) return null;
 
     return (
-        <Modal open={isOpen} onClose={handleClose} title="ҚМЖ өзгерту">
+        <Modal open={isOpen} onClose={handleClose} title={t('ҚМЖ өзгерту')}>
             <div className={s.header}>
                 <h2 className={s.title}>{kmjData.title}</h2>
                 <div className={s.badges}>
@@ -209,15 +210,15 @@ export const EditKMJModal = () => {
             <form onSubmit={onSubmit} className={s.form}>
                 {/* Негізгі ақпарат */}
                 <section className={s.section}>
-                    <h3 className={s.sectionTitle}>Негізгі ақпарат</h3>
+                    <h3 className={s.sectionTitle}>{t('Негізгі ақпарат')}</h3>
 
                     <div className={s.row}>
                         <div className={s.field}>
-                            <label className={s.label}>Сынып *</label>
+                            <label className={s.label}>{t('Сынып *')}</label>
                             <Dropdown
                                 items={[...CLASS_LEVELS]}
                                 value={watch('classLevel')}
-                                placeholder="Сыныпты таңдаңыз"
+                                placeholder={t('Сыныпты таңдаңыз')}
                                 onChange={(v) => setValue('classLevel', v as ClassLevel)}
                             />
                             {errors.classLevel && (
@@ -226,11 +227,11 @@ export const EditKMJModal = () => {
                         </div>
 
                         <div className={s.field}>
-                            <label className={s.label}>Тоқсан *</label>
+                            <label className={s.label}>{t('Тоқсан *')}</label>
                             <Dropdown
                                 items={[...QUARTERS]}
                                 value={watch('quarter')}
-                                placeholder="Тоқсанды таңдаңыз"
+                                placeholder={t('Тоқсанды таңдаңыз')}
                                 onChange={(v) => setValue('quarter', v as Quarter)}
                             />
                             {errors.quarter && (
@@ -241,11 +242,11 @@ export const EditKMJModal = () => {
 
                     <div className={s.row}>
                         <div className={s.field}>
-                            <label className={s.label}>Пән коды *</label>
+                            <label className={s.label}>{t('Пән коды *')}</label>
                             <Dropdown
                                 items={[...SUBJECT_CODES]}
                                 value={watch('subjectCode')}
-                                placeholder="Пән кодын таңдаңыз"
+                                placeholder={t('Пән кодын таңдаңыз')}
                                 onChange={(v) => setValue('subjectCode', v as SubjectCode)}
                             />
                             {errors.subjectCode && (
@@ -254,7 +255,7 @@ export const EditKMJModal = () => {
                         </div>
 
                         <div className={s.field}>
-                            <label className={s.label}>Сағат саны *</label>
+                            <label className={s.label}>{t('Сағат саны *')}</label>
                             <div className={s.hoursInput}>
                                 <button
                                     type="button"
@@ -277,7 +278,7 @@ export const EditKMJModal = () => {
                                     +
                                 </button>
                             </div>
-                            <span className={s.hint}>Сабаққа бөлінген сағат саны (1-10)</span>
+                            <span className={s.hint}>{t('Сабаққа бөлінген сағат саны (1-10)')}</span>
                             {errors.hours && (
                                 <span className={s.error}>{errors.hours.message}</span>
                             )}
@@ -287,23 +288,23 @@ export const EditKMJModal = () => {
 
                 {/* Сабақ мазмұны */}
                 <section className={s.section}>
-                    <h3 className={s.sectionTitle}>Сабақ мазмұны</h3>
+                    <h3 className={s.sectionTitle}>{t('Сабақ мазмұны')}</h3>
 
                     <div className={s.field}>
-                        <label className={s.label}>Сабақ тақырыбы *</label>
+                        <label className={s.label}>{t('Сабақ тақырыбы *')}</label>
                         <Input
                             {...register('lessonTopic')}
-                            placeholder="Сабақтың толық тақырыбын жазыңыз"
+                            placeholder={t('Сабақтың толық тақырыбын жазыңыз')}
                             error={errors.lessonTopic?.message}
                         />
                     </div>
 
                     <div className={s.field}>
-                        <label className={s.label}>Оқу мақсаттары *</label>
+                        <label className={s.label}>{t('Оқу мақсаттары *')}</label>
                         <textarea
                             {...register('learningObjectives')}
                             className={clsx(s.textarea, errors.learningObjectives && s.textareaError)}
-                            placeholder="Оқу бағдарламасындағы мақсаттарды көрсетіңіз"
+                            placeholder={t('Оқу бағдарламасындағы мақсаттарды көрсетіңіз')}
                             rows={4}
                         />
                         {errors.learningObjectives && (
@@ -314,10 +315,10 @@ export const EditKMJModal = () => {
 
                 {/* Файл жүктеу */}
                 <section className={s.section}>
-                    <h3 className={s.sectionTitle}>Файл жүктеу</h3>
+                    <h3 className={s.sectionTitle}>{t('Файл жүктеу')}</h3>
 
                     <div className={s.field}>
-                        <label className={s.label}>Файл *</label>
+                        <label className={s.label}>{t('Файл *')}</label>
                         <input
                             ref={mainFileRef}
                             type="file"
@@ -331,13 +332,13 @@ export const EditKMJModal = () => {
                             <span className={s.fileButtonText}>
                                 {mainFile ? mainFile.name : 'No file chosen'}
                             </span>
-                            <span className={s.fileButtonAction}>Таңдау</span>
+                            <span className={s.fileButtonAction}>{t('Таңдау')}</span>
                         </div>
-                        <span className={s.hint}>DOC, DOCX немесе PDF форматындағы файл</span>
+                        <span className={s.hint}>{t('DOC, DOCX немесе PDF форматындағы файл')}</span>
                     </div>
 
                     <div className={s.field}>
-                        <label className={s.label}>Қосымша файлдар</label>
+                        <label className={s.label}>{t('Қосымша файлдар')}</label>
                         <input
                             ref={additionalFilesRef}
                             type="file"
@@ -356,16 +357,16 @@ export const EditKMJModal = () => {
                                 <polyline points="17 8 12 3 7 8" />
                                 <line x1="12" y1="3" x2="12" y2="15" />
                             </svg>
-                            <span>Файлдарды таңдаңыз немесе осы жерге апарыңыз</span>
+                            <span>{t('Файлдарды таңдаңыз немесе осы жерге апарыңыз')}</span>
                         </div>
                         <span className={s.hint}>
-                            Бірнеше файлды таңдау үшін Ctrl немесе Cmd пернесін басып ұстаңыз
+                            {t('Бірнеше файлды таңдау үшін Ctrl немесе Cmd пернесін басып ұстаңыз')}
                         </span>
 
                         {/* New additional files */}
                         {additionalFiles.length > 0 && (
                             <div className={s.fileList}>
-                                <span className={s.fileListTitle}>Жаңа файлдар</span>
+                                <span className={s.fileListTitle}>{t('Жаңа файлдар')}</span>
                                 {additionalFiles.map((file, index) => (
                                     <div key={`new-${index}`} className={s.fileItem}>
                                         <span className={s.fileIcon}>📄</span>
@@ -384,7 +385,7 @@ export const EditKMJModal = () => {
                         {/* Existing additional files */}
                         {existingFiles.length > 0 && (
                             <div className={s.fileList}>
-                                <span className={s.fileListTitle}>Ағымдағы қосымша файлдар</span>
+                                <span className={s.fileListTitle}>{t('Ағымдағы қосымша файлдар')}</span>
                                 {existingFiles.map((file) => (
                                     <div key={file.id} className={s.fileItem}>
                                         <span className={s.fileIcon}>📄</span>
@@ -407,11 +408,11 @@ export const EditKMJModal = () => {
 
                 {/* Санаттар */}
                 <section className={s.section}>
-                    <h3 className={s.sectionTitle}>Санаттар</h3>
+                    <h3 className={s.sectionTitle}>{t('Санаттар')}</h3>
 
                     <div className={s.field}>
-                        <label className={s.label}>Пәндер *</label>
-                        <span className={s.hint}>Бір немесе бірнеше пән таңдаңыз</span>
+                        <label className={s.label}>{t('Пәндер *')}</label>
+                        <span className={s.hint}>{t('Бір немесе бірнеше пән таңдаңыз')}</span>
                         <div className={s.subjectsGrid}>
                             {SUBJECTS.map((subject) => (
                                 <div
@@ -437,8 +438,8 @@ export const EditKMJModal = () => {
                     </div>
 
                     <div className={s.field}>
-                        <label className={s.label}>Оқу орны түрі *</label>
-                        <span className={s.hint}>Оқу орнының түрін таңдаңыз</span>
+                        <label className={s.label}>{t('Оқу орны түрі *')}</label>
+                        <span className={s.hint}>{t('Оқу орнының түрін таңдаңыз')}</span>
                         <div className={s.institutionGrid}>
                             {INSTITUTION_TYPES.map((type) => (
                                 <div
@@ -470,20 +471,20 @@ export const EditKMJModal = () => {
                         type="button"
                         variant="outline"
                         onClick={handleClose}>
-                        Бас тарту
+                        {t('Бас тарту')}
                     </Button>
                     <Button
                         type="button"
                         variant="outline"
                         className={s.deleteBtn}
                         onClick={handleDeleteClick}>
-                        Жою
+                        {t('Жою')}
                     </Button>
                     <Button
                         type="submit"
                         variant="primary"
                         loading={isSubmitting}>
-                        Өзгерістерді сақтау
+                        {t('Өзгерістерді сақтау')}
                     </Button>
                 </div>
             </form>
@@ -492,10 +493,10 @@ export const EditKMJModal = () => {
                 open={isDeleteConfirmOpen}
                 onClose={handleDeleteCancel}
                 onConfirm={handleDeleteConfirm}
-                title="ҚМЖ-ды жою"
-                message="Бұл ҚМЖ-ды жойғыңыз келетініне сенімдісіз бе? Бұл әрекетті қайтару мүмкін емес."
-                confirmText="Жою"
-                cancelText="Бас тарту"
+                title={t('ҚМЖ-ды жою')}
+                message={t('Бұл ҚМЖ-ды жойғыңыз келетініне сенімдісіз бе? Бұл әрекетті қайтару мүмкін емес.')}
+                confirmText={t('Жою')}
+                cancelText={t('Бас тарту')}
                 variant="danger"
                 loading={isDeleting}
             />

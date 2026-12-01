@@ -4,6 +4,7 @@ import NoteIcon from '@/shared/assets/icons/note.svg?react'
 import clsx from 'clsx'
 import s from './PlanCard.module.scss'
 
+import { t } from '@/shared/i18n'
 type Props = {
 	title: string
 	kmzhCount: number | string
@@ -35,7 +36,7 @@ export const PlanCard = ({
 						/>
 					</div>
 					<div className={s.metaContent}>
-						<span className={s.metaLabel}>КМЖ</span>
+						<span className={s.metaLabel}>{t('КМЖ')}</span>
 						<span className={s.metaValue}>{kmzhCount}</span>
 					</div>
 				</div>
@@ -48,7 +49,7 @@ export const PlanCard = ({
 						/>
 					</div>
 					<div className={s.metaContent}>
-						<span className={s.metaLabel}>Сабақтар</span>
+						<span className={s.metaLabel}>{t('Сабақтар')}</span>
 						<span className={s.metaValue}>{lessonsCount}</span>
 					</div>
 				</div>
@@ -59,7 +60,7 @@ export const PlanCard = ({
 				className={s.button}
 				onClick={onDetails}
 			>
-				Подробнее
+				{t('Подробнее')}
 				<ArrowIcon className={s.buttonIcon} />
 			</button>
 		</article>

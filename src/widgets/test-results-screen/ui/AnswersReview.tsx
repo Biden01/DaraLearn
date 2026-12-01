@@ -2,6 +2,7 @@ import type { QuestionResult } from '@/features/take-test'
 import { CheckCircle, XCircle } from 'lucide-react'
 import s from './AnswersReview.module.scss'
 
+import { t } from '@/shared/i18n'
 interface AnswersReviewProps {
 	questionsResults: QuestionResult[]
 }
@@ -9,7 +10,7 @@ interface AnswersReviewProps {
 export const AnswersReview = ({ questionsResults }: AnswersReviewProps) => {
 	return (
 		<div className={s.answersReview}>
-			<h2 className={s.sectionTitle}>Жауаптарды талдау</h2>
+			<h2 className={s.sectionTitle}>{t('Жауаптарды талдау')}</h2>
 			<div className={s.questionsList}>
 				{questionsResults.map((question, index) => (
 					<div
@@ -17,19 +18,19 @@ export const AnswersReview = ({ questionsResults }: AnswersReviewProps) => {
 						className={`${s.questionCard} ${question.is_correct ? s.correct : s.incorrect}`}
 					>
 						<div className={s.questionHeader}>
-							<span className={s.questionNumber}>{index + 1}-сұрақ</span>
+							<span className={s.questionNumber}>{index + 1}{t('-сұрақ')}</span>
 							<span
 								className={`${s.questionStatus} ${question.is_correct ? s.correct : s.incorrect}`}
 							>
 								{question.is_correct ? (
 									<>
 										<CheckCircle size={16} />
-										Дұрыс
+										{t('Дұрыс')}
 									</>
 								) : (
 									<>
 										<XCircle size={16} />
-										Қате
+										{t('Қате')}
 									</>
 								)}
 							</span>
@@ -56,19 +57,19 @@ export const AnswersReview = ({ questionsResults }: AnswersReviewProps) => {
 										{isCorrect && (
 											<span className={s.answerBadge}>
 												<CheckCircle size={14} />
-												Дұрыс жауап
+												{t('Дұрыс жауап')}
 											</span>
 										)}
 										{isSelected && !isCorrect && (
 											<span className={`${s.answerBadge} ${s.wrong}`}>
 												<XCircle size={14} />
-												Сіздің жауабыңыз
+												{t('Сіздің жауабыңыз')}
 											</span>
 										)}
 										{isSelected && isCorrect && (
 											<span className={s.answerBadge}>
 												<CheckCircle size={14} />
-												Сіздің жауабыңыз
+												{t('Сіздің жауабыңыз')}
 											</span>
 										)}
 									</div>

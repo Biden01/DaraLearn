@@ -1,3 +1,4 @@
+import { tr } from '@/shared/i18n'
 import type { CardListItem } from '@/entities/card/api/cardApi'
 import { useCards, useCardTopics } from '@/entities/card/model/useCards'
 import { useSubjectByCode } from '@/entities/subject/model/useSubjects'
@@ -52,7 +53,7 @@ export const useSubjectMaterials = () => {
 				if (!gradeQuarterTopics.has(gradeKey)) {
 					gradeQuarterTopics.set(gradeKey, {
 						id: -1000 - grade,
-						topic: `${grade}-сынып`,
+						topic: tr(`${grade}-сынып`, `${grade} класс`),
 						parent_topic_id: null,
 						children: []
 					})
@@ -63,7 +64,7 @@ export const useSubjectMaterials = () => {
 					if (!gradeQuarterTopics.has(quarterKey)) {
 						const quarterNode: TopicNode = {
 							id: -2000 - (grade * 10 + quarter),
-							topic: `${quarter}-тоқсан`,
+							topic: tr(`${quarter}-тоқсан`, `${quarter} четверть`),
 							parent_topic_id: -1000 - grade,
 							children: []
 						}

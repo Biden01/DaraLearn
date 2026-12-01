@@ -15,6 +15,7 @@ import toast from 'react-hot-toast'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import s from '../SubjectsMaterialsPage.module.scss'
 
+import { t, tr } from '@/shared/i18n'
 interface MaterialsCategorySectionProps {
 	name: string
 	cards: CardListItem[]
@@ -25,29 +26,29 @@ interface MaterialsCategorySectionProps {
 }
 
 const windowIdToBadge: Record<number, string> = {
-	1: 'Жасанды интеллект',
-	2: 'Онлайн тақта',
-	3: 'Квиз ойын',
-	4: 'Дидактикалық ойын',
-	6: 'Ойын платформа',
-	7: 'Презентация',
-	8: 'Презентация',
-	9: 'Презентация',
-	10: 'Презентация',
-	11: 'Жұмыс парағы',
-	12: 'Көрнекілік',
-	13: 'Олимпиада',
-	14: 'Мат. сауаттылық',
-	15: 'Электронды оқулық',
-	16: 'Desmos ойын',
-	17: 'Анимация',
-	18: 'Тест',
-	19: 'ҚМЖ',
-	20: 'Электронды журнал',
+	1: t('Жасанды интеллект'),
+	2: t('Онлайн тақта'),
+	3: t('Квиз ойын'),
+	4: t('Дидактикалық ойын'),
+	6: t('Ойын платформа'),
+	7: t('Презентация'),
+	8: t('Презентация'),
+	9: t('Презентация'),
+	10: t('Презентация'),
+	11: t('Жұмыс парағы'),
+	12: t('Көрнекілік'),
+	13: t('Олимпиада'),
+	14: t('Мат. сауаттылық'),
+	15: t('Электронды оқулық'),
+	16: t('Desmos ойын'),
+	17: t('Анимация'),
+	18: t('Тест'),
+	19: t('ҚМЖ'),
+	20: t('Электронды журнал'),
 	21: 'Progress Arena',
 	22: 'Python',
-	23: 'Тақырыптық тапсырма',
-	24: 'Олимпиада есеп',
+	23: t('Тақырыптық тапсырма'),
+	24: t('Олимпиада есеп'),
 	25: 'AI chat',
 	26: 'AI animation'
 }
@@ -71,7 +72,7 @@ export const MaterialsCategorySection = ({
 	const [deleteModalOpen, setDeleteModalOpen] = useState(false)
 	const [cardToDelete, setCardToDelete] = useState<number | null>(null)
 
-	const badgeName = windowIdToBadge[windowId] || 'Карточка'
+	const badgeName = windowIdToBadge[windowId] || t('Карточка')
 
 	const navigate = useNavigate()
 	const location = useLocation()
@@ -81,7 +82,7 @@ export const MaterialsCategorySection = ({
 		// Таңдаулы - аккаунтқа байланатын әрекет. Қонақ басса, API 401
 		// қайтарады да жұлдызша кері қайтады; оның орнына логинге шақырамыз.
 		if (!isAuthenticated()) {
-			toast('Таңдаулыға қосу үшін кіріңіз')
+			toast(t('Таңдаулыға қосу үшін кіріңіз'))
 			navigate('/login', { state: { from: location } })
 			return
 		}
@@ -91,12 +92,12 @@ export const MaterialsCategorySection = ({
 		toggleFavoriteApi(id, {
 			onSuccess: () => {
 				toast.success(
-					isNowFavorite ? 'Таңдаулыға қосылды' : 'Таңдаулыдан алынды'
+					isNowFavorite ? t('Таңдаулыға қосылды') : t('Таңдаулыдан алынды')
 				)
 			},
 			onError: () => {
 				toggleFavoriteLocal(id)
-				toast.error('Қате орын алды')
+				toast.error(t('Қате орын алды'))
 			}
 		})
 	}
@@ -111,12 +112,12 @@ export const MaterialsCategorySection = ({
 
 		deleteCard(cardToDelete, {
 			onSuccess: () => {
-				toast.success('Карточка сәтті жойылды')
+				toast.success(t('Карточка сәтті жойылды'))
 				setDeleteModalOpen(false)
 				setCardToDelete(null)
 			},
 			onError: () => {
-				toast.error('Карточканы жою кезінде қате орын алды')
+				toast.error(t('Карточканы жою кезінде қате орын алды'))
 			}
 		})
 	}
@@ -131,7 +132,7 @@ export const MaterialsCategorySection = ({
 			<SectionTitle
 				className={s.rowTitle}
 				title={name}
-				subtitle={`${sectionTotal.toLocaleString('kk-KZ')} материал`}
+				subtitle={tr(`${sectionTotal.toLocaleString('kk-KZ')} материал`, `${sectionTotal.toLocaleString('ru-RU')} материалов`)}
 			/>
 			<div className={s.container}>
 				{displayCards.map(card => (
@@ -157,7 +158,7 @@ export const MaterialsCategorySection = ({
 						to={`/subjects-materials/${subjectCode}?window=${windowId}`}
 						className={s.showMoreLink}
 					>
-						Барлығын көру ({sectionTotal.toLocaleString('kk-KZ')})
+						{tr('Барлығын көру', 'Смотреть все')} ({sectionTotal.toLocaleString('kk-KZ')})
 						<ArrowIcon className={s.arrowIcon} />
 					</Link>
 				</div>
@@ -167,10 +168,10 @@ export const MaterialsCategorySection = ({
 				open={deleteModalOpen}
 				onClose={handleDeleteCancel}
 				onConfirm={handleDeleteConfirm}
-				title="Карточканы жою"
-				message="Карточканы жоюға сенімдісіз бе? Бұл әрекетті қайтару мүмкін емес."
-				confirmText="Жою"
-				cancelText="Бас тарту"
+				title={t('Карточканы жою')}
+				message={t('Карточканы жоюға сенімдісіз бе? Бұл әрекетті қайтару мүмкін емес.')}
+				confirmText={t('Жою')}
+				cancelText={t('Бас тарту')}
 				variant="danger"
 				loading={isDeleting}
 			/>

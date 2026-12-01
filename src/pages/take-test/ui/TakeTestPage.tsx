@@ -18,6 +18,7 @@ import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import s from './TakeTestPage.module.scss'
 
+import { t } from '@/shared/i18n'
 export const TakeTestPage = () => {
 	const navigate = useNavigate()
 	const { testId } = useParams<{ testId: string }>()
@@ -94,7 +95,7 @@ export const TakeTestPage = () => {
 							className={s.errorIcon}
 						/>
 						<p className={s.errorText}>{error}</p>
-						<Button onClick={handleBack}>Тесттер тізіміне оралу</Button>
+						<Button onClick={handleBack}>{t('Тесттер тізіміне оралу')}</Button>
 					</div>
 				</Container>
 			</div>
@@ -118,11 +119,11 @@ export const TakeTestPage = () => {
 	if (isTestCompleted && submitResult) {
 		const getGrade = (percentage: number) => {
 			if (percentage >= 90)
-				return { label: 'Өте жақсы', color: 'excellent' as const }
-			if (percentage >= 70) return { label: 'Жақсы', color: 'good' as const }
+				return { label: t('Өте жақсы'), color: 'excellent' as const }
+			if (percentage >= 70) return { label: t('Жақсы'), color: 'good' as const }
 			if (percentage >= 50)
-				return { label: 'Қанағаттанарлық', color: 'average' as const }
-			return { label: 'Қанағаттанарлықсыз', color: 'poor' as const }
+				return { label: t('Қанағаттанарлық'), color: 'average' as const }
+			return { label: t('Қанағаттанарлықсыз'), color: 'poor' as const }
 		}
 
 		return (
@@ -149,7 +150,7 @@ export const TakeTestPage = () => {
 							className={s.spinner}
 							size={48}
 						/>
-						<p className={s.loadingText}>Жүктелуде...</p>
+						<p className={s.loadingText}>{t('Жүктелуде...')}</p>
 					</div>
 				</Container>
 			</div>
@@ -165,7 +166,7 @@ export const TakeTestPage = () => {
 			<Container className={s.container}>
 				<div className={s.testContainer}>
 					<TestHeader
-						title={testData?.title || 'Тест'}
+						title={testData?.title || t('Тест')}
 						currentQuestionIndex={currentQuestionIndex}
 						totalQuestions={totalQuestions}
 						remainingTime={remainingTime}

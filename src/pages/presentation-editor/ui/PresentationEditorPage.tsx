@@ -24,6 +24,7 @@ import toast from 'react-hot-toast'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import s from './PresentationEditorPage.module.scss'
 
+import { t as tt, tr } from '@/shared/i18n'
 /** A slide in the editor: the draft slide plus where its rendered image is. */
 interface EditSlide extends DraftSlide {
 	key: string
@@ -32,9 +33,9 @@ interface EditSlide extends DraftSlide {
 }
 
 const TYPE_LABEL: Record<SlideType, string> = {
-	title: 'Титул',
-	content: 'Мәтін',
-	two_column: 'Екі баған'
+	title: tt('Титул'),
+	content: tt('Мәтін'),
+	two_column: tt('Екі баған')
 }
 
 const lines = (v?: string[]) => (v ?? []).join('\n')
@@ -50,9 +51,9 @@ const nextKey = () => `s${++keySeq}`
 const errorText = (err: unknown, fallback: string) => {
 	if (isAxiosError(err)) {
 		const d = err.response?.data?.detail
-		if (d === 'not_editable') return 'Бұл презентацияны өңдеу мүмкін емес (жүктелген файл).'
-		if (d === 'still_processing') return 'Слайдтар әлі өңделуде, сәл күтіңіз.'
-		if (d === 'ai_failed') return 'ЖИ жауап бере алмады. Қайталап көріңіз.'
+		if (d === 'not_editable') return tr('Бұл презентацияны өңдеу мүмкін емес (жүктелген файл).', 'Эту презентацию нельзя редактировать (загруженный файл).')
+		if (d === 'still_processing') return tr('Слайдтар әлі өңделуде, сәл күтіңіз.', 'Слайды ещё обрабатываются, подождите немного.')
+		if (d === 'ai_failed') return tr('ЖИ жауап бере алмады. Қайталап көріңіз.', 'ИИ не смог ответить. Попробуйте ещё раз.')
 		if (typeof d === 'string') return d
 	}
 	return fallback
@@ -89,7 +90,7 @@ export const PresentationEditorPage = () => {
 			setDirty(false)
 			loaded.current = true
 		} catch (err) {
-			setLoadError(errorText(err, 'Презентацияны ашу мүмкін болмады.'))
+			setLoadError(errorText(err, tr('Презентацияны ашу мүмкін болмады.', 'Не удалось открыть презентацию.')))
 		}
 	}, [id])
 
@@ -102,10 +103,10 @@ export const PresentationEditorPage = () => {
 		if (waiting && presentation && presentation.status !== 'processing') {
 			setWaiting(false)
 			if (presentation.status === 'ready') {
-				toast.success('Сақталды. Слайдтар жаңартылды')
+				toast.success(tt('Сақталды. Слайдтар жаңартылды'))
 				void load()
 			} else {
-				toast.error(presentation.error_message || 'Слайдтарды өңдеу кезінде қате шықты')
+				toast.error(presentation.error_message || tt('Слайдтарды өңдеу кезінде қате шықты'))
 			}
 		}
 	}, [waiting, presentation, load])
@@ -141,7 +142,7 @@ export const PresentationEditorPage = () => {
 	}
 
 	const remove = (i: number) => {
-		if (slides.length <= 1) return toast.error('Кемінде бір слайд қалуы керек')
+		if (slides.length <= 1) return toast.error(tt('Кемінде бір слайд қалуы керек'))
 		setSlides(list => list.filter((_, k) => k !== i))
 		setCurrent(c => Math.max(0, Math.min(c, slides.length - 2)))
 		setDirty(true)
@@ -150,7 +151,7 @@ export const PresentationEditorPage = () => {
 	const add = (after: number, from?: EditSlide) => {
 		const fresh: EditSlide = from
 			? { ...from, key: nextKey(), image: null }
-			: { type: 'content', title: 'Жаңа слайд', content: ['Мәтін'], key: nextKey(), image: null }
+			: { type: 'content', title: tt('Жаңа слайд'), content: [tr('Мәтін', 'Текст')], key: nextKey(), image: null }
 		setSlides(list => [...list.slice(0, after + 1), fresh, ...list.slice(after + 1)])
 		setCurrent(after + 1)
 		setDirty(true)
@@ -174,9 +175,9 @@ export const PresentationEditorPage = () => {
 			const next = await editorApi.rewriteSlide(id, plain, instruction.trim())
 			update(next)
 			setInstruction('')
-			toast.success('Слайд қайта жазылды. Тексеріп, «Сақтау» басыңыз')
+			toast.success(tt('Слайд қайта жазылды. Тексеріп, «Сақтау» басыңыз'))
 		} catch (err) {
-			toast.error(errorText(err, 'ЖИ жауап бере алмады'))
+			toast.error(errorText(err, tr('ЖИ жауап бере алмады', 'ИИ не смог ответить')))
 		} finally {
 			setRewriting(false)
 		}
@@ -195,18 +196,18 @@ export const PresentationEditorPage = () => {
 			await queryClient.invalidateQueries({ queryKey: presentationKeys.detail(id) })
 			await queryClient.invalidateQueries({ queryKey: presentationKeys.lists() })
 		} catch (err) {
-			toast.error(errorText(err, 'Сақтау мүмкін болмады'))
+			toast.error(errorText(err, tr('Сақтау мүмкін болмады', 'Не удалось сохранить')))
 		} finally {
 			setSaving(false)
 		}
 	}
 
 	const download = async () => {
-		if (dirty) return toast('Алдымен өзгерістерді сақтаңыз', { icon: '💾' })
+		if (dirty) return toast(tt('Алдымен өзгерістерді сақтаңыз'), { icon: '💾' })
 		try {
 			await editorApi.download(id, title)
 		} catch (err) {
-			toast.error(errorText(err, 'Жүктеп алу мүмкін болмады'))
+			toast.error(errorText(err, tr('Жүктеп алу мүмкін болмады', 'Не удалось скачать')))
 		}
 	}
 
@@ -220,11 +221,11 @@ export const PresentationEditorPage = () => {
 		return (
 			<div className={s.message}>
 				<p>{loadError}</p>
-				<Link to="/presentations">← Менің презентацияларым</Link>
+				<Link to="/presentations">{tt('← Менің презентацияларым')}</Link>
 			</div>
 		)
 	}
-	if (!loaded.current) return <Loader text="Презентация ашылуда…" />
+	if (!loaded.current) return <Loader text={tt('Презентация ашылуда…')} />
 
 	return (
 		<div className={s.page}>
@@ -240,7 +241,7 @@ export const PresentationEditorPage = () => {
 						setDirty(true)
 					}}
 					maxLength={300}
-					aria-label="Презентация атауы"
+					aria-label={tt('Презентация атауы')}
 				/>
 				<div className={s.picker}>
 					<TemplatePicker
@@ -259,20 +260,20 @@ export const PresentationEditorPage = () => {
 						<Download size={16} /> PPTX
 					</Button>
 					<Button size="sm" onClick={save} loading={saving} disabled={busy || !dirty}>
-						<Save size={16} /> Сақтау
+						<Save size={16} /> {tt('Сақтау')}
 					</Button>
 				</div>
 			</header>
 
 			{(waiting || presentation?.status === 'processing') && (
 				<div className={s.banner}>
-					<Loader2 size={16} className={s.spin} /> Слайдтар жаңартылуда… Бұл бірнеше секунд алады.
+					<Loader2 size={16} className={s.spin} /> {tt('Слайдтар жаңартылуда… Бұл бірнеше секунд алады.')}
 				</div>
 			)}
-			{dirty && !busy && <div className={clsx(s.banner, s.bannerWarn)}>Сақталмаған өзгерістер бар</div>}
+			{dirty && !busy && <div className={clsx(s.banner, s.bannerWarn)}>{tt('Сақталмаған өзгерістер бар')}</div>}
 
 			<div className={s.body}>
-				<aside className={s.list} aria-label="Слайдтар">
+				<aside className={s.list} aria-label={tt('Слайдтар')}>
 					{slides.map((sl, i) => {
 						const t = thumb(sl)
 						return (
@@ -287,19 +288,19 @@ export const PresentationEditorPage = () => {
 								<span className={s.num}>{i + 1}</span>
 								<span className={s.itemThumb}>
 									{t ? <img src={t} alt="" /> : <span className={s.itemTitle}>{sl.title || '—'}</span>}
-									{sl.image === null && <span className={s.changed}>өзгертілді</span>}
+									{sl.image === null && <span className={s.changed}>{tt('өзгертілді')}</span>}
 								</span>
 								<span className={s.itemTools}>
-									<button type="button" title="Жоғары" onClick={e => (e.stopPropagation(), move(i, i - 1))}>
+									<button type="button" title={tt('Жоғары')} onClick={e => (e.stopPropagation(), move(i, i - 1))}>
 										<ArrowUp size={14} />
 									</button>
-									<button type="button" title="Төмен" onClick={e => (e.stopPropagation(), move(i, i + 1))}>
+									<button type="button" title={tt('Төмен')} onClick={e => (e.stopPropagation(), move(i, i + 1))}>
 										<ArrowDown size={14} />
 									</button>
-									<button type="button" title="Көшірмесін жасау" onClick={e => (e.stopPropagation(), add(i, sl))}>
+									<button type="button" title={tt('Көшірмесін жасау')} onClick={e => (e.stopPropagation(), add(i, sl))}>
 										<Copy size={14} />
 									</button>
-									<button type="button" title="Жою" onClick={e => (e.stopPropagation(), remove(i))}>
+									<button type="button" title={tt('Жою')} onClick={e => (e.stopPropagation(), remove(i))}>
 										<Trash2 size={14} />
 									</button>
 								</span>
@@ -307,7 +308,7 @@ export const PresentationEditorPage = () => {
 						)
 					})}
 					<button type="button" className={s.addBtn} onClick={() => add(current)}>
-						<Plus size={16} /> Слайд қосу
+						<Plus size={16} /> {tt('Слайд қосу')}
 					</button>
 				</aside>
 
@@ -315,17 +316,17 @@ export const PresentationEditorPage = () => {
 					<section className={s.editor}>
 						<div className={s.preview}>
 							{thumb(slide) ? (
-								<img src={thumb(slide)!} alt={`${current + 1}-слайд`} />
+								<img src={thumb(slide)!} alt={tr(`${current + 1}-слайд`, `Слайд ${current + 1}`)} />
 							) : (
 								<div className={s.previewEmpty}>
 									<MonitorPlay size={28} />
-									<span>Сақтағаннан кейін жаңа көрінісі шығады</span>
+									<span>{tt('Сақтағаннан кейін жаңа көрінісі шығады')}</span>
 								</div>
 							)}
 						</div>
 
 						<div className={s.form}>
-							<div className={s.types} role="radiogroup" aria-label="Слайд түрі">
+							<div className={s.types} role="radiogroup" aria-label={tt('Слайд түрі')}>
 								{(Object.keys(TYPE_LABEL) as SlideType[]).map(t => (
 									<button
 										type="button"
@@ -341,19 +342,19 @@ export const PresentationEditorPage = () => {
 							</div>
 
 							<label className={s.field}>
-								<span>Тақырып</span>
+								<span>{tt('Тақырып')}</span>
 								<input value={slide.title} maxLength={300} onChange={e => update({ title: e.target.value })} />
 							</label>
 
 							{slide.type === 'title' && (
 								<label className={s.field}>
-									<span>Тақырыпша</span>
+									<span>{tt('Тақырыпша')}</span>
 									<input value={slide.subtitle ?? ''} onChange={e => update({ subtitle: e.target.value })} />
 								</label>
 							)}
 							{slide.type === 'content' && (
 								<label className={s.field}>
-									<span>Мәтін (әр жол — жеке тармақ)</span>
+									<span>{tt('Мәтін (әр жол — жеке тармақ)')}</span>
 									<textarea
 										rows={8}
 										value={lines(slide.content)}
@@ -364,7 +365,7 @@ export const PresentationEditorPage = () => {
 							{slide.type === 'two_column' && (
 								<div className={s.cols}>
 									<label className={s.field}>
-										<span>Сол баған</span>
+										<span>{tt('Сол баған')}</span>
 										<textarea
 											rows={7}
 											value={lines(slide.left_content)}
@@ -372,7 +373,7 @@ export const PresentationEditorPage = () => {
 										/>
 									</label>
 									<label className={s.field}>
-										<span>Оң баған</span>
+										<span>{tt('Оң баған')}</span>
 										<textarea
 											rows={7}
 											value={lines(slide.right_content)}
@@ -384,18 +385,18 @@ export const PresentationEditorPage = () => {
 
 							<div className={s.ai}>
 								<span className={s.aiLabel}>
-									<Sparkles size={16} /> ЖИ-ден осы слайдты өзгертуді сұраңыз
+									<Sparkles size={16} /> {tt('ЖИ-ден осы слайдты өзгертуді сұраңыз')}
 								</span>
 								<div className={s.aiRow}>
 									<input
 										value={instruction}
 										onChange={e => setInstruction(e.target.value)}
-										placeholder="Мысалы: қысқартып жаз, мысал қос, 5-сыныпқа түсінікті ет"
+										placeholder={tt('Мысалы: қысқартып жаз, мысал қос, 5-сыныпқа түсінікті ет')}
 										maxLength={1000}
 										onKeyDown={e => e.key === 'Enter' && void rewrite()}
 									/>
 									<Button size="sm" onClick={rewrite} loading={rewriting} disabled={instruction.trim().length < 2}>
-										Өзгерту
+										{tt('Өзгерту')}
 									</Button>
 								</div>
 							</div>

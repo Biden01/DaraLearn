@@ -14,6 +14,7 @@ import {
 } from '../../../model/types';
 import s from './AddFilesModal.module.scss';
 
+import { t, tr } from '@/shared/i18n'
 export const AddFilesModal = () => {
     const { isOpen, rowId, files, closeModal, addFiles, removeFile, clearFiles } =
         useAddFilesStore();
@@ -34,11 +35,11 @@ export const AddFilesModal = () => {
 
             Array.from(fileList).forEach((file) => {
                 if (!isValidFileType(file)) {
-                    errors.push(`${file.name}: қолдау көрсетілмейтін формат`);
+                    errors.push(tr(`${file.name}: қолдау көрсетілмейтін формат`, `${file.name}: формат не поддерживается`));
                     return;
                 }
                 if (!isValidFileSize(file)) {
-                    errors.push(`${file.name}: файл өлшемі 10MB-дан асады`);
+                    errors.push(tr(`${file.name}: файл өлшемі 10MB-дан асады`, `${file.name}: файл больше 10 МБ`));
                     return;
                 }
 
@@ -94,12 +95,12 @@ export const AddFilesModal = () => {
 
     const handleUpload = async () => {
         if (files.length === 0) {
-            toast.error('Файлдарды таңдаңыз');
+            toast.error(t('Файлдарды таңдаңыз'));
             return;
         }
 
         if (!rowId) {
-            toast.error('QMJ ID табылмады');
+            toast.error(t('QMJ ID табылмады'));
             return;
         }
 
@@ -116,10 +117,10 @@ export const AddFilesModal = () => {
 
             queryClient.invalidateQueries({ queryKey: ['qmj'] });
             queryClient.invalidateQueries({ queryKey: ['kmzh'] });
-            toast.success(`${files.length} файл сәтті жүктелді!`);
+            toast.success(tr(`${files.length} файл сәтті жүктелді!`, `Загружено файлов: ${files.length}`));
             handleClose();
         } catch {
-            toast.error('Файлдарды жүктеу кезінде қате орын алды');
+            toast.error(t('Файлдарды жүктеу кезінде қате орын алды'));
         } finally {
             setIsUploading(false);
         }
@@ -146,7 +147,7 @@ export const AddFilesModal = () => {
     };
 
     return (
-        <Modal open={isOpen} onClose={handleClose} title="Жаңа файлдар қосу">
+        <Modal open={isOpen} onClose={handleClose} title={t('Жаңа файлдар қосу')}>
             <div className={s.content}>
                 <input
                     ref={fileInputRef}
@@ -178,11 +179,10 @@ export const AddFilesModal = () => {
                     </div>
                     <div className={s.dropzoneText}>
                         <span className={s.dropzoneTitle}>
-                            Файлдарды таңдаңыз немесе осы жерге апарыңыз
+                            {t('Файлдарды таңдаңыз немесе осы жерге апарыңыз')}
                         </span>
                         <span className={s.dropzoneHint}>
-                            PDF, DOC, DOCX, TXT, RTF, PPT, PPTX форматтары қолдау
-                            көрсетіледі (макс. 10MB)
+                            {tr('PDF, DOC, DOCX, TXT, RTF, PPT, PPTX форматтары қолдау көрсетіледі (макс. 10MB)', 'Поддерживаются PDF, DOC, DOCX, TXT, RTF, PPT, PPTX (до 10 МБ)')}
                         </span>
                     </div>
                 </div>
@@ -191,13 +191,13 @@ export const AddFilesModal = () => {
                     <div className={s.fileList}>
                         <div className={s.fileListHeader}>
                             <span className={s.fileListTitle}>
-                                Таңдалған файлдар ({files.length})
+                                {tr('Таңдалған файлдар', 'Выбранные файлы')} ({files.length})
                             </span>
                             <button
                                 type="button"
                                 className={s.clearAllBtn}
                                 onClick={clearFiles}>
-                                Барлығын өшіру
+                                {t('Барлығын өшіру')}
                             </button>
                         </div>
 
@@ -253,14 +253,14 @@ export const AddFilesModal = () => {
 
                 <div className={s.actions}>
                     <Button variant="outline" onClick={handleClose}>
-                        Болдырмау
+                        {t('Болдырмау')}
                     </Button>
                     <Button
                         variant="primary"
                         onClick={handleUpload}
                         loading={isUploading}
                         disabled={files.length === 0}>
-                        Жүктеу
+                        {t('Жүктеу')}
                     </Button>
                 </div>
             </div>

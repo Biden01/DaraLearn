@@ -2,10 +2,11 @@ import { Container } from '@/shared/ui/container'
 import { Link, useNavigate } from 'react-router-dom'
 import s from './NotFoundPage.module.scss'
 
+import { t, tr } from '@/shared/i18n'
 const SUGGESTIONS = [
-	{ to: '/subjects', label: 'Пәндер каталогы' },
-	{ to: '/tests', label: 'Тесттер' },
-	{ to: '/lesson-plans-list', label: 'Сабақ жоспарлары' }
+	{ to: '/subjects', label: t('Пәндер каталогы') },
+	{ to: '/tests', label: t('Тесттер') },
+	{ to: '/lesson-plans-list', label: t('Сабақ жоспарлары') }
 ]
 
 export const NotFoundPage = () => {
@@ -16,11 +17,13 @@ export const NotFoundPage = () => {
 			<div className={s.notFound}>
 				<span className={s.code}>404</span>
 
-				<h1 className={s.title}>Бұл бет табылмады</h1>
+				<h1 className={s.title}>{t('Бұл бет табылмады')}</h1>
 
 				<p className={s.description}>
-					Сілтеме ескірген немесе мекенжайда қате болуы мүмкін. Төмендегі
-					бөлімдерден іздеп көріңіз.
+					{tr(
+						'Сілтеме ескірген немесе мекенжайда қате болуы мүмкін. Төмендегі бөлімдерден іздеп көріңіз.',
+						'Ссылка могла устареть, или в адресе ошибка. Поищите в разделах ниже.'
+					)}
 				</p>
 
 				<div className={s.actions}>
@@ -28,20 +31,20 @@ export const NotFoundPage = () => {
 						to="/"
 						className={s.primaryButton}
 					>
-						Басты бетке
+						{t('Басты бетке')}
 					</Link>
 					<button
 						type="button"
 						onClick={() => navigate(-1)}
 						className={s.secondaryButton}
 					>
-						Артқа
+						{t('Артқа')}
 					</button>
 				</div>
 
 				<nav
 					className={s.suggestions}
-					aria-label="Пайдалы сілтемелер"
+					aria-label={t('Пайдалы сілтемелер')}
 				>
 					{SUGGESTIONS.map(item => (
 						<Link

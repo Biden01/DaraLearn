@@ -26,6 +26,7 @@ import { useCreateTestForm } from '../../../model/useCreateTestForm'
 import { useCreateTestStore } from '../../../model/useCreateTestStore'
 import s from './CreateTestModal.module.scss'
 
+import { t, tr } from '@/shared/i18n'
 export const CreateTestModal = () => {
 	const { isOpen, closeModal } = useCreateTestStore()
 	const imageInputRefs = useRef<Record<string, HTMLInputElement | null>>({})
@@ -74,7 +75,7 @@ export const CreateTestModal = () => {
 		onSubmit
 	} = useCreateTestForm(async () => {
 		queryClient.invalidateQueries({ queryKey: ['tests'] })
-		toast.success('Тест сәтті құрылды!')
+		toast.success(t('Тест сәтті құрылды!'))
 		handleClose()
 	})
 
@@ -110,12 +111,12 @@ export const CreateTestModal = () => {
 		if (!file) return
 
 		if (!file.type.startsWith('image/')) {
-			toast.error('Тек сурет файлдарын жүктеуге болады')
+			toast.error(t('Тек сурет файлдарын жүктеуге болады'))
 			return
 		}
 
 		if (file.size > 5 * 1024 * 1024) {
-			toast.error('Сурет өлшемі 5MB-дан аспауы керек')
+			toast.error(t('Сурет өлшемі 5MB-дан аспауы керек'))
 			return
 		}
 
@@ -149,9 +150,9 @@ export const CreateTestModal = () => {
 					<CheckCircle size={32} />
 				</div>
 				<div className={s.headerContent}>
-					<h3 className={s.headerTitle}>Жаңа тест жасау</h3>
+					<h3 className={s.headerTitle}>{t('Жаңа тест жасау')}</h3>
 					<p className={s.headerSubtitle}>
-						Оқушыларыңыздың білімін тексеру үшін интерактивті тест жасаңыз
+						{t('Оқушыларыңыздың білімін тексеру үшін интерактивті тест жасаңыз')}
 					</p>
 				</div>
 				<img
@@ -169,10 +170,10 @@ export const CreateTestModal = () => {
 						if (error instanceof AxiosError) {
 							toast.error(
 								error.response?.data?.detail ||
-									'Тест құру кезінде қате орын алды'
+									tr('Тест құру кезінде қате орын алды', 'Не удалось создать тест')
 							)
 						} else {
-							toast.error('Тест құру кезінде қате орын алды')
+							toast.error(t('Тест құру кезінде қате орын алды'))
 						}
 					}
 				}}
@@ -181,12 +182,12 @@ export const CreateTestModal = () => {
 				<div className={s.field}>
 					<label className={s.label}>
 						<BookMarked size={18} />
-						Пән
+						{t('Пән')}
 					</label>
 					<Dropdown
 						items={subjectItems}
 						value={getSubjectNameByCode(watch('subjectCode'))}
-						placeholder="Пәнді таңдаңыз"
+						placeholder={t('Пәнді таңдаңыз')}
 						onChange={name => {
 							const code = getSubjectCodeByName(name)
 							setValue('subjectCode', code, { shouldValidate: true })
@@ -200,11 +201,11 @@ export const CreateTestModal = () => {
 				<div className={s.field}>
 					<label className={s.label}>
 						<ListChecks size={18} />
-						Тест атауы *
+						{t('Тест атауы *')}
 					</label>
 					<Input
 						{...register('name')}
-						placeholder="Тест атауын енгізіңіз"
+						placeholder={t('Тест атауын енгізіңіз')}
 						error={errors.name?.message}
 					/>
 				</div>
@@ -213,7 +214,7 @@ export const CreateTestModal = () => {
 					<div className={s.field}>
 						<label className={s.label}>
 							<Clock size={18} />
-							Орындау уақыты (минут)
+							{tr('Орындау уақыты (минут)', 'Время на выполнение (мин)')}
 						</label>
 						<div className={s.durationInput}>
 							<button
@@ -251,7 +252,7 @@ export const CreateTestModal = () => {
 					</div>
 
 					<div className={s.field}>
-						<label className={s.label}>Күрделілік деңгейі</label>
+						<label className={s.label}>{t('Күрделілік деңгейі')}</label>
 						<div className={s.difficultyOptions}>
 							{DIFFICULTY_LEVELS.map(level => (
 								<div
@@ -275,7 +276,7 @@ export const CreateTestModal = () => {
 					<div className={s.sectionHeader}>
 						<span className={s.sectionTitle}>
 							<ListChecks size={20} />
-							Сұрақтар ({questions.length})
+							{tr('Сұрақтар', 'Вопросы')} ({questions.length})
 						</span>
 						<button
 							type="button"
@@ -283,7 +284,7 @@ export const CreateTestModal = () => {
 							onClick={handleAddQuestion}
 						>
 							<Plus size={18} />
-							Сұрақ қосу
+							{t('Сұрақ қосу')}
 						</button>
 					</div>
 
@@ -340,7 +341,7 @@ export const CreateTestModal = () => {
 							<div className={s.questionHeader}>
 								<div className={s.questionNumber}>
 									<span className={s.badge}>{currentQuestionIndex + 1}</span>
-									Сұрақ {currentQuestionIndex + 1}
+									{t('Сұрақ')} {currentQuestionIndex + 1}
 								</div>
 								<button
 									type="button"
@@ -353,14 +354,14 @@ export const CreateTestModal = () => {
 							</div>
 
 							<div className={s.field}>
-								<label className={s.label}>Сұрақ мәтіні *</label>
+								<label className={s.label}>{t('Сұрақ мәтіні *')}</label>
 								<textarea
 									className={clsx(
 										s.textarea,
 										errors.questions?.[currentQuestionIndex]?.text &&
 											s.textareaError
 									)}
-									placeholder="Сұрақ мәтінін енгізіңіз..."
+									placeholder={t('Сұрақ мәтінін енгізіңіз...')}
 									value={currentQuestion.text}
 									onChange={e =>
 										updateQuestionText(currentQuestionIndex, e.target.value)
@@ -374,7 +375,7 @@ export const CreateTestModal = () => {
 							</div>
 
 							<div className={s.field}>
-								<label className={s.label}>Сұрақ суреті (міндетті емес)</label>
+								<label className={s.label}>{t('Сұрақ суреті (міндетті емес)')}</label>
 
 								<input
 									ref={el => {
@@ -425,9 +426,9 @@ export const CreateTestModal = () => {
 										<ImagePlus className={s.fileIcon} />
 										<div className={s.fileText}>
 											<span className={s.fileTitle}>
-												Суретті осында сүйреңіз немесе таңдаңыз
+												{t('Суретті осында сүйреңіз немесе таңдаңыз')}
 											</span>
-											<span className={s.fileHint}>Жүктеу үшін басыңыз</span>
+											<span className={s.fileHint}>{t('Жүктеу үшін басыңыз')}</span>
 										</div>
 									</div>
 								)}
@@ -435,9 +436,9 @@ export const CreateTestModal = () => {
 
 							<div className={s.answersSection}>
 								<div className={s.answersHeader}>
-									Жауап нұсқалары
+									{t('Жауап нұсқалары')}
 									<span className={s.answersHint}>
-										Дұрыс жауапты белгілеңіз
+										{t('Дұрыс жауапты белгілеңіз')}
 									</span>
 								</div>
 								<div className={s.answersList}>
@@ -458,10 +459,10 @@ export const CreateTestModal = () => {
 													setCorrectAnswer(currentQuestionIndex, aIndex)
 												}
 											/>
-											<span className={s.answerLabel}>Жауап {aIndex + 1}</span>
+											<span className={s.answerLabel}>{t('Жауап')} {aIndex + 1}</span>
 											<input
 												className={s.answerInput}
-												placeholder="Жауап мәтінін енгізіңіз..."
+												placeholder={t('Жауап мәтінін енгізіңіз...')}
 												value={answer.text}
 												onChange={e =>
 													updateAnswerText(
@@ -479,7 +480,7 @@ export const CreateTestModal = () => {
 										{typeof errors.questions[currentQuestionIndex]?.answers
 											?.message === 'string'
 											? errors.questions[currentQuestionIndex]?.answers?.message
-											: 'Жауап нұсқаларын тексеріңіз'}
+											: t('Жауап нұсқаларын тексеріңіз')}
 									</span>
 								)}
 							</div>
@@ -493,14 +494,14 @@ export const CreateTestModal = () => {
 						variant="outline"
 						onClick={handleClose}
 					>
-						Артқа қайту
+						{t('Артқа қайту')}
 					</Button>
 					<Button
 						type="submit"
 						variant="primary"
 						loading={isSubmitting}
 					>
-						Тестті жасау
+						{t('Тестті жасау')}
 					</Button>
 				</div>
 			</form>

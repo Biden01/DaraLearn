@@ -14,6 +14,7 @@ import { QRCodeSVG } from 'qrcode.react'
 import { useNavigate } from 'react-router-dom'
 import { QRCodeModal } from '../../ui/qrcode-modal'
 
+import { t, tr } from '@/shared/i18n'
 interface TestItemProps {
 	id: string
 	title: string
@@ -157,7 +158,7 @@ export const TestItem = ({
 									e.stopPropagation()
 									onEdit()
 								}}
-								title="Өңдеу"
+								title={t('Өңдеу')}
 							>
 								<Edit2 size={18} />
 							</button>
@@ -169,7 +170,7 @@ export const TestItem = ({
 								e.stopPropagation()
 								handleShare()
 							}}
-							title="Поделиться"
+							title={t('Поделиться')}
 						>
 							<Share2 size={18} />
 						</button>
@@ -179,15 +180,15 @@ export const TestItem = ({
 								e.stopPropagation()
 								toggleQRCode()
 							}}
-							title="QR код"
+							title={t('QR код')}
 						>
 							<QrCode size={18} />
 						</button>
 					</div>
 					<div className={`${s.difficultyBadge} ${s[difficulty]}`}>
-						{difficulty === 'easy' && 'Оңай'}
-						{difficulty === 'medium' && 'Орташа'}
-						{difficulty === 'hard' && 'Қиын'}
+						{difficulty === 'easy' && tr('Оңай', 'Лёгкий')}
+						{difficulty === 'medium' && tr('Орташа', 'Средний')}
+						{difficulty === 'hard' && tr('Қиын', 'Сложный')}
 					</div>
 				</div>
 			</div>
@@ -200,7 +201,7 @@ export const TestItem = ({
 					<BarChart size={20} />
 					<div>
 						<div className={s.statValue}>{questionsCount}</div>
-						<div className={s.statLabel}>сұрақ</div>
+						<div className={s.statLabel}>{t('сұрақ')}</div>
 					</div>
 				</div>
 
@@ -208,7 +209,7 @@ export const TestItem = ({
 					<Clock size={20} />
 					<div>
 						<div className={s.statValue}>{timeLimit}</div>
-						<div className={s.statLabel}>минут</div>
+						<div className={s.statLabel}>{t('минут')}</div>
 					</div>
 				</div>
 
@@ -216,7 +217,7 @@ export const TestItem = ({
 					<Users size={20} />
 					<div>
 						<div className={s.statValue}>{participants}</div>
-						<div className={s.statLabel}>адам</div>
+						<div className={s.statLabel}>{t('адам')}</div>
 					</div>
 				</div> */}
 			</div>
@@ -225,7 +226,7 @@ export const TestItem = ({
 				isOpen={showQRCode}
 				onClose={() => setShowQRCode(false)}
 			>
-				<h4>QR код теста</h4>
+				<h4>{t('QR код теста')}</h4>
 
 				<div className={s.qrCodePlaceholder}>
 					<QRCodeSVG
@@ -245,14 +246,14 @@ export const TestItem = ({
 					onClick={copyLink}
 				>
 					{copied ? <Check size={16} /> : <Copy size={16} />}
-					{copied ? 'Көшірілді!' : 'Сілтемені көшіру'}
+					{copied ? t('Көшірілді!') : t('Сілтемені көшіру')}
 				</button>
 
 				<button
 					className={s.closeButton}
 					onClick={() => setShowQRCode(false)}
 				>
-					Жабу
+					{t('Жабу')}
 				</button>
 			</QRCodeModal>
 
@@ -266,7 +267,7 @@ export const TestItem = ({
 						onClick={copyLink}
 					>
 						{copied ? <Check size={16} /> : <Copy size={16} />}
-						<span>{copied ? 'Көшірілді' : 'Сілтемені көшіру'}</span>
+						<span>{copied ? t('Көшірілді') : t('Сілтемені көшіру')}</span>
 					</button>
 
 					<button
@@ -274,7 +275,7 @@ export const TestItem = ({
 						onClick={toggleQRCode}
 					>
 						<QrCode size={16} />
-						<span>QR код алу</span>
+						<span>{t('QR код алу')}</span>
 					</button>
 				</div>
 			)}
@@ -284,7 +285,7 @@ export const TestItem = ({
 					onClick={() => handleStartTest()}
 					className={s.startButton}
 				>
-					<span>Тестті бастау</span>
+					<span>{t('Тестті бастау')}</span>
 					<div className={s.arrow}>→</div>
 				</button>
 			</div>

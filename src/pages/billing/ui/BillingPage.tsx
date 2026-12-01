@@ -9,6 +9,7 @@ import { useSearchParams } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import s from './BillingPage.module.scss'
 
+import { t, tr } from '@/shared/i18n'
 const fmtDate = (d: string) => new Date(d).toLocaleDateString('ru-RU')
 
 export const BillingPage = () => {
@@ -26,13 +27,13 @@ export const BillingPage = () => {
 
 	const refresh = () => qc.invalidateQueries({ queryKey: ['billing'] })
 	const onError = (e: any) =>
-		toast.error(e?.response?.data?.detail ?? 'Қате орын алды')
+		toast.error(e?.response?.data?.detail ?? t('Қате орын алды'))
 
 	const create = useMutation({ mutationFn: billingApi.create, onSuccess: refresh, onError })
 	const claim = useMutation({
 		mutationFn: (id: number) => billingApi.claim(id),
 		onSuccess: () => {
-			toast.success('Рахмет! Төлемді тексеріп, жазылымды қосамыз')
+			toast.success(t('Рахмет! Төлемді тексеріп, жазылымды қосамыз'))
 			refresh()
 		},
 		onError
@@ -47,20 +48,20 @@ export const BillingPage = () => {
 
 	const copy = (text: string) => {
 		navigator.clipboard?.writeText(text)
-		toast.success('Көшірілді')
+		toast.success(t('Көшірілді'))
 	}
 
 	return (
 		<Container>
 			<div className={s.page}>
-				<h1 className={s.title}>Жазылым</h1>
+				<h1 className={s.title}>{t('Жазылым')}</h1>
 				<p className={s.subtitle}>
-					Барлық материалдар мен ИИ құралдарына толық қолжетімділік
+					{t('Барлық материалдар мен ИИ құралдарына толық қолжетімділік')}
 				</p>
 
 				{needsSub && !sub?.is_active && (
 					<div className={s.waiting}>
-						Материалдарды ашу үшін жазылым қажет. Төменнен мерзімді таңдаңыз.
+						{t('Материалдарды ашу үшін жазылым қажет. Төменнен мерзімді таңдаңыз.')}
 					</div>
 				)}
 
@@ -69,25 +70,25 @@ export const BillingPage = () => {
 						<>
 							<CheckCircle2 size={22} />
 							<div>
-								<b>Жазылым белсенді</b>
+								<b>{t('Жазылым белсенді')}</b>
 								<span>
-									{fmtDate(sub.end_date!)} дейін · {sub.days_left} күн қалды
+									{tr(`${fmtDate(sub.end_date!)} дейін · ${sub.days_left} күн қалды`, `до ${fmtDate(sub.end_date!)} · осталось ${sub.days_left} дн.`)}
 								</span>
 							</div>
 						</>
 					) : (
 						<div>
-							<b>Белсенді жазылым жоқ</b>
-							<span>Төменнен мерзімді таңдап, Kaspi арқылы төлеңіз</span>
+							<b>{t('Белсенді жазылым жоқ')}</b>
+							<span>{t('Төменнен мерзімді таңдап, Kaspi арқылы төлеңіз')}</span>
 						</div>
 					)}
 				</div>
 
 				{!open && cfg && (
 					<section className={s.card}>
-						<h2>Мерзімді таңдаңыз</h2>
+						<h2>{t('Мерзімді таңдаңыз')}</h2>
 						<p className={s.price}>
-							<b>{formatKzt(cfg.price_per_month)}</b> / ай
+							<b>{formatKzt(cfg.price_per_month)}</b> {t('/ ай')}
 						</p>
 						<div className={s.options}>
 							{cfg.options.map(o => (
@@ -97,7 +98,7 @@ export const BillingPage = () => {
 									className={clsx(s.option, o.months === months && s.optionActive)}
 									onClick={() => setMonths(o.months)}
 								>
-									<span>{o.months} ай</span>
+									<span>{o.months} {t('ай')}</span>
 									<b>{formatKzt(o.amount)}</b>
 								</button>
 							))}
@@ -108,38 +109,38 @@ export const BillingPage = () => {
 							loading={create.isPending}
 							onClick={() => create.mutate(months)}
 						>
-							Төлемге өту · {formatKzt(amount)}
+							{t('Төлемге өту ·')} {formatKzt(amount)}
 						</Button>
 					</section>
 				)}
 
 				{open && cfg && (
 					<section className={s.card}>
-						<h2>Kaspi арқылы төлеңіз</h2>
+						<h2>{t('Kaspi арқылы төлеңіз')}</h2>
 						<p className={s.muted}>
-							Сома: <b>{formatKzt(open.amount)}</b> · {open.months} ай
+							{t('Сома:')} <b>{formatKzt(open.amount)}</b> · {open.months} {t('ай')}
 						</p>
 
 						<ol className={s.steps}>
 							<li>
 								{cfg.kaspi_pay_link ? (
 									<>
-										Төлем сілтемесін ашыңыз:{' '}
+										{t('Төлем сілтемесін ашыңыз:')}{' '}
 										<a href={cfg.kaspi_pay_link} target="_blank" rel="noreferrer">
 											Kaspi Pay
 										</a>
 									</>
 								) : cfg.kaspi_phone ? (
 									<>
-										Kaspi-мен <b>{cfg.kaspi_phone}</b> нөміріне аударыңыз
+										{t('Kaspi-мен')} <b>{cfg.kaspi_phone}</b> {t('нөміріне аударыңыз')}
 										{cfg.kaspi_recipient && ` (${cfg.kaspi_recipient})`}
 									</>
 								) : (
-									'Төлем деректері жақын арада қосылады. Қолдауға жазыңыз.'
+									tr('Төлем деректері жақын арада қосылады. Қолдауға жазыңыз.', 'Платёжные данные скоро появятся. Напишите в поддержку.')
 								)}
 							</li>
 							<li>
-								Түсініктеме жолына осы кодты жазыңыз:{' '}
+								{t('Түсініктеме жолына осы кодты жазыңыз:')}{' '}
 								<button
 									type="button"
 									className={s.code}
@@ -148,12 +149,12 @@ export const BillingPage = () => {
 									{open.reference} <Copy size={14} />
 								</button>
 							</li>
-							<li>Төлегеннен кейін төмендегі түймені басыңыз.</li>
+							<li>{t('Төлегеннен кейін төмендегі түймені басыңыз.')}</li>
 						</ol>
 
 						{open.status === 'awaiting_confirmation' ? (
 							<div className={s.waiting}>
-								Төлем тексерілуде. Әдетте бұл бірнеше сағатқа дейін созылады.
+								{t('Төлем тексерілуде. Әдетте бұл бірнеше сағатқа дейін созылады.')}
 							</div>
 						) : (
 							<div className={s.actions}>
@@ -163,7 +164,7 @@ export const BillingPage = () => {
 									loading={claim.isPending}
 									onClick={() => claim.mutate(open.id)}
 								>
-									Мен төледім
+									{t('Мен төледім')}
 								</Button>
 								<Button
 									variant="outline"
@@ -171,7 +172,7 @@ export const BillingPage = () => {
 									loading={cancel.isPending}
 									onClick={() => cancel.mutate(open.id)}
 								>
-									Бас тарту
+									{t('Бас тарту')}
 								</Button>
 							</div>
 						)}
@@ -180,12 +181,12 @@ export const BillingPage = () => {
 
 				{payments.length > 0 && (
 					<section className={s.card}>
-						<h2>Төлемдер тарихы</h2>
+						<h2>{t('Төлемдер тарихы')}</h2>
 						<ul className={s.history}>
 							{payments.map(p => (
 								<li key={p.id}>
 									<div>
-										<b>{p.months} ай · {formatKzt(p.amount)}</b>
+										<b>{p.months} {t('ай ·')} {formatKzt(p.amount)}</b>
 										<span>{fmtDate(p.created_at)} · {p.reference}</span>
 									</div>
 									<span className={clsx(s.badge, s[`badge_${p.status}`])}>

@@ -10,6 +10,7 @@ import { useAuthStore } from './store/useAuthStore'
  */
 export const useSessionBootstrap = () => {
 	const setUser = useAuthStore(state => state.setUser)
+	const setChecked = useAuthStore(state => state.setChecked)
 
 	useEffect(() => {
 		let cancelled = false
@@ -30,8 +31,11 @@ export const useSessionBootstrap = () => {
 			.catch(error => {
 				if (!cancelled && error?.response?.status === 401) setUser(null)
 			})
+			.finally(() => {
+				if (!cancelled) setChecked()
+			})
 		return () => {
 			cancelled = true
 		}
-	}, [setUser])
+	}, [setUser, setChecked])
 }

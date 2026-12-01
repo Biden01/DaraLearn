@@ -4,6 +4,7 @@ import { Container } from '@/shared/ui/container/ui/Container'
 import { Link } from 'react-router-dom'
 import s from './HeroSection.module.scss'
 
+import { t, tr, useLang } from '@/shared/i18n'
 export const HeroSection = () => {
 	const { isAuthenticated } = useAuthStore()
 	const isAuth = isAuthenticated()
@@ -12,16 +13,26 @@ export const HeroSection = () => {
 		<section className={s.heroSection}>
 			<Container className={s.container}>
 				<div className={s.content}>
-					<p className={s.eyebrow}>DaraUstaz платформасы</p>
+					<p className={s.eyebrow}>{t('DaraUstaz платформасы')}</p>
 
 					<h1 className={s.title}>
-						Мұғалімдерге арналған дайын сабақ{' '}
-						<span className={s.highlight}>материалдары</span>
+						{/* выделено ключевое слово; порядок слов в языках разный */}
+						{useLang.getState().lang === 'ru' ? (
+							<>
+								<span className={s.highlight}>Готовые материалы</span> к урокам для учителей
+							</>
+						) : (
+							<>
+								Мұғалімдерге арналған дайын сабақ <span className={s.highlight}>материалдары</span>
+							</>
+						)}
 					</h1>
 
 					<p className={s.subtitle}>
-						Презентациялар, жұмыс парақтары, ойындар, тесттер және ҚМЖ — бәрі
-						бір жерде. ИИ көмекшілері сабаққа дайындалу уақытын қысқартады.
+						{tr(
+							'Презентациялар, жұмыс парақтары, ойындар, тесттер және ҚМЖ — бәрі бір жерде. ИИ көмекшілері сабаққа дайындалу уақытын қысқартады.',
+							'Презентации, рабочие листы, игры, тесты и КСП — всё в одном месте. ИИ-помощники сокращают время подготовки к уроку.'
+						)}
 					</p>
 
 					<div className={s.actions}>
@@ -29,7 +40,7 @@ export const HeroSection = () => {
 							to="/subjects"
 							className={s.primaryAction}
 						>
-							Пәндер каталогы
+							{t('Пәндер каталогы')}
 						</Link>
 
 						{!isAuth && (
@@ -37,7 +48,7 @@ export const HeroSection = () => {
 								to="/register"
 								className={s.secondaryAction}
 							>
-								Тегін тіркелу
+								{t('Тегін тіркелу')}
 							</Link>
 						)}
 					</div>
@@ -47,7 +58,7 @@ export const HeroSection = () => {
 					<div className={s.imageWrapper}>
 						<img
 							src={hero}
-							alt="Сабаққа дайындалып отырған мұғалім"
+							alt={t('Сабаққа дайындалып отырған мұғалім')}
 							className={s.heroImage}
 						/>
 						<div

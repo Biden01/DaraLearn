@@ -157,7 +157,7 @@ export const AppShell = ({ children }: { children: ReactNode }) => {
 								key={l}
 								type="button"
 								aria-pressed={lang === l}
-								onClick={() => setLang(l, { persist: true })}
+								onClick={() => lang !== l && setLang(l, { persist: true, reload: true })}
 							>
 								{l === 'kk' ? 'ҚАЗ' : 'РУС'}
 							</button>

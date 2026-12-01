@@ -1,3 +1,4 @@
+import { tr } from '@/shared/i18n'
 import { useCallback, useEffect } from 'react';
 import { clsx } from 'clsx';
 import { Button } from '@/shared/ui/button';
@@ -47,8 +48,8 @@ export const ConfirmModal = ({
     onConfirm,
     title,
     message,
-    confirmText = 'Растау',
-    cancelText = 'Бас тарту',
+    confirmText = tr('Растау', 'Подтвердить'),
+    cancelText = tr('Бас тарту', 'Отмена'),
     variant = 'danger',
     loading = false
 }: ConfirmModalProps) => {

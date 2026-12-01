@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import s from './UserMenu.module.scss'
 
+import { t } from '@/shared/i18n'
 export const UserMenu = () => {
 	const [isOpen, setIsOpen] = useState(false)
 	const menuRef = useRef<HTMLDivElement>(null)
@@ -62,7 +63,7 @@ export const UserMenu = () => {
 				onClick={() => setIsOpen(prev => !prev)}
 				aria-haspopup="menu"
 				aria-expanded={isOpen}
-				aria-label="Пайдаланушы мәзірі"
+				aria-label={t('Пайдаланушы мәзірі')}
 			>
 				<img
 					src={defaultAvatar}
@@ -83,7 +84,7 @@ export const UserMenu = () => {
 					role="menu"
 				>
 					<div className={s.userInfo}>
-						<span className={s.userName}>{user?.name ?? 'Пайдаланушы'}</span>
+						<span className={s.userName}>{user?.name ?? t('Пайдаланушы')}</span>
 						{user?.phoneNumber && (
 							<span className={s.userPhone}>{user.phoneNumber}</span>
 						)}
@@ -97,7 +98,7 @@ export const UserMenu = () => {
 							onClick={() => go('/profile')}
 						>
 							<User size={16} />
-							Менің профилім
+							{t('Менің профилім')}
 						</button>
 						<button
 							type="button"
@@ -106,7 +107,7 @@ export const UserMenu = () => {
 							onClick={() => go('/profile-settings')}
 						>
 							<Settings size={16} />
-							Баптаулар
+							{t('Баптаулар')}
 						</button>
 						{isAdmin && (
 							<button
@@ -116,7 +117,7 @@ export const UserMenu = () => {
 								onClick={() => go('/crm')}
 							>
 								<LayoutDashboard size={16} />
-								Әкімші панелі
+								{t('Әкімші панелі')}
 							</button>
 						)}
 						<button
@@ -126,7 +127,7 @@ export const UserMenu = () => {
 							onClick={handleLogout}
 						>
 							<LogOut size={16} />
-							Шығу
+							{t('Шығу')}
 						</button>
 					</div>
 				</div>

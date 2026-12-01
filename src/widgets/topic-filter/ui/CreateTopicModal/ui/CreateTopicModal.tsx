@@ -5,6 +5,7 @@ import { Button } from '@/shared/ui/button';
 import { useCreateCardTopic } from '@/entities/card/model/useCards';
 import s from './CreateTopicModal.module.scss';
 
+import { t } from '@/shared/i18n'
 interface CreateTopicModalProps {
     isOpen: boolean;
     onClose: () => void;
@@ -40,7 +41,7 @@ export const CreateTopicModal = ({
         } catch (error: any) {
             console.error('Failed to create topic:', error);
             const detail =
-                error?.response?.data?.detail || 'Тема құру мүмкін болмады';
+                error?.response?.data?.detail || t('Тема құру мүмкін болмады');
             setErrorMessage(detail);
         }
     };
@@ -55,23 +56,23 @@ export const CreateTopicModal = ({
         <Modal
             open={isOpen}
             onClose={handleClose}
-            title="Жаңа тема құру">
+            title={t('Жаңа тема құру')}>
             <form
                 onSubmit={handleSubmit}
                 className={s.form}>
                 {parentTopicName && (
                     <div className={s.parentInfo}>
-                        <span className={s.label}>Басты тема:</span>
+                        <span className={s.label}>{t('Басты тема:')}</span>
                         <span className={s.parentName}>{parentTopicName}</span>
                     </div>
                 )}
 
                 <Input
                     id="topicName"
-                    label="Тема атауы *"
+                    label={t('Тема атауы *')}
                     value={topicName}
                     onChange={e => setTopicName(e.target.value)}
-                    placeholder="Тема атауын енгізіңіз"
+                    placeholder={t('Тема атауын енгізіңіз')}
                     required
                     autoFocus
                 />
@@ -81,13 +82,13 @@ export const CreateTopicModal = ({
                         type="button"
                         variant="outline"
                         onClick={handleClose}>
-                        Болдырмау
+                        {t('Болдырмау')}
                     </Button>
                     <Button
                         type="submit"
                         loading={createTopic.isPending}
                         disabled={!topicName.trim()}>
-                        {createTopic.isPending ? 'Сақталуда...' : 'Құру'}
+                        {createTopic.isPending ? t('Сақталуда...') : t('Құру')}
                     </Button>
                 </div>
 
@@ -96,9 +97,9 @@ export const CreateTopicModal = ({
                         className={s.error}
                         role="alert">
                         {errorMessage === 'Topic with this name already exists'
-                            ? 'Бұл атаумен тема бұрыннан бар'
+                            ? t('Бұл атаумен тема бұрыннан бар')
                             : errorMessage === 'Not authenticated'
-                            ? 'Аутентификация қажет. Кіріңіз.'
+                            ? t('Аутентификация қажет. Кіріңіз.')
                             : errorMessage}
                     </div>
                 )}

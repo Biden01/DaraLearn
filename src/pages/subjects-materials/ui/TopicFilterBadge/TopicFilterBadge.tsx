@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import s from '../SubjectsMaterialsPage.module.scss'
 
+import { t } from '@/shared/i18n'
 interface TopicFilterBadgeProps {
 	topicName: string
 	subjectCode: string
@@ -19,11 +20,11 @@ export const TopicFilterBadge = ({
 			<div className={s.topicFilterContent}>
 				<div className={s.topicFilterIcon}>📚</div>
 				<span>
-					Тақырып: <strong>{topicName}</strong>
+					{t('Тақырып:')} <strong>{topicName}</strong>
 				</span>
 			</div>
 			<Link to={resetLink} className={s.topicFilterReset}>
-				Тақырыпты алып тастау
+				{t('Тақырыпты алып тастау')}
 			</Link>
 		</div>
 	)

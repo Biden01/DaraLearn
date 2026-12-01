@@ -4,13 +4,14 @@ import { Container } from '@/shared/ui/container'
 import { SectionTitle } from '@/shared/ui/section-title'
 import s from './AdvantagesSection.module.scss'
 
+import { t } from '@/shared/i18n'
 export const AdvantagesSection = () => {
 	return (
 		<section className={s.advantagesSection}>
 			<Container>
 				<SectionTitle
 					className={s.title}
-					title="DaraUstaz платформасының артықшылықтары"
+					title={t('DaraUstaz платформасының артықшылықтары')}
 					align="center"
 				/>
 				<div className={s.advantagesBlock}>

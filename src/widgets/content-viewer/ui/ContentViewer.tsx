@@ -12,6 +12,7 @@ import { useEffect } from 'react'
 
 import s from './ContentViewer.module.scss'
 
+import { t, tr } from '@/shared/i18n'
 interface ContentViewerProps {
 	lesson: CardDetailResponse
 }
@@ -26,16 +27,16 @@ const ExternalLinkOpener = ({ href }: { href: string | null }) => {
 			<div className={s.iconWrapper}>
 				<ExternalLink className={s.icon} />
 			</div>
-			<h3 className={s.title}>Материал сәтті ашылды</h3>
+			<h3 className={s.title}>{t('Материал сәтті ашылды')}</h3>
 			<p className={s.description}>
-				Материал жаңа қойындыда ашылды. Егер ол автоматты түрде ашылмаса, төмендегі батырманы басыңыз.
+				{t('Материал жаңа қойындыда ашылды. Егер ол автоматты түрде ашылмаса, төмендегі батырманы басыңыз.')}
 			</p>
 			<Button
 				className={s.button}
 				onClick={() => window.open(href ?? '', '_blank', 'noopener,noreferrer')}
 			>
 				<ExternalLink size={18} />
-				Қайта ашу
+				{t('Қайта ашу')}
 			</Button>
 		</div>
 	)
@@ -127,10 +128,12 @@ export const ContentViewer = ({ lesson }: ContentViewerProps) => {
 				<div className={s.iconWrapper}>
 					<FileQuestion className={s.icon} />
 				</div>
-				<h3 className={s.title}>Материалдың мазмұны қолжетімсіз</h3>
+				<h3 className={s.title}>{t('Материалдың мазмұны қолжетімсіз')}</h3>
 				<p className={s.description}>
-					Бұл карточкаға файл да, сілтеме де тіркелмеген. Материалды
-					жүктеген мұғалімге немесе әкімшіге хабарласыңыз.
+					{tr(
+						'Бұл карточкаға файл да, сілтеме де тіркелмеген. Материалды жүктеген мұғалімге немесе әкімшіге хабарласыңыз.',
+						'К этой карточке не прикреплены ни файл, ни ссылка. Свяжитесь с учителем, который загрузил материал, или с администратором.'
+					)}
 				</p>
 			</div>
 		)

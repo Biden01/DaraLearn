@@ -2,6 +2,7 @@ import { Button } from '@/shared/ui/button'
 import { AlertTriangle } from 'lucide-react'
 import s from './ErrorState.module.scss'
 
+import { t, tr } from '@/shared/i18n'
 interface ErrorStateProps {
 	handleRetry: () => void
 	title?: string
@@ -10,8 +11,8 @@ interface ErrorStateProps {
 
 export const ErrorState = ({
 	handleRetry,
-	title = 'Жүктеу сәтсіз аяқталды',
-	description = 'Деректерді жүктеу кезінде қате пайда болды. Қайта байқап көріңіз.'
+	title = tr('Жүктеу сәтсіз аяқталды', 'Не удалось загрузить'),
+	description = tr('Деректерді жүктеу кезінде қате пайда болды. Қайта байқап көріңіз.', 'При загрузке данных произошла ошибка. Попробуйте ещё раз.')
 }: ErrorStateProps) => {
 	return (
 		<div
@@ -26,7 +27,7 @@ export const ErrorState = ({
 			</div>
 			<h3 className={s.errorTitle}>{title}</h3>
 			<p className={s.errorDescription}>{description}</p>
-			<Button onClick={handleRetry}>Қайта жүктеу</Button>
+			<Button onClick={handleRetry}>{t('Қайта жүктеу')}</Button>
 		</div>
 	)
 }

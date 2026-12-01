@@ -4,6 +4,7 @@ import { Loader } from '@/shared/ui/loader'
 import { Modal } from '@/shared/ui/modal'
 import s from './LessonPlanFilesModal.module.scss'
 
+import { t, tr } from '@/shared/i18n'
 type Props = {
 	open: boolean
 	onClose: () => void
@@ -70,7 +71,7 @@ export const LessonPlanFilesModal = ({
 		<Modal
 			open={open}
 			onClose={onClose}
-			title={lessonTitle || 'Қысқа мерзімді жоспар'}
+			title={lessonTitle || t('Қысқа мерзімді жоспар')}
 		>
 			{isLoading ? (
 				<Loader />
@@ -78,26 +79,26 @@ export const LessonPlanFilesModal = ({
 				<div className={s.content}>
 					{plan && (
 						<div className={s.meta}>
-							{plan.grade ? <span>{plan.grade}-сынып</span> : null}
-							{plan.quarter ? <span>{plan.quarter}-тоқсан</span> : null}
-							{plan.hour ? <span>{plan.hour} сағат</span> : null}
+							{plan.grade ? <span>{tr(`${plan.grade}-сынып`, `${plan.grade} класс`)}</span> : null}
+							{plan.quarter ? <span>{tr(`${plan.quarter}-тоқсан`, `${plan.quarter} четверть`)}</span> : null}
+							{plan.hour ? <span>{tr(`${plan.hour} сағат`, `${plan.hour} ч`)}</span> : null}
 						</div>
 					)}
 
 					{hasObjectives && (
 						<section className={s.block}>
-							<h4 className={s.blockTitle}>Оқу мақсаттары</h4>
+							<h4 className={s.blockTitle}>{t('Оқу мақсаттары')}</h4>
 							<p className={s.objectives}>{objectives}</p>
 						</section>
 					)}
 
 					<section className={s.block}>
-						<h4 className={s.blockTitle}>Файлдар</h4>
+						<h4 className={s.blockTitle}>{t('Файлдар')}</h4>
 						{files.length === 0 ? (
 							<div className={s.empty}>
-								Бұл жоспарға тіркелген файл жоқ.
+								{t('Бұл жоспарға тіркелген файл жоқ.')}
 								{hasObjectives
-									? ' Мазмұны жоғарыда — оқу мақсаттары бөлімінде.'
+									? t(' Мазмұны жоғарыда — оқу мақсаттары бөлімінде.')
 									: ''}
 							</div>
 						) : (

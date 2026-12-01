@@ -1,3 +1,4 @@
+import { tr } from '@/shared/i18n'
 import s from './Loader.module.scss'
 
 interface LoaderProps {
@@ -6,8 +7,8 @@ interface LoaderProps {
 }
 
 export const Loader = ({
-	text = 'Жүктелуде...',
-	subtext = 'Біраз уақыт күтіңіз'
+	text = tr('Жүктелуде...', 'Загрузка...'),
+	subtext = tr('Біраз уақыт күтіңіз', 'Подождите немного')
 }: LoaderProps) => {
 	return (
 		<div

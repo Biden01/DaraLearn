@@ -5,6 +5,7 @@ import { Eye, Star, Trash2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import s from './MaterialCard.module.scss'
 
+import { t } from '@/shared/i18n'
 interface MaterialCardProps {
 	id: number
 	title: string
@@ -103,14 +104,14 @@ export const MaterialCard = ({
 					>
 						<Button className={s.button}>
 							<Eye size={18} />
-							Көру
+							{t('Көру')}
 						</Button>
 					</Link>
 					<button
 						type="button"
 						className={clsx(s.iconButton, isFavorite && s.iconButtonActive)}
 						onClick={handleFavoriteClick}
-						title={isFavorite ? 'Таңдаулыдан алу' : 'Таңдаулыға қосу'}
+						title={isFavorite ? t('Таңдаулыдан алу') : t('Таңдаулыға қосу')}
 					>
 						<Star
 							size={18}
@@ -122,7 +123,7 @@ export const MaterialCard = ({
 							type="button"
 							className={clsx(s.iconButton, s.iconButtonDelete)}
 							onClick={handleDeleteClick}
-							title="Жою"
+							title={t('Жою')}
 						>
 							<Trash2 size={18} />
 						</button>

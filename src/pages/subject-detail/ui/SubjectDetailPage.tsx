@@ -7,6 +7,7 @@ import { SubjectDetailSidebar } from '@/widgets/subject-detail-sidebar'
 import { useParams } from 'react-router-dom'
 import s from './SubjectDetailPage.module.scss'
 
+import { t } from '@/shared/i18n'
 export const SubjectDetailPage = () => {
 	const { cardId } = useParams<{ cardId: string }>()
 	const numericId = Number(cardId)
@@ -28,8 +29,8 @@ export const SubjectDetailPage = () => {
 			<div className={s.page}>
 				<Container className={s.layout}>
 					<div className={s.errorState}>
-						<h2>Ошибка загрузки</h2>
-						<p>{error?.message || 'Не удалось загрузить урок'}</p>
+						<h2>{t('Ошибка загрузки')}</h2>
+						<p>{error?.message || t('Не удалось загрузить урок')}</p>
 					</div>
 				</Container>
 			</div>
@@ -44,7 +45,7 @@ export const SubjectDetailPage = () => {
 						<div className={s.headerText}>
 							<SectionTitle title={lesson?.name} />
 							{lesson?.topic?.topic && (
-								<p className={s.subtitle}>Тема: {lesson?.topic.topic}</p>
+								<p className={s.subtitle}>{t('Тема:')} {lesson?.topic.topic}</p>
 							)}
 						</div>
 

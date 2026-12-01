@@ -10,6 +10,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import s from './PresentJoinPage.module.scss'
 
+import { t, tr } from '@/shared/i18n'
 /**
  * Opened on the classroom computer: no login, just the show code the teacher
  * reads off their phone. Checks the code, then opens the fullscreen screen.
@@ -22,14 +23,14 @@ export const PresentJoinPage = () => {
 	const [loading, setLoading] = useState(false)
 
 	useEffect(() => {
-		document.title = 'Көрсетілімге қосылу — DaraUstaz'
+		document.title = tr('Көрсетілімге қосылу — DaraUstaz', 'Подключение к показу — DaraUstaz')
 	}, [])
 
 	const onSubmit = async (e: FormEvent) => {
 		e.preventDefault()
 		const showCode = normalizeShowCode(code)
 		if (!showCode) {
-			setError('Код осындай болуы керек: aq-borik-27')
+			setError(tr('Код осындай болуы керек: aq-borik-27', 'Код должен выглядеть так: aq-borik-27'))
 			return
 		}
 		setError(null)
@@ -43,10 +44,10 @@ export const PresentJoinPage = () => {
 			const status = isAxiosError(err) ? err.response?.status : undefined
 			setError(
 				status === 404
-					? 'Мұндай код табылмады немесе көрсетілім аяқталған.'
+					? t('Мұндай код табылмады немесе көрсетілім аяқталған.')
 					: status === 429
-						? 'Тым көп қате әрекет. 10 минуттан кейін қайталаңыз.'
-						: 'Сервермен байланыс жоқ. Қайталап көріңіз.'
+						? t('Тым көп қате әрекет. 10 минуттан кейін қайталаңыз.')
+						: t('Сервермен байланыс жоқ. Қайталап көріңіз.')
 			)
 		} finally {
 			setLoading(false)
@@ -63,9 +64,9 @@ export const PresentJoinPage = () => {
 					size={40}
 					className={s.icon}
 				/>
-				<h1 className={s.title}>Көрсетілімге қосылу</h1>
+				<h1 className={s.title}>{t('Көрсетілімге қосылу')}</h1>
 				<p className={s.text}>
-					Мұғалімнің телефонындағы кодты енгізіңіз
+					{t('Мұғалімнің телефонындағы кодты енгізіңіз')}
 				</p>
 				<input
 					className={s.input}
@@ -76,7 +77,7 @@ export const PresentJoinPage = () => {
 					autoComplete="off"
 					autoCapitalize="none"
 					spellCheck={false}
-					aria-label="Көрсетілім коды"
+					aria-label={t('Көрсетілім коды')}
 					aria-invalid={error ? true : undefined}
 				/>
 				{error && (
@@ -93,7 +94,7 @@ export const PresentJoinPage = () => {
 					fullWidth
 					loading={loading}
 				>
-					Ашу
+					{t('Ашу')}
 				</Button>
 			</form>
 		</div>

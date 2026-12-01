@@ -2,6 +2,7 @@ import { ExternalLink, Info } from 'lucide-react'
 
 import s from './TryEmbedUrl.module.scss'
 
+import { t } from '@/shared/i18n'
 interface Props {
 	url: string
 }
@@ -26,12 +27,12 @@ export const TryEmbedUrl = ({ url }: Props) => {
 						<Info />
 					</div>
 					<span className={s.hint}>
-						Егер материал көрінбесе, жаңа қойындыда ашыңыз
+						{t('Егер материал көрінбесе, жаңа қойындыда ашыңыз')}
 					</span>
 				</div>
 				<button className={s.button} onClick={handleOpenExternal}>
 					<ExternalLink size={16} />
-					Жаңа қойындыда ашу
+					{t('Жаңа қойындыда ашу')}
 				</button>
 			</div>
 		</div>

@@ -2,6 +2,7 @@ import logo from '@/shared/assets/images/logo.png'
 import { Link, Outlet } from 'react-router-dom'
 import s from './AuthLayout.module.scss'
 
+import { t } from '@/shared/i18n'
 export const AuthLayout = () => {
 	return (
 		<div className={s.authWrapper}>
@@ -9,7 +10,7 @@ export const AuthLayout = () => {
 				<Link
 					to="/"
 					className={s.logoLink}
-					aria-label="DaraUstaz — басты бет"
+					aria-label={t('DaraUstaz — басты бет')}
 				>
 					<img
 						src={logo}

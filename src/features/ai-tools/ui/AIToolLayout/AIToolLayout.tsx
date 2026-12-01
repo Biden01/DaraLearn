@@ -4,6 +4,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { Menu, X, MessageSquare, Presentation, FileCheck, MonitorPlay } from 'lucide-react';
 import s from './AIToolLayout.module.scss';
 
+import { t } from '@/shared/i18n'
 interface AIToolLayoutProps {
     children: ReactNode;
     actions?: ReactNode;
@@ -20,19 +21,19 @@ const tools = [
         id: 'preza',
         path: '/ai-preza',
         icon: Presentation,
-        name: 'Презентации'
+        name: t('Презентации')
     },
     {
         id: 'test',
         path: '/ai-test',
         icon: FileCheck,
-        name: 'Тесты/СОР'
+        name: t('Тесты/СОР')
     },
     {
         id: 'presentations',
         path: '/presentations',
         icon: MonitorPlay,
-        name: 'Сабақта көрсету'
+        name: t('Сабақта көрсету')
     }
 ];
 

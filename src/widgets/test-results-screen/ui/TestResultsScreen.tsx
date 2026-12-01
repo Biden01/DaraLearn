@@ -13,6 +13,7 @@ import {
 import { AnswersReview } from './AnswersReview'
 import s from './TestResultsScreen.module.scss'
 
+import { t } from '@/shared/i18n'
 interface TestResultsScreenProps {
 	score: number
 	totalQuestions: number
@@ -47,11 +48,11 @@ export const TestResultsScreen = ({
 						<div className={s.trophyIcon}>
 							<Trophy size={48} />
 						</div>
-						<h1 className={s.resultsTitle}>Тест аяқталды!</h1>
+						<h1 className={s.resultsTitle}>{t('Тест аяқталды!')}</h1>
 						<p className={s.resultsSubtitle}>
 							{passed !== undefined && (
 								<span className={passed ? s.passedText : s.failedText}>
-									{passed ? 'Сіз тесттен өттіңіз!' : 'Тест тапсырылмады'}
+									{passed ? t('Сіз тесттен өттіңіз!') : t('Тест тапсырылмады')}
 								</span>
 							)}
 						</p>
@@ -86,7 +87,7 @@ export const TestResultsScreen = ({
 									<CheckCircle size={24} />
 								</div>
 								<div className={s.statInfo}>
-									<div className={s.statLabel}>Дұрыс жауаптар</div>
+									<div className={s.statLabel}>{t('Дұрыс жауаптар')}</div>
 									<div className={s.statValue}>{score}</div>
 								</div>
 							</div>
@@ -95,7 +96,7 @@ export const TestResultsScreen = ({
 									<XCircle size={24} />
 								</div>
 								<div className={s.statInfo}>
-									<div className={s.statLabel}>Қате жауаптар</div>
+									<div className={s.statLabel}>{t('Қате жауаптар')}</div>
 									<div className={s.statValue}>{totalQuestions - score}</div>
 								</div>
 							</div>
@@ -104,7 +105,7 @@ export const TestResultsScreen = ({
 									<Clock size={24} />
 								</div>
 								<div className={s.statInfo}>
-									<div className={s.statLabel}>Жұмсалған уақыт</div>
+									<div className={s.statLabel}>{t('Жұмсалған уақыт')}</div>
 									<div className={s.statValue}>{formatTime(elapsedTime)}</div>
 								</div>
 							</div>
@@ -113,7 +114,7 @@ export const TestResultsScreen = ({
 									<Target size={24} />
 								</div>
 								<div className={s.statInfo}>
-									<div className={s.statLabel}>Дәлдік</div>
+									<div className={s.statLabel}>{t('Дәлдік')}</div>
 									<div className={s.statValue}>{scorePercentage}%</div>
 								</div>
 							</div>
@@ -125,13 +126,13 @@ export const TestResultsScreen = ({
 								onClick={onRestart}
 							>
 								<RotateCcw size={18} />
-								Тестті қайта бастау
+								{t('Тестті қайта бастау')}
 							</Button>
 							<Button
 								className={s.secondaryButton}
 								onClick={onBack}
 							>
-								Тесттер тізіміне оралу
+								{t('Тесттер тізіміне оралу')}
 							</Button>
 						</div>
 					</div>

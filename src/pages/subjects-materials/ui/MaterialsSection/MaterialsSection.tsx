@@ -6,6 +6,7 @@ import { SectionTitle } from '@/shared/ui/section-title'
 import { Link } from 'react-router-dom'
 import s from './MaterialsSection.module.scss'
 
+import { t, tr } from '@/shared/i18n'
 interface MaterialsSectionProps {
 	windowId: number | null
 	cards: CardListItem[]
@@ -35,8 +36,8 @@ export const MaterialsSection = ({
 						title={card.name}
 						description={
 							card.description ||
-							`${card.topic?.topic || 'Материал'}${
-								card.grade ? ` • ${card.grade} класс` : ''
+							`${card.topic?.topic || tr('Материал', 'Материал')}${
+								card.grade ? ` • ${tr(`${card.grade}-сынып`, `${card.grade} класс`)}` : ''
 							}`
 						}
 						thumbnail={card.img1_url || undefined}
@@ -50,7 +51,7 @@ export const MaterialsSection = ({
 						to={showMoreLink}
 						className={s.showMoreLink}
 					>
-						Показать больше
+						{t('Показать больше')}
 						<ArrowIcon className={s.arrowIcon} />
 					</Link>
 				</div>

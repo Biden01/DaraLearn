@@ -2,6 +2,7 @@ import s from './AttachMenu.module.scss';
 import ImageIcon from '@/shared/assets/icons/image.svg?react';
 import DocumentIcon from '@/shared/assets/icons/document2.svg?react';
 
+import { t } from '@/shared/i18n'
 interface AttachMenuProps {
     open: boolean;
     onPickImage?: () => void;
@@ -19,7 +20,7 @@ export const AttachMenu = ({
         <div
             className={s.attachMenu}
             role="menu"
-            aria-label="Вложения">
+            aria-label={t('Вложения')}>
             <button
                 className={s.attachItem}
                 type="button"
@@ -30,7 +31,7 @@ export const AttachMenu = ({
                     aria-hidden
                 />
 
-                <span>Изображение</span>
+                <span>{t('Изображение')}</span>
             </button>
 
             <button
@@ -43,7 +44,7 @@ export const AttachMenu = ({
                     aria-hidden
                 />
 
-                <span>Документы</span>
+                <span>{t('Документы')}</span>
             </button>
         </div>
     );

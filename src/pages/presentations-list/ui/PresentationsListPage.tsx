@@ -14,10 +14,11 @@ import { Link, useNavigate } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import s from './PresentationsListPage.module.scss'
 
+import { t, tr } from '@/shared/i18n'
 const STATUS_LABEL: Record<PresentationDTO['status'], string> = {
-    processing: 'Өңделуде',
-    ready: 'Дайын',
-    failed: 'Қате'
+    processing: t('Өңделуде'),
+    ready: t('Дайын'),
+    failed: t('Қате')
 }
 
 const PresentationCard = ({ presentation }: { presentation: PresentationDTO }) => {
@@ -31,7 +32,7 @@ const PresentationCard = ({ presentation }: { presentation: PresentationDTO }) =
             const { data } = await apiClient.post('/present/sessions', { presentation_id: presentation.id })
             navigate(`/present/show/${data.show_code}`)
         } catch (err: any) {
-            toast.error(err?.response?.data?.detail || 'Көрсетілімді бастау кезінде қате орын алды')
+            toast.error(err?.response?.data?.detail || t('Көрсетілімді бастау кезінде қате орын алды'))
         } finally {
             setIsStarting(false)
         }
@@ -54,8 +55,8 @@ const PresentationCard = ({ presentation }: { presentation: PresentationDTO }) =
             <div className={s.cardBody}>
                 <h3 className={s.cardTitle}>{presentation.title}</h3>
                 <p className={s.cardMeta}>
-                    {presentation.source === 'ai' ? 'ЖИ жасаған' : 'Жүктелген'} ·{' '}
-                    {presentation.slide_count > 0 ? `${presentation.slide_count} слайд` : STATUS_LABEL[presentation.status]}
+                    {presentation.source === 'ai' ? t('ЖИ жасаған') : t('Жүктелген')} ·{' '}
+                    {presentation.slide_count > 0 ? tr(`${presentation.slide_count} слайд`, `слайдов: ${presentation.slide_count}`) : STATUS_LABEL[presentation.status]}
                 </p>
                 {presentation.status === 'failed' && presentation.error_message && (
                     <p className={s.cardError}>{presentation.error_message}</p>
@@ -68,11 +69,11 @@ const PresentationCard = ({ presentation }: { presentation: PresentationDTO }) =
                     variant="outline"
                     disabled={!isReady || isStarting}
                     loading={isStarting}
-                    title={isReady ? undefined : 'Презентация әлі дайын емес'}
+                    title={isReady ? undefined : t('Презентация әлі дайын емес')}
                     onClick={handleShowInClass}
                 >
                     <MonitorPlay size={16} />
-                    Сабақта көрсету
+                    {t('Сабақта көрсету')}
                 </Button>
                 {presentation.source === 'ai' && (
                     <Button
@@ -82,7 +83,7 @@ const PresentationCard = ({ presentation }: { presentation: PresentationDTO }) =
                         onClick={() => navigate(`/presentations/${presentation.id}/edit`)}
                     >
                         <Pencil size={16} />
-                        Өңдеу
+                        {t('Өңдеу')}
                     </Button>
                 )}
             </div>
@@ -98,16 +99,16 @@ export const PresentationsListPage = () => {
         <AIToolLayout>
             <Container className={s.page}>
                 <div className={s.header}>
-                    <SectionTitle title="Менің презентацияларым" subtitle="Жүктеген немесе ЖИ жасаған презентацияларыңыз осында сақталады" />
+                    <SectionTitle title={t('Менің презентацияларым')} subtitle={t('Жүктеген немесе ЖИ жасаған презентацияларыңыз осында сақталады')} />
                     <div className={s.headerActions}>
                         <Button variant="outline" onClick={openModal}>
                             <Upload size={18} />
-                            Жүктеу
+                            {t('Жүктеу')}
                         </Button>
                         <Link to="/ai-preza">
                             <Button variant="primary">
                                 <Sparkles size={18} />
-                                ЖИ-мен жасау
+                                {t('ЖИ-мен жасау')}
                             </Button>
                         </Link>
                     </div>
@@ -124,8 +125,8 @@ export const PresentationsListPage = () => {
                 ) : (
                     <EmptyState
                         handleClearSearch={() => {}}
-                        title="Әзірше презентация жоқ"
-                        description="Файл жүктеңіз немесе ЖИ арқылы жаңа презентация жасаңыз"
+                        title={t('Әзірше презентация жоқ')}
+                        description={t('Файл жүктеңіз немесе ЖИ арқылы жаңа презентация жасаңыз')}
                     />
                 )}
 

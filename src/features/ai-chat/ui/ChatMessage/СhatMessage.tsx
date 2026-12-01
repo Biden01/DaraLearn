@@ -1,3 +1,4 @@
+import { tr } from '@/shared/i18n'
 import { useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
@@ -182,19 +183,19 @@ export const ChatMessage = ({ text, sender, images }: ChatMessageProps) => {
         let buttonIcon = '';
         if (type === 'presentation') {
             buttonIcon = '📊';
-            buttonText = 'Скачать презентацию';
+            buttonText = tr('Презентацияны жүктеп алу', 'Скачать презентацию');
         } else if (type === 'lesson_plan') {
             buttonIcon = '📝';
-            buttonText = 'Скачать план урока';
+            buttonText = tr('Сабақ жоспарын жүктеп алу', 'Скачать план урока');
         } else if (type === 'test') {
             buttonIcon = '📋';
-            buttonText = 'Скачать тест';
+            buttonText = tr('Тестті жүктеп алу', 'Скачать тест');
         } else if (type === 'homework') {
             buttonIcon = '✏️';
-            buttonText = 'Скачать домашнее задание';
+            buttonText = tr('Үй тапсырмасын жүктеп алу', 'Скачать домашнее задание');
         } else if (type === 'rubric') {
             buttonIcon = '⭐';
-            buttonText = 'Скачать рубрику';
+            buttonText = tr('Рубриканы жүктеп алу', 'Скачать рубрику');
         }
 
         return (
@@ -211,7 +212,7 @@ export const ChatMessage = ({ text, sender, images }: ChatMessageProps) => {
                             onClick={() => handleGenerateMaterial(type, params)}
                             disabled={isGenerating}
                         >
-                            {isGenerating ? `${buttonIcon} Генерация...` : `${buttonIcon} ${buttonText}`}
+                            {isGenerating ? `${buttonIcon} ${tr('Жасалуда...', 'Генерация...')}` : `${buttonIcon} ${buttonText}`}
                         </button>
                     )}
                     {images && images.length > 0 && (

@@ -16,6 +16,9 @@ interface AuthUser {
 
 interface AuthState {
 	user: AuthUser | null
+	/** сессия уже сверена с сервером (/users/me) — до этого не выгоняем на /login */
+	checked: boolean
+	setChecked: () => void
 	setUser: (user: AuthUser | null) => void
 	logout: () => void
 	isAuthenticated: () => boolean
@@ -32,6 +35,11 @@ export const useAuthStore = create<AuthState>()(
 	persist(
 		(set, get) => ({
 			user: null,
+			checked: false,
+
+			setChecked: () => {
+				set({ checked: true })
+			},
 
 			setUser: user => {
 				set({ user })
@@ -46,7 +54,8 @@ export const useAuthStore = create<AuthState>()(
 			}
 		}),
 		{
-			name: 'daraustaz-auth'
+			name: 'daraustaz-auth',
+			partialize: state => ({ user: state.user })
 		}
 	)
 )

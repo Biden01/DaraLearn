@@ -46,6 +46,7 @@ import { Plus } from 'lucide-react'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import s from './LessonPlanTable.module.scss'
 
+import { t, tr } from '@/shared/i18n'
 type LessonPlanTableProps = {
 	grade: string
 	quarter: QuarterId
@@ -248,12 +249,12 @@ export const LessonPlanTable = ({
 						file_type: f.file_type
 					})),
 					subjects: [],
-					institutionType: 'Мектеп',
+					institutionType: t('Мектеп'),
 					mainFile: detail.file || undefined
 				}
 				openEditKMJModal(kmjData)
 			} catch {
-				toast.error('Деректерді жүктеу кезінде қате орын алды')
+				toast.error(t('Деректерді жүктеу кезінде қате орын алды'))
 			}
 		},
 		[openEditKMJModal]
@@ -269,10 +270,10 @@ export const LessonPlanTable = ({
 		setIsDeleting(true)
 		try {
 			console.log('Deleting row:', deleteRow.id)
-			toast.success('Сабақ жоспары сәтті жойылды!')
+			toast.success(t('Сабақ жоспары сәтті жойылды!'))
 			setDeleteRow(null)
 		} catch {
-			toast.error('Жою кезінде қате орын алды')
+			toast.error(t('Жою кезінде қате орын алды'))
 		} finally {
 			setIsDeleting(false)
 		}
@@ -316,12 +317,12 @@ export const LessonPlanTable = ({
 			{
 				id: 'topic',
 				accessorKey: 'topic',
-				header: 'Сабақ тақырыбы',
+				header: t('Сабақ тақырыбы'),
 				cell: info => <div className={s.topic}>{info.getValue<string>()}</div>
 			},
 			{
 				id: 'objectives',
-				header: 'Оқыту мақсаттары',
+				header: t('Оқыту мақсаттары'),
 				cell: ({ row }) => (
 					<div className={s.objectives}>
 						{row.original.objectives.map((o, i) => (
@@ -339,18 +340,18 @@ export const LessonPlanTable = ({
 			{
 				id: 'hours',
 				accessorKey: 'hours',
-				header: 'Сағат',
+				header: t('Сағат'),
 				size: 80
 			},
 			{
 				id: 'author',
 				accessorKey: 'author',
-				header: 'Автор',
+				header: t('Автор'),
 				size: 140
 			},
 			{
 				id: 'files',
-				header: 'Файлдар',
+				header: t('Файлдар'),
 				cell: ({ row }) => (
 					<button
 						type="button"
@@ -359,15 +360,15 @@ export const LessonPlanTable = ({
 						onClick={() => openFiles(row.original)}
 					>
 						{row.original.filesCount > 0
-							? `Көру (${row.original.filesCount})`
-							: 'Ашу'}
+							? tr(`Көру (${row.original.filesCount})`, `Смотреть (${row.original.filesCount})`)
+							: t('Ашу')}
 					</button>
 				),
 				size: 180
 			},
 			{
 				id: 'actions',
-				header: 'Әрекеттер',
+				header: t('Әрекеттер'),
 				cell: ({ row }) => (
 					<div
 						className={s.actions}
@@ -376,7 +377,7 @@ export const LessonPlanTable = ({
 						<button
 							type="button"
 							className={s.iconBtn}
-							aria-label="Қосу"
+							aria-label={t('Қосу')}
 							onClick={() => handleAddFiles(row.original.id)}
 						>
 							+
@@ -385,14 +386,14 @@ export const LessonPlanTable = ({
 							type="button"
 							className={s.iconBtn}
 							onClick={() => handleEditKMJ(row.original)}
-							aria-label="Өңдеу"
+							aria-label={t('Өңдеу')}
 						>
 							✎
 						</button>
 						<button
 							type="button"
 							className={s.iconBtn}
-							aria-label="Жою"
+							aria-label={t('Жою')}
 							onClick={() => handleDeleteClick(row.original)}
 						>
 							🗑
@@ -457,7 +458,7 @@ export const LessonPlanTable = ({
 			<div className={s.toolbar}>
 				<SearchInput
 					className={s.searchInput}
-					placeholder="Сабақ тақырыбы бойынша іздеу..."
+					placeholder={t('Сабақ тақырыбы бойынша іздеу...')}
 					value={searchQuery}
 					onChange={e => setSearchQuery(e.target.value)}
 				/>
@@ -467,7 +468,7 @@ export const LessonPlanTable = ({
 					className={s.createBtn}
 				>
 					<Plus size={18} />
-					ҚМЖ қосу
+					{t('ҚМЖ қосу')}
 				</Button>
 			</div>
 
@@ -531,10 +532,10 @@ export const LessonPlanTable = ({
 				open={!!deleteRow}
 				onClose={handleDeleteCancel}
 				onConfirm={handleDeleteConfirm}
-				title="Сабақ жоспарын жою"
-				message={`"${deleteRow?.topic}" сабақ жоспарын жойғыңыз келетініне сенімдісіз бе? Бұл әрекетті қайтару мүмкін емес.`}
-				confirmText="Жою"
-				cancelText="Бас тарту"
+				title={t('Сабақ жоспарын жою')}
+				message={tr(`"${deleteRow?.topic}" сабақ жоспарын жойғыңыз келетініне сенімдісіз бе? Бұл әрекетті қайтару мүмкін емес.`, `Удалить план урока «${deleteRow?.topic}»? Это действие нельзя отменить.`)}
+				confirmText={t('Жою')}
+				cancelText={t('Бас тарту')}
 				variant="danger"
 				loading={isDeleting}
 			/>

@@ -1,3 +1,4 @@
+import { tr } from '@/shared/i18n'
 import type { CardListItem } from '@/entities/card/api/cardApi'
 import type { KmzhItem } from '@/entities/kmzh/api/kmzhApi'
 import type { Test } from '@/entities/test/api/testApi'
@@ -27,7 +28,7 @@ export const buildTopicTree = (
 			if (!gradeQuarterTopics.has(gradeKey)) {
 				gradeQuarterTopics.set(gradeKey, {
 					id: getGradeNodeId(grade),
-					topic: `${grade}-сынып`,
+					topic: tr(`${grade}-сынып`, `${grade} класс`),
 					parent_topic_id: null,
 					children: []
 				})
@@ -40,7 +41,7 @@ export const buildTopicTree = (
 				if (!gradeQuarterTopics.has(quarterKey)) {
 					const quarterNode: TopicNode = {
 						id: getQuarterNodeId(grade, quarter),
-						topic: `${quarter}-тоқсан`,
+						topic: tr(`${quarter}-тоқсан`, `${quarter} четверть`),
 						parent_topic_id: getGradeNodeId(grade),
 						children: []
 					}
@@ -96,7 +97,7 @@ export const buildTopicTree = (
 			if (!gradeQuarterTopics.has(gradeKey)) {
 				gradeQuarterTopics.set(gradeKey, {
 					id: getGradeNodeId(grade),
-					topic: `${grade}-сынып`,
+					topic: tr(`${grade}-сынып`, `${grade} класс`),
 					parent_topic_id: null,
 					children: []
 				})
@@ -108,7 +109,7 @@ export const buildTopicTree = (
 				if (!gradeQuarterTopics.has(quarterKey)) {
 					const quarterNode: TopicNode = {
 						id: getQuarterNodeId(grade, quarter),
-						topic: `${quarter}-тоқсан`,
+						topic: tr(`${quarter}-тоқсан`, `${quarter} четверть`),
 						parent_topic_id: getGradeNodeId(grade),
 						children: []
 					}

@@ -10,6 +10,7 @@ import { SpeedDial } from '@/widgets/speed-dial/ui/SpeedDial'
 import { Outlet } from 'react-router-dom'
 import s from './MainLayout.module.scss'
 
+import { t } from '@/shared/i18n'
 export const MainLayout = () => {
 	// Каталогты қарау логинсіз ашық, ал материал/ҚМЖ/тест құру - тіркелгендерге
 	// ғана. Сондықтан қонақта қалқымалы «+» түймесі мен құру модалдары мүлдем
@@ -43,7 +44,7 @@ export const MainLayout = () => {
 				href="#main-content"
 				className="skip-link"
 			>
-				Мазмұнға өту
+				{t('Мазмұнға өту')}
 			</a>
 
 			<Header />

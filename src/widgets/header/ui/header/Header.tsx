@@ -9,13 +9,14 @@ import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { UserMenu } from '../user-menu/UserMenu'
 import s from './Header.module.scss'
 
+import { t } from '@/shared/i18n'
 const NAV_LINKS = [
-	{ to: '/subjects', label: 'Пәндер каталогы' },
-	{ to: '/tests', label: 'Тесттер' },
-	{ to: '/lesson-plans-list', label: 'Сабақ жоспарлары' },
-	{ to: '/ai-chat', label: 'ИИ чат' },
-	{ to: '/presentations', label: 'Сабақта көрсету' },
-	{ to: '/billing', label: 'Жазылым' }
+	{ to: '/subjects', label: t('Пәндер каталогы') },
+	{ to: '/tests', label: t('Тесттер') },
+	{ to: '/lesson-plans-list', label: t('Сабақ жоспарлары') },
+	{ to: '/ai-chat', label: t('ИИ чат') },
+	{ to: '/presentations', label: t('Сабақта көрсету') },
+	{ to: '/billing', label: t('Жазылым') }
 ]
 
 export const Header = () => {
@@ -48,7 +49,7 @@ export const Header = () => {
 					<Link
 						to="/"
 						className={s.logoLink}
-						aria-label="DaraUstaz — басты бет"
+						aria-label={t('DaraUstaz — басты бет')}
 					>
 						<img
 							className={s.logo}
@@ -62,7 +63,7 @@ export const Header = () => {
 
 					<nav
 						className={s.nav}
-						aria-label="Негізгі навигация"
+						aria-label={t('Негізгі навигация')}
 					>
 						{NAV_LINKS.map(link => (
 							<NavLink
@@ -85,7 +86,7 @@ export const Header = () => {
 							href="/app/"
 							className={s.cabinetLink}
 						>
-							Кабинет
+							{t('Кабинет')}
 						</a>
 					)}
 					{isAuth ? (
@@ -97,7 +98,7 @@ export const Header = () => {
 							size="sm"
 							className={s.loginBtn}
 						>
-							Кіру
+							{t('Кіру')}
 						</Button>
 					)}
 
@@ -107,7 +108,7 @@ export const Header = () => {
 						onClick={() => setIsMenuOpen(prev => !prev)}
 						aria-expanded={isMenuOpen}
 						aria-controls="mobile-nav"
-						aria-label={isMenuOpen ? 'Мәзірді жабу' : 'Мәзірді ашу'}
+						aria-label={isMenuOpen ? t('Мәзірді жабу') : t('Мәзірді ашу')}
 					>
 						{isMenuOpen ? <X size={22} /> : <Menu size={22} />}
 					</button>
@@ -122,7 +123,7 @@ export const Header = () => {
 				<Container>
 					<nav
 						className={s.mobileNavList}
-						aria-label="Мобильді навигация"
+						aria-label={t('Мобильді навигация')}
 					>
 						{NAV_LINKS.map(link => (
 							<NavLink

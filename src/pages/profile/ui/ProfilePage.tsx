@@ -24,32 +24,33 @@ import toast from 'react-hot-toast'
 import { Link } from 'react-router-dom'
 import s from './ProfilePage.module.scss'
 
+import { t, tr } from '@/shared/i18n'
 const ITEMS_PER_PAGE = 8
 
 const windowIdToBadge: Record<number, string> = {
-	1: 'Жасанды интеллект',
-	2: 'Онлайн тақта',
-	3: 'Квиз ойын',
-	4: 'Дидактикалық ойын',
-	6: 'Ойын платформа',
-	7: 'Презентация',
-	8: 'Презентация',
-	9: 'Презентация',
-	10: 'Презентация',
-	11: 'Жұмыс парағы',
-	12: 'Көрнекілік',
-	13: 'Олимпиада',
-	14: 'Мат. сауаттылық',
-	15: 'Электронды оқулық',
-	16: 'Desmos ойын',
-	17: 'Анимация',
-	18: 'Тест',
-	19: 'ҚМЖ',
-	20: 'Электронды журнал',
+	1: t('Жасанды интеллект'),
+	2: t('Онлайн тақта'),
+	3: t('Квиз ойын'),
+	4: t('Дидактикалық ойын'),
+	6: t('Ойын платформа'),
+	7: t('Презентация'),
+	8: t('Презентация'),
+	9: t('Презентация'),
+	10: t('Презентация'),
+	11: t('Жұмыс парағы'),
+	12: t('Көрнекілік'),
+	13: t('Олимпиада'),
+	14: t('Мат. сауаттылық'),
+	15: t('Электронды оқулық'),
+	16: t('Desmos ойын'),
+	17: t('Анимация'),
+	18: t('Тест'),
+	19: t('ҚМЖ'),
+	20: t('Электронды журнал'),
 	21: 'Progress Arena',
 	22: 'Python',
-	23: 'Тақырыптық тапсырма',
-	24: 'Олимпиада есеп',
+	23: t('Тақырыптық тапсырма'),
+	24: t('Олимпиада есеп'),
 	25: 'AI chat',
 	26: 'AI animation'
 }
@@ -108,12 +109,12 @@ export const ProfilePage = () => {
 		toggleFavoriteApi(id, {
 			onSuccess: () => {
 				toast.success(
-					isNowFavorite ? 'Таңдаулыға қосылды' : 'Таңдаулыдан алынды'
+					isNowFavorite ? t('Таңдаулыға қосылды') : t('Таңдаулыдан алынды')
 				)
 			},
 			onError: () => {
 				toggleFavoriteLocal(id)
-				toast.error('Қате орын алды')
+				toast.error(t('Қате орын алды'))
 			}
 		})
 	}
@@ -128,7 +129,7 @@ export const ProfilePage = () => {
 
 		deleteCard(cardToDelete, {
 			onSuccess: () => {
-				toast.success('Карточка сәтті жойылды')
+				toast.success(t('Карточка сәтті жойылды'))
 				setDeleteModalOpen(false)
 				setCardToDelete(null)
 				if (isFavorite(cardToDelete)) {
@@ -136,7 +137,7 @@ export const ProfilePage = () => {
 				}
 			},
 			onError: () => {
-				toast.error('Карточканы жою кезінде қате орын алды')
+				toast.error(t('Карточканы жою кезінде қате орын алды'))
 			}
 		})
 	}
@@ -155,7 +156,7 @@ export const ProfilePage = () => {
 							{user?.name?.charAt(0).toUpperCase() || 'U'}
 						</div>
 						<div className={s.userDetails}>
-							<h1 className={s.userName}>{user?.name || 'Пайдаланушы'}</h1>
+							<h1 className={s.userName}>{user?.name || t('Пайдаланушы')}</h1>
 							<p className={s.userPhone}>{user?.phoneNumber || ''}</p>
 						</div>
 					</div>
@@ -165,7 +166,7 @@ export const ProfilePage = () => {
 							className={s.settingsButton}
 						>
 							<Settings size={18} />
-							Баптаулар
+							{t('Баптаулар')}
 						</Button>
 					</Link>
 				</div>
@@ -177,7 +178,7 @@ export const ProfilePage = () => {
 						</div>
 						<div className={s.statInfo}>
 							<span className={s.statValue}>{favoriteIdsArray.length}</span>
-							<span className={s.statLabel}>Сақталған материалдар</span>
+							<span className={s.statLabel}>{t('Сақталған материалдар')}</span>
 						</div>
 					</div>
 					<div className={s.statCard}>
@@ -186,7 +187,7 @@ export const ProfilePage = () => {
 						</div>
 						<div className={s.statInfo}>
 							<span className={s.statValue}>0</span>
-							<span className={s.statLabel}>Өтілген тесттер</span>
+							<span className={s.statLabel}>{t('Өтілген тесттер')}</span>
 						</div>
 					</div>
 					<div className={s.statCard}>
@@ -195,17 +196,17 @@ export const ProfilePage = () => {
 						</div>
 						<div className={s.statInfo}>
 							<span className={s.statValue}>0</span>
-							<span className={s.statLabel}>Қаралған карточкалар</span>
+							<span className={s.statLabel}>{t('Қаралған карточкалар')}</span>
 						</div>
 					</div>
 				</div>
 
 				<section className={s.materialsSection}>
-					<h2 className={s.sectionTitle}>Таңдаулы материалдар</h2>
+					<h2 className={s.sectionTitle}>{t('Таңдаулы материалдар')}</h2>
 
 					<div className={s.controls}>
 						<SearchInput
-							placeholder="Материалдарды іздеу..."
+							placeholder={t('Материалдарды іздеу...')}
 							value={searchQuery}
 							onChange={handleSearch}
 							className={s.searchInput}
@@ -224,15 +225,15 @@ export const ProfilePage = () => {
 										title={card.name}
 										description={
 											card.description ||
-											`${card.topic?.topic || 'Материал'}${card.grade ? ` • ${card.grade}-сынып` : ''}`
+											`${card.topic?.topic || t('Материал')}${card.grade ? ` • ${tr(`${card.grade}-сынып`, `${card.grade} класс`)}` : ''}`
 										}
 										thumbnail={card.img1_url}
 										// Тізім эндпоинті пән кодын қайтармайды, карточка id бойынша ашылады
 										path={`/subjects-materials/all/detail/${card.id}`}
 										templateName={
 											card.window_id
-												? windowIdToBadge[card.window_id] || 'Карточка'
-												: 'Карточка'
+												? windowIdToBadge[card.window_id] || t('Карточка')
+												: t('Карточка')
 										}
 										isFavorite={isFavorite(card.id)}
 										showDelete={Boolean(user?.id) && user?.id === card.author_id}
@@ -288,8 +289,8 @@ export const ProfilePage = () => {
 							/>
 							<p>
 								{favoriteIdsArray.length === 0
-									? 'Таңдаулы материалдар жоқ'
-									: 'Материалдар табылмады'}
+									? t('Таңдаулы материалдар жоқ')
+									: t('Материалдар табылмады')}
 							</p>
 						</div>
 					)}
@@ -300,10 +301,10 @@ export const ProfilePage = () => {
 				open={deleteModalOpen}
 				onClose={handleDeleteCancel}
 				onConfirm={handleDeleteConfirm}
-				title="Карточканы жою"
-				message="Карточканы жоюға сенімдісіз бе? Бұл әрекетті қайтару мүмкін емес."
-				confirmText="Жою"
-				cancelText="Бас тарту"
+				title={t('Карточканы жою')}
+				message={t('Карточканы жоюға сенімдісіз бе? Бұл әрекетті қайтару мүмкін емес.')}
+				confirmText={t('Жою')}
+				cancelText={t('Бас тарту')}
 				variant="danger"
 				loading={isDeleting}
 			/>

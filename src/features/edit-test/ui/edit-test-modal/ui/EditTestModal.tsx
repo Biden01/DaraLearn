@@ -31,6 +31,7 @@ import {
 } from 'lucide-react';
 import s from './EditTestModal.module.scss';
 
+import { t, tr } from '@/shared/i18n'
 export const EditTestModal = () => {
     const { isOpen, testData, fullTestData, isLoadingFullData, closeModal } = useEditTestStore();
     const [isDeleteConfirmOpen, setIsDeleteConfirmOpen] = useState(false);
@@ -127,10 +128,10 @@ export const EditTestModal = () => {
             }
 
             queryClient.invalidateQueries({ queryKey: ['tests'] });
-            toast.success('Тест сәтті сақталды!');
+            toast.success(t('Тест сәтті сақталды!'));
             handleClose();
         } catch {
-            toast.error('Тесті сақтау кезінде қате орын алды');
+            toast.error(t('Тесті сақтау кезінде қате орын алды'));
         }
     });
 
@@ -145,11 +146,11 @@ export const EditTestModal = () => {
         try {
             await testApi.deleteTest(testData.id);
             queryClient.invalidateQueries({ queryKey: ['tests'] });
-            toast.success('Тест сәтті жойылды!');
+            toast.success(t('Тест сәтті жойылды!'));
             setIsDeleteConfirmOpen(false);
             handleClose();
         } catch {
-            toast.error('Тесті жою кезінде қате орын алды');
+            toast.error(t('Тесті жою кезінде қате орын алды'));
         } finally {
             setIsDeleting(false);
         }
@@ -175,12 +176,12 @@ export const EditTestModal = () => {
         if (!file) return;
 
         if (!file.type.startsWith('image/')) {
-            toast.error('Тек сурет файлдарын жүктеуге болады');
+            toast.error(t('Тек сурет файлдарын жүктеуге болады'));
             return;
         }
 
         if (file.size > 5 * 1024 * 1024) {
-            toast.error('Сурет өлшемі 5MB-дан аспауы керек');
+            toast.error(t('Сурет өлшемі 5MB-дан аспауы керек'));
             return;
         }
 
@@ -213,7 +214,7 @@ export const EditTestModal = () => {
     const difficulty = watch('difficulty');
 
     return (
-        <Modal open={isOpen} onClose={handleClose} title="Тестті өңдеу">
+        <Modal open={isOpen} onClose={handleClose} title={t('Тестті өңдеу')}>
             <div className={s.header}>
                 <div className={s.headerIcon}>
                     <FileText size={28} />
@@ -221,7 +222,7 @@ export const EditTestModal = () => {
                 <div className={s.headerContent}>
                     <h2 className={s.headerTitle}>{testData.title}</h2>
                     <p className={s.headerSubtitle}>
-                        {testData.questionsCount} сұрақ • {testData.duration} минут
+                        {testData.questionsCount} {t('сұрақ •')} {testData.duration} {t('минут')}
                     </p>
                 </div>
             </div>
@@ -229,18 +230,18 @@ export const EditTestModal = () => {
             {isLoadingFullData ? (
                 <div className={s.loadingContainer}>
                     <Loader />
-                    <p>Тест деректері жүктелуде...</p>
+                    <p>{t('Тест деректері жүктелуде...')}</p>
                 </div>
             ) : (
                 <form onSubmit={onSubmit} className={s.form}>
                     <div className={s.field}>
                         <label className={s.label}>
                             <FileText size={18} />
-                            Тест атауы *
+                            {t('Тест атауы *')}
                         </label>
                         <Input
                             {...register('title')}
-                            placeholder="Тест атауын енгізіңіз"
+                            placeholder={t('Тест атауын енгізіңіз')}
                             error={errors.title?.message}
                         />
                     </div>
@@ -248,11 +249,11 @@ export const EditTestModal = () => {
                     <div className={s.field}>
                         <label className={s.label}>
                             <BookOpen size={18} />
-                            Пән *
+                            {t('Пән *')}
                         </label>
                         <Input
                             {...register('subject')}
-                            placeholder="Пән атауын енгізіңіз"
+                            placeholder={t('Пән атауын енгізіңіз')}
                             error={errors.subject?.message}
                         />
                     </div>
@@ -261,7 +262,7 @@ export const EditTestModal = () => {
                         <div className={s.field}>
                             <label className={s.label}>
                                 <Clock size={18} />
-                                Ұзақтығы (минут) *
+                                {tr('Ұзақтығы (минут) *', 'Длительность (мин) *')}
                             </label>
                             <div className={s.durationInput}>
                                 <button
@@ -285,7 +286,7 @@ export const EditTestModal = () => {
                                     +
                                 </button>
                             </div>
-                            <span className={s.hint}>1-180 минут аралығында</span>
+                            <span className={s.hint}>{t('1-180 минут аралығында')}</span>
                             {errors.duration && (
                                 <span className={s.error}>{errors.duration.message}</span>
                             )}
@@ -294,7 +295,7 @@ export const EditTestModal = () => {
                         <div className={s.field}>
                             <label className={s.label}>
                                 <BarChart2 size={18} />
-                                Қиындық деңгейі *
+                                {t('Қиындық деңгейі *')}
                             </label>
                             <div className={s.difficultyOptions}>
                                 {DIFFICULTY_OPTIONS.map((option) => (
@@ -320,7 +321,7 @@ export const EditTestModal = () => {
                         <div className={s.sectionHeader}>
                             <span className={s.sectionTitle}>
                                 <ListChecks size={20} />
-                                Сұрақтар ({questions.length})
+                                {tr('Сұрақтар', 'Вопросы')} ({questions.length})
                             </span>
                             <button
                                 type="button"
@@ -328,7 +329,7 @@ export const EditTestModal = () => {
                                 onClick={handleAddQuestion}
                             >
                                 <Plus size={18} />
-                                Сұрақ қосу
+                                {t('Сұрақ қосу')}
                             </button>
                         </div>
 
@@ -378,7 +379,7 @@ export const EditTestModal = () => {
                                 <div className={s.questionHeader}>
                                     <div className={s.questionNumber}>
                                         <span className={s.badge}>{currentQuestionIndex + 1}</span>
-                                        Сұрақ {currentQuestionIndex + 1}
+                                        {t('Сұрақ')} {currentQuestionIndex + 1}
                                     </div>
                                     <button
                                         type="button"
@@ -391,13 +392,13 @@ export const EditTestModal = () => {
                                 </div>
 
                                 <div className={s.field}>
-                                    <label className={s.label}>Сұрақ мәтіні *</label>
+                                    <label className={s.label}>{t('Сұрақ мәтіні *')}</label>
                                     <textarea
                                         className={clsx(
                                             s.textarea,
                                             errors.questions?.[currentQuestionIndex]?.text && s.textareaError
                                         )}
-                                        placeholder="Сұрақ мәтінін енгізіңіз..."
+                                        placeholder={t('Сұрақ мәтінін енгізіңіз...')}
                                         value={currentQuestion.text}
                                         onChange={(e) => updateQuestionText(currentQuestionIndex, e.target.value)}
                                     />
@@ -409,7 +410,7 @@ export const EditTestModal = () => {
                                 </div>
 
                                 <div className={s.field}>
-                                    <label className={s.label}>Сұрақ суреті (міндетті емес)</label>
+                                    <label className={s.label}>{t('Сұрақ суреті (міндетті емес)')}</label>
 
                                     <input
                                         ref={el => {
@@ -443,7 +444,7 @@ export const EditTestModal = () => {
                                                 <ImagePlus size={20} />
                                             </div>
                                             <span className={s.fileName}>
-                                                Бар сурет
+                                                {t('Бар сурет')}
                                             </span>
                                             <button
                                                 type="button"
@@ -467,9 +468,9 @@ export const EditTestModal = () => {
                                             <ImagePlus className={s.fileIcon} />
                                             <div className={s.fileText}>
                                                 <span className={s.fileTitle}>
-                                                    Суретті осында сүйреңіз немесе таңдаңыз
+                                                    {t('Суретті осында сүйреңіз немесе таңдаңыз')}
                                                 </span>
-                                                <span className={s.fileHint}>Жүктеу үшін басыңыз</span>
+                                                <span className={s.fileHint}>{t('Жүктеу үшін басыңыз')}</span>
                                             </div>
                                         </div>
                                     )}
@@ -477,9 +478,9 @@ export const EditTestModal = () => {
 
                                 <div className={s.answersSection}>
                                     <div className={s.answersHeader}>
-                                        Жауап нұсқалары
+                                        {t('Жауап нұсқалары')}
                                         <span className={s.answersHint}>
-                                            Дұрыс жауапты белгілеңіз
+                                            {t('Дұрыс жауапты белгілеңіз')}
                                         </span>
                                     </div>
                                     <div className={s.answersList}>
@@ -498,10 +499,10 @@ export const EditTestModal = () => {
                                                     )}
                                                     onClick={() => setCorrectAnswer(currentQuestionIndex, aIndex)}
                                                 />
-                                                <span className={s.answerLabel}>Жауап {aIndex + 1}</span>
+                                                <span className={s.answerLabel}>{t('Жауап')} {aIndex + 1}</span>
                                                 <input
                                                     className={s.answerInput}
-                                                    placeholder="Жауап мәтінін енгізіңіз..."
+                                                    placeholder={t('Жауап мәтінін енгізіңіз...')}
                                                     value={answer.text}
                                                     onChange={(e) =>
                                                         updateAnswerText(currentQuestionIndex, aIndex, e.target.value)
@@ -514,7 +515,7 @@ export const EditTestModal = () => {
                                         <span className={s.error}>
                                             {typeof errors.questions[currentQuestionIndex]?.answers?.message === 'string'
                                                 ? errors.questions[currentQuestionIndex]?.answers?.message
-                                                : 'Жауап нұсқаларын тексеріңіз'}
+                                                : t('Жауап нұсқаларын тексеріңіз')}
                                         </span>
                                     )}
                                 </div>
@@ -529,7 +530,7 @@ export const EditTestModal = () => {
                                 variant="outline"
                                 className={s.deleteBtn}
                                 onClick={handleDeleteClick}>
-                                Жою
+                                {t('Жою')}
                             </Button>
                         </div>
                         <div className={s.actionsRight}>
@@ -537,13 +538,13 @@ export const EditTestModal = () => {
                                 type="button"
                                 variant="outline"
                                 onClick={handleClose}>
-                                Бас тарту
+                                {t('Бас тарту')}
                             </Button>
                             <Button
                                 type="submit"
                                 variant="primary"
                                 loading={isSubmitting}>
-                                Сақтау
+                                {t('Сақтау')}
                             </Button>
                         </div>
                     </div>
@@ -554,10 +555,10 @@ export const EditTestModal = () => {
                 open={isDeleteConfirmOpen}
                 onClose={handleDeleteCancel}
                 onConfirm={handleDeleteConfirm}
-                title="Тестті жою"
-                message="Бұл тестті жойғыңыз келетініне сенімдісіз бе? Бұл әрекетті қайтару мүмкін емес."
-                confirmText="Жою"
-                cancelText="Бас тарту"
+                title={t('Тестті жою')}
+                message={t('Бұл тестті жойғыңыз келетініне сенімдісіз бе? Бұл әрекетті қайтару мүмкін емес.')}
+                confirmText={t('Жою')}
+                cancelText={t('Бас тарту')}
                 variant="danger"
                 loading={isDeleting}
             />

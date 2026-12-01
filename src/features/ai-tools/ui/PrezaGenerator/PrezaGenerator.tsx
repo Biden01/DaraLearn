@@ -11,6 +11,7 @@ import { TemplatePicker } from '@/features/select-presentation-template';
 import { editorApi } from '@/features/edit-presentation';
 import styles from './PrezaGenerator.module.scss';
 
+import { t, tr } from '@/shared/i18n'
 export const PrezaGenerator = () => {
     const navigate = useNavigate();
     const [subject, setSubject] = useState('');
@@ -28,12 +29,12 @@ export const PrezaGenerator = () => {
 
     const handleGenerate = async () => {
         if (!subject || !grade || !topic) {
-            setError('Пожалуйста, заполните все обязательные поля');
+            setError(tr('Барлық міндетті өрістерді толтырыңыз', 'Пожалуйста, заполните все обязательные поля'));
             return;
         }
 
         if (slidesCount < 5 || slidesCount > 30) {
-            setError('Количество слайдов должно быть от 5 до 30');
+            setError(tr('Слайдтар саны 5-тен 30-ға дейін болуы керек', 'Количество слайдов должно быть от 5 до 30'));
             return;
         }
 
@@ -57,15 +58,15 @@ export const PrezaGenerator = () => {
         } catch (err: any) {
             console.error('Error generating presentation:', err);
             if (err.response?.status === 401) {
-                setError('Сессия истекла. Пожалуйста, войдите снова');
+                setError(tr('Сессия аяқталды. Қайта кіріңіз', 'Сессия истекла. Пожалуйста, войдите снова'));
             } else if (err.response?.status === 500) {
-                setError('Ошибка на сервере. Попробуйте еще раз');
+                setError(tr('Сервер қатесі. Қайталап көріңіз', 'Ошибка на сервере. Попробуйте еще раз'));
             } else if (err.code === 'ECONNABORTED' || err.message?.includes('timeout')) {
-                setError('Превышено время ожидания. Попробуйте уменьшить количество слайдов');
+                setError(tr('Күту уақыты бітті. Слайдтар санын азайтып көріңіз', 'Превышено время ожидания. Попробуйте уменьшить количество слайдов'));
             } else if (!navigator.onLine) {
-                setError('Нет подключения к интернету');
+                setError(tr('Интернет байланысы жоқ', 'Нет подключения к интернету'));
             } else {
-                setError(err.response?.data?.detail || 'Не удалось создать презентацию. Попробуйте еще раз');
+                setError(err.response?.data?.detail || tr('Презентация жасау мүмкін болмады. Қайталап көріңіз', 'Не удалось создать презентацию. Попробуйте еще раз'));
             }
         } finally {
             setIsGenerating(false);
@@ -92,7 +93,7 @@ export const PrezaGenerator = () => {
             document.body.removeChild(link);
             URL.revokeObjectURL(url);
         } catch {
-            setError('Не удалось скачать PPTX. Попробуйте еще раз');
+            setError(tr('PPTX жүктеп алу мүмкін болмады. Қайталап көріңіз', 'Не удалось скачать PPTX. Попробуйте еще раз'));
         }
     };
 
@@ -107,26 +108,26 @@ export const PrezaGenerator = () => {
     const form = (
         <>
             <AIInput
-                label="Предмет"
-                placeholder="Например: История"
+                label={t('Предмет')}
+                placeholder={t('Например: История')}
                 value={subject}
                 onChange={e => setSubject(e.target.value)}
             />
 
             <AISelect
-                label="Класс"
+                label={t('Класс')}
                 value={grade}
                 onChange={e => setGrade(e.target.value)}
             >
-                <option value="">Выберите класс</option>
+                <option value="">{t('Выберите класс')}</option>
                 {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(n => (
-                    <option key={n} value={`${n} класс`}>{n} класс</option>
+                    <option key={n} value={`${n} класс`}>{tr(`${n} сынып`, `${n} класс`)}</option>
                 ))}
             </AISelect>
 
             <AIInput
-                label="Тема урока"
-                placeholder="Например: Великий шелковый путь"
+                label={t('Тема урока')}
+                placeholder={t('Например: Великий шелковый путь')}
                 value={topic}
                 onChange={e => setTopic(e.target.value)}
             />
@@ -140,7 +141,7 @@ export const PrezaGenerator = () => {
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
                 <AIInput
-                    label="Количество слайдов"
+                    label={t('Количество слайдов')}
                     type="number"
                     min={5}
                     max={30}
@@ -148,7 +149,7 @@ export const PrezaGenerator = () => {
                     onChange={e => setSlidesCount(parseInt(e.target.value))}
                 />
                 <AISelect
-                    label="AI Модель"
+                    label={t('AI Модель')}
                     value={model}
                     onChange={e => setModel(e.target.value)}
                 >
@@ -164,7 +165,7 @@ export const PrezaGenerator = () => {
                 style={{ marginTop: '1rem' }}
                 icon={isGenerating ? <Presentation className="animate-pulse" /> : <Presentation />}
             >
-                {isGenerating ? 'Создаем презентацию...' : 'Сгенерировать презентацию'}
+                {isGenerating ? tr('Презентация жасалуда...', 'Создаем презентацию...') : tr('Презентация жасау', 'Сгенерировать презентацию')}
             </AIButton>
         </>
     );
@@ -173,13 +174,13 @@ export const PrezaGenerator = () => {
         <div style={{ textAlign: 'center', animation: 'fadeIn 0.5s ease' }}>
             <AlertCircle size={64} color="#dc2626" style={{ marginBottom: '1.5rem' }} />
             <h3 style={{ fontSize: '1.5rem', fontWeight: 600, color: '#991b1b', marginBottom: '1rem' }}>
-                Ошибка
+                {t('Ошибка')}
             </h3>
             <p style={{ color: '#737373', marginBottom: '2rem' }}>
                 {error}
             </p>
             <AIButton variant="secondary" onClick={() => setError(null)}>
-                Попробовать снова
+                {t('Попробовать снова')}
             </AIButton>
         </div>
     ) : null;
@@ -195,9 +196,9 @@ export const PrezaGenerator = () => {
             )}
             <h3 style={{ fontSize: '1.5rem', fontWeight: 600, color: '#0a3a9e', marginBottom: '1rem' }}>
                 {presentation?.status === 'ready'
-                    ? 'Презентация готова!'
+                    ? tr('Презентация дайын!', 'Презентация готова!')
                     : presentation?.status === 'failed'
-                      ? 'Не удалось обработать презентацию'
+                      ? tr('Презентацияны өңдеу мүмкін болмады', 'Не удалось обработать презентацию')
                       : 'Готовим слайды к показу…'}
             </h3>
             <p style={{ color: '#737373', marginBottom: '2rem' }}>
@@ -210,19 +211,19 @@ export const PrezaGenerator = () => {
             <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'center', flexWrap: 'wrap' }}>
                 {presentation?.status === 'ready' && (
                     <AIButton onClick={() => navigate(`/presentations/${presentationId}/edit`)} icon={<Pencil />}>
-                        Редактировать слайды
+                        {t('Редактировать слайды')}
                     </AIButton>
                 )}
                 {presentation?.status === 'ready' && (
                     <AIButton variant="secondary" onClick={() => navigate('/presentations')} icon={<MonitorPlay />}>
-                        К моим презентациям
+                        {t('К моим презентациям')}
                     </AIButton>
                 )}
                 <AIButton variant="secondary" onClick={handleDownloadPptx}>
-                    Скачать PPTX
+                    {t('Скачать PPTX')}
                 </AIButton>
                 <AIButton variant="secondary" onClick={handleReset}>
-                    Создать новую
+                    {t('Создать новую')}
                 </AIButton>
             </div>
         </div>
@@ -230,7 +231,7 @@ export const PrezaGenerator = () => {
 
     const featuresPreview = !isSuccess && !error ? (
         <div className={styles.featuresPreview}>
-    <h3 className={styles.featuresHeading}>Состав презентации</h3>
+    <h3 className={styles.featuresHeading}>{t('Состав презентации')}</h3>
 
     <div className={styles.featuresGrid}>
         <div className={styles.featureCard}>
@@ -238,8 +239,8 @@ export const PrezaGenerator = () => {
                 <LayoutTemplate size={22} />
             </div>
             <div>
-                <div className={styles.featureTitle}>Структура</div>
-                <div className={styles.featureText}>Логическое изложение</div>
+                <div className={styles.featureTitle}>{t('Структура')}</div>
+                <div className={styles.featureText}>{t('Логическое изложение')}</div>
             </div>
         </div>
 
@@ -248,8 +249,8 @@ export const PrezaGenerator = () => {
                 <List size={22} />
             </div>
             <div>
-                <div className={styles.featureTitle}>Содержание</div>
-                <div className={styles.featureText}>Цели, теория, выводы</div>
+                <div className={styles.featureTitle}>{t('Содержание')}</div>
+                <div className={styles.featureText}>{t('Цели, теория, выводы')}</div>
             </div>
         </div>
 
@@ -258,8 +259,8 @@ export const PrezaGenerator = () => {
                 <Image size={22} />
             </div>
             <div>
-                <div className={styles.featureTitle}>Оформление</div>
-                <div className={styles.featureText}>Места для изображений</div>
+                <div className={styles.featureTitle}>{t('Оформление')}</div>
+                <div className={styles.featureText}>{t('Места для изображений')}</div>
             </div>
         </div>
 
@@ -268,8 +269,8 @@ export const PrezaGenerator = () => {
                 <Edit3 size={22} />
             </div>
             <div>
-                <div className={styles.featureTitle}>Редактируемость</div>
-                <div className={styles.featureText}>Полный формат PPTX</div>
+                <div className={styles.featureTitle}>{t('Редактируемость')}</div>
+                <div className={styles.featureText}>{t('Полный формат PPTX')}</div>
             </div>
         </div>
     </div>
@@ -278,8 +279,8 @@ export const PrezaGenerator = () => {
 
     return (
         <AIGeneratorLayout
-            title="Генератор презентаций"
-            description="Создавайте красивые презентации для уроков"
+            title={t('Генератор презентаций')}
+            description={t('Создавайте красивые презентации для уроков')}
             icon={<Presentation color="#2563eb" size={28} />}
             form={form}
             preview={error ? errorPreview : (isSuccess ? successPreview : featuresPreview)}

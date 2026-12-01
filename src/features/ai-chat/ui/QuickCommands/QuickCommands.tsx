@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { aiApi, type PromptTemplate, type PromptCategory } from '@/shared/api/ai';
 import s from './QuickCommands.module.scss';
 
+import { t, tr } from '@/shared/i18n'
 interface QuickCommandsProps {
     onSelectPrompt: (prompt: string) => void;
     onOpenPresentationModal?: () => void;
@@ -35,7 +36,7 @@ export const QuickCommands = ({ onSelectPrompt, onOpenPresentationModal }: Quick
                 setCategories(categoriesData.categories);
             } catch (err) {
                 console.error('Error loading prompts:', err);
-                setError('Ошибка загрузки шаблонов');
+                setError(tr('Үлгілерді жүктеу қатесі', 'Ошибка загрузки шаблонов'));
             } finally {
                 setIsLoading(false);
             }
@@ -51,7 +52,7 @@ export const QuickCommands = ({ onSelectPrompt, onOpenPresentationModal }: Quick
     if (isLoading) {
         return (
             <div className={s.quickCommands}>
-                <div className={s.loading}>Загрузка шаблонов...</div>
+                <div className={s.loading}>{t('Загрузка шаблонов...')}</div>
             </div>
         );
     }
@@ -67,8 +68,8 @@ export const QuickCommands = ({ onSelectPrompt, onOpenPresentationModal }: Quick
     return (
         <div className={s.quickCommands}>
             <div className={s.header}>
-                <h3 className={s.title}>Быстрые команды</h3>
-                <p className={s.subtitle}>Выберите готовый шаблон для работы</p>
+                <h3 className={s.title}>{t('Быстрые команды')}</h3>
+                <p className={s.subtitle}>{t('Выберите готовый шаблон для работы')}</p>
             </div>
 
             <div className={s.categories}>
@@ -76,7 +77,7 @@ export const QuickCommands = ({ onSelectPrompt, onOpenPresentationModal }: Quick
                     className={`${s.categoryBtn} ${selectedCategory === 'all' ? s.active : ''}`}
                     onClick={() => setSelectedCategory('all')}
                 >
-                    Все
+                    {t('Все')}
                 </button>
                 {categories.map(category => (
                     <button
@@ -95,9 +96,9 @@ export const QuickCommands = ({ onSelectPrompt, onOpenPresentationModal }: Quick
                         className={`${s.promptCard} ${s.presentationCard}`}
                         onClick={onOpenPresentationModal}
                     >
-                        <div className={s.promptName}>📊 Создать презентацию</div>
+                        <div className={s.promptName}>{t('📊 Создать презентацию')}</div>
                         <div className={s.promptPreview}>
-                            Сгенерировать презентацию по вашему предмету и теме
+                            {t('Сгенерировать презентацию по вашему предмету и теме')}
                         </div>
                     </button>
                 )}
@@ -118,7 +119,7 @@ export const QuickCommands = ({ onSelectPrompt, onOpenPresentationModal }: Quick
 
             {filteredPrompts.length === 0 && (
                 <div className={s.empty}>
-                    Нет доступных шаблонов в этой категории
+                    {t('Нет доступных шаблонов в этой категории')}
                 </div>
             )}
         </div>

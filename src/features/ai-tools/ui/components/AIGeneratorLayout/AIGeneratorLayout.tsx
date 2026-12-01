@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import s from './AIGeneratorLayout.module.scss';
 import { Sparkles } from 'lucide-react';
 
+import { t } from '@/shared/i18n'
 interface AIGeneratorLayoutProps {
     title: string;
     description: string;
@@ -43,14 +44,14 @@ export const AIGeneratorLayout = ({
                                     <div className={s.emptyIcon}>
                                         <Sparkles className="animate-spin" size={64} />
                                     </div>
-                                    <h3 className={s.emptyTitle}>AI генерирует контент...</h3>
-                                    <p>Это может занять от 10 до 30 секунд. Пожалуйста, подождите.</p>
+                                    <h3 className={s.emptyTitle}>{t('AI генерирует контент...')}</h3>
+                                    <p>{t('Это может занять от 10 до 30 секунд. Пожалуйста, подождите.')}</p>
                                 </>
                             ) : (
                                 <>
                                     <div className={s.emptyIcon}>✨</div>
-                                    <h3 className={s.emptyTitle}>Создайте свой первый материал</h3>
-                                    <p>Заполните форму слева, чтобы сгенерировать уникальный образовательный контент с помощью ИИ.</p>
+                                    <h3 className={s.emptyTitle}>{t('Создайте свой первый материал')}</h3>
+                                    <p>{t('Заполните форму слева, чтобы сгенерировать уникальный образовательный контент с помощью ИИ.')}</p>
                                 </>
                             )}
                         </div>

@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { aiApi } from '@/shared/api/ai';
 import s from './PresentationModal.module.scss';
 
+import { t } from '@/shared/i18n'
 interface AIModel {
     name: string;
     description: string;
@@ -61,12 +62,12 @@ export const PresentationModal = ({ isOpen, onClose, onGenerate }: PresentationM
         <div className={s.modalBackdrop} onClick={handleBackdropClick}>
             <div className={s.modal}>
                 <div className={s.header}>
-                    <h2 className={s.title}>📊 Создать презентацию</h2>
+                    <h2 className={s.title}>{t('📊 Создать презентацию')}</h2>
                     <button
                         type="button"
                         className={s.closeBtn}
                         onClick={onClose}
-                        aria-label="Закрыть">
+                        aria-label={t('Закрыть')}>
                         ×
                     </button>
                 </div>
@@ -74,13 +75,13 @@ export const PresentationModal = ({ isOpen, onClose, onGenerate }: PresentationM
                 <form onSubmit={handleSubmit} className={s.form}>
                     <div className={s.field}>
                         <label htmlFor="subject" className={s.label}>
-                            Предмет *
+                            {t('Предмет *')}
                         </label>
                         <input
                             id="subject"
                             type="text"
                             className={s.input}
-                            placeholder="Например: Математика, История, Биология"
+                            placeholder={t('Например: Математика, История, Биология')}
                             value={subject}
                             onChange={e => setSubject(e.target.value)}
                             required
@@ -89,13 +90,13 @@ export const PresentationModal = ({ isOpen, onClose, onGenerate }: PresentationM
 
                     <div className={s.field}>
                         <label htmlFor="grade" className={s.label}>
-                            Класс *
+                            {t('Класс *')}
                         </label>
                         <input
                             id="grade"
                             type="text"
                             className={s.input}
-                            placeholder="Например: 7 класс, 10 класс"
+                            placeholder={t('Например: 7 класс, 10 класс')}
                             value={grade}
                             onChange={e => setGrade(e.target.value)}
                             required
@@ -104,13 +105,13 @@ export const PresentationModal = ({ isOpen, onClose, onGenerate }: PresentationM
 
                     <div className={s.field}>
                         <label htmlFor="topic" className={s.label}>
-                            Тема урока *
+                            {t('Тема урока *')}
                         </label>
                         <input
                             id="topic"
                             type="text"
                             className={s.input}
-                            placeholder="Например: Площадь треугольника"
+                            placeholder={t('Например: Площадь треугольника')}
                             value={topic}
                             onChange={e => setTopic(e.target.value)}
                             required
@@ -119,7 +120,7 @@ export const PresentationModal = ({ isOpen, onClose, onGenerate }: PresentationM
 
                     <div className={s.field}>
                         <label htmlFor="slidesCount" className={s.label}>
-                            Количество слайдов
+                            {t('Количество слайдов')}
                         </label>
                         <input
                             id="slidesCount"
@@ -130,12 +131,12 @@ export const PresentationModal = ({ isOpen, onClose, onGenerate }: PresentationM
                             value={slidesCount}
                             onChange={e => setSlidesCount(Number(e.target.value))}
                         />
-                        <div className={s.hint}>Рекомендуется 10-15 слайдов</div>
+                        <div className={s.hint}>{t('Рекомендуется 10-15 слайдов')}</div>
                     </div>
 
                     <div className={s.field}>
                         <label htmlFor="model" className={s.label}>
-                            AI Модель
+                            {t('AI Модель')}
                         </label>
                         <select
                             id="model"
@@ -152,8 +153,8 @@ export const PresentationModal = ({ isOpen, onClose, onGenerate }: PresentationM
                         <div className={s.hint}>
                             {availableModels[selectedModel] && (
                                 <>
-                                    Качество: {availableModels[selectedModel].quality} |
-                                    Стоимость: {availableModels[selectedModel].cost}
+                                    {t('Качество:')} {availableModels[selectedModel].quality} |
+                                    {t('Стоимость:')} {availableModels[selectedModel].cost}
                                 </>
                             )}
                         </div>
@@ -164,13 +165,13 @@ export const PresentationModal = ({ isOpen, onClose, onGenerate }: PresentationM
                             type="button"
                             className={s.cancelBtn}
                             onClick={onClose}>
-                            Отмена
+                            {t('Отмена')}
                         </button>
                         <button
                             type="submit"
                             className={s.submitBtn}
                             disabled={!subject.trim() || !grade.trim() || !topic.trim()}>
-                            Создать презентацию
+                            {t('Создать презентацию')}
                         </button>
                     </div>
                 </form>

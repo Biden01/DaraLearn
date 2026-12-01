@@ -14,6 +14,7 @@ import {
 	useSearchParams
 } from 'react-router-dom'
 
+import { t } from '@/shared/i18n'
 const quarters = ['q1', 'q2', 'q3', 'q4'] as const
 type QuarterId = (typeof quarters)[number]
 
@@ -76,13 +77,13 @@ export const LessonPlansListPage = () => {
 				<SectionTitle
 					title={subject?.name ? `${subject.name} — ${grade}-сынып` : `${grade}-сынып`}
 				/>
-				<p className={s.subtitle}>Қысқа мерзімді жоспарлар (ҚМЖ)</p>
+				<p className={s.subtitle}>{t('Қысқа мерзімді жоспарлар (ҚМЖ)')}</p>
 				<div className={s.filters}>
 					<QuarterTabs code={code} />
 					<Dropdown
 						items={GRADES}
 						value={selectedGrade}
-						placeholder="Сынып"
+						placeholder={t('Сынып')}
 						onChange={handleGradeChange}
 					/>
 				</div>

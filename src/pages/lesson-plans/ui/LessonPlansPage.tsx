@@ -11,6 +11,7 @@ import { useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import s from './LessonPlansPage.module.scss'
 
+import { t } from '@/shared/i18n'
 export const LessonPlansPage = () => {
 	const { code, quarter } = useParams<{ code?: string; quarter?: string }>()
 	const navigate = useNavigate()
@@ -120,20 +121,20 @@ export const LessonPlansPage = () => {
 			<Container className={s.container}>
 				<header className={s.header}>
 					<SectionTitle title={`${subject?.name}`} />
-					<p className={s.subtitle}>Қысқа мерзімді жоспарлар (ҚМЖ)</p>
+					<p className={s.subtitle}>{t('Қысқа мерзімді жоспарлар (ҚМЖ)')}</p>
 
 					<div className={s.filters}>
 						<Dropdown
 							items={quarters}
 							value={selectedQuarter}
-							placeholder="Тоқсан"
+							placeholder={t('Тоқсан')}
 							onChange={handleQuarterChange}
 						/>
 
 						<Dropdown
 							items={classes}
 							value={selectedClass}
-							placeholder="Сынып"
+							placeholder={t('Сынып')}
 							onChange={setSelectedClass}
 						/>
 					</div>
@@ -143,14 +144,14 @@ export const LessonPlansPage = () => {
 					<section className={s.stats}>
 						<StatCounter
 							value={totalKmzh}
-							label="Жалпы ҚМЖ"
+							label={t('Жалпы ҚМЖ')}
 						/>
 						<StatCounter
 							value={totalGrades}
-							label="Сыныптар"
+							label={t('Сыныптар')}
 						/>
 						{/* Бұл серверде ҚМЖ-ға тіркелген файл жоқ, сондықтан
-						    «Файлдар: 0» бұзылған сияқты көрінетін. Файл болса -
+						    {t('«Файлдар: 0» бұзылған сияқты көрінетін. Файл болса -')}
 						    санын, болмаса жалпы сағатты көрсетеміз. */}
 						<StatCounter
 							value={totalFiles > 0 ? totalFiles : totalHours}
@@ -168,7 +169,7 @@ export const LessonPlansPage = () => {
 					/>
 				) : (
 					<section className={s.section}>
-						<SectionTitle title="ҚМЖ сыныптар бойынша" />
+						<SectionTitle title={t('ҚМЖ сыныптар бойынша')} />
 
 						<div className={s.cards}>
 							{plansByGrade

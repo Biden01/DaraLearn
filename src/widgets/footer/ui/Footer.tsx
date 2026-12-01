@@ -4,21 +4,22 @@ import { Instagram, MessageCircle } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import s from './Footer.module.scss'
 
+import { t } from '@/shared/i18n'
 export const Footer = () => {
 	const year = new Date().getFullYear()
 
 	const navLinks = [
-		{ to: '/subjects', label: 'Пәндер' },
-		{ to: '/tests', label: 'Тесттер' },
-		{ to: '/lesson-plans/bastau', label: 'Сабақ жоспарлары' },
-		{ to: '/profile', label: 'Профиль' }
+		{ to: '/subjects', label: t('Пәндер') },
+		{ to: '/tests', label: t('Тесттер') },
+		{ to: '/lesson-plans/bastau', label: t('Сабақ жоспарлары') },
+		{ to: '/profile', label: t('Профиль') }
 	]
 
 	const legalLinks = [
-		{ to: '/legal/terms', label: 'Пользовательское соглашение' },
-		{ to: '/legal/offer', label: 'Публичная оферта' },
-		{ to: '/legal/privacy', label: 'Политика конфиденциальности' },
-		{ to: '/legal/consent', label: 'Согласие на обработку данных' }
+		{ to: '/legal/terms', label: t('Пользовательское соглашение') },
+		{ to: '/legal/offer', label: t('Публичная оферта') },
+		{ to: '/legal/privacy', label: t('Политика конфиденциальности') },
+		{ to: '/legal/consent', label: t('Согласие на обработку данных') }
 	]
 
 	return (
@@ -36,7 +37,7 @@ export const Footer = () => {
 
 					<nav
 						className={s.nav}
-						aria-label="Сайт бөлімдері"
+						aria-label={t('Сайт бөлімдері')}
 					>
 						{navLinks.map(link => (
 							<Link
@@ -55,7 +56,7 @@ export const Footer = () => {
 							target="_blank"
 							rel="noreferrer noopener"
 							className={s.socialButton}
-							aria-label="Instagram-дағы DaraUstaz"
+							aria-label={t('Instagram-дағы DaraUstaz')}
 						>
 							<Instagram
 								size={20}
@@ -67,7 +68,7 @@ export const Footer = () => {
 							target="_blank"
 							rel="noreferrer noopener"
 							className={s.socialButton}
-							aria-label="WhatsApp арқылы жазу"
+							aria-label={t('WhatsApp арқылы жазу')}
 						>
 							<MessageCircle
 								size={20}
@@ -79,7 +80,7 @@ export const Footer = () => {
 
 				<nav
 					className={s.legalNav}
-					aria-label="Құқықтық құжаттар"
+					aria-label={t('Құқықтық құжаттар')}
 				>
 					{legalLinks.map(link => (
 						<Link
@@ -94,9 +95,9 @@ export const Footer = () => {
 
 				<div className={s.bottom}>
 					<span className={s.copyright}>
-						© {year} DaraUstaz. Барлық құқықтар сақталған.
+						© {year} {t('DaraUstaz. Барлық құқықтар сақталған.')}
 					</span>
-					<span className={s.tagline}>Платформа мұғалімдер үшін жасалған</span>
+					<span className={s.tagline}>{t('Платформа мұғалімдер үшін жасалған')}</span>
 				</div>
 			</Container>
 		</footer>

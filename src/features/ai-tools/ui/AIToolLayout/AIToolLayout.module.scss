@@ -2,7 +2,7 @@
   min-height: 100vh;
   display: flex;
   background: linear-gradient(135deg, #f0f4f8 0%, #e2e8f0 100%);
-  font-family: 'Inter', system-ui, sans-serif;
+  font-family: inherit; // Inter Variable из темы (у 'Inter' без загрузки нет казахских букв)
   color: $color-text;
   overflow: hidden;
 

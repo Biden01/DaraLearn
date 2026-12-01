@@ -1,6 +1,7 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import s from './Pagination.module.scss'
 
+import { t } from '@/shared/i18n'
 interface PaginationProps {
 	skip: number
 	limit: number
@@ -24,7 +25,7 @@ export const Pagination = ({
 	return (
 		<nav
 			className={s.pagination}
-			aria-label="Беттер"
+			aria-label={t('Беттер')}
 		>
 			<span className={s.info}>
 				{from}–{to} / {total.toLocaleString('kk-KZ')}
@@ -36,7 +37,7 @@ export const Pagination = ({
 					className={s.button}
 					onClick={() => onChange(Math.max(0, skip - limit))}
 					disabled={page <= 1}
-					aria-label="Алдыңғы бет"
+					aria-label={t('Алдыңғы бет')}
 				>
 					<ChevronLeft size={16} />
 				</button>
@@ -50,7 +51,7 @@ export const Pagination = ({
 					className={s.button}
 					onClick={() => onChange(skip + limit)}
 					disabled={page >= pages}
-					aria-label="Келесі бет"
+					aria-label={t('Келесі бет')}
 				>
 					<ChevronRight size={16} />
 				</button>

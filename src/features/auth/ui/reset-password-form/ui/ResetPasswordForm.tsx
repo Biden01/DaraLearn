@@ -17,6 +17,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useResetPasswordForm } from '../../../model/useResetPasswordForm'
 import s from './ResetPasswordForm.module.scss'
 
+import { t, tr } from '@/shared/i18n'
 type Step = 'document' | 'waiting' | 'newPassword'
 
 const STORAGE_KEY = 'passwordResetToken'
@@ -46,7 +47,7 @@ export const ResetPasswordForm = () => {
 	} = useResetPasswordForm(async (data: ResetPasswordFormData) => {
 		if (step === 'document') {
 			if (!documentFile) {
-				toast.error('Жеке куәлікті растайтын PDF құжатты жүктеңіз')
+				toast.error(t('Жеке куәлікті растайтын PDF құжатты жүктеңіз'))
 				return
 			}
 
@@ -55,10 +56,10 @@ export const ResetPasswordForm = () => {
 				const res = await requestPasswordReset(data.iin, documentFile)
 				setToken(res.token)
 				localStorage.setItem(STORAGE_KEY, res.token)
-				toast.success('Өтінім әкімшіге тексеруге жіберілді')
+				toast.success(t('Өтінім әкімшіге тексеруге жіберілді'))
 				setStep('waiting')
 			} catch (error) {
-				toast.error(getErrorMessage(error, 'Өтінімді жіберу мүмкін болмады'))
+				toast.error(getErrorMessage(error, tr('Өтінімді жіберу мүмкін болмады', 'Не удалось отправить заявку')))
 			} finally {
 				setIsRequesting(false)
 			}
@@ -68,11 +69,11 @@ export const ResetPasswordForm = () => {
 		if (step === 'newPassword') {
 			const isValid = await trigger(['newPassword', 'confirmPassword'])
 			if (!isValid) {
-				toast.error('Формадағы қателерді түзетіңіз')
+				toast.error(t('Формадағы қателерді түзетіңіз'))
 				return
 			}
 			if (!data.newPassword || !data.confirmPassword || !token) {
-				toast.error('Барлық өрістерді толтырыңыз')
+				toast.error(t('Барлық өрістерді толтырыңыз'))
 				return
 			}
 
@@ -83,10 +84,10 @@ export const ResetPasswordForm = () => {
 					confirm_password: data.confirmPassword
 				})
 				localStorage.removeItem(STORAGE_KEY)
-				toast.success('Құпиясөз сәтті өзгертілді!')
+				toast.success(t('Құпиясөз сәтті өзгертілді!'))
 				navigate('/login')
 			} catch (error) {
-				toast.error(getErrorMessage(error, 'Құпиясөзді өзгерту мүмкін болмады'))
+				toast.error(getErrorMessage(error, tr('Құпиясөзді өзгерту мүмкін болмады', 'Не удалось изменить пароль')))
 			}
 		}
 	})
@@ -119,8 +120,7 @@ export const ResetPasswordForm = () => {
 			localStorage.removeItem(STORAGE_KEY)
 			setToken(null)
 			setStep('document')
-			toast.error(
-				'Өтінім қабылданбады. Құжат нақты оқылатын болуы және ЖСН сәйкес келуі керек.'
+			toast.error(t('Өтінім қабылданбады. Құжат нақты оқылатын болуы және ЖСН сәйкес келуі керек.')
 			)
 		} else {
 			setStep('waiting')
@@ -150,7 +150,7 @@ export const ResetPasswordForm = () => {
 	const handleDocumentChange = (e: React.ChangeEvent<HTMLInputElement>) => {
 		const file = e.target.files?.[0] ?? null
 		if (file && file.type !== 'application/pdf') {
-			toast.error('Тек PDF форматындағы файл жүктеуге болады')
+			toast.error(t('Тек PDF форматындағы файл жүктеуге болады'))
 			e.target.value = ''
 			setDocumentFile(null)
 			return
@@ -161,22 +161,22 @@ export const ResetPasswordForm = () => {
 	const getTitle = () => {
 		switch (step) {
 			case 'document':
-				return 'Құпиясөзді қалпына келтіру'
+				return tr('Құпиясөзді қалпына келтіру', 'Восстановление пароля')
 			case 'waiting':
-				return 'Тексеруде'
+				return tr('Тексеруде', 'На проверке')
 			case 'newPassword':
-				return 'Жаңа құпиясөз'
+				return tr('Жаңа құпиясөз', 'Новый пароль')
 		}
 	}
 
 	const getSubtitle = () => {
 		switch (step) {
 			case 'document':
-				return 'ЖСН-ды және жеке куәлікті растайтын PDF құжатты жүктеңіз'
+				return tr('ЖСН-ды және жеке куәлікті растайтын PDF құжатты жүктеңіз', 'Укажите ИИН и загрузите PDF-документ, удостоверяющий личность')
 			case 'waiting':
-				return 'Өтінім әкімшіге жіберілді. Құжат тексерілген соң осы бетте жалғастыра аласыз — беттен кетуге болады, қайта ораласыз'
+				return tr('Өтінім әкімшіге жіберілді. Құжат тексерілген соң осы бетте жалғастыра аласыз — беттен кетуге болады, қайта ораласыз', 'Заявка отправлена администратору. После проверки документа продолжите на этой странице — можно уйти и вернуться позже')
 			case 'newPassword':
-				return 'Өтінім мақұлданды. Жаңа құпиясөз ойлап табыңыз'
+				return tr('Өтінім мақұлданды. Жаңа құпиясөз ойлап табыңыз', 'Заявка одобрена. Придумайте новый пароль')
 		}
 	}
 
@@ -196,11 +196,11 @@ export const ResetPasswordForm = () => {
 						<Input
 							{...register('iin')}
 							id="iin"
-							label="ЖСН"
+							label={t('ЖСН')}
 							error={errors.iin?.message}
 							inputMode="numeric"
 							maxLength={12}
-							placeholder="ЖСН енгізіңіз"
+							placeholder={t('ЖСН енгізіңіз')}
 							onChange={handleIinChange}
 							className={s.input}
 						/>
@@ -210,7 +210,7 @@ export const ResetPasswordForm = () => {
 								htmlFor="document"
 								className={s.fileLabel}
 							>
-								Жеке куәлік (PDF)
+								{tr('Жеке куәлік (PDF)', 'Удостоверение личности (PDF)')}
 							</label>
 							<input
 								id="document"
@@ -233,19 +233,19 @@ export const ResetPasswordForm = () => {
 						<PasswordInput
 							{...register('newPassword')}
 							id="newPassword"
-							label="Жаңа құпиясөз"
+							label={t('Жаңа құпиясөз')}
 							error={errors.newPassword?.message}
-							placeholder="Жаңа құпиясөз енгізіңіз"
+							placeholder={t('Жаңа құпиясөз енгізіңіз')}
 							autoFocus
 						/>
 						<div className={s.resetPasswordInput}>
 							<Input
 								{...register('confirmPassword')}
 								id="confirmPassword"
-								label="Құпиясөзді растаңыз"
+								label={t('Құпиясөзді растаңыз')}
 								error={errors.confirmPassword?.message}
 								type="password"
-								placeholder="Құпиясөзді қайталаңыз"
+								placeholder={t('Құпиясөзді қайталаңыз')}
 							/>
 						</div>
 					</>
@@ -259,7 +259,7 @@ export const ResetPasswordForm = () => {
 						type="submit"
 						className={s.thenBtn}
 					>
-						{step === 'newPassword' ? 'Сақтау' : 'Жіберу'}
+						{step === 'newPassword' ? t('Сақтау') : t('Жіберу')}
 					</Button>
 				)}
 			</form>
@@ -271,7 +271,7 @@ export const ResetPasswordForm = () => {
 					className={s.backLink}
 					to={'/login'}
 				>
-					Қайту
+					{t('Қайту')}
 				</Link>
 			</div>
 		</>

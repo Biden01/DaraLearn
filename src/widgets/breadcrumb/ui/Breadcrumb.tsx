@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import s from './Breadcrumb.module.scss'
 
+import { t } from '@/shared/i18n'
 interface BreadcrumbItem {
 	label: string
 	path: string
@@ -14,18 +15,18 @@ interface RouteConfig {
 }
 
 const routeConfig: Record<string, RouteConfig> = {
-	subjects: { label: 'Пәндер каталогы', navigable: true },
-	'subjects-materials': { label: 'Материалдар', navigable: true },
-	'subject-windows': { label: 'Терезелер', navigable: true },
-	detail: { label: 'Толық ақпарат', navigable: false },
-	'ai-chat': { label: 'AI чат', navigable: true },
-	kmzh: { label: 'КМЖБ', navigable: true },
-	'subject-presentation-detail': { label: 'Презентация', navigable: true },
-	profile: { label: 'Профиль', navigable: true },
-	'profile-settings': { label: 'Профиль баптаулары', navigable: true },
-	tests: { label: 'Тесттер', navigable: true },
-	'take-test': { label: 'Тест тапсыру', navigable: true },
-	'lesson-plan': { label: 'Сабақ жоспары', navigable: true }
+	subjects: { label: t('Пәндер каталогы'), navigable: true },
+	'subjects-materials': { label: t('Материалдар'), navigable: true },
+	'subject-windows': { label: t('Терезелер'), navigable: true },
+	detail: { label: t('Толық ақпарат'), navigable: false },
+	'ai-chat': { label: t('AI чат'), navigable: true },
+	kmzh: { label: t('КМЖБ'), navigable: true },
+	'subject-presentation-detail': { label: t('Презентация'), navigable: true },
+	profile: { label: t('Профиль'), navigable: true },
+	'profile-settings': { label: t('Профиль баптаулары'), navigable: true },
+	tests: { label: t('Тесттер'), navigable: true },
+	'take-test': { label: t('Тест тапсыру'), navigable: true },
+	'lesson-plan': { label: t('Сабақ жоспары'), navigable: true }
 }
 
 const isNavigableRoute = (path: string, segments: string[]): boolean => {
@@ -95,7 +96,7 @@ export const Breadcrumb = () => {
 
 	const pathSegments = location.pathname.split('/').filter(Boolean)
 
-	const breadcrumbs: BreadcrumbItem[] = [{ label: 'Басты бет', path: '/' }]
+	const breadcrumbs: BreadcrumbItem[] = [{ label: t('Басты бет'), path: '/' }]
 
 	let currentPath = ''
 	pathSegments.forEach((segment, index) => {
@@ -127,7 +128,7 @@ export const Breadcrumb = () => {
 		<Container>
 			<nav
 				className={s.breadcrumb}
-				aria-label="Навигация тізбегі"
+				aria-label={t('Навигация тізбегі')}
 			>
 				<button
 					type="button"
@@ -135,7 +136,7 @@ export const Breadcrumb = () => {
 					onClick={handleBack}
 				>
 					<ChevronLeft size={18} />
-					<span>Артқа</span>
+					<span>{t('Артқа')}</span>
 				</button>
 
 				<div className={s.separator} />

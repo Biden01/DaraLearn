@@ -20,6 +20,7 @@ import { Loader } from '@/shared/ui/loader'
 import { useParams } from 'react-router'
 import s from './SubjectWindowsPage.module.scss'
 
+import { t, tr } from '@/shared/i18n'
 const PAGE_SIZE = 12
 
 export const SubjectWindowsPage = () => {
@@ -132,15 +133,15 @@ export const SubjectWindowsPage = () => {
 				<div className={s.errorIcon}>
 					<AlertTriangle />
 				</div>
-				<h3 className={s.errorTitle}>Жүктеу сәтсіз аяқталды</h3>
+				<h3 className={s.errorTitle}>{t('Жүктеу сәтсіз аяқталды')}</h3>
 				<p className={s.errorDescription}>
-					Терезелерді жүктеу кезінде қате пайда болды. Қайта байқап көріңіз.
+					{t('Терезелерді жүктеу кезінде қате пайда болды. Қайта байқап көріңіз.')}
 				</p>
 				<button
 					className={s.retryButton}
 					onClick={handleRetry}
 				>
-					Қайта жүктеу
+					{t('Қайта жүктеу')}
 				</button>
 			</div>
 		)
@@ -157,7 +158,7 @@ export const SubjectWindowsPage = () => {
 				<div className={s.searchContainer}>
 					<SearchInput
 						className={s.searchInput}
-						placeholder="Терезелер бойынша іздеу..."
+						placeholder={t('Терезелер бойынша іздеу...')}
 						value={search}
 						onChange={e => handleSearch(e.target.value)}
 						onSubmit={() => {}}
@@ -171,15 +172,15 @@ export const SubjectWindowsPage = () => {
 						<div className={s.errorIcon}>
 							<AlertTriangle />
 						</div>
-						<h3 className={s.errorTitle}>Жүктеу сәтсіз аяқталды</h3>
+						<h3 className={s.errorTitle}>{t('Жүктеу сәтсіз аяқталды')}</h3>
 						<p className={s.errorDescription}>
-							Терезелерді жүктеу кезінде қате пайда болды. Қайта байқап көріңіз.
+							{t('Терезелерді жүктеу кезінде қате пайда болды. Қайта байқап көріңіз.')}
 						</p>
 						<button
 							className={s.retryButton}
 							onClick={handleRetry}
 						>
-							Қайта жүктеу
+							{t('Қайта жүктеу')}
 						</button>
 					</div>
 				)}
@@ -206,7 +207,7 @@ export const SubjectWindowsPage = () => {
 												title={w.name}
 												description={
 													count
-														? `${count.toLocaleString('kk-KZ')} материал`
+														? tr(`${count.toLocaleString('kk-KZ')} материал`, `${count.toLocaleString('ru-RU')} материалов`)
 														: undefined
 												}
 												path={path}
@@ -221,7 +222,7 @@ export const SubjectWindowsPage = () => {
 											className={s.loadMoreButton}
 											onClick={handleLoadMore}
 										>
-											Тағы көрсету
+											{t('Тағы көрсету')}
 										</Button>
 									</div>
 								)}
@@ -231,15 +232,15 @@ export const SubjectWindowsPage = () => {
 								<div className={s.emptyIcon}>
 									<Search />
 								</div>
-								<h3 className={s.emptyTitle}>Терезелер табылмады</h3>
+								<h3 className={s.emptyTitle}>{t('Терезелер табылмады')}</h3>
 								<p className={s.emptyDescription}>
 									{search ? (
 										<>
 											&quot;{search}&quot; бойынша сәйкес келетін терезелер жоқ.
-											Басқа сөзбен іздеп көріңіз.
+											{t('Басқа сөзбен іздеп көріңіз.')}
 										</>
 									) : (
-										'Пока терезелер жоқ'
+										tr('Әзірше терезелер жоқ', 'Пока разделов нет')
 									)}
 								</p>
 								{search && (
@@ -247,7 +248,7 @@ export const SubjectWindowsPage = () => {
 										className={s.clearSearchButton}
 										onClick={handleClearSearch}
 									>
-										Барлығын көрсету
+										{t('Барлығын көрсету')}
 									</button>
 								)}
 							</div>

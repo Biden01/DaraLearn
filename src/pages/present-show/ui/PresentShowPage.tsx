@@ -11,12 +11,13 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import s from './PresentShowPage.module.scss'
 
+import { t, tr } from '@/shared/i18n'
 const CLOSE_TEXT: Record<string, string> = {
-	not_found: 'Мұндай көрсетілім табылмады немесе оның уақыты бітті.',
-	ended: 'Көрсетілім аяқталды.',
-	rate_limited: 'Тым көп қате код енгізілді. Біраздан кейін қайталаңыз.',
-	bad_request: 'Байланыс қатесі. Бетті жаңартып көріңіз.',
-	forbidden: 'Қолжетімділік жоқ.'
+	not_found: t('Мұндай көрсетілім табылмады немесе оның уақыты бітті.'),
+	ended: t('Көрсетілім аяқталды.'),
+	rate_limited: t('Тым көп қате код енгізілді. Біраздан кейін қайталаңыз.'),
+	bad_request: t('Байланыс қатесі. Бетті жаңартып көріңіз.'),
+	forbidden: t('Қолжетімділік жоқ.')
 }
 
 const CONTROLS_HIDE_MS = 2500
@@ -156,7 +157,7 @@ export const PresentShowPage = () => {
 	}, [slide, slides])
 
 	useEffect(() => {
-		document.title = title ? `${title} — DaraUstaz` : 'Көрсетілім — DaraUstaz'
+		document.title = title ? `${title} — DaraUstaz` : t('Көрсетілім — DaraUstaz')
 	}, [title])
 
 	if (status === 'closed') {
@@ -167,7 +168,7 @@ export const PresentShowPage = () => {
 					className={s.messageLink}
 					to={presentPaths.join()}
 				>
-					Басқа код енгізу
+					{t('Басқа код енгізу')}
 				</Link>
 			</div>
 		)
@@ -189,7 +190,7 @@ export const PresentShowPage = () => {
 						key={current}
 						className={s.slide}
 						src={current}
-						alt={`${slide + 1}-слайд`}
+						alt={tr(`${slide + 1}-слайд`, `Слайд ${slide + 1}`)}
 						draggable={false}
 					/>
 					{laser.on && (
@@ -201,7 +202,7 @@ export const PresentShowPage = () => {
 				</div>
 			) : (
 				<div className={s.message}>
-					<p>{status === 'open' ? 'Слайдтар жүктелуде…' : 'Қосылуда…'}</p>
+					<p>{status === 'open' ? t('Слайдтар жүктелуде…') : t('Қосылуда…')}</p>
 				</div>
 			)}
 
@@ -215,15 +216,15 @@ export const PresentShowPage = () => {
 						/>
 					</div>
 					<div className={s.pairingText}>
-						<strong>Телефонмен басқару</strong>
-						<span>QR-кодты телефон камерасымен сканерлеңіз</span>
+						<strong>{t('Телефонмен басқару')}</strong>
+						<span>{t('QR-кодты телефон камерасымен сканерлеңіз')}</span>
 						<span className={s.code}>{showCode}</span>
 						<button
 							type="button"
 							className={s.pairingClose}
 							onClick={() => setShowQr(false)}
 						>
-							Жасыру (Q)
+							{tr('Жасыру (Q)', 'Скрыть (Q)')}
 						</button>
 					</div>
 				</div>
@@ -235,20 +236,20 @@ export const PresentShowPage = () => {
 				</span>
 				<span
 					className={clsx(s.phone, controllers > 0 && s.phoneOn)}
-					title={controllers > 0 ? 'Телефон қосулы' : 'Телефон қосылмаған'}
+					title={controllers > 0 ? t('Телефон қосулы') : t('Телефон қосылмаған')}
 				>
 					<Smartphone size={18} />
-					{controllers > 0 ? 'Қосулы' : 'Қосылмаған'}
+					{controllers > 0 ? t('Қосулы') : t('Қосылмаған')}
 				</span>
 				{status === 'reconnecting' && (
-					<span className={s.reconnecting}>Байланыс қалпына келтірілуде…</span>
+					<span className={s.reconnecting}>{t('Байланыс қалпына келтірілуде…')}</span>
 				)}
 				<span className={s.spacer} />
 				<button
 					type="button"
 					className={s.barButton}
 					onClick={requestQr}
-					title="Телефонды қосу (Q)"
+					title={t('Телефонды қосу (Q)')}
 				>
 					<QrCode size={18} />
 				</button>
@@ -256,7 +257,7 @@ export const PresentShowPage = () => {
 					type="button"
 					className={s.barButton}
 					onClick={toggleFullscreen}
-					title="Толық экран (F)"
+					title={t('Толық экран (F)')}
 				>
 					{isFullscreen ? <Minimize size={18} /> : <Maximize size={18} />}
 				</button>

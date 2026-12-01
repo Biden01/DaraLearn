@@ -9,6 +9,7 @@ import s from './ChatInput.module.scss';
 import { AttachMenu } from '../AttachMenu/AttachMenu';
 import DocumentIcon from '@/shared/assets/icons/document2.svg?react';
 
+import { t, tr } from '@/shared/i18n'
 type AttachmentKind = 'image' | 'document';
 
 type Attachment = {
@@ -28,7 +29,7 @@ const uid = () => crypto.randomUUID?.() ?? String(Date.now() + Math.random());
 
 export const ChatInput = ({
     onSend,
-    placeholder = 'Введите текст',
+    placeholder = tr('Мәтін енгізіңіз', 'Введите текст'),
     disabled = false
 }: ChatInputProps) => {
     const [value, setValue] = useState('');
@@ -158,7 +159,7 @@ export const ChatInput = ({
                                         type="button"
                                         className={s.previewRemove}
                                         onClick={() => removeAttachment(a.id)}
-                                        aria-label="Удалить вложение">
+                                        aria-label={t('Удалить вложение')}>
                                         ×
                                     </button>
                                 </div>
@@ -172,7 +173,7 @@ export const ChatInput = ({
                                         type="button"
                                         className={s.documentRemove}
                                         onClick={() => removeAttachment(a.id)}
-                                        aria-label="Удалить вложение">
+                                        aria-label={t('Удалить вложение')}>
                                         ×
                                     </button>
                                 </div>
@@ -188,7 +189,7 @@ export const ChatInput = ({
                         type="button"
                         className={s.attachButton}
                         onClick={() => setIsMenuOpen(v => !v)}
-                        aria-label="Добавить вложение"
+                        aria-label={t('Добавить вложение')}
                         aria-expanded={isMenuOpen}>
                         <span
                             className={s.plus}
@@ -217,7 +218,7 @@ export const ChatInput = ({
                     className={s.sendButton}
                     onClick={handleSend}
                     disabled={disabled || (!value.trim() && attachments.length === 0)}
-                    aria-label="Отправить сообщение"
+                    aria-label={t('Отправить сообщение')}
                     type="button">
                     <svg
                         width="20"

@@ -3,6 +3,7 @@ import { Progress } from '@/shared/ui/progress'
 import { Timer } from 'lucide-react'
 import s from './TestHeader.module.scss'
 
+import { t } from '@/shared/i18n'
 interface TestHeaderProps {
 	title: string
 	currentQuestionIndex: number
@@ -48,7 +49,7 @@ export const TestHeader = ({
 				<Progress value={progress} size="md" animated={true} />
 				<div className={s.progressInfo}>
 					<span className={s.progressText}>
-						Жауап берілген: <strong>{answeredCount}</strong> / {totalQuestions}
+						{t('Жауап берілген:')} <strong>{answeredCount}</strong> / {totalQuestions}
 					</span>
 					<span className={s.progressPercentage}>{Math.round(progress)}%</span>
 				</div>

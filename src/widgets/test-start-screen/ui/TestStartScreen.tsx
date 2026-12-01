@@ -13,6 +13,7 @@ import {
 } from 'lucide-react'
 import s from './TestStartScreen.module.scss'
 
+import { t, tr } from '@/shared/i18n'
 interface TestStartScreenProps {
 	testData: TestToTake
 	onStart: () => void
@@ -39,12 +40,12 @@ export const TestStartScreen = ({
 						<div className={s.startInfoGrid}>
 							<div className={s.startInfoItem}>
 								<Clock size={20} />
-								<span>{testData.duration} минут</span>
+								<span>{testData.duration} {t('минут')}</span>
 							</div>
 
 							<div className={s.startInfoItem}>
 								<Target size={20} />
-								<span>{testData.questions_count} сұрақ</span>
+								<span>{testData.questions_count} {t('сұрақ')}</span>
 							</div>
 
 							<div className={s.startInfoItem}>
@@ -61,8 +62,10 @@ export const TestStartScreen = ({
 						<div className={s.startWarning}>
 							<AlertCircle size={18} />
 							<p>
-								Тест басталғаннан кейін таймер іске қосылады. Барлық сұрақтарға
-								жауап беруге тырысыңыз.
+								{tr(
+									'Тест басталғаннан кейін таймер іске қосылады. Барлық сұрақтарға жауап беруге тырысыңыз.',
+									'После начала теста запустится таймер. Постарайтесь ответить на все вопросы.'
+								)}
 							</p>
 						</div>
 
@@ -71,7 +74,7 @@ export const TestStartScreen = ({
 							onClick={onStart}
 						>
 							<PlayCircle size={22} />
-							Тестті бастау
+							{t('Тестті бастау')}
 						</Button>
 
 						<Button
@@ -79,7 +82,7 @@ export const TestStartScreen = ({
 							onClick={onBack}
 						>
 							<ArrowLeft size={18} />
-							Артқа қайту
+							{t('Артқа қайту')}
 						</Button>
 					</div>
 				</div>

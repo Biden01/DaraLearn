@@ -8,6 +8,7 @@ import { Check, ImageOff, LayoutTemplate, Palette } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import s from './TemplatePicker.module.scss'
 
+import { t as tt, tr } from '@/shared/i18n'
 const ALL = '__all__'
 
 /** Subjects of a template: "Биология, Химия, Физика" -> three chips. */
@@ -68,7 +69,7 @@ export const TemplatePicker = ({ value, onChange, disabled, subjectHint, mode = 
 
 	return (
 		<div className={s.field}>
-			<span className={s.label}>Дизайн</span>
+			<span className={s.label}>{tt('Дизайн')}</span>
 			<button
 				type="button"
 				className={s.current}
@@ -87,24 +88,24 @@ export const TemplatePicker = ({ value, onChange, disabled, subjectHint, mode = 
 				<span className={s.currentText}>
 					<span className={s.currentName}>
 						{isLoading
-							? 'Загрузка шаблонов…'
+							? tr('Үлгілер жүктелуде…', 'Загрузка шаблонов…')
 							: selected
 								? selected.name
 								: isAuto
-									? 'Выберите шаблон'
-									: 'Стандартный дизайн'}
+									? tr('Үлгіні таңдаңыз', 'Выберите шаблон')
+									: tr('Стандартты дизайн', 'Стандартный дизайн')}
 					</span>
 					<span className={s.currentHint}>
 						{selected
-							? 'Нажмите, чтобы сменить шаблон'
-							: `Выберите из ${templates.length} шаблонов`}
+							? tr('Үлгіні ауыстыру үшін басыңыз', 'Нажмите, чтобы сменить шаблон')
+							: tr(`${templates.length} үлгінің ішінен таңдаңыз`, `Выберите из ${templates.length} шаблонов`)}
 					</span>
 				</span>
 				<LayoutTemplate size={18} className={s.currentIcon} />
 			</button>
 
-			<Modal open={open} onClose={() => setOpen(false)} title="Выберите шаблон">
-				<div className={s.chips} role="tablist" aria-label="Предмет">
+			<Modal open={open} onClose={() => setOpen(false)} title={tt('Выберите шаблон')}>
+				<div className={s.chips} role="tablist" aria-label={tt('Предмет')}>
 					{[ALL, ...subjects].map(x => (
 						<button
 							key={x}
@@ -114,7 +115,7 @@ export const TemplatePicker = ({ value, onChange, disabled, subjectHint, mode = 
 							className={clsx(s.chip, filter === x && s.chipActive)}
 							onClick={() => setFilter(x)}
 						>
-							{x === ALL ? 'Все' : x}
+							{x === ALL ? tr('Барлығы', 'Все') : x}
 						</button>
 					))}
 				</div>
@@ -128,9 +129,9 @@ export const TemplatePicker = ({ value, onChange, disabled, subjectHint, mode = 
 						>
 							<span className={clsx(s.preview, s.previewPlain)}>
 								<Palette size={28} />
-								<span>Без шаблона</span>
+								<span>{tt('Без шаблона')}</span>
 							</span>
-							<span className={s.cardName}>Стандартный дизайн</span>
+							<span className={s.cardName}>{tt('Стандартный дизайн')}</span>
 							{value === PLAIN && <Check size={18} className={s.check} />}
 						</button>
 					</li>
@@ -156,7 +157,7 @@ export const TemplatePicker = ({ value, onChange, disabled, subjectHint, mode = 
 						</li>
 					))}
 				</ul>
-				{visible.length === 0 && <p className={s.empty}>Для этого предмета шаблонов пока нет.</p>}
+				{visible.length === 0 && <p className={s.empty}>{tt('Для этого предмета шаблонов пока нет.')}</p>}
 			</Modal>
 		</div>
 	)

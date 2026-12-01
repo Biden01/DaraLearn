@@ -15,6 +15,7 @@ import { TestsSection } from './TestsSection'
 import { TopicFilterBadge } from './TopicFilterBadge'
 import { WindowFilterBadge } from './WindowFilterBadge'
 
+import { t } from '@/shared/i18n'
 export const SubjectsMaterialsPage = () => {
 	const {
 		subjectCode,
@@ -74,7 +75,7 @@ export const SubjectsMaterialsPage = () => {
 				<SectionTitle
 					as="h1"
 					title={subject.name}
-					subtitle="Пән бойынша презентациялар, жұмыс парақтары, ойындар, тесттер және ҚМЖ"
+					subtitle={t('Пән бойынша презентациялар, жұмыс парақтары, ойындар, тесттер және ҚМЖ')}
 				/>
 
 				<TopicFilter
@@ -93,7 +94,7 @@ export const SubjectsMaterialsPage = () => {
 
 				{windowId && (
 					<WindowFilterBadge
-						windowName={windowData?.name || 'Жүктелуде...'}
+						windowName={windowData?.name || t('Жүктелуде...')}
 						onReset={handleClearWindow}
 					/>
 				)}
@@ -137,7 +138,7 @@ export const SubjectsMaterialsPage = () => {
 				{!windowId && (
 					<div className={s.allWindowsLink}>
 						<Link to={`/subject-windows/${subjectCode}`}>
-							Барлық бөлімдерді көру
+							{t('Барлық бөлімдерді көру')}
 							<ArrowIcon className={s.arrowIcon} />
 						</Link>
 					</div>
@@ -152,13 +153,13 @@ export const SubjectsMaterialsPage = () => {
 
 				{totalCards > 0 && (
 					<div className={s.resultsFooter}>
-						Барлық материалдар:{' '}
+						{t('Барлық материалдар:')}{' '}
 						<strong>{totalCards.toLocaleString('kk-KZ')}</strong>
 						{!windowId && materialsTotal > 0 && (
 							<>
 								{' '}
-								· {categories.length} бөлім бойынша{' '}
-								{materialsTotal.toLocaleString('kk-KZ')} карточка
+								· {categories.length} {t('бөлім бойынша')}{' '}
+								{materialsTotal.toLocaleString('kk-KZ')} {t('карточка')}
 							</>
 						)}
 					</div>

@@ -7,13 +7,14 @@ import type { TopicItem } from '../../../model/types'
 import { CreateTopicModal } from '../../CreateTopicModal'
 import s from './TopicFilter.module.scss'
 
+import { t } from '@/shared/i18n'
 interface TopicFilterProps {
 	topics?: TopicItem[]
 	selectedTopicId?: number | null
 	onTopicSelect?: (topicId: number | null) => void
 }
 
-const LEVEL_LABELS = ['Сынып', 'Тоқсан', 'Тақырып', 'Ішкі тақырып']
+const levelLabels = () => [t('Сынып'), t('Тоқсан'), t('Тақырып'), t('Ішкі тақырып')]
 
 /** Таңдалған тақырыпқа жететін ата-баба тізбегін табады */
 const findPathTo = (
@@ -122,13 +123,13 @@ export const TopicFilter = ({
 	return (
 		<section
 			className={s.topicFilter}
-			aria-label="Тақырып бойынша сүзгі"
+			aria-label={t('Тақырып бойынша сүзгі')}
 		>
 			<header className={s.header}>
 				<div className={s.headerText}>
-					<h2 className={s.title}>Тақырыптар</h2>
+					<h2 className={s.title}>{t('Тақырыптар')}</h2>
 					<p className={s.hint}>
-						Сынып, тоқсан және тақырып бойынша материалдарды сүзіңіз
+						{t('Сынып, тоқсан және тақырып бойынша материалдарды сүзіңіз')}
 					</p>
 				</div>
 
@@ -145,13 +146,13 @@ export const TopicFilter = ({
 					}
 				>
 					<Plus size={16} />
-					Тема құру
+					{t('Тема құру')}
 				</Button>
 				)}
 			</header>
 
 			{topics.length === 0 ? (
-				<p className={s.empty}>Бұл пән бойынша тақырыптар әзірше жоқ.</p>
+				<p className={s.empty}>{t('Бұл пән бойынша тақырыптар әзірше жоқ.')}</p>
 			) : (
 				<div className={s.levels}>
 					{levels.map((level, levelIndex) => (
@@ -160,7 +161,7 @@ export const TopicFilter = ({
 							key={`level-${levelIndex}`}
 						>
 							<span className={s.levelLabel}>
-								{LEVEL_LABELS[levelIndex] ?? 'Тақырып'}
+								{levelLabels()[levelIndex] ?? t('Тақырып')}
 							</span>
 
 							<div className={s.chips}>
@@ -175,7 +176,7 @@ export const TopicFilter = ({
 										)}
 										onClick={handleReset}
 									>
-										Барлығы
+										{t('Барлығы (сүзгі)')}
 									</button>
 								)}
 
