@@ -119,6 +119,11 @@ class Card(Base):
     name = Column(Text, nullable=False)  # Changed from String(255) to Text for long names
     description = Column(Text, nullable=True)
 
+    # DaraUstaz: ступень (preschool|primary|basic|senior) и «для всех предметов» — считает
+    # maintenance/build_taxonomy.sql; предметы платформы — таблица card_platform_subject
+    level = Column(String(12), nullable=True, index=True)
+    for_all_subjects = Column(Boolean, nullable=False, default=False, server_default="false")
+
     # Grade and quarter
     grade = Column(Integer, nullable=True, index=True)  # Класс: 1-11
     quarter = Column(Integer, nullable=True, index=True)  # Четверть: 1-4
@@ -170,3 +175,13 @@ class Card(Base):
     def favorites_count(self) -> int:
         """Count of users who favorited this card"""
         return len(self.favorites) if self.favorites else 0
+
+
+class CardPlatformSubject(Base):
+    """Карточка -> предмет платформы DaraUstaz (slug из public.subjects), производная таблица."""
+
+    __tablename__ = "card_platform_subject"
+
+    card_id = Column(Integer, ForeignKey("cards.id", ondelete="CASCADE"), primary_key=True)
+    slug = Column(String(50), primary_key=True, index=True)
+    section = Column(String(30), nullable=True)

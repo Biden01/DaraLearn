@@ -60,6 +60,10 @@ class Subject(Base):
     id = Column(Integer, primary_key=True, index=True)
     name = Column(String(100), nullable=False)  # e.g., "Математика"
     code = Column(String(50), nullable=False, unique=True, index=True)  # e.g., "math"
+    # DaraUstaz: предмет платформы и раздел внутри него; is_level — «Балабақша»/«Бастауыш» (ступени)
+    platform_slug = Column(String(50), nullable=True)
+    section = Column(String(30), nullable=True)
+    is_level = Column(Boolean, nullable=False, default=False, server_default="false")
 
     # Каталогта көрсету. Мазмұны жинақталмаған пәнді уақытша жасыру үшін:
     # мұғалім пәнді ашып, 12 материал көргеннен гөрі, пән тізімде мүлде

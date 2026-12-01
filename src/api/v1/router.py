@@ -15,6 +15,7 @@ from src.api.v1.present_sessions import router as present_sessions_router
 from src.api.v1.presentation_templates import admin_router as presentation_templates_admin_router
 from src.api.v1.presentation_templates import router as presentation_templates_router
 from src.api.v1.presentation_editor import router as presentation_editor_router
+from src.api.v1.library import router as library_router
 
 # Каталог ЕКІ деңгейге бөлінген:
 #
@@ -48,3 +49,4 @@ api_router.include_router(present_sessions_router, prefix="/present", tags=["pre
 api_router.include_router(presentation_templates_admin_router, prefix="/admin/presentation-templates", tags=["admin"])
 api_router.include_router(presentation_templates_router, prefix="/present/templates", tags=["present-templates"])
 api_router.include_router(presentation_editor_router, prefix="/present", tags=["present-editor"])
+api_router.include_router(library_router)
