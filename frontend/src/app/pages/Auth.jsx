@@ -1,4 +1,4 @@
-import { BRAND, LIB_ORIGIN, LOGO } from "../brand.js";
+import { BRAND, LIB_ORIGIN, LOGO, logoFallback } from "../brand.js";
 import { useState } from "react";
 import { api } from "../api.js";
 import { Icon, fox, useApp } from "../ui.jsx";
@@ -35,7 +35,7 @@ export default function Auth() {
   return (
     <div className="auth">
       <div className="auth-side">
-        <a href="/" className="brand"><img src={LOGO} alt="" style={{ width: 34, filter: "brightness(0) invert(1)" }} /> {BRAND}</a>
+        <a href="/" className="brand"><img src={LOGO} onError={logoFallback} alt="" style={{ width: 34, filter: "brightness(0) invert(1)" }} /> {BRAND}</a>
         <div>
           <h2>{a.side}</h2>
           <p>{fox(a.sideText)}</p>

@@ -1,4 +1,4 @@
-import { LOGO } from "../brand.js";
+import { LOGO, logoFallback } from "../brand.js";
 import { useState } from "react";
 import { api } from "../api.js";
 import { useApp } from "../ui.jsx";
@@ -20,7 +20,7 @@ export default function ForcePassword() {
   return (
     <div className="auth-form" style={{ minHeight: "100vh" }}>
       <form onSubmit={submit}>
-        <img src={LOGO} alt="" style={{ width: 44 }} />
+        <img src={LOGO} onError={logoFallback} alt="" style={{ width: 44 }} />
         <h1 style={{ margin: 0 }}>{m.password}</h1>
         <p className="muted" style={{ margin: 0 }}>{user.name} · {user.login}</p>
         <p className="note" style={{ margin: 0 }}>{m.mustChange}</p>

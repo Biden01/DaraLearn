@@ -6,6 +6,8 @@ export const ON_DARAUSTAZ = host.startsWith("ustaz.");
 export const LIB_ORIGIN = ON_DARAUSTAZ || host === "localhost" || host === "" ? "" : "https://ustaz.daralearn.kz";
 export const BRAND = ON_DARAUSTAZ ? "DaraUstaz" : "DaraLearn";
 export const LOGO = ON_DARAUSTAZ ? "/du-logo.png" : "/logo.png"; // знак DU — в корне библиотеки на ustaz-домене
+// если знак DU не отдался (библиотека ещё не обновлена) — показываем DL, а не битую картинку
+export const logoFallback = (e) => { if (e.currentTarget.src.indexOf("/logo.png") === -1) e.currentTarget.src = "/logo.png"; };
 
 // На ustaz-домене вкладка кабинета тоже DaraUstaz: иконка и название (index.html общий с daralearn.kz)
 if (ON_DARAUSTAZ && typeof document !== "undefined") {
