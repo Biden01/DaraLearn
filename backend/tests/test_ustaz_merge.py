@@ -107,22 +107,24 @@ def test_register_teacher_validation():
 
 
 def test_alembic_ignores_library_schema(db):
-    """Таблицы библиотеки DaraUstaz живут в схеме library и не должны попадать в автогенерацию DaraLearn."""
+    """Таблицы библиотеки DaraUstaz живут в схеме library: их миграции пишутся руками, автогенерация их не трогает."""
     from alembic.autogenerate import compare_metadata
     from alembic.migration import MigrationContext
 
     from app.core.db import Base, engine
+    from app.models import alembic_include_object
 
     with engine.begin() as conn:
         conn.execute(text("create schema if not exists library"))
         conn.execute(text("create table if not exists library.probe_cards (id serial primary key)"))
     try:
         with engine.connect() as conn:
-            diff = compare_metadata(MigrationContext.configure(conn), Base.metadata)
+            ctx = MigrationContext.configure(conn, opts={"include_object": alembic_include_object})
+            diff = compare_metadata(ctx, Base.metadata)
         assert not [d for d in diff if "library" in repr(d) or "probe_cards" in repr(d)]
     finally:
         with engine.begin() as conn:
-            conn.execute(text("drop schema library cascade"))
+            conn.execute(text("drop table if exists library.probe_cards"))
 
 
 def test_link_ustaz_account_moves_library_data(db):
@@ -153,7 +155,7 @@ def test_link_ustaz_account_moves_library_data(db):
         with engine.begin() as conn:
             conn.execute(text("insert into library.lt_materials (owner_id) values (:o), (:o)"), {"o": old_id})
             conn.execute(text("insert into library.lt_favs values (:o, 1), (:o, 2), (:m, 1)"), {"o": old_id, "m": me.id})
-            conn.execute(text("insert into library.platform_subscriptions (user_id, end_date) values (:o, '2030-01-01'), (:m, '2027-01-01')"),
+            conn.execute(text("insert into library.platform_subscriptions (user_id, end_date, created_at, updated_at) values (:o, '2030-01-01', now(), now()), (:m, '2027-01-01', now(), now())"),
                          {"o": old_id, "m": me.id})
 
         assert c.post("/api/auth/link-ustaz", json={"login": iin, "password": "wrong"}).status_code == 400
@@ -173,5 +175,5 @@ def test_link_ustaz_account_moves_library_data(db):
         client().ok("POST", "/api/auth/login", json={"login": iin, "password": "secret123"})
     finally:
         db.rollback()  # иначе открытая транзакция с users держит блокировку и DROP ждёт вечно
-        with engine.begin() as conn:
-            conn.execute(text("drop schema library cascade"))
+        with engine.begin() as conn:  # схема library — часть миграций платформы (0026), удаляем только пробные таблицы
+            conn.execute(text("drop table if exists library.lt_materials, library.lt_favs"))

@@ -27,6 +27,8 @@ class Settings(BaseSettings):
     # «Показать решение» (PLAN.md §9 #6): выключено по умолчанию — готово, но не включено в пилот.
     bookwork_check_enabled: bool = False
     bookwork_storage_dir: str = "./storage/bookwork"
+    # Файлы библиотеки DaraUstaz: внутри media/ и uploads/ (пути в базе — «uploads/documents/…», «media/…»)
+    library_data_dir: str = "./library_data"
     bookwork_max_photo_mb: int = 8
     # модель OpenAI с поддержкой vision; пусто — берём llm_model
     vision_model: str = ""
