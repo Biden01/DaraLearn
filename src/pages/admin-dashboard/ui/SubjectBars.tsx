@@ -1,6 +1,7 @@
 import type { NamedCount } from '@/entities/admin/api/adminApi'
 import s from './SubjectBars.module.scss'
 
+import { t } from '@/shared/i18n'
 interface SubjectBarsProps {
 	data: NamedCount[]
 }
@@ -13,12 +14,12 @@ export const SubjectBars = ({ data }: SubjectBarsProps) => {
 	return (
 		<figure className={s.figure}>
 			<figcaption className={s.caption}>
-				<span className={s.title}>Белсенді жазылымдар — пән бойынша</span>
-				<span className={s.subtitle}>Ең көп сұранысқа ие 10 пән</span>
+				<span className={s.title}>{t('Белсенді жазылымдар — пән бойынша')}</span>
+				<span className={s.subtitle}>{t('Ең көп сұранысқа ие 10 пән')}</span>
 			</figcaption>
 
 			{data.length === 0 ? (
-				<p className={s.empty}>Белсенді жазылым жоқ.</p>
+				<p className={s.empty}>{t('Белсенді жазылым жоқ.')}</p>
 			) : (
 				<ul className={s.list}>
 					{data.map(item => (

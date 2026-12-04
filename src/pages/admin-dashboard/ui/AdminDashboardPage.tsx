@@ -17,19 +17,20 @@ import s from './AdminDashboardPage.module.scss'
 import { RegistrationsChart } from './RegistrationsChart'
 import { SubjectBars } from './SubjectBars'
 
+import { t, tr } from '@/shared/i18n'
 export const AdminDashboardPage = () => {
 	const { data, isLoading, isError, refetch } = useAdminStats(30)
 
 	if (isLoading) {
-		return <Loader text="Статистика жүктелуде..." />
+		return <Loader text={t('Статистика жүктелуде...')} />
 	}
 
 	if (isError || !data) {
 		return (
 			<ErrorState
 				handleRetry={refetch}
-				title="Статистиканы жүктеу мүмкін болмады"
-				description="Серверге сұрау сәтсіз аяқталды. Қайта байқап көріңіз."
+				title={t('Статистиканы жүктеу мүмкін болмады')}
+				description={t('Серверге сұрау сәтсіз аяқталды. Қайта байқап көріңіз.')}
 			/>
 		)
 	}
@@ -38,9 +39,9 @@ export const AdminDashboardPage = () => {
 		<div className={s.page}>
 			<header className={s.header}>
 				<div>
-					<h1 className={s.title}>Басқару панелі</h1>
+					<h1 className={s.title}>{t('Басқару панелі')}</h1>
 					<p className={s.subtitle}>
-						Платформа бойынша жиынтық көрсеткіштер
+						{t('Платформа бойынша жиынтық көрсеткіштер')}
 					</p>
 				</div>
 
@@ -49,58 +50,58 @@ export const AdminDashboardPage = () => {
 						to="/crm/users"
 						className={s.headerLink}
 					>
-						Пайдаланушылар
+						{t('Пайдаланушылар')}
 					</Link>
 					<Link
 						to="/crm/subscriptions"
 						className={s.headerLink}
 					>
-						Жазылымдар
+						{t('Жазылымдар')}
 					</Link>
 					<Link
 						to="/crm/password-resets"
 						className={s.headerLink}
 					>
-						Құпиясөз өтінімдері
+						{t('Құпиясөз өтінімдері')}
 					</Link>
 				</div>
 			</header>
 
 			<section
 				className={s.heroRow}
-				aria-label="Негізгі көрсеткіштер"
+				aria-label={t('Негізгі көрсеткіштер')}
 			>
 				<StatCard
 					hero
-					label="Барлық пайдаланушы"
+					label={t('Барлық пайдаланушы')}
 					value={data.users_total}
-					hint={`${data.users_active.toLocaleString('kk-KZ')} белсенді · ${data.users_verified.toLocaleString('kk-KZ')} телефоны расталған`}
+					hint={tr(`${data.users_active.toLocaleString('kk-KZ')} белсенді · ${data.users_verified.toLocaleString('kk-KZ')} телефоны расталған`, `активных: ${data.users_active.toLocaleString('ru-RU')} · с подтверждённым телефоном: ${data.users_verified.toLocaleString('ru-RU')}`)}
 					icon={<Users />}
 				/>
 
 				<div className={s.heroSide}>
 					<StatCard
-						label="Бүгін тіркелді"
+						label={t('Бүгін тіркелді')}
 						value={data.users_new_today}
-						hint={`7 күнде ${data.users_new_7d} · 30 күнде ${data.users_new_30d}`}
+						hint={tr(`7 күнде ${data.users_new_7d} · 30 күнде ${data.users_new_30d}`, `за 7 дней ${data.users_new_7d} · за 30 дней ${data.users_new_30d}`)}
 						icon={<UserPlus />}
 					/>
 					<StatCard
-						label="Белсенді жазылым"
+						label={tr('Белсенді жазылым', 'Активные подписки')}
 						value={data.subscriptions_active}
-						hint={`${data.users_with_active_subscription.toLocaleString('kk-KZ')} пайдаланушыда қолжетімділік бар`}
+						hint={tr(`${data.users_with_active_subscription.toLocaleString('kk-KZ')} пайдаланушыда қолжетімділік бар`, `доступ есть у ${data.users_with_active_subscription.toLocaleString('ru-RU')} пользователей`)}
 						icon={<CreditCard />}
 					/>
 					<StatCard
-						label="7 күнде бітеді"
+						label={t('7 күнде бітеді')}
 						value={data.subscriptions_expiring_7d}
-						hint={`${data.subscriptions_expired.toLocaleString('kk-KZ')} жазылым мерзімі өткен`}
+						hint={tr(`${data.subscriptions_expired.toLocaleString('kk-KZ')} жазылым мерзімі өткен`, `просроченных подписок: ${data.subscriptions_expired.toLocaleString('ru-RU')}`)}
 						icon={<CalendarClock />}
 					/>
 					<StatCard
-						label="Әкімшілер"
+						label={t('Әкімшілер')}
 						value={data.users_admins}
-						hint="Панельге кіре алатын аккаунттар"
+						hint={t('Панельге кіре алатын аккаунттар')}
 						icon={<ShieldCheck />}
 					/>
 				</div>
@@ -116,10 +117,12 @@ export const AdminDashboardPage = () => {
 						aria-hidden="true"
 					/>
 					<span>
-						<strong>{data.password_resets_pending}</strong> құпиясөзді
-						қалпына келтіру өтінімі қаралуын күтіп тұр
+						{tr(
+							`${data.password_resets_pending} құпиясөзді қалпына келтіру өтінімі қаралуын күтіп тұр`,
+							`Заявок на восстановление пароля ждут проверки: ${data.password_resets_pending}`
+						)}
 					</span>
-					<span className={s.alertAction}>Кезекті ашу →</span>
+					<span className={s.alertAction}>{t('Кезекті ашу →')}</span>
 				</Link>
 			)}
 
@@ -130,20 +133,20 @@ export const AdminDashboardPage = () => {
 
 			<section
 				className={s.contentRow}
-				aria-label="Контент көлемі"
+				aria-label={t('Контент көлемі')}
 			>
 				<StatCard
-					label="Материал карточкалары"
+					label={t('Материал карточкалары')}
 					value={data.content.cards}
 					icon={<BookOpen />}
 				/>
 				<StatCard
-					label="ҚМЖ жоспарлары"
+					label={t('ҚМЖ жоспарлары')}
 					value={data.content.qmj}
 					icon={<FileText />}
 				/>
 				<StatCard
-					label="Тесттер"
+					label={t('Тесттер')}
 					value={data.content.tests}
 					icon={<FileText />}
 				/>

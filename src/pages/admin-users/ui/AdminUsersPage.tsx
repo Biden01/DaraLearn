@@ -17,32 +17,33 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import s from './AdminUsersPage.module.scss'
 
+import { t, tr } from '@/shared/i18n'
 const PAGE_SIZE = 25
 
 const STATUS_OPTIONS: { value: UserStatusFilter | ''; label: string }[] = [
-	{ value: '', label: 'Барлық статус' },
-	{ value: 'active', label: 'Белсенді' },
-	{ value: 'blocked', label: 'Бұғатталған' },
-	{ value: 'verified', label: 'Телефоны расталған' },
-	{ value: 'unverified', label: 'Расталмаған' },
-	{ value: 'admin', label: 'Әкімшілер' }
+	{ value: '', label: t('Барлық статус') },
+	{ value: 'active', label: t('Белсенді') },
+	{ value: 'blocked', label: t('Бұғатталған') },
+	{ value: 'verified', label: t('Телефоны расталған') },
+	{ value: 'unverified', label: t('Расталмаған') },
+	{ value: 'admin', label: t('Әкімшілер') }
 ]
 
 const SUBSCRIPTION_OPTIONS: {
 	value: UserSubscriptionFilter | ''
 	label: string
 }[] = [
-	{ value: '', label: 'Жазылымы — бәрі' },
-	{ value: 'active', label: 'Белсенді жазылым' },
-	{ value: 'expired', label: 'Мерзімі өткен' },
-	{ value: 'none', label: 'Жазылымы жоқ' }
+	{ value: '', label: t('Жазылымы — бәрі') },
+	{ value: 'active', label: t('Белсенді жазылым') },
+	{ value: 'expired', label: t('Мерзімі өткен') },
+	{ value: 'none', label: t('Жазылымы жоқ') }
 ]
 
 const SORT_OPTIONS: { value: UserSort; label: string }[] = [
-	{ value: 'created_desc', label: 'Жаңа тіркелгендер' },
-	{ value: 'created_asc', label: 'Ескі тіркелгендер' },
-	{ value: 'name_asc', label: 'Аты (А→Я)' },
-	{ value: 'name_desc', label: 'Аты (Я→А)' }
+	{ value: 'created_desc', label: t('Жаңа тіркелгендер') },
+	{ value: 'created_asc', label: t('Ескі тіркелгендер') },
+	{ value: 'name_asc', label: t('Аты (А→Я)') },
+	{ value: 'name_desc', label: t('Аты (Я→А)') }
 ]
 
 export const AdminUsersPage = () => {
@@ -91,11 +92,11 @@ export const AdminUsersPage = () => {
 		<div className={s.page}>
 			<header className={s.header}>
 				<div>
-					<h1 className={s.title}>Пайдаланушылар</h1>
+					<h1 className={s.title}>{t('Пайдаланушылар')}</h1>
 					<p className={s.subtitle}>
 						{data
-							? `${data.total.toLocaleString('kk-KZ')} аккаунт табылды`
-							: 'Клиенттер базасы'}
+							? tr(`${data.total.toLocaleString('kk-KZ')} аккаунт табылды`, `найдено аккаунтов: ${data.total.toLocaleString('ru-RU')}`)
+							: tr('Клиенттер базасы', 'База клиентов')}
 					</p>
 				</div>
 			</header>
@@ -103,7 +104,7 @@ export const AdminUsersPage = () => {
 			<div className={s.filters}>
 				<SearchInput
 					className={s.search}
-					placeholder="Аты, телефон немесе ЖСН"
+					placeholder={t('Аты, телефон немесе ЖСН')}
 					value={search}
 					onChange={event => setSearch(event.target.value)}
 				/>
@@ -116,7 +117,7 @@ export const AdminUsersPage = () => {
 							setStatus(event.target.value as UserStatusFilter | '')
 						)
 					}
-					aria-label="Статус бойынша сүзу"
+					aria-label={t('Статус бойынша сүзу')}
 				>
 					{STATUS_OPTIONS.map(option => (
 						<option
@@ -138,7 +139,7 @@ export const AdminUsersPage = () => {
 							)
 						)
 					}
-					aria-label="Жазылым бойынша сүзу"
+					aria-label={t('Жазылым бойынша сүзу')}
 				>
 					{SUBSCRIPTION_OPTIONS.map(option => (
 						<option
@@ -156,7 +157,7 @@ export const AdminUsersPage = () => {
 					onChange={event =>
 						resetAndSet(() => setSort(event.target.value as UserSort))
 					}
-					aria-label="Сұрыптау"
+					aria-label={t('Сұрыптау')}
 				>
 					{SORT_OPTIONS.map(option => (
 						<option
@@ -170,18 +171,18 @@ export const AdminUsersPage = () => {
 			</div>
 
 			{isLoading ? (
-				<Loader text="Пайдаланушылар жүктелуде..." />
+				<Loader text={t('Пайдаланушылар жүктелуде...')} />
 			) : isError || !data ? (
 				<ErrorState
 					handleRetry={refetch}
-					title="Тізімді жүктеу мүмкін болмады"
-					description="Серверге сұрау сәтсіз аяқталды. Қайта байқап көріңіз."
+					title={t('Тізімді жүктеу мүмкін болмады')}
+					description={t('Серверге сұрау сәтсіз аяқталды. Қайта байқап көріңіз.')}
 				/>
 			) : data.items.length === 0 ? (
 				<EmptyState
 					search={appliedSearch}
 					handleClearSearch={handleClearFilters}
-					title="Пайдаланушы табылмады"
+					title={t('Пайдаланушы табылмады')}
 				/>
 			) : (
 				<>
@@ -189,14 +190,14 @@ export const AdminUsersPage = () => {
 						<table>
 							<thead>
 								<tr>
-									<th scope="col">Пайдаланушы</th>
-									<th scope="col">ЖСН</th>
-									<th scope="col">Телефон</th>
-									<th scope="col">Статус</th>
-									<th scope="col">Жазылым</th>
-									<th scope="col">Тіркелген</th>
+									<th scope="col">{t('Пайдаланушы')}</th>
+									<th scope="col">{t('ЖСН')}</th>
+									<th scope="col">{t('Телефон')}</th>
+									<th scope="col">{t('Статус')}</th>
+									<th scope="col">{t('Жазылым')}</th>
+									<th scope="col">{t('Тіркелген')}</th>
 									<th scope="col">
-										<span className="visually-hidden">Әрекет</span>
+										<span className="visually-hidden">{t('Әрекет')}</span>
 									</th>
 								</tr>
 							</thead>
@@ -216,7 +217,7 @@ export const AdminUsersPage = () => {
 													tone="info"
 													className={s.rowBadge}
 												>
-													{user.is_superuser ? 'Суперәкімші' : 'Әкімші'}
+													{user.is_superuser ? t('Суперәкімші') : t('Әкімші')}
 												</Badge>
 											)}
 										</td>
@@ -227,10 +228,10 @@ export const AdminUsersPage = () => {
 										<td>
 											<div className={s.badges}>
 												<Badge tone={user.is_active ? 'success' : 'danger'}>
-													{user.is_active ? 'Белсенді' : 'Бұғатталған'}
+													{user.is_active ? tr('Белсенді', 'Активен') : tr('Бұғатталған', 'Заблокирован')}
 												</Badge>
 												{!user.is_verified && (
-													<Badge tone="warning">Расталмаған</Badge>
+													<Badge tone="warning">{t('Расталмаған')}</Badge>
 												)}
 											</div>
 										</td>
@@ -239,16 +240,16 @@ export const AdminUsersPage = () => {
 											{user.subscriptions_active > 0 ? (
 												<div className={s.badges}>
 													<Badge tone="success">
-														{user.subscriptions_active} белсенді
+														{tr(`${user.subscriptions_active} белсенді`, `активных: ${user.subscriptions_active}`)}
 													</Badge>
 													<span className={s.muted}>
-														{formatDate(user.subscription_end_date)}-ге дейін
+														{tr(`${formatDate(user.subscription_end_date)}-ге дейін`, `до ${formatDate(user.subscription_end_date)}`)}
 													</span>
 												</div>
 											) : user.subscriptions_total > 0 ? (
-												<Badge tone="warning">Мерзімі өткен</Badge>
+												<Badge tone="warning">{t('Мерзімі өткен')}</Badge>
 											) : (
-												<Badge>Жоқ</Badge>
+												<Badge>{t('Жоқ')}</Badge>
 											)}
 										</td>
 
@@ -259,7 +260,7 @@ export const AdminUsersPage = () => {
 												to={`/crm/users/${user.id}`}
 												className={s.openLink}
 											>
-												Ашу
+												{t('Ашу')}
 											</Link>
 										</td>
 									</tr>

@@ -31,22 +31,23 @@ import { useState, type FormEvent } from 'react'
 import toast from 'react-hot-toast'
 import s from './AdminPresentationTemplatesPage.module.scss'
 
+import { t as tt, tr } from '@/shared/i18n'
 const MAX_SIZE_MB = 30
 
 const errorText = (err: unknown, fallback: string) => {
 	if (isAxiosError(err)) {
 		const detail = err.response?.data?.detail
 		if (typeof detail === 'string') return detail
-		if (err.code === 'ECONNABORTED') return 'Сервер ұзақ жауап бермеді'
+		if (err.code === 'ECONNABORTED') return tr('Сервер ұзақ жауап бермеді', 'Сервер долго не отвечал')
 	}
 	return fallback
 }
 
 const checkFile = (file: File | null): string | null => {
-	if (!file) return 'Файлды таңдаңыз'
-	if (!file.name.toLowerCase().endsWith('.pptx')) return 'Тек .pptx файл'
+	if (!file) return tr('Файлды таңдаңыз', 'Выберите файл')
+	if (!file.name.toLowerCase().endsWith('.pptx')) return tr('Тек .pptx файл', 'Только файл .pptx')
 	if (file.size > MAX_SIZE_MB * 1024 * 1024)
-		return `Файл ${MAX_SIZE_MB} МБ-тан аспауы керек`
+		return tr(`Файл ${MAX_SIZE_MB} МБ-тан аспауы керек`, `Файл — не больше ${MAX_SIZE_MB} МБ`)
 	return null
 }
 
@@ -84,7 +85,7 @@ const TemplateForm = ({
 
 	const submit = (e: FormEvent) => {
 		e.preventDefault()
-		if (!values.name.trim()) return setError('Атауын жазыңыз')
+		if (!values.name.trim()) return setError(tr('Атауын жазыңыз', 'Введите название'))
 		if (requireFile || values.file) {
 			const fileError = checkFile(values.file)
 			if (fileError) return setError(fileError)
@@ -99,36 +100,36 @@ const TemplateForm = ({
 			onSubmit={submit}
 		>
 			<label className={s.field}>
-				<span>Атауы *</span>
+				<span>{tt('Атауы *')}</span>
 				<input
 					value={values.name}
 					onChange={e => set({ name: e.target.value })}
 					maxLength={150}
-					placeholder="Мысалы: Көк минимализм"
+					placeholder={tt('Мысалы: Көк минимализм')}
 					autoFocus
 				/>
 			</label>
 			<label className={s.field}>
-				<span>Пән немесе санат</span>
+				<span>{tt('Пән немесе санат')}</span>
 				<input
 					value={values.subject}
 					onChange={e => set({ subject: e.target.value })}
 					maxLength={100}
-					placeholder="Математика, Бастауыш сынып, Жалпы…"
+					placeholder={tt('Математика, Бастауыш сынып, Жалпы…')}
 				/>
 			</label>
 			<label className={s.field}>
-				<span>Сипаттама</span>
+				<span>{tt('Сипаттама')}</span>
 				<textarea
 					value={values.description}
 					onChange={e => set({ description: e.target.value })}
 					maxLength={2000}
 					rows={3}
-					placeholder="Мұғалімге көрінеді: қай сабаққа лайық, ерекшелігі"
+					placeholder={tt('Мұғалімге көрінеді: қай сабаққа лайық, ерекшелігі')}
 				/>
 			</label>
 			<label className={s.field}>
-				<span>Реті (кіші сан — бірінші)</span>
+				<span>{tt('Реті (кіші сан — бірінші)')}</span>
 				<input
 					type="number"
 					value={values.sortOrder}
@@ -136,15 +137,17 @@ const TemplateForm = ({
 				/>
 			</label>
 			<label className={s.field}>
-				<span>{requireFile ? 'Шаблон файлы (.pptx) *' : 'Файлды ауыстыру (.pptx)'}</span>
+				<span>{requireFile ? tt('Шаблон файлы (.pptx) *') : tt('Файлды ауыстыру (.pptx)')}</span>
 				<input
 					type="file"
 					accept=".pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation"
 					onChange={e => set({ file: e.target.files?.[0] ?? null })}
 				/>
 				<small>
-					PowerPoint-та дайындалған файл: фон, қаріптер, түстер, слайд
-					макеттері (Титулдық, Тақырып және мәтін…). Ең көбі {MAX_SIZE_MB} МБ.
+					{tr(
+						`PowerPoint-та дайындалған файл: фон, қаріптер, түстер, слайд макеттері (Титулдық, Тақырып және мәтін…). Ең көбі ${MAX_SIZE_MB} МБ.`,
+						`Файл из PowerPoint: фон, шрифты, цвета, макеты слайдов (Титульный, Заголовок и текст…). До ${MAX_SIZE_MB} МБ.`
+					)}
 				</small>
 			</label>
 
@@ -158,7 +161,7 @@ const TemplateForm = ({
 			)}
 			{loading && (
 				<p className={s.formHint}>
-					Файл тексеріліп, алдын ала көрінісі жасалуда — бірнеше секунд…
+					{tt('Файл тексеріліп, алдын ала көрінісі жасалуда — бірнеше секунд…')}
 				</p>
 			)}
 
@@ -169,7 +172,7 @@ const TemplateForm = ({
 					onClick={onCancel}
 					disabled={loading}
 				>
-					Болдырмау
+					{tt('Болдырмау')}
 				</Button>
 				<Button
 					type="submit"
@@ -224,12 +227,12 @@ export const AdminPresentationTemplatesPage = () => {
 			}
 			toast.success(
 				t.preview_url
-					? 'Шаблон қосылды'
-					: 'Шаблон қосылды, бірақ алдын ала көрінісі жасалмады'
+					? tt('Шаблон қосылды')
+					: tt('Шаблон қосылды, бірақ алдын ала көрінісі жасалмады')
 			)
 			setCreating(false)
 		} catch (err) {
-			toast.error(errorText(err, 'Шаблонды қосу мүмкін болмады'))
+			toast.error(errorText(err, tr('Шаблонды қосу мүмкін болмады', 'Не удалось добавить шаблон')))
 		}
 	}
 
@@ -248,10 +251,10 @@ export const AdminPresentationTemplatesPage = () => {
 			if (v.file) {
 				await replaceFile.mutateAsync({ id: editing.id, file: v.file })
 			}
-			toast.success('Сақталды')
+			toast.success(tt('Сақталды'))
 			setEditing(null)
 		} catch (err) {
-			toast.error(errorText(err, 'Сақтау мүмкін болмады'))
+			toast.error(errorText(err, tr('Сақтау мүмкін болмады', 'Не удалось сохранить')))
 		}
 	}
 
@@ -262,20 +265,20 @@ export const AdminPresentationTemplatesPage = () => {
 				payload: { is_active: !t.is_active }
 			})
 			toast.success(
-				t.is_active ? 'Мұғалімдерден жасырылды' : 'Мұғалімдерге көрсетілді'
+				t.is_active ? tt('Мұғалімдерден жасырылды') : tt('Мұғалімдерге көрсетілді')
 			)
 		} catch (err) {
-			toast.error(errorText(err, 'Өзгерту мүмкін болмады'))
+			toast.error(errorText(err, tr('Өзгерту мүмкін болмады', 'Не удалось изменить')))
 		}
 	}
 
 	const handleRerender = async (t: AdminPresentationTemplateDTO) => {
 		try {
 			const r = await rerender.mutateAsync(t.id)
-			if (r.preview_url) toast.success('Алдын ала көрінісі жаңартылды')
-			else toast.error('Алдын ала көрінісін жасау тағы да сәтсіз болды')
+			if (r.preview_url) toast.success(tt('Алдын ала көрінісі жаңартылды'))
+			else toast.error(tt('Алдын ала көрінісін жасау тағы да сәтсіз болды'))
 		} catch (err) {
-			toast.error(errorText(err, 'Жаңарту мүмкін болмады'))
+			toast.error(errorText(err, tr('Жаңарту мүмкін болмады', 'Не удалось обновить')))
 		}
 	}
 
@@ -286,7 +289,7 @@ export const AdminPresentationTemplatesPage = () => {
 				t.original_filename || `${t.name}.pptx`
 			)
 		} catch (err) {
-			toast.error(errorText(err, 'Жүктеп алу мүмкін болмады'))
+			toast.error(errorText(err, tr('Жүктеп алу мүмкін болмады', 'Не удалось скачать')))
 		}
 	}
 
@@ -294,10 +297,10 @@ export const AdminPresentationTemplatesPage = () => {
 		if (!deleting) return
 		try {
 			await remove.mutateAsync(deleting.id)
-			toast.success('Шаблон жойылды')
+			toast.success(tt('Шаблон жойылды'))
 			setDeleting(null)
 		} catch (err) {
-			toast.error(errorText(err, 'Жою мүмкін болмады'))
+			toast.error(errorText(err, tr('Жою мүмкін болмады', 'Не удалось удалить')))
 		}
 	}
 
@@ -308,40 +311,43 @@ export const AdminPresentationTemplatesPage = () => {
 		<div className={s.page}>
 			<header className={s.header}>
 				<div>
-					<h1 className={s.title}>Презентация шаблондары</h1>
+					<h1 className={s.title}>{tt('Презентация шаблондары')}</h1>
 					<p className={s.subtitle}>
-						PowerPoint-та жасалған дизайн үлгілері (.pptx). Мұғалім ЖИ арқылы
-						презентация жасағанда осы шаблондардың бірін таңдайды. Жасырын
-						шаблондарды мұғалімдер көрмейді.
+						{tr(
+							'PowerPoint-та жасалған дизайн үлгілері (.pptx). Мұғалім ЖИ арқылы презентация жасағанда осы шаблондардың бірін таңдайды. Жасырын шаблондарды мұғалімдер көрмейді.',
+							'Дизайн-шаблоны из PowerPoint (.pptx). Учитель выбирает один из них, когда создаёт презентацию с ИИ. Скрытые шаблоны учителя не видят.'
+						)}
 					</p>
 				</div>
 				<Button onClick={() => setCreating(true)}>
 					<Plus size={18} />
-					Шаблон қосу
+					{tt('Шаблон қосу')}
 				</Button>
 			</header>
 
 			{isLoading ? (
-				<Loader text="Шаблондар жүктелуде…" />
+				<Loader text={tt('Шаблондар жүктелуде…')} />
 			) : isError ? (
 				<ErrorState handleRetry={() => void refetch()} />
 			) : templates.length === 0 ? (
 				<div className={s.empty}>
 					<LayoutTemplate size={40} />
-					<p className={s.emptyTitle}>Әзірге шаблон жоқ</p>
+					<p className={s.emptyTitle}>{tt('Әзірге шаблон жоқ')}</p>
 					<p className={s.emptyText}>
-						PowerPoint-та фоны, қаріптері мен түстері дайын файлды сақтап
-						(.pptx), осында жүктеңіз.
+						{tr(
+							'PowerPoint-та фоны, қаріптері мен түстері дайын файлды сақтап (.pptx), осында жүктеңіз.',
+							'Сохраните в PowerPoint файл с готовым фоном, шрифтами и цветами (.pptx) и загрузите сюда.'
+						)}
 					</p>
 					<Button onClick={() => setCreating(true)}>
 						<Plus size={18} />
-						Алғашқы шаблонды қосу
+						{tt('Алғашқы шаблонды қосу')}
 					</Button>
 				</div>
 			) : (
 				<>
 					<p className={s.count}>
-						Барлығы {templates.length}, мұғалімдерге көрінетіні {activeCount}
+						{tr(`Барлығы ${templates.length}, мұғалімдерге көрінетіні ${activeCount}`, `Всего ${templates.length}, видят учителя: ${activeCount}`)}
 					</p>
 					<ul className={s.grid}>
 						{templates.map(t => (
@@ -359,13 +365,13 @@ export const AdminPresentationTemplatesPage = () => {
 									) : (
 										<div className={s.noPreview}>
 											<ImageOff size={28} />
-											<span>Алдын ала көрінісі жоқ</span>
+											<span>{tt('Алдын ала көрінісі жоқ')}</span>
 											<button
 												type="button"
 												onClick={() => handleRerender(t)}
 												disabled={rerender.isPending}
 											>
-												<RefreshCw size={14} /> Қайта жасау
+												<RefreshCw size={14} /> {tt('Қайта жасау')}
 											</button>
 										</div>
 									)}
@@ -373,14 +379,14 @@ export const AdminPresentationTemplatesPage = () => {
 								<div className={s.body}>
 									<div className={s.nameRow}>
 										<h3 className={s.name}>{t.name}</h3>
-										{!t.is_active && <Badge tone="neutral">Жасырын</Badge>}
+										{!t.is_active && <Badge tone="neutral">{tt('Жасырын')}</Badge>}
 									</div>
 									{t.subject && <Badge tone="info">{t.subject}</Badge>}
 									{t.description && (
 										<p className={s.description}>{t.description}</p>
 									)}
 									<p className={s.meta}>
-										{t.layout_count} макет · реті {t.sort_order}
+										{tr(`${t.layout_count} макет · реті ${t.sort_order}`, `макетов: ${t.layout_count} · порядок ${t.sort_order}`)}
 										{t.original_filename ? ` · ${t.original_filename}` : ''}
 									</p>
 								</div>
@@ -389,7 +395,7 @@ export const AdminPresentationTemplatesPage = () => {
 										type="button"
 										className={s.iconButton}
 										onClick={() => toggleActive(t)}
-										title={t.is_active ? 'Мұғалімдерден жасыру' : 'Мұғалімдерге көрсету'}
+										title={t.is_active ? tt('Мұғалімдерден жасыру') : tt('Мұғалімдерге көрсету')}
 									>
 										{t.is_active ? <Eye size={18} /> : <EyeOff size={18} />}
 									</button>
@@ -397,7 +403,7 @@ export const AdminPresentationTemplatesPage = () => {
 										type="button"
 										className={s.iconButton}
 										onClick={() => setEditing(t)}
-										title="Өңдеу"
+										title={tt('Өңдеу')}
 									>
 										<Pencil size={18} />
 									</button>
@@ -405,7 +411,7 @@ export const AdminPresentationTemplatesPage = () => {
 										type="button"
 										className={s.iconButton}
 										onClick={() => handleDownload(t)}
-										title="Файлды жүктеп алу"
+										title={tt('Файлды жүктеп алу')}
 									>
 										<Download size={18} />
 									</button>
@@ -415,7 +421,7 @@ export const AdminPresentationTemplatesPage = () => {
 											className={s.iconButton}
 											onClick={() => handleRerender(t)}
 											disabled={rerender.isPending}
-											title="Алдын ала көрінісін жаңарту"
+											title={tt('Алдын ала көрінісін жаңарту')}
 										>
 											<RefreshCw size={18} />
 										</button>
@@ -425,7 +431,7 @@ export const AdminPresentationTemplatesPage = () => {
 										type="button"
 										className={clsx(s.iconButton, s.danger)}
 										onClick={() => setDeleting(t)}
-										title="Жою"
+										title={tt('Жою')}
 									>
 										<Trash2 size={18} />
 									</button>
@@ -439,13 +445,13 @@ export const AdminPresentationTemplatesPage = () => {
 			<Modal
 				open={creating}
 				onClose={() => !create.isPending && setCreating(false)}
-				title="Жаңа шаблон"
+				title={tt('Жаңа шаблон')}
 			>
 				{creating && (
 					<TemplateForm
 						initial={EMPTY_FORM}
 						requireFile
-						submitLabel="Қосу"
+						submitLabel={tt('Қосу')}
 						loading={create.isPending || update.isPending}
 						onSubmit={handleCreate}
 						onCancel={() => setCreating(false)}
@@ -458,7 +464,7 @@ export const AdminPresentationTemplatesPage = () => {
 				onClose={() =>
 					!(update.isPending || replaceFile.isPending) && setEditing(null)
 				}
-				title="Шаблонды өңдеу"
+				title={tt('Шаблонды өңдеу')}
 			>
 				{editing && (
 					<TemplateForm
@@ -471,7 +477,7 @@ export const AdminPresentationTemplatesPage = () => {
 							file: null
 						}}
 						requireFile={false}
-						submitLabel="Сақтау"
+						submitLabel={tt('Сақтау')}
 						loading={update.isPending || replaceFile.isPending}
 						onSubmit={handleEdit}
 						onCancel={() => setEditing(null)}
@@ -483,9 +489,9 @@ export const AdminPresentationTemplatesPage = () => {
 				open={Boolean(deleting)}
 				onClose={() => setDeleting(null)}
 				onConfirm={handleDelete}
-				title="Шаблонды жою"
-				message={`«${deleting?.name ?? ''}» шаблоны мен оның файлы біржола жойылады.`}
-				confirmText="Жою"
+				title={tt('Шаблонды жою')}
+				message={tr(`«${deleting?.name ?? ''}» шаблоны мен оның файлы біржола жойылады.`, `Шаблон «${deleting?.name ?? ''}» и его файл будут удалены навсегда.`)}
+				confirmText={tt('Жою')}
 				variant="danger"
 				loading={remove.isPending}
 			/>

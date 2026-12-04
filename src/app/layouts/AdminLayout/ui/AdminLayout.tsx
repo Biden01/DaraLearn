@@ -13,6 +13,7 @@ import {
 import { NavLink, Outlet } from 'react-router-dom'
 import s from './AdminLayout.module.scss'
 
+import { t, tr } from '@/shared/i18n'
 interface NavItem {
 	to: string
 	label: string
@@ -22,25 +23,25 @@ interface NavItem {
 }
 
 const NAV_ITEMS: NavItem[] = [
-	{ to: '/crm', label: 'Басқару панелі', icon: LayoutDashboard, end: true },
-	{ to: '/crm/users', label: 'Пайдаланушылар', icon: Users, end: false },
-	{ to: '/crm/subscriptions', label: 'Жазылымдар', icon: CreditCard, end: false },
-	{ to: '/crm/payments', label: 'Төлемдер', icon: CreditCard, end: false },
+	{ to: '/crm', label: t('Басқару панелі'), icon: LayoutDashboard, end: true },
+	{ to: '/crm/users', label: t('Пайдаланушылар'), icon: Users, end: false },
+	{ to: '/crm/subscriptions', label: t('Жазылымдар'), icon: CreditCard, end: false },
+	{ to: '/crm/payments', label: t('Төлемдер'), icon: CreditCard, end: false },
 	{
 		to: '/crm/materials',
-		label: 'Материалдар',
+		label: t('Материалдар'),
 		icon: Library,
 		end: false
 	},
 	{
 		to: '/crm/presentation-templates',
-		label: 'Презентация шаблондары',
+		label: t('Презентация шаблондары'),
 		icon: LayoutTemplate,
 		end: false
 	},
 	{
 		to: '/crm/password-resets',
-		label: 'Құпиясөз өтінімдері',
+		label: t('Құпиясөз өтінімдері'),
 		icon: KeyRound,
 		end: false,
 		badgeKey: 'password_resets_pending'
@@ -57,12 +58,12 @@ export const AdminLayout = () => {
 			<aside className={s.sidebar}>
 				<div className={s.brand}>
 					<span className={s.brandName}>DaraUstaz CRM</span>
-					<span className={s.brandHint}>Әкімші панелі</span>
+					<span className={s.brandHint}>{t('Әкімші панелі')}</span>
 				</div>
 
 				<nav
 					className={s.nav}
-					aria-label="CRM бөлімдері"
+					aria-label={t('CRM бөлімдері')}
 				>
 					{NAV_ITEMS.map(({ to, label, icon: Icon, end, badgeKey }) => {
 						const pending = badgeKey ? (stats?.[badgeKey] ?? 0) : 0
@@ -84,7 +85,7 @@ export const AdminLayout = () => {
 								{pending > 0 && (
 									<span
 										className={s.navBadge}
-										aria-label={`${pending} өтінім қаралуын күтуде`}
+										aria-label={tr(`${pending} өтінім қаралуын күтуде`, `Заявок на проверке: ${pending}`)}
 									>
 										{pending}
 									</span>
@@ -99,7 +100,7 @@ export const AdminLayout = () => {
 						<div className={s.user}>
 							<span className={s.userName}>{me.name}</span>
 							<span className={s.userRole}>
-								{me.is_superuser ? 'Суперәкімші' : 'Әкімші'}
+								{me.is_superuser ? t('Суперәкімші') : t('Әкімші')}
 							</span>
 						</div>
 					)}
@@ -112,7 +113,7 @@ export const AdminLayout = () => {
 							size={16}
 							aria-hidden="true"
 						/>
-						Сайтқа қайту
+						{t('Сайтқа қайту')}
 					</NavLink>
 				</div>
 			</aside>

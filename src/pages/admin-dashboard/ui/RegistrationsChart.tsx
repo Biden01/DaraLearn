@@ -2,6 +2,7 @@ import type { DailyPoint } from '@/entities/admin/api/adminApi'
 import { useState } from 'react'
 import s from './RegistrationsChart.module.scss'
 
+import { t, tr, useLang } from '@/shared/i18n'
 interface RegistrationsChartProps {
 	data: DailyPoint[]
 }
@@ -21,9 +22,12 @@ const MONTHS_KK = [
 	'жел'
 ]
 
+const MONTHS_RU = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек']
+
 const formatDay = (iso: string): string => {
 	const date = new Date(iso)
-	return `${date.getDate()} ${MONTHS_KK[date.getMonth()]}`
+	const months = useLang.getState().lang === 'ru' ? MONTHS_RU : MONTHS_KK
+	return `${date.getDate()} ${months[date.getMonth()]}`
 }
 
 // Пішім: бір серия — бағаналы диаграмма. Бар қалыңдығы 24px-пен шектелген,
@@ -66,9 +70,9 @@ export const RegistrationsChart = ({ data }: RegistrationsChartProps) => {
 	return (
 		<figure className={s.figure}>
 			<figcaption className={s.caption}>
-				<span className={s.title}>Тіркелулер — соңғы {data.length} күн</span>
+				<span className={s.title}>{tr(`Тіркелулер — соңғы ${data.length} күн`, `Регистрации за ${data.length} дн.`)}</span>
 				<span className={s.subtitle}>
-					Барлығы {total.toLocaleString('kk-KZ')} жаңа пайдаланушы
+					{tr(`Барлығы ${total.toLocaleString('kk-KZ')} жаңа пайдаланушы`, `Всего новых пользователей: ${total.toLocaleString('ru-RU')}`)}
 				</span>
 			</figcaption>
 
@@ -77,7 +81,7 @@ export const RegistrationsChart = ({ data }: RegistrationsChartProps) => {
 					viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
 					className={s.svg}
 					role="img"
-					aria-label={`Соңғы ${data.length} күндегі тіркелулер. Барлығы ${total}, ең көп көрсеткіш ${peak}.`}
+					aria-label={tr(`Соңғы ${data.length} күндегі тіркелулер. Барлығы ${total}, ең көп көрсеткіш ${peak}.`, `Регистрации за ${data.length} дн. Всего ${total}, максимум ${peak}.`)}
 				>
 					{ticks.map(tick => (
 						<g key={tick}>
@@ -162,19 +166,19 @@ export const RegistrationsChart = ({ data }: RegistrationsChartProps) => {
 						}}
 					>
 						<span className={s.tooltipDay}>{formatDay(active.day)}</span>
-						<span className={s.tooltipValue}>{active.count} тіркелу</span>
+						<span className={s.tooltipValue}>{tr(`${active.count} тіркелу`, `регистраций: ${active.count}`)}</span>
 					</div>
 				)}
 			</div>
 
 			<details className={s.table}>
-				<summary>Деректерді кестеде көру</summary>
+				<summary>{t('Деректерді кестеде көру')}</summary>
 				<div className={s.tableScroll}>
 					<table>
 						<thead>
 							<tr>
-								<th scope="col">Күн</th>
-								<th scope="col">Тіркелу</th>
+								<th scope="col">{t('Күн')}</th>
+								<th scope="col">{t('Тіркелу')}</th>
 							</tr>
 						</thead>
 						<tbody>

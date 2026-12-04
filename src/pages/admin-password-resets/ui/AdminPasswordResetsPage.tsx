@@ -24,22 +24,23 @@ import toast from 'react-hot-toast'
 import { Link } from 'react-router-dom'
 import s from './AdminPasswordResetsPage.module.scss'
 
+import { t, tr } from '@/shared/i18n'
 const PAGE_SIZE = 25
 
 const STATUS_OPTIONS: { value: PasswordResetStatus | ''; label: string }[] = [
-	{ value: 'pending', label: 'Қаралуын күтуде' },
-	{ value: '', label: 'Барлық өтінім' },
-	{ value: 'approved', label: 'Мақұлданған' },
-	{ value: 'rejected', label: 'Қабылданбаған' },
-	{ value: 'completed', label: 'Құпиясөз ауысқан' }
+	{ value: 'pending', label: t('Қаралуын күтуде') },
+	{ value: '', label: t('Барлық өтінім') },
+	{ value: 'approved', label: t('Мақұлданған') },
+	{ value: 'rejected', label: t('Қабылданбаған') },
+	{ value: 'completed', label: t('Құпиясөз ауысқан') }
 ]
 
 const STATUS_LABELS: Record<PasswordResetStatus, { text: string; tone: BadgeTone }> =
 	{
-		pending: { text: 'Күтуде', tone: 'warning' },
-		approved: { text: 'Мақұлданған', tone: 'success' },
-		rejected: { text: 'Қабылданбаған', tone: 'danger' },
-		completed: { text: 'Құпиясөз ауысқан', tone: 'neutral' }
+		pending: { text: t('Күтуде'), tone: 'warning' },
+		approved: { text: t('Мақұлданған'), tone: 'success' },
+		rejected: { text: t('Қабылданбаған'), tone: 'danger' },
+		completed: { text: t('Құпиясөз ауысқан'), tone: 'neutral' }
 	}
 
 const formatDateTime = (iso: string | null): string => {
@@ -86,7 +87,7 @@ export const AdminPasswordResetsPage = () => {
 		try {
 			await adminApi.openPasswordResetDocument(item.id)
 		} catch {
-			toast.error('Құжатты ашу мүмкін болмады')
+			toast.error(t('Құжатты ашу мүмкін болмады'))
 		} finally {
 			setOpeningId(null)
 		}
@@ -95,11 +96,11 @@ export const AdminPasswordResetsPage = () => {
 	const handleApprove = async (item: AdminPasswordResetItem) => {
 		try {
 			await approve.mutateAsync(item.id)
-			toast.success('Өтінім мақұлданды — пайдаланушы құпиясөзін ауыстыра алады')
+			toast.success(t('Өтінім мақұлданды — пайдаланушы құпиясөзін ауыстыра алады'))
 		} catch (error: unknown) {
 			const detail =
 				(error as { response?: { data?: { detail?: string } } })?.response?.data
-					?.detail ?? 'Мақұлдау мүмкін болмады'
+					?.detail ?? t('Мақұлдау мүмкін болмады')
 			toast.error(String(detail))
 		}
 	}
@@ -111,13 +112,13 @@ export const AdminPasswordResetsPage = () => {
 				requestId: rejecting.id,
 				reason: reason.trim() || undefined
 			})
-			toast.success('Өтінім қабылданбады')
+			toast.success(t('Өтінім қабылданбады'))
 			setRejecting(null)
 			setReason('')
 		} catch (error: unknown) {
 			const detail =
 				(error as { response?: { data?: { detail?: string } } })?.response?.data
-					?.detail ?? 'Әрекет орындалмады'
+					?.detail ?? t('Әрекет орындалмады')
 			toast.error(String(detail))
 		}
 	}
@@ -132,24 +133,26 @@ export const AdminPasswordResetsPage = () => {
 		<div className={s.page}>
 			<header className={s.header}>
 				<div>
-					<h1 className={s.title}>Құпиясөзді қалпына келтіру өтінімдері</h1>
+					<h1 className={s.title}>{t('Құпиясөзді қалпына келтіру өтінімдері')}</h1>
 					<p className={s.subtitle}>
-						Пайдаланушы ЖСН мен жеке басын куәландыратын құжат жібереді.
-						Құжатты тексеріп, құпиясөзді ауыстыруға рұқсат беріңіз.
+						{tr('Пайдаланушы ЖСН мен жеке басын куәландыратын құжат жібереді. Құжатты тексеріп, құпиясөзді ауыстыруға рұқсат беріңіз.', 'Пользователь присылает ИИН и документ, удостоверяющий личность. Проверьте документ и разрешите смену пароля.')}
+						
 					</p>
 				</div>
 			</header>
 
 			<div className={s.notice}>
-				<strong>Назар салыңыз:</strong> мақұлдағаннан кейін өтінім иесі
-				аккаунтқа жаңа құпиясөз қоя алады. Құжаттағы ЖСН мен аты-жөні
-				өтініммен сәйкес келетінін тексеріңіз.
+				<strong>{tr('Назар салыңыз:', 'Внимание:')}</strong>{' '}
+				{tr(
+					'мақұлдағаннан кейін өтінім иесі аккаунтқа жаңа құпиясөз қоя алады. Құжаттағы ЖСН мен аты-жөні өтініммен сәйкес келетінін тексеріңіз.',
+					'после одобрения автор заявки сможет задать новый пароль. Проверьте, что ИИН и ФИО в документе совпадают с заявкой.'
+				)}
 			</div>
 
 			<div className={s.filters}>
 				<SearchInput
 					className={s.search}
-					placeholder="ЖСН, аты немесе телефон"
+					placeholder={t('ЖСН, аты немесе телефон')}
 					value={search}
 					onChange={event => setSearch(event.target.value)}
 				/>
@@ -161,7 +164,7 @@ export const AdminPasswordResetsPage = () => {
 						setStatus(event.target.value as PasswordResetStatus | '')
 						setSkip(0)
 					}}
-					aria-label="Статус бойынша сүзу"
+					aria-label={t('Статус бойынша сүзу')}
 				>
 					{STATUS_OPTIONS.map(option => (
 						<option
@@ -175,12 +178,12 @@ export const AdminPasswordResetsPage = () => {
 			</div>
 
 			{isLoading ? (
-				<Loader text="Өтінімдер жүктелуде..." />
+				<Loader text={t('Өтінімдер жүктелуде...')} />
 			) : isError || !data ? (
 				<ErrorState
 					handleRetry={refetch}
-					title="Өтінімдерді жүктеу мүмкін болмады"
-					description="Серверге сұрау сәтсіз аяқталды. Қайта байқап көріңіз."
+					title={t('Өтінімдерді жүктеу мүмкін болмады')}
+					description={t('Серверге сұрау сәтсіз аяқталды. Қайта байқап көріңіз.')}
 				/>
 			) : data.items.length === 0 ? (
 				<EmptyState
@@ -188,12 +191,12 @@ export const AdminPasswordResetsPage = () => {
 					handleClearSearch={handleClearFilters}
 					title={
 						status === 'pending'
-							? 'Қаралуын күтіп тұрған өтінім жоқ'
-							: 'Өтінім табылмады'
+							? t('Қаралуын күтіп тұрған өтінім жоқ')
+							: t('Өтінім табылмады')
 					}
 					description={
 						status === 'pending'
-							? 'Жаңа өтінім келгенде осы бетте бірден көрінеді.'
+							? t('Жаңа өтінім келгенде осы бетте бірден көрінеді.')
 							: undefined
 					}
 				/>
@@ -203,13 +206,13 @@ export const AdminPasswordResetsPage = () => {
 						<table>
 							<thead>
 								<tr>
-									<th scope="col">Пайдаланушы</th>
-									<th scope="col">ЖСН</th>
-									<th scope="col">Келген уақыты</th>
-									<th scope="col">Статус</th>
-									<th scope="col">Құжат</th>
+									<th scope="col">{t('Пайдаланушы')}</th>
+									<th scope="col">{t('ЖСН')}</th>
+									<th scope="col">{t('Келген уақыты')}</th>
+									<th scope="col">{t('Статус')}</th>
+									<th scope="col">{t('Құжат')}</th>
 									<th scope="col">
-										<span className="visually-hidden">Шешім</span>
+										<span className="visually-hidden">{t('Шешім')}</span>
 									</th>
 								</tr>
 							</thead>
@@ -231,7 +234,7 @@ export const AdminPasswordResetsPage = () => {
 										<td className={s.numeric}>
 											{formatDateTime(item.created_at)}
 											{item.is_overdue && (
-												<span className={s.overdue}>мерзімі өтті</span>
+												<span className={s.overdue}>{t('мерзімі өтті')}</span>
 											)}
 										</td>
 
@@ -255,10 +258,10 @@ export const AdminPasswordResetsPage = () => {
 													disabled={openingId === item.id}
 												>
 													<FileText size={14} />
-													{openingId === item.id ? 'Ашылуда...' : 'PDF ашу'}
+													{openingId === item.id ? t('Ашылуда...') : t('PDF ашу')}
 												</button>
 											) : (
-												<span className={s.userMeta}>файл жоқ</span>
+												<span className={s.userMeta}>{t('файл жоқ')}</span>
 											)}
 										</td>
 
@@ -273,7 +276,7 @@ export const AdminPasswordResetsPage = () => {
 															approve.variables === item.id
 														}
 													>
-														Мақұлдау
+														{t('Мақұлдау')}
 													</Button>
 													<button
 														type="button"
@@ -283,11 +286,11 @@ export const AdminPasswordResetsPage = () => {
 															setReason('')
 														}}
 													>
-														Қабылдамау
+														{t('Қабылдамау')}
 													</button>
 												</div>
 											) : (
-												<span className={s.userMeta}>шешім қабылданды</span>
+												<span className={s.userMeta}>{t('шешім қабылданды')}</span>
 											)}
 										</td>
 									</tr>
@@ -308,20 +311,22 @@ export const AdminPasswordResetsPage = () => {
 			<Modal
 				open={Boolean(rejecting)}
 				onClose={() => setRejecting(null)}
-				title="Өтінімді қабылдамау"
+				title={t('Өтінімді қабылдамау')}
 			>
 				<div className={s.rejectForm}>
 					<p className={s.rejectText}>
-						{rejecting?.user_name ?? 'Пайдаланушы'} ({rejecting?.iin}) өтінімі
-						жабылады. Ол қаласа жаңа өтінім жібере алады.
+						{tr(
+							`${rejecting?.user_name ?? 'Пайдаланушы'} (${rejecting?.iin}) өтінімі жабылады. Ол қаласа жаңа өтінім жібере алады.`,
+							`Заявка ${rejecting?.user_name ?? 'пользователя'} (${rejecting?.iin}) будет закрыта. При желании он сможет отправить новую.`
+						)}
 					</p>
 
 					<Input
-						label="Себебі (міндетті емес)"
-						placeholder="Мысалы: құжат оқылмайды, ЖСН сәйкес емес"
+						label={t('Себебі (міндетті емес)')}
+						placeholder={t('Мысалы: құжат оқылмайды, ЖСН сәйкес емес')}
 						value={reason}
 						onChange={event => setReason(event.target.value)}
-						hint="Себеп серверлік журналға жазылады"
+						hint={t('Себеп серверлік журналға жазылады')}
 					/>
 
 					<div className={s.rejectActions}>
@@ -330,14 +335,14 @@ export const AdminPasswordResetsPage = () => {
 							variant="outline"
 							onClick={() => setRejecting(null)}
 						>
-							Болдырмау
+							{t('Болдырмау')}
 						</Button>
 						<Button
 							type="button"
 							onClick={handleReject}
 							loading={reject.isPending}
 						>
-							Қабылдамау
+							{t('Қабылдамау')}
 						</Button>
 					</div>
 				</div>

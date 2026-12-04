@@ -22,11 +22,12 @@ import toast from 'react-hot-toast'
 import { Link } from 'react-router-dom'
 import s from './AdminMaterialsPage.module.scss'
 
+import { t, tr } from '@/shared/i18n'
 const PAGE_SIZE = 25
 
 const ISSUE_LABELS: Record<MaterialIssueKind, string> = {
-	file_missing: 'Файлы жоқ',
-	no_content: 'Мазмұны жоқ'
+	file_missing: t('Файлы жоқ'),
+	no_content: t('Мазмұны жоқ')
 }
 
 export const AdminMaterialsPage = () => {
@@ -65,12 +66,10 @@ export const AdminMaterialsPage = () => {
 		try {
 			const result = await rescan.mutateAsync()
 			toast.success(
-				`${result.checked.toLocaleString('kk-KZ')} карточка тексерілді: ` +
-					`${result.healthy.toLocaleString('kk-KZ')} жарамды, ` +
-					`${result.total_issues.toLocaleString('kk-KZ')} ақаулы`
+				tr(`${result.checked.toLocaleString('kk-KZ')} карточка тексерілді: ${result.healthy.toLocaleString('kk-KZ')} жарамды, ${result.total_issues.toLocaleString('kk-KZ')} ақаулы`, `Проверено карточек: ${result.checked.toLocaleString('ru-RU')}; в порядке ${result.healthy.toLocaleString('ru-RU')}, с проблемами ${result.total_issues.toLocaleString('ru-RU')}`)
 			)
 		} catch {
-			toast.error('Тексеру аяқталмады')
+			toast.error(t('Тексеру аяқталмады'))
 		}
 	}
 
@@ -79,11 +78,11 @@ export const AdminMaterialsPage = () => {
 			const result = await recheck.mutateAsync(item.card_id)
 			toast.success(
 				result.healthy
-					? 'Материал қалпына келді — каталогқа қайта шықты'
-					: 'Файл әлі табылмады'
+					? tr('Материал қалпына келді — каталогқа қайта шықты', 'Материал восстановлен и снова в каталоге')
+					: tr('Файл әлі табылмады', 'Файл всё ещё не найден')
 			)
 		} catch {
-			toast.error('Тексеру мүмкін болмады')
+			toast.error(t('Тексеру мүмкін болмады'))
 		}
 	}
 
@@ -104,11 +103,11 @@ export const AdminMaterialsPage = () => {
 		<div className={s.page}>
 			<header className={s.header}>
 				<div>
-					<h1 className={s.title}>Материалдардың қолжетімділігі</h1>
+					<h1 className={s.title}>{t('Материалдардың қолжетімділігі')}</h1>
 					<p className={s.subtitle}>
-						Каталогтағы карточкалардың файлы серверде бар-жоғы тексеріледі.
-						Файлы жоқтар каталогта көрсетілмейді — бірақ өшпейді, осында
-						тұрады.
+						{tr('Каталогтағы карточкалардың файлы серверде бар-жоғы тексеріледі.', 'Проверяем, есть ли на сервере файлы карточек каталога.')}
+						{tr('Файлы жоқтар каталогта көрсетілмейді — бірақ өшпейді, осында тұрады.', 'Карточки без файлов скрыты из каталога, но не удаляются — они здесь.')}
+						
 					</p>
 				</div>
 
@@ -117,35 +116,35 @@ export const AdminMaterialsPage = () => {
 					loading={rescan.isPending}
 				>
 					<RefreshCw size={16} />
-					Қайта тексеру
+					{t('Қайта тексеру')}
 				</Button>
 			</header>
 
 			{isLoadingStats ? (
-				<Loader text="Жағдай есептелуде..." />
+				<Loader text={t('Жағдай есептелуде...')} />
 			) : stats ? (
 				<>
 					<section
 						className={s.statsRow}
-						aria-label="Жиынтық"
+						aria-label={t('Жиынтық')}
 					>
 						<StatCard
 							hero
-							label="Ашылатын материал"
+							label={t('Ашылатын материал')}
 							value={stats.healthy}
-							hint={`Каталогтың ${healthyPercent}%-ы · барлығы ${stats.total_cards.toLocaleString('kk-KZ')}`}
+							hint={tr(`Каталогтың ${healthyPercent}%-ы · барлығы ${stats.total_cards.toLocaleString('kk-KZ')}`, `${healthyPercent}% каталога · всего ${stats.total_cards.toLocaleString('ru-RU')}`)}
 						/>
 						<div className={s.statsSide}>
 							<StatCard
-								label="Файлы жоқ"
+								label={t('Файлы жоқ')}
 								value={stats.file_missing}
-								hint="Карточка бар, файл серверде жоқ"
+								hint={t('Карточка бар, файл серверде жоқ')}
 								icon={<FileX2 />}
 							/>
 							<StatCard
-								label="Мазмұны жоқ"
+								label={t('Мазмұны жоқ')}
 								value={stats.no_content}
-								hint="Файл да, сілтеме де тіркелмеген"
+								hint={t('Файл да, сілтеме де тіркелмеген')}
 								icon={<FolderSearch />}
 							/>
 						</div>
@@ -153,7 +152,7 @@ export const AdminMaterialsPage = () => {
 
 					{stats.by_window.length > 0 && (
 						<section className={s.windows}>
-							<h2 className={s.sectionTitle}>Бөлім бойынша</h2>
+							<h2 className={s.sectionTitle}>{t('Бөлім бойынша')}</h2>
 							<div className={s.windowChips}>
 								{stats.by_window.map(item => (
 									<button
@@ -172,7 +171,7 @@ export const AdminMaterialsPage = () => {
 											)
 										}
 									>
-										{item.window_name ?? 'Бөлімсіз'}
+										{item.window_name ?? tr('Бөлімсіз', 'Без раздела')}
 										<span className={s.windowCount}>
 											{item.count.toLocaleString('kk-KZ')}
 										</span>
@@ -187,7 +186,7 @@ export const AdminMaterialsPage = () => {
 			<div className={s.filters}>
 				<SearchInput
 					className={s.search}
-					placeholder="Материал атауы немесе файл жолы"
+					placeholder={t('Материал атауы немесе файл жолы')}
 					value={search}
 					onChange={event => setSearch(event.target.value)}
 				/>
@@ -198,11 +197,11 @@ export const AdminMaterialsPage = () => {
 					onChange={event =>
 						setIssue(event.target.value as MaterialIssueKind | '')
 					}
-					aria-label="Ақау түрі"
+					aria-label={t('Ақау түрі')}
 				>
-					<option value="">Барлық ақау</option>
-					<option value="file_missing">Файлы жоқ</option>
-					<option value="no_content">Мазмұны жоқ</option>
+					<option value="">{t('Барлық ақау')}</option>
+					<option value="file_missing">{t('Файлы жоқ')}</option>
+					<option value="no_content">{t('Мазмұны жоқ')}</option>
 				</select>
 
 				<select
@@ -213,9 +212,9 @@ export const AdminMaterialsPage = () => {
 							event.target.value === '' ? '' : Number(event.target.value)
 						)
 					}
-					aria-label="Пән"
+					aria-label={t('Пән')}
 				>
-					<option value="">Барлық пән</option>
+					<option value="">{t('Барлық пән')}</option>
 					{(subjects ?? []).map(subject => (
 						<option
 							key={subject.id}
@@ -228,19 +227,19 @@ export const AdminMaterialsPage = () => {
 			</div>
 
 			{isLoading ? (
-				<Loader text="Тізім жүктелуде..." />
+				<Loader text={t('Тізім жүктелуде...')} />
 			) : isError || !data ? (
 				<ErrorState
 					handleRetry={refetch}
-					title="Тізімді жүктеу мүмкін болмады"
-					description="Серверге сұрау сәтсіз аяқталды. Қайта байқап көріңіз."
+					title={t('Тізімді жүктеу мүмкін болмады')}
+					description={t('Серверге сұрау сәтсіз аяқталды. Қайта байқап көріңіз.')}
 				/>
 			) : data.items.length === 0 ? (
 				<EmptyState
 					search={appliedSearch}
 					handleClearSearch={handleClearFilters}
-					title="Ақаулы материал табылмады"
-					description="«Қайта тексеру» батырмасын басып, жағдайды жаңартуға болады."
+					title={t('Ақаулы материал табылмады')}
+					description={t('«Қайта тексеру» батырмасын басып, жағдайды жаңартуға болады.')}
 				/>
 			) : (
 				<>
@@ -248,13 +247,13 @@ export const AdminMaterialsPage = () => {
 						<table>
 							<thead>
 								<tr>
-									<th scope="col">Материал</th>
-									<th scope="col">Бөлім</th>
-									<th scope="col">Пән</th>
-									<th scope="col">Ақау</th>
-									<th scope="col">Жоқ файл</th>
+									<th scope="col">{t('Материал')}</th>
+									<th scope="col">{t('Бөлім')}</th>
+									<th scope="col">{t('Пән')}</th>
+									<th scope="col">{t('Ақау')}</th>
+									<th scope="col">{t('Жоқ файл')}</th>
 									<th scope="col">
-										<span className="visually-hidden">Әрекет</span>
+										<span className="visually-hidden">{t('Әрекет')}</span>
 									</th>
 								</tr>
 							</thead>
@@ -270,7 +269,7 @@ export const AdminMaterialsPage = () => {
 											</Link>
 											<span className={s.meta}>
 												id {item.card_id}
-												{item.grade ? ` · ${item.grade}-сынып` : ''}
+												{item.grade ? ` · ${tr(`${item.grade}-сынып`, `${item.grade} класс`)}` : ''}
 											</span>
 										</td>
 										<td>{item.window_name ?? '—'}</td>
@@ -293,7 +292,7 @@ export const AdminMaterialsPage = () => {
 												className={s.rowAction}
 												onClick={() => handleRecheck(item)}
 											>
-												Қайта тексеру
+												{t('Қайта тексеру')}
 											</button>
 										</td>
 									</tr>

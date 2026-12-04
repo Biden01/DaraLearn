@@ -16,6 +16,7 @@ import { useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 import s from './SubscriptionFormModal.module.scss'
 
+import { t } from '@/shared/i18n'
 interface SubscriptionFormModalProps {
 	open: boolean
 	onClose: () => void
@@ -27,10 +28,10 @@ interface SubscriptionFormModalProps {
 }
 
 const QUICK_PERIODS = [
-	{ label: '+1 ай', days: 30 },
-	{ label: '+3 ай', days: 90 },
-	{ label: '+6 ай', days: 182 },
-	{ label: '+1 жыл', days: 365 }
+	{ label: t('+1 ай'), days: 30 },
+	{ label: t('+3 ай'), days: 90 },
+	{ label: t('+6 ай'), days: 182 },
+	{ label: t('+1 жыл'), days: 365 }
 ]
 
 export const SubscriptionFormModal = ({
@@ -105,7 +106,7 @@ export const SubscriptionFormModal = ({
 							institutionTypeId === '' ? undefined : Number(institutionTypeId)
 					}
 				})
-				toast.success('Жазылым жаңартылды')
+				toast.success(t('Жазылым жаңартылды'))
 			} else {
 				await createSubscription.mutateAsync({
 					user_id: Number(selectedUserId),
@@ -113,13 +114,13 @@ export const SubscriptionFormModal = ({
 					institution_type_id: Number(institutionTypeId),
 					end_date: endDate
 				})
-				toast.success('Жазылым берілді')
+				toast.success(t('Жазылым берілді'))
 			}
 			onClose()
 		} catch (error: unknown) {
 			const detail =
 				(error as { response?: { data?: { detail?: string } } })?.response?.data
-					?.detail ?? 'Сақтау мүмкін болмады'
+					?.detail ?? t('Сақтау мүмкін болмады')
 			toast.error(String(detail))
 		}
 	}
@@ -128,7 +129,7 @@ export const SubscriptionFormModal = ({
 		<Modal
 			open={open}
 			onClose={onClose}
-			title={isEdit ? 'Жазылымды өңдеу' : 'Жазылым беру'}
+			title={isEdit ? t('Жазылымды өңдеу') : t('Жазылым беру')}
 		>
 			<form
 				className={s.form}
@@ -136,7 +137,7 @@ export const SubscriptionFormModal = ({
 			>
 				{selectedUserId ? (
 					<div className={s.selectedUser}>
-						<span className={s.fieldLabel}>Пайдаланушы</span>
+						<span className={s.fieldLabel}>{t('Пайдаланушы')}</span>
 						<span className={s.selectedUserName}>
 							{selectedUserLabel || `#${selectedUserId}`}
 						</span>
@@ -149,18 +150,18 @@ export const SubscriptionFormModal = ({
 									setSelectedUserLabel('')
 								}}
 							>
-								Басқасын таңдау
+								{t('Басқасын таңдау')}
 							</button>
 						)}
 					</div>
 				) : (
 					<div className={s.field}>
 						<Input
-							label="Пайдаланушыны іздеу"
-							placeholder="Аты, телефон немесе ЖСН (3+ таңба)"
+							label={t('Пайдаланушыны іздеу')}
+							placeholder={t('Аты, телефон немесе ЖСН (3+ таңба)')}
 							value={userSearch}
 							onChange={event => setUserSearch(event.target.value)}
-							hint="Тізімнен керек адамды басыңыз"
+							hint={t('Тізімнен керек адамды басыңыз')}
 						/>
 
 						{isUserSearchReady && (
@@ -183,7 +184,7 @@ export const SubscriptionFormModal = ({
 									</li>
 								))}
 								{userResults?.items.length === 0 && (
-									<li className={s.resultEmpty}>Табылмады</li>
+									<li className={s.resultEmpty}>{t('Табылмады')}</li>
 								)}
 							</ul>
 						)}
@@ -195,7 +196,7 @@ export const SubscriptionFormModal = ({
 						className={s.fieldLabel}
 						htmlFor="subscription-subject"
 					>
-						Пән
+						{t('Пән')}
 					</label>
 					<select
 						id="subscription-subject"
@@ -204,7 +205,7 @@ export const SubscriptionFormModal = ({
 						onChange={event => setSubjectId(Number(event.target.value))}
 						required
 					>
-						<option value="">Таңдаңыз</option>
+						<option value="">{t('Таңдаңыз')}</option>
 						{(subjects ?? []).map(subject => (
 							<option
 								key={subject.id}
@@ -221,7 +222,7 @@ export const SubscriptionFormModal = ({
 						className={s.fieldLabel}
 						htmlFor="subscription-institution"
 					>
-						Мекеме түрі
+						{t('Мекеме түрі')}
 					</label>
 					<select
 						id="subscription-institution"
@@ -232,7 +233,7 @@ export const SubscriptionFormModal = ({
 						}
 						required
 					>
-						<option value="">Таңдаңыз</option>
+						<option value="">{t('Таңдаңыз')}</option>
 						{(institutionTypes ?? []).map(type => (
 							<option
 								key={type.id}
@@ -248,7 +249,7 @@ export const SubscriptionFormModal = ({
 					<Input
 						id="subscription-end-date"
 						type="date"
-						label="Жазылым аяқталатын күн"
+						label={t('Жазылым аяқталатын күн')}
 						value={endDate}
 						onChange={event => setEndDate(event.target.value)}
 						required
@@ -274,14 +275,14 @@ export const SubscriptionFormModal = ({
 						variant="outline"
 						onClick={onClose}
 					>
-						Болдырмау
+						{t('Болдырмау')}
 					</Button>
 					<Button
 						type="submit"
 						loading={isPending}
 						disabled={!canSubmit}
 					>
-						{isEdit ? 'Сақтау' : 'Жазылым беру'}
+						{isEdit ? t('Сақтау') : t('Жазылым беру')}
 					</Button>
 				</div>
 			</form>

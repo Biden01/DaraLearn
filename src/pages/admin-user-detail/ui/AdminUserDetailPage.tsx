@@ -22,6 +22,7 @@ import toast from 'react-hot-toast'
 import { Link, useParams } from 'react-router-dom'
 import s from './AdminUserDetailPage.module.scss'
 
+import { t, tr } from '@/shared/i18n'
 export const AdminUserDetailPage = () => {
 	const { userId } = useParams<{ userId: string }>()
 	const id = userId ? Number(userId) : undefined
@@ -39,15 +40,15 @@ export const AdminUserDetailPage = () => {
 	const [deleting, setDeleting] = useState<AdminSubscriptionItem | null>(null)
 
 	if (isLoading) {
-		return <Loader text="Профиль жүктелуде..." />
+		return <Loader text={t('Профиль жүктелуде...')} />
 	}
 
 	if (isError || !user) {
 		return (
 			<ErrorState
 				handleRetry={refetch}
-				title="Пайдаланушы табылмады"
-				description="Жазба жойылған болуы мүмкін немесе сұрау сәтсіз аяқталды."
+				title={t('Пайдаланушы табылмады')}
+				description={t('Жазба жойылған болуы мүмкін немесе сұрау сәтсіз аяқталды.')}
 			/>
 		)
 	}
@@ -65,7 +66,7 @@ export const AdminUserDetailPage = () => {
 		} catch (error: unknown) {
 			const detail =
 				(error as { response?: { data?: { detail?: string } } })?.response?.data
-					?.detail ?? 'Өзгерту мүмкін болмады'
+					?.detail ?? t('Өзгерту мүмкін болмады')
 			toast.error(String(detail))
 		}
 	}
@@ -76,9 +77,9 @@ export const AdminUserDetailPage = () => {
 				subscriptionId: subscription.id,
 				months: 3
 			})
-			toast.success('Жазылым 3 айға ұзартылды')
+			toast.success(t('Жазылым 3 айға ұзартылды'))
 		} catch {
-			toast.error('Ұзарту мүмкін болмады')
+			toast.error(t('Ұзарту мүмкін болмады'))
 		}
 	}
 
@@ -86,10 +87,10 @@ export const AdminUserDetailPage = () => {
 		if (!deleting) return
 		try {
 			await deleteSubscription.mutateAsync(deleting.id)
-			toast.success('Жазылым жойылды')
+			toast.success(t('Жазылым жойылды'))
 			setDeleting(null)
 		} catch {
-			toast.error('Жою мүмкін болмады')
+			toast.error(t('Жою мүмкін болмады'))
 		}
 	}
 
@@ -103,7 +104,7 @@ export const AdminUserDetailPage = () => {
 					size={16}
 					aria-hidden="true"
 				/>
-				Пайдаланушылар тізіміне
+				{t('Пайдаланушылар тізіміне')}
 			</Link>
 
 			<header className={s.header}>
@@ -112,33 +113,33 @@ export const AdminUserDetailPage = () => {
 
 					<div className={s.badges}>
 						<Badge tone={user.is_active ? 'success' : 'danger'}>
-							{user.is_active ? 'Белсенді' : 'Бұғатталған'}
+							{user.is_active ? t('Белсенді') : t('Бұғатталған')}
 						</Badge>
 						<Badge tone={user.is_verified ? 'success' : 'warning'}>
-							{user.is_verified ? 'Телефон расталған' : 'Телефон расталмаған'}
+							{user.is_verified ? t('Телефон расталған') : t('Телефон расталмаған')}
 						</Badge>
 						{(user.is_admin || user.is_superuser) && (
 							<Badge tone="info">
-								{user.is_superuser ? 'Суперәкімші' : 'Әкімші'}
+								{user.is_superuser ? t('Суперәкімші') : t('Әкімші')}
 							</Badge>
 						)}
 					</div>
 
 					<dl className={s.meta}>
 						<div>
-							<dt>ЖСН</dt>
+							<dt>{t('ЖСН')}</dt>
 							<dd className={s.numeric}>{user.iin}</dd>
 						</div>
 						<div>
-							<dt>Телефон</dt>
+							<dt>{t('Телефон')}</dt>
 							<dd className={s.numeric}>{user.phone}</dd>
 						</div>
 						<div>
-							<dt>Тіркелген</dt>
+							<dt>{t('Тіркелген')}</dt>
 							<dd className={s.numeric}>{formatDate(user.created_at)}</dd>
 						</div>
 						<div>
-							<dt>Шарттар нұсқасы</dt>
+							<dt>{t('Шарттар нұсқасы')}</dt>
 							<dd>
 								{user.terms_version
 									? `${user.terms_version} · ${formatDate(user.terms_accepted_at)}`
@@ -154,7 +155,7 @@ export const AdminUserDetailPage = () => {
 						size="sm"
 						onClick={() => setIsFormOpen(true)}
 					>
-						Жазылым беру
+						{t('Жазылым беру')}
 					</Button>
 
 					{!user.is_verified && (
@@ -163,10 +164,10 @@ export const AdminUserDetailPage = () => {
 							size="sm"
 							loading={updateUser.isPending}
 							onClick={() =>
-								patch({ is_verified: true }, 'Телефон расталды деп белгіленді')
+								patch({ is_verified: true }, tr('Телефон расталды деп белгіленді', 'Телефон отмечен как подтверждённый'))
 							}
 						>
-							Телефонды растау
+							{t('Телефонды растау')}
 						</Button>
 					)}
 
@@ -177,15 +178,15 @@ export const AdminUserDetailPage = () => {
 							disabled={isSelf}
 							onClick={() => setConfirmBlock(true)}
 						>
-							Бұғаттау
+							{t('Бұғаттау')}
 						</Button>
 					) : (
 						<Button
 							size="sm"
 							loading={updateUser.isPending}
-							onClick={() => patch({ is_active: true }, 'Бұғаттау алынды')}
+							onClick={() => patch({ is_active: true }, tr('Бұғаттау алынды', 'Пользователь разблокирован'))}
 						>
-							Бұғаттауды алу
+							{t('Бұғаттауды алу')}
 						</Button>
 					)}
 
@@ -198,12 +199,12 @@ export const AdminUserDetailPage = () => {
 								patch(
 									{ is_admin: !user.is_admin },
 									user.is_admin
-										? 'Әкімші құқығы алынды'
-										: 'Әкімші құқығы берілді'
+										? t('Әкімші құқығы алынды')
+										: t('Әкімші құқығы берілді')
 								)
 							}
 						>
-							{user.is_admin ? 'Әкімші құқығын алу' : 'Әкімші құқығын беру'}
+							{user.is_admin ? t('Әкімші құқығын алу') : t('Әкімші құқығын беру')}
 						</Button>
 					)}
 				</div>
@@ -211,52 +212,52 @@ export const AdminUserDetailPage = () => {
 
 			<section
 				className={s.activity}
-				aria-label="Белсенділік"
+				aria-label={t('Белсенділік')}
 			>
 				<StatCard
-					label="Материал карточкалары"
+					label={t('Материал карточкалары')}
 					value={user.activity.cards}
 				/>
 				<StatCard
-					label="ҚМЖ жоспарлары"
+					label={t('ҚМЖ жоспарлары')}
 					value={user.activity.qmj}
 				/>
 				<StatCard
-					label="Құрған тесттері"
+					label={t('Құрған тесттері')}
 					value={user.activity.tests}
 				/>
 				<StatCard
-					label="ИИ материалдары"
+					label={t('ИИ материалдары')}
 					value={user.activity.materials}
 				/>
 				<StatCard
-					label="ИИ чат сұхбаттары"
+					label={t('ИИ чат сұхбаттары')}
 					value={user.activity.chats}
 				/>
 			</section>
 
 			<section className={s.subscriptions}>
 				<div className={s.sectionHead}>
-					<h2 className={s.sectionTitle}>Жазылымдар</h2>
+					<h2 className={s.sectionTitle}>{t('Жазылымдар')}</h2>
 					<span className={s.sectionHint}>
-						{user.subscriptions_active} белсенді / {user.subscriptions_total}{' '}
-						барлығы
+						{tr(`${user.subscriptions_active} белсенді / ${user.subscriptions_total} барлығы`, `${user.subscriptions_active} активных / ${user.subscriptions_total} всего`)}
+						
 					</span>
 				</div>
 
 				{user.subscriptions.length === 0 ? (
-					<p className={s.empty}>Бұл пайдаланушыда жазылым жоқ.</p>
+					<p className={s.empty}>{t('Бұл пайдаланушыда жазылым жоқ.')}</p>
 				) : (
 					<TableShell>
 						<table>
 							<thead>
 								<tr>
-									<th scope="col">Пән</th>
-									<th scope="col">Мекеме түрі</th>
-									<th scope="col">Аяқталады</th>
-									<th scope="col">Статус</th>
+									<th scope="col">{t('Пән')}</th>
+									<th scope="col">{t('Мекеме түрі')}</th>
+									<th scope="col">{t('Аяқталады')}</th>
+									<th scope="col">{t('Статус')}</th>
 									<th scope="col">
-										<span className="visually-hidden">Әрекеттер</span>
+										<span className="visually-hidden">{t('Әрекеттер')}</span>
 									</th>
 								</tr>
 							</thead>
@@ -275,10 +276,10 @@ export const AdminUserDetailPage = () => {
 														subscription.days_left <= 30 ? 'warning' : 'success'
 													}
 												>
-													{subscription.days_left} күн қалды
+													{subscription.days_left} {t('күн қалды')}
 												</Badge>
 											) : (
-												<Badge tone="danger">Мерзімі өткен</Badge>
+												<Badge tone="danger">{t('Мерзімі өткен')}</Badge>
 											)}
 										</td>
 										<td>
@@ -288,7 +289,7 @@ export const AdminUserDetailPage = () => {
 													className={s.rowAction}
 													onClick={() => handleExtend(subscription)}
 												>
-													+3 ай
+													{t('+3 ай')}
 												</button>
 												<button
 													type="button"
@@ -298,7 +299,7 @@ export const AdminUserDetailPage = () => {
 														setIsFormOpen(true)
 													}}
 												>
-													Өңдеу
+													{t('Өңдеу')}
 												</button>
 												<button
 													type="button"
@@ -308,7 +309,7 @@ export const AdminUserDetailPage = () => {
 													)}
 													onClick={() => setDeleting(subscription)}
 												>
-													Жою
+													{t('Жою')}
 												</button>
 											</div>
 										</td>
@@ -335,13 +336,13 @@ export const AdminUserDetailPage = () => {
 				open={confirmBlock}
 				onClose={() => setConfirmBlock(false)}
 				onConfirm={async () => {
-					await patch({ is_active: false }, 'Пайдаланушы бұғатталды')
+					await patch({ is_active: false }, tr('Пайдаланушы бұғатталды', 'Пользователь заблокирован'))
 					setConfirmBlock(false)
 				}}
-				title="Пайдаланушыны бұғаттау"
-				message={`${user.name} платформаға кіре алмайды. Бұны кейін қайтаруға болады.`}
-				confirmText="Бұғаттау"
-				cancelText="Болдырмау"
+				title={t('Пайдаланушыны бұғаттау')}
+				message={tr(`${user.name} платформаға кіре алмайды. Бұны кейін қайтаруға болады.`, `${user.name} не сможет войти на платформу. Это можно отменить позже.`)}
+				confirmText={t('Бұғаттау')}
+				cancelText={t('Болдырмау')}
 				variant="danger"
 				loading={updateUser.isPending}
 			/>
@@ -350,10 +351,10 @@ export const AdminUserDetailPage = () => {
 				open={Boolean(deleting)}
 				onClose={() => setDeleting(null)}
 				onConfirm={handleDelete}
-				title="Жазылымды жою"
-				message={`${deleting?.subject_name ?? 'Жазылым'} бойынша қолжетімділік дереу тоқтайды.`}
-				confirmText="Жою"
-				cancelText="Болдырмау"
+				title={t('Жазылымды жою')}
+				message={tr(`${deleting?.subject_name ?? 'Жазылым'} бойынша қолжетімділік дереу тоқтайды.`, `Доступ по «${deleting?.subject_name ?? 'подписке'}» прекратится сразу.`)}
+				confirmText={t('Жою')}
+				cancelText={t('Болдырмау')}
 				variant="danger"
 				loading={deleteSubscription.isPending}
 			/>
