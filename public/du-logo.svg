@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <!-- DaraUstaz: раскрытая книга-облачко (как знак DaraLearn), буквы DU -->
+  <path fill="#0058F4" d="M28 52c0-11 9-20 20-20h46c14 0 25 5 34 14 9-9 20-14 34-14h46c11 0 20 9 20 20v124c0 11-9 20-20 20h-58l-22 24-22-24H48c-11 0-20-9-20-20z"/>
+  <g fill="#fff" font-family="Inter, Arial, sans-serif" font-weight="900" font-size="128" text-anchor="middle">
+    <text x="86" y="170">D</text>
+    <text x="172" y="170">U</text>
+  </g>
+</svg>
