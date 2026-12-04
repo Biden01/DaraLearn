@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api } from "./api.js";
 import { STRINGS } from "./i18n.js";
-import { BRAND, LIB_ORIGIN } from "./brand.js";
+import { BRAND, LIB_ORIGIN, LOGO } from "./brand.js";
 import { Ctx, Icon, fox, pick, useApp } from "./ui.jsx";
 import { dateKk } from "./kk.js";
 import { actionHref } from "./pages/actions.js";
@@ -303,7 +303,7 @@ export default function App() {
     body = (
       <div className={`${menuOpen ? "menu-open" : ""} ${collapsed ? "nav-min" : ""}`}>
         <aside className="sidebar" style={menuOpen ? { transform: "none" } : undefined}>
-          <a href="#/" className="brand"><img src="/logo.png" alt="" /> <span>{BRAND}</span></a>
+          <a href="#/" className="brand"><img src={LOGO} alt="" /> <span>{BRAND}</span></a>
           <nav className="nav" aria-label={t.menu}>{navMain}{library}</nav>
           <nav className="nav nav-bottom">
             {NAV_BOTTOM.map(link)}
@@ -551,7 +551,7 @@ function Header({ alerts, onSeen, onMenu, collapsed }) {
   return (
     <header className={`header ${searchOpen ? "search-open" : ""}`}>
       <button className="burger" aria-label={t.menu} aria-expanded={!collapsed} onClick={onMenu}><Icon n="menu" s={22} /></button>
-      <a href="#/" className="m-brand" aria-label={BRAND}><img src="/logo.png" alt="" /></a>
+      <a href="#/" className="m-brand" aria-label={BRAND}><img src={LOGO} alt="" /></a>
       <label className="search">
         <Icon n="search" s={18} />
         <input ref={input} value={q} placeholder={t.search} aria-label={t.search}
