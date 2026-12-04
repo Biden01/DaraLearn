@@ -17,17 +17,40 @@ OWNER="$(stat -c %u:%g "$ROOT/frontend")"
 docker run --rm --user "$OWNER" -e HOME=/tmp -v "$ROOT:/repo" -w /repo/frontend node:20-alpine \
   sh -c "npm ci --no-audit --no-fund || npm install --no-audit --no-fund; npm run build"
 
-echo "==> Бэкенд"
-docker compose up -d --build
-for i in $(seq 1 30); do
-  curl -fs http://127.0.0.1:8000/api/health >/dev/null && break
+echo "==> Сборка фронтенда библиотеки (ustaz.daralearn.kz)"
+docker run --rm --user "$OWNER" -e HOME=/tmp -e VITE_API_URL=/api/v1 -v "$ROOT/library/frontend:/w" -w /w node:20-alpine \
+  sh -c "npm ci --no-audit --no-fund >/dev/null && node_modules/.bin/tsc -b && node_modules/.bin/vite build --outDir dist.new >/dev/null"
+[ -f "$ROOT/library/frontend/dist.new/index.html" ] || { echo "Сборка фронтенда библиотеки не удалась"; exit 1; }
+
+# Однократно при переезде в монорепо: библиотеку раньше запускал отдельный compose-проект
+# daraustaz (/home/era/ustazon/deploy-daraustaz) на тех же портах — останавливаем его контейнеры
+# и переименовываем в *_legacy (для отката), чтобы освободить 8011/8088.
+for c in ustazon_backend ustazon_frontend; do
+  if [ "$(docker inspect -f '{{index .Config.Labels "com.docker.compose.project"}}' "$c" 2>/dev/null)" = daraustaz ]; then
+    docker stop "$c" >/dev/null && docker rename "$c" "${c}_legacy" && echo "    остановлен старый $c -> ${c}_legacy"
+  fi
+done
+
+echo "==> Бэкенды (платформа и библиотека)"
+docker compose build -q
+docker compose up -d db
+docker compose run --rm --no-deps library alembic upgrade head
+docker compose up -d
+for i in $(seq 1 40); do
+  curl -fs http://127.0.0.1:8000/api/health >/dev/null && curl -fs http://127.0.0.1:8011/health >/dev/null && break
   sleep 1
 done
 curl -fs http://127.0.0.1:8000/api/health >/dev/null || { echo "Бэкенд не отвечает, фронтенд не обновлён"; exit 1; }
+curl -fs http://127.0.0.1:8011/health >/dev/null || { echo "Библиотека не отвечает, фронтенд не обновлён"; exit 1; }
+
+echo "==> Выкладка фронтенда библиотеки"
+mkdir -p "$ROOT/library/frontend/dist"
+rsync -a --delete "$ROOT/library/frontend/dist.new/" "$ROOT/library/frontend/dist/"
+rm -rf "$ROOT/library/frontend/dist.new"
 
 echo "==> Выкладка фронтенда"
 # --omit-dir-times: era не всегда владелец каталогов в $WEB_ROOT (напр. создан
 # ранее от root), а utime() на чужой каталог не даёт даже при праве записи —
 # rsync иначе падает на "failed to set times", и из-за set -e весь деплой срывается.
 rsync -a --omit-dir-times --delete "$ROOT/frontend/dist/" "$WEB_ROOT/"
-echo "Готово: https://daralearn.kz"
+echo "Готово: https://daralearn.kz и https://ustaz.daralearn.kz"

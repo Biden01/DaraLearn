@@ -8,3 +8,7 @@ build/
 .DS_Store
 frontend/dist/
 *.pdf
+library.env
+library/data/
+library/frontend/dist/
+library/frontend/dist.new/
