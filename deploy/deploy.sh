@@ -31,6 +31,10 @@ for c in ustazon_backend ustazon_frontend; do
   fi
 done
 
+# Папки для bind-mount создаём сами ДО запуска контейнеров: иначе Docker создаст их от root,
+# и rsync от era потом не сможет туда писать (так сломался первый деплой монорепо 04.12).
+mkdir -p "$ROOT/library/frontend/dist" "$ROOT/library/data/media" "$ROOT/library/data/uploads"
+
 echo "==> Бэкенды (платформа и библиотека)"
 docker compose build -q
 docker compose up -d db
@@ -44,7 +48,6 @@ curl -fs http://127.0.0.1:8000/api/health >/dev/null || { echo "Бэкенд н�
 curl -fs http://127.0.0.1:8011/health >/dev/null || { echo "Библиотека не отвечает, фронтенд не обновлён"; exit 1; }
 
 echo "==> Выкладка фронтенда библиотеки"
-mkdir -p "$ROOT/library/frontend/dist"
 rsync -a --delete "$ROOT/library/frontend/dist.new/" "$ROOT/library/frontend/dist/"
 rm -rf "$ROOT/library/frontend/dist.new"
 
