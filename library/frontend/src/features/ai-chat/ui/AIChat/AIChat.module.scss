@@ -1,0 +1,328 @@
+@use '@/shared/styles/variables' as *;
+
+.container {
+    display: flex;
+    height: 100%;
+    position: relative;
+    overflow: hidden;
+    background: $color-surface;
+    border-radius: $radius-lg;
+    border: 1px solid $color-gray-border;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+}
+
+.mainContent {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    height: 100%;
+}
+
+.messagesContainer {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    padding: $spacing-xl;
+    gap: $spacing-lg;
+    scroll-behavior: smooth;
+
+    &::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    &::-webkit-scrollbar-thumb {
+        background: rgba(148, 163, 184, 0.4);
+        border-radius: 3px;
+    }
+}
+
+.message {
+    display: flex;
+    gap: $spacing-md;
+    max-width: 85%;
+    animation: fadeIn 0.3s ease-out;
+
+    &.user {
+        align-self: flex-end;
+        flex-direction: row-reverse;
+
+        .bubble {
+            background-color: $color-green-primary;
+            color: white;
+            border-radius: 20px 20px 4px 20px;
+            box-shadow: 0 4px 12px rgba($color-green-primary, 0.2);
+        }
+    }
+
+    &.ai {
+        align-self: flex-start;
+
+        .bubble {
+            background: white;
+            color: $color-green-dark;
+            border-radius: 20px 20px 20px 4px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            border: 1px solid $color-gray-border;
+        }
+    }
+}
+
+.avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: $font-size-lg;
+    flex-shrink: 0;
+
+    &.userAvatar {
+        background: #e2e8f0;
+        color: $color-green-dark;
+    }
+
+    &.aiAvatar {
+        background-color: $color-green-lightest;
+        color: $color-green-primary;
+        box-shadow: 0 2px 8px rgba($color-green-primary, 0.1);
+    }
+}
+
+.bubble {
+    padding: $spacing-md $spacing-lg;
+    line-height: $line-height-normal;
+    font-size: $font-size-base;
+    position: relative;
+    word-break: break-word;
+
+    p {
+        margin: 0;
+
+        &:not(:last-child) {
+            margin-bottom: $spacing-sm;
+        }
+    }
+}
+
+.footer {
+    padding: $spacing-xl;
+    background: white;
+    border-top: 1px solid $color-gray-border;
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-md;
+}
+
+.filesPreview {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $spacing-sm;
+    margin-bottom: -$spacing-xs; // Slightly pull closer to input
+}
+
+.fileBadge {
+    display: flex;
+    align-items: center;
+    gap: $spacing-xs;
+    background: #f1f5f9;
+    padding: 6px 10px;
+    border-radius: $radius-md;
+    font-size: $font-size-xs;
+    color: $color-green-dark;
+    border: 1px solid $color-gray-border;
+}
+
+.fileName {
+    max-width: 150px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.removeFileBtn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #e2e8f0;
+    border: none;
+    border-radius: 50%;
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+    color: $color-gray-medium;
+    padding: 0;
+
+    &:hover {
+        background: #cbd5e1;
+        color: $color-red-error;
+    }
+}
+
+.inputWrapper {
+    display: flex;
+    gap: $spacing-sm;
+    align-items: flex-end;
+    background: white;
+    padding: $spacing-sm;
+    border-radius: $radius-lg;
+    border: 1px solid $color-gray-border;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+    transition: all 0.2s ease;
+
+    &:focus-within {
+        border-color: $color-green-primary;
+        box-shadow: 0 0 0 3px rgba($color-green-primary, 0.1);
+    }
+}
+
+.textarea {
+    flex: 1;
+    border: none;
+    outline: none;
+    resize: none;
+    padding: $spacing-xs $spacing-sm;
+    max-height: 120px;
+    min-height: 24px;
+    font-family: inherit;
+    font-size: $font-size-base;
+    color: $color-green-dark;
+    background: transparent;
+
+    &::placeholder {
+        color: $color-gray-medium;
+    }
+}
+
+.attachBtn,
+.sendBtn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: $radius-sm;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+}
+
+.attachBtn {
+    background: #f1f5f9;
+    color: $color-gray-medium;
+
+    &:hover {
+        background: #e2e8f0;
+        color: $color-green-dark;
+    }
+}
+
+.sendBtn {
+    background-color: $color-green-primary;
+    color: white;
+
+    &:hover:not(:disabled) {
+        background-color: $color-green-dark;
+        transform: scale(1.05);
+        box-shadow: 0 4px 12px rgba($color-green-primary, 0.3);
+    }
+
+    &:disabled {
+        opacity: 0.6;
+        cursor: default;
+        background: $color-gray-border;
+    }
+}
+
+.typingIndicator {
+    display: flex;
+    gap: 4px;
+    padding: 0.5rem;
+
+    span {
+        width: 6px;
+        height: 6px;
+        background: $color-gray-medium;
+        border-radius: 50%;
+        animation: bounce 1.4s infinite ease-in-out;
+
+        &:nth-child(1) {
+            animation-delay: -0.32s;
+        }
+
+        &:nth-child(2) {
+            animation-delay: -0.16s;
+        }
+    }
+}
+
+@keyframes bounce {
+
+    0%,
+    80%,
+    100% {
+        transform: scale(0);
+    }
+
+    40% {
+        transform: scale(1);
+    }
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.modelSelectContainer {
+    margin-bottom: $spacing-sm;
+    align-self: flex-start;
+    background: #f1f5f9;
+    padding: 0 12px;
+    border-radius: 99px;
+    display: flex;
+    align-items: center;
+    gap: $spacing-xs;
+    border: 1px solid transparent;
+    transition: all 0.2s ease;
+
+    &:hover {
+        border-color: rgba($color-green-primary, 0.3);
+        background: #e2e8f0;
+    }
+}
+
+.modelIcon {
+    color: $color-green-primary;
+    pointer-events: none;
+}
+
+.modelSelect {
+    font-size: $font-size-xs;
+    color: $color-gray-medium;
+    background: transparent;
+    border: none;
+    outline: none;
+    appearance: none;
+    cursor: pointer;
+    padding: 6px 0;
+    font-weight: $font-weight-medium;
+    color: $color-green-dark;
+    min-width: 140px;
+
+    option {
+        color: $color-gray-dark;
+        background: white;
+        padding: 5px;
+    }
+}

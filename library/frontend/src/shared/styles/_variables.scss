@@ -1,0 +1,181 @@
+// ============================================
+// DaraUstaz — Design tokens
+// Бір ғана қайнар көз: түстер, шрифт, аралық,
+// радиус, көлеңке, z-index, breakpoint.
+// ============================================
+
+// ============================================
+// Brand scale (green)
+// ============================================
+$color-green-50: #f5f8ff;
+$color-green-100: #eff4ff;
+$color-green-200: #dbe6fe;
+$color-green-300: #bfd3fb;
+$color-green-400: #60a5fa;
+$color-green-500: #2563eb;
+$color-green-600: #1d4ed8;
+$color-green-700: #1e40af;
+$color-green-800: #1e3a8a;
+$color-green-900: #172554;
+
+// Legacy aliases (бүкіл жоба бойынша қолданыста)
+$color-green-primary: $color-green-500;
+$color-green-dark: $color-green-700;
+$color-green-light: rgba(37, 99, 235, 0.14);
+$color-green-lightest: $color-green-200;
+$color-green-active: #2563eb;
+
+// ============================================
+// Status colors
+// ============================================
+$color-red-error: #e5484d;
+$color-red-error-light: rgba(229, 72, 77, 0.18);
+$color-amber-warning: #d97706;
+$color-amber-warning-light: rgba(217, 119, 6, 0.14);
+$color-blue-info: #2563eb;
+$color-blue-info-light: rgba(37, 99, 235, 0.12);
+
+// ============================================
+// Neutrals
+// ============================================
+$color-gray-dark: #0f172a;
+$color-gray-medium: #475569;
+$color-gray-light: #f1f5f9;
+$color-gray-border: #eef0f3;
+
+$color-blue-lightest: #e6f8fe; // legacy, тек жеке жерлерде
+
+// ============================================
+// Semantic surfaces & text
+// ============================================
+$color-bg-page: #f7f8fa;
+$color-surface: #ffffff;
+$color-surface-muted: $color-gray-light;
+$color-surface-brand: $color-green-50;
+
+$color-text: $color-gray-dark;
+$color-text-muted: $color-gray-medium;
+$color-text-subtle: #94a3b8;
+$color-text-inverse: #ffffff;
+
+$color-border: $color-gray-border;
+$color-border-strong: #e2e8f0;
+$color-overlay: rgba(15, 27, 61, 0.48);
+
+// ============================================
+// Typography
+// ============================================
+$font-family-base: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI',
+    Roboto, 'Helvetica Neue', Arial, sans-serif;
+
+$font-size-xs: 12px;
+$font-size-sm: 14px;
+$font-size-base: 16px;
+$font-size-lg: 18px;
+$font-size-xl: 24px;
+$font-size-2xl: 32px;
+$font-size-3xl: 40px;
+
+// Жауапты (fluid) тақырып өлшемдері
+$font-size-h1: clamp(30px, 4.2vw, 46px);
+$font-size-h2: clamp(24px, 3vw, 34px);
+$font-size-h3: clamp(19px, 2vw, 24px);
+
+$font-weight-normal: 400;
+$font-weight-medium: 500;
+$font-weight-semibold: 600;
+$font-weight-bold: 700;
+
+$line-height-tight: 1.2;
+$line-height-snug: 1.35;
+$line-height-normal: 1.5;
+$line-height-relaxed: 1.7;
+
+$letter-spacing-tight: -0.02em;
+$letter-spacing-wide: 0.02em;
+
+// ============================================
+// Spacing (4px ritm)
+// ============================================
+$spacing-xs: 4px;
+$spacing-sm: 8px;
+$spacing-md: 12px;
+$spacing-lg: 16px;
+$spacing-xl: 18px;
+$spacing-2xl: 24px;
+$spacing-3xl: 32px;
+$spacing-4xl: 40px;
+$spacing-5xl: 48px;
+$spacing-6xl: 64px;
+$spacing-7xl: 80px;
+
+// ============================================
+// Border radius
+// ============================================
+$radius-xs: 6px;
+$radius-sm: 8px;
+$radius-md: 12px;
+$radius-lg: 14px;
+$radius-xl: 24px;
+$radius-2xl: 28px;
+$radius-pill: 999px;
+$radius-full: 50%;
+
+// ============================================
+// Layout
+// ============================================
+$container-max-width: 1280px;
+$container-padding: 24px;
+$container-padding-sm: 16px;
+$header-height: 72px;
+$header-height-sm: 60px;
+$section-gap: 80px;
+$section-gap-sm: 48px;
+
+// ============================================
+// Icon sizes
+// ============================================
+$icon-size-xs: 16px;
+$icon-size-sm: 20px;
+$icon-size-md: 24px;
+$icon-size-lg: 32px;
+
+// ============================================
+// Motion
+// ============================================
+$transition-fast: 0.15s ease;
+$transition-normal: 0.25s ease;
+$transition-slow: 0.4s ease;
+$easing-standard: cubic-bezier(0.2, 0, 0.2, 1);
+$easing-emphasized: cubic-bezier(0.34, 1.26, 0.64, 1);
+
+// ============================================
+// Elevation
+// ============================================
+$shadow-xs: 0 1px 2px rgba(15, 27, 61, 0.06);
+$shadow-sm: 0 1px 3px rgba(15, 27, 61, 0.06), 0 1px 2px rgba(15, 27, 61, 0.04);
+$shadow-md: 0 4px 12px rgba(15, 27, 61, 0.08);
+$shadow-lg: 0 10px 28px rgba(15, 27, 61, 0.1);
+$shadow-xl: 0 20px 48px rgba(15, 27, 61, 0.14);
+
+$shadow-focus: 0 0 0 3px rgba(0, 88, 244, 0.22);
+$shadow-error-focus: 0 0 0 3px rgba(229, 72, 77, 0.2);
+
+// ============================================
+// Z-index
+// ============================================
+$z-index-sticky: 50;
+$z-index-header: 100;
+$z-index-dropdown: 1000;
+$z-index-drawer: 1500;
+$z-index-modal: 2000;
+$z-index-tooltip: 3000;
+
+// ============================================
+// Breakpoints
+// ============================================
+$bp-xl: 1400px;
+$bp-lg: 1200px;
+$bp-md: 992px;
+$bp-sm: 768px;
+$bp-xs: 576px;

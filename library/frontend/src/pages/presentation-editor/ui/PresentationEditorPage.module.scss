@@ -1,0 +1,382 @@
+@use '@/shared/styles/variables' as *;
+
+.page {
+	max-width: 1280px;
+	margin: 0 auto;
+	padding: $spacing-2xl $spacing-lg $spacing-5xl;
+	display: flex;
+	flex-direction: column;
+	gap: $spacing-lg;
+}
+
+.message {
+	padding: $spacing-5xl;
+	text-align: center;
+	display: flex;
+	flex-direction: column;
+	gap: $spacing-lg;
+}
+
+.header {
+	display: flex;
+	align-items: center;
+	gap: $spacing-md;
+	flex-wrap: wrap;
+}
+
+.back {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 38px;
+	height: 38px;
+	border: 1px solid $color-border-strong;
+	border-radius: $radius-md;
+	background: $color-surface;
+	cursor: pointer;
+}
+
+.titleInput {
+	flex: 1 1 260px;
+	min-width: 0;
+	padding: $spacing-sm $spacing-md;
+	border: 1px solid transparent;
+	border-radius: $radius-md;
+	font-size: $font-size-xl;
+	font-weight: $font-weight-semibold;
+	color: $color-text;
+	background: transparent;
+
+	&:hover,
+	&:focus {
+		border-color: $color-border-strong;
+		background: $color-surface;
+		outline: none;
+	}
+}
+
+.picker {
+	flex: 0 1 340px;
+	min-width: 260px;
+}
+
+.headerActions {
+	display: flex;
+	gap: $spacing-sm;
+
+	button {
+		gap: $spacing-xs;
+	}
+}
+
+.banner {
+	display: flex;
+	align-items: center;
+	gap: $spacing-sm;
+	padding: $spacing-sm $spacing-md;
+	border-radius: $radius-md;
+	background: $color-blue-info-light;
+	color: $color-blue-info;
+	font-size: $font-size-sm;
+}
+
+.bannerWarn {
+	background: $color-amber-warning-light;
+	color: $color-amber-warning;
+}
+
+.spin {
+	animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+.body {
+	display: grid;
+	grid-template-columns: 230px minmax(0, 1fr);
+	gap: $spacing-lg;
+	align-items: start;
+
+	@media (max-width: 900px) {
+		grid-template-columns: 1fr;
+	}
+}
+
+.list {
+	display: flex;
+	flex-direction: column;
+	gap: $spacing-sm;
+	max-height: calc(100vh - 220px);
+	overflow-y: auto;
+	padding-right: $spacing-xs;
+
+	@media (max-width: 900px) {
+		flex-direction: row;
+		max-height: none;
+		overflow-x: auto;
+	}
+}
+
+.item {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	gap: $spacing-xs;
+	padding: $spacing-xs;
+	border: 2px solid transparent;
+	border-radius: $radius-md;
+	background: $color-surface;
+	cursor: pointer;
+
+	&:hover .itemTools {
+		opacity: 1;
+	}
+
+	@media (max-width: 900px) {
+		flex: 0 0 180px;
+	}
+}
+
+.itemActive {
+	border-color: $color-green-500;
+}
+
+.num {
+	position: absolute;
+	top: 8px;
+	left: 8px;
+	z-index: 1;
+	min-width: 22px;
+	padding: 0 6px;
+	border-radius: $radius-pill;
+	background: rgba(17, 19, 41, 0.75);
+	color: #fff;
+	font-size: $font-size-xs;
+	text-align: center;
+}
+
+.itemThumb {
+	position: relative;
+	aspect-ratio: 16 / 9;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: $radius-sm;
+	background: $color-surface-muted;
+	overflow: hidden;
+
+	img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+}
+
+.itemTitle {
+	padding: $spacing-sm;
+	font-size: $font-size-xs;
+	color: $color-text-muted;
+	text-align: center;
+}
+
+.changed {
+	position: absolute;
+	right: 6px;
+	bottom: 6px;
+	padding: 1px 6px;
+	border-radius: $radius-pill;
+	background: $color-amber-warning;
+	color: #fff;
+	font-size: 10px;
+}
+
+.itemTools {
+	display: flex;
+	justify-content: space-between;
+	opacity: 0.55;
+	transition: opacity 150ms ease;
+
+	button {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 28px;
+		height: 24px;
+		border: 0;
+		border-radius: $radius-xs;
+		background: transparent;
+		color: $color-text-muted;
+		cursor: pointer;
+
+		&:hover {
+			background: $color-surface-muted;
+			color: $color-text;
+		}
+	}
+}
+
+.addBtn {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: $spacing-xs;
+	padding: $spacing-md;
+	border: 2px dashed $color-border-strong;
+	border-radius: $radius-md;
+	background: transparent;
+	color: $color-text-muted;
+	cursor: pointer;
+
+	&:hover {
+		border-color: $color-green-500;
+		color: $color-green-500;
+	}
+
+	@media (max-width: 900px) {
+		flex: 0 0 140px;
+	}
+}
+
+.editor {
+	display: grid;
+	grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+	gap: $spacing-lg;
+
+	@media (max-width: 1100px) {
+		grid-template-columns: 1fr;
+	}
+}
+
+.preview {
+	aspect-ratio: 16 / 9;
+	border-radius: $radius-md;
+	background: $color-surface-muted;
+	overflow: hidden;
+	box-shadow: 0 6px 24px rgba(15, 27, 61, 0.12);
+
+	img {
+		width: 100%;
+		height: 100%;
+		object-fit: contain;
+		background: #fff;
+	}
+}
+
+.previewEmpty {
+	height: 100%;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: $spacing-sm;
+	color: $color-text-subtle;
+	font-size: $font-size-sm;
+	text-align: center;
+	padding: $spacing-lg;
+}
+
+.form {
+	display: flex;
+	flex-direction: column;
+	gap: $spacing-md;
+}
+
+.types {
+	display: inline-flex;
+	gap: $spacing-xs;
+	padding: $spacing-xs;
+	border-radius: $radius-pill;
+	background: $color-surface-muted;
+	align-self: flex-start;
+}
+
+.type {
+	padding: 6px $spacing-md;
+	border: 0;
+	border-radius: $radius-pill;
+	background: transparent;
+	color: $color-text-muted;
+	font-size: $font-size-sm;
+	cursor: pointer;
+}
+
+.typeActive {
+	background: $color-surface;
+	color: $color-text;
+	font-weight: $font-weight-semibold;
+	box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+.field {
+	display: flex;
+	flex-direction: column;
+	gap: $spacing-xs;
+	font-size: $font-size-sm;
+	font-weight: $font-weight-medium;
+	color: $color-text;
+
+	input,
+	textarea {
+		padding: $spacing-md;
+		border: 1px solid $color-border-strong;
+		border-radius: $radius-md;
+		font: inherit;
+		font-weight: $font-weight-normal;
+		line-height: $line-height-normal;
+		resize: vertical;
+		background: $color-surface;
+
+		&:focus {
+			outline: none;
+			border-color: $color-green-500;
+		}
+	}
+}
+
+.cols {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: $spacing-md;
+}
+
+.ai {
+	display: flex;
+	flex-direction: column;
+	gap: $spacing-sm;
+	padding: $spacing-md;
+	border-radius: $radius-md;
+	background: $color-surface-brand;
+	border: 1px solid $color-green-200;
+}
+
+.aiLabel {
+	display: inline-flex;
+	align-items: center;
+	gap: $spacing-xs;
+	font-size: $font-size-sm;
+	font-weight: $font-weight-semibold;
+	color: $color-green-600;
+}
+
+.aiRow {
+	display: flex;
+	gap: $spacing-sm;
+
+	input {
+		flex: 1;
+		min-width: 0;
+		padding: $spacing-sm $spacing-md;
+		border: 1px solid $color-border-strong;
+		border-radius: $radius-md;
+		font: inherit;
+
+		&:focus {
+			outline: none;
+			border-color: $color-green-500;
+		}
+	}
+}

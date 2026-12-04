@@ -1,0 +1,45 @@
+@use '@/shared/styles/variables' as *;
+
+.errorState {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	text-align: center;
+	gap: $spacing-lg;
+	padding: $spacing-6xl $spacing-2xl;
+}
+
+.errorIcon {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 64px;
+	height: 64px;
+	border-radius: $radius-full;
+	background: $color-red-error-light;
+
+	svg {
+		width: 28px;
+		height: 28px;
+		color: $color-red-error;
+	}
+}
+
+.errorTitle {
+	font-size: $font-size-lg;
+	font-weight: $font-weight-semibold;
+	color: $color-text;
+}
+
+.errorDescription {
+	max-width: 46ch;
+	font-size: $font-size-sm;
+	line-height: $line-height-relaxed;
+	color: $color-text-muted;
+}
+
+@media (max-width: $bp-sm) {
+	.errorState {
+		padding: $spacing-5xl $spacing-lg;
+	}
+}

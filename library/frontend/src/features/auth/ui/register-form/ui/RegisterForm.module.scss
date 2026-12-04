@@ -1,0 +1,140 @@
+@use '@/shared/styles/variables' as *;
+
+.form {
+    background: white;
+    border: 1px solid rgba($color-gray-border, 0.5);
+    border-radius: $radius-xl;
+    display: flex;
+    flex-direction: column;
+    padding: 40px;
+    width: 100%;
+    max-width: 480px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+
+    &:hover {
+        box-shadow: 0 12px 48px rgba(0, 0, 0, 0.12);
+    }
+}
+
+.title {
+    font-size: $font-size-2xl;
+    font-weight: $font-weight-semibold;
+    margin-bottom: $spacing-xs;
+    color: $color-green-dark;
+    background-clip: text;
+}
+
+.subtitle {
+    font-size: $font-size-base;
+    color: rgba($color-green-dark, 0.6);
+    margin-bottom: $spacing-3xl;
+    font-weight: $font-weight-normal;
+}
+
+.inputsWrapper {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-xl;
+}
+
+.submitButton {
+    margin-top: $spacing-xl;
+    margin-bottom: $spacing-md;
+    padding: 14px;
+    font-size: $font-size-lg;
+    font-weight: $font-weight-semibold;
+    box-shadow: 0 4px 16px rgba($color-green-active, 0.25);
+    transition: all 0.3s ease;
+
+    &:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba($color-green-active, 0.35);
+    }
+
+    &:active:not(:disabled) {
+        transform: translateY(0);
+    }
+}
+
+.login {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-top: $spacing-xl;
+    gap: $spacing-sm;
+    font-size: $font-size-base;
+    padding-top: $spacing-lg;
+    border-top: 1px solid rgba($color-gray-border, 0.3);
+
+    p {
+        color: rgba($color-green-dark, 0.6);
+        margin: 0;
+        font-weight: $font-weight-normal;
+    }
+}
+
+.loginLink {
+    position: relative;
+    color: $color-green-active;
+    text-decoration: none;
+    font-weight: $font-weight-semibold;
+    transition: color 0.2s ease;
+    padding: 4px 0;
+
+    &::after {
+        content: '';
+        position: absolute;
+        left: 0;
+        bottom: 2px;
+        width: 100%;
+        height: 2px;
+        background: linear-gradient(
+            90deg,
+            $color-green-active,
+            $color-green-primary
+        );
+        transform: scaleX(0);
+        transform-origin: right;
+        transition: transform 0.3s ease;
+        border-radius: 2px;
+    }
+
+    &:hover {
+        color: $color-green-active;
+
+        &::after {
+            transform: scaleX(1);
+            transform-origin: left;
+        }
+    }
+}
+
+// Responsive
+@media (max-width: 768px) {
+    .form {
+        padding: 32px 24px;
+        max-width: 100%;
+    }
+
+    .title {
+        font-size: $font-size-2xl;
+    }
+
+    .subtitle {
+        font-size: $font-size-sm;
+        margin-bottom: $spacing-2xl;
+    }
+
+    .submitButton {
+        padding: 12px;
+        font-size: $font-size-base;
+    }
+
+    .login {
+        flex-direction: column;
+        gap: $spacing-xs;
+    }
+}

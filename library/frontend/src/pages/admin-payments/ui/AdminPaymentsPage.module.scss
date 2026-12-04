@@ -1,0 +1,15 @@
+@use '@/shared/styles/variables' as *;
+
+.page { display: flex; flex-direction: column; gap: $spacing-lg; h1 { margin: 0; font-size: $font-size-h2; } }
+.filters { display: flex; gap: $spacing-sm; flex-wrap: wrap;
+    button { padding: 8px 14px; border-radius: $radius-pill; border: 1px solid $color-border; background: $color-surface; cursor: pointer; font: inherit; }
+}
+.active { background: $color-green-100 !important; border-color: $color-green-300 !important; color: $color-green-700; font-weight: $font-weight-semibold; }
+.tableWrap { overflow-x: auto; background: $color-surface; border: 1px solid $color-border; border-radius: $radius-lg;
+    table { width: 100%; border-collapse: collapse; min-width: 720px; }
+    th, td { padding: $spacing-md $spacing-lg; text-align: left; border-top: 1px solid $color-border; font-size: $font-size-sm; vertical-align: middle; }
+    th { border-top: 0; color: $color-text-muted; font-weight: $font-weight-medium; }
+    small { color: $color-text-muted; }
+}
+.actions { display: flex; gap: $spacing-sm; }
+.empty { text-align: center !important; color: $color-text-muted; padding: $spacing-4xl !important; }

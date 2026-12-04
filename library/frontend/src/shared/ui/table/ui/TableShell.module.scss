@@ -1,0 +1,50 @@
+@use '@/shared/styles/variables' as *;
+@use '@/shared/styles/mixins' as *;
+
+.shell {
+    width: 100%;
+    overflow-x: auto;
+    background: $color-surface;
+    border: 1px solid $color-border;
+    border-radius: $radius-lg;
+    @include thin-scrollbar;
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: $font-size-sm;
+    }
+
+    thead th {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+
+        padding: $spacing-md $spacing-lg;
+        background: $color-surface-muted;
+        border-bottom: 1px solid $color-border;
+
+        font-size: $font-size-xs;
+        font-weight: $font-weight-semibold;
+        letter-spacing: $letter-spacing-wide;
+        text-transform: uppercase;
+        text-align: left;
+        color: $color-text-muted;
+        white-space: nowrap;
+    }
+
+    tbody td {
+        padding: $spacing-md $spacing-lg;
+        border-bottom: 1px solid $color-border;
+        color: $color-text;
+        vertical-align: middle;
+    }
+
+    tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    tbody tr:hover td {
+        background: $color-green-50;
+    }
+}

@@ -1,0 +1,129 @@
+@use '@/shared/styles/variables' as *;
+@use '@/shared/styles/mixins' as *;
+
+.figure {
+    @include card($spacing-2xl);
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-lg;
+    min-width: 0;
+}
+
+.caption {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.title {
+    font-size: $font-size-base;
+    font-weight: $font-weight-semibold;
+    color: $color-text;
+}
+
+.subtitle {
+    font-size: $font-size-sm;
+    color: $color-text-muted;
+}
+
+.plot {
+    position: relative;
+}
+
+.svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+}
+
+.grid {
+    stroke: $color-border;
+    stroke-width: 1;
+}
+
+.tick {
+    font-size: 10px;
+    fill: $color-text-subtle;
+    font-variant-numeric: tabular-nums;
+}
+
+.bar {
+    fill: $color-green-primary;
+    transition: fill $transition-fast;
+}
+
+.barActive {
+    fill: $color-green-700;
+}
+
+.tooltip {
+    position: absolute;
+    top: -6px;
+    transform: translate(-50%, -100%);
+    z-index: 2;
+
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: $spacing-sm $spacing-md;
+
+    background: $color-surface;
+    border: 1px solid $color-border;
+    border-radius: $radius-sm;
+    box-shadow: $shadow-md;
+
+    pointer-events: none;
+    white-space: nowrap;
+}
+
+.tooltipDay {
+    font-size: $font-size-xs;
+    color: $color-text-muted;
+}
+
+.tooltipValue {
+    font-size: $font-size-sm;
+    font-weight: $font-weight-semibold;
+    color: $color-text;
+}
+
+.table {
+    font-size: $font-size-sm;
+    color: $color-text-muted;
+
+    summary {
+        cursor: pointer;
+        color: $color-green-dark;
+
+        @include focus-ring;
+    }
+}
+
+.tableScroll {
+    max-height: 220px;
+    overflow: auto;
+    margin-top: $spacing-md;
+    @include thin-scrollbar;
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    th,
+    td {
+        padding: $spacing-xs $spacing-sm;
+        text-align: left;
+        border-bottom: 1px solid $color-border;
+        font-variant-numeric: tabular-nums;
+    }
+
+    th {
+        position: sticky;
+        top: 0;
+        background: $color-surface;
+        font-weight: $font-weight-semibold;
+        color: $color-text;
+    }
+}

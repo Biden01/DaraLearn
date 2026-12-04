@@ -1,0 +1,119 @@
+@use '@/shared/styles/variables' as *;
+@use '@/shared/styles/mixins' as *;
+
+.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: $spacing-sm;
+
+    border: 1px solid transparent;
+    border-radius: $radius-md;
+
+    font-family: inherit;
+    font-size: $font-size-base;
+    font-weight: $font-weight-medium;
+    line-height: 1.25;
+    text-align: center;
+    text-decoration: none;
+    white-space: nowrap;
+
+    cursor: pointer;
+    transition: background-color $transition-fast, border-color $transition-fast,
+        color $transition-fast, box-shadow $transition-fast,
+        transform $transition-fast;
+
+    @include focus-ring;
+
+    &:active:not(:disabled) {
+        transform: translateY(1px);
+    }
+
+    svg {
+        width: $icon-size-sm;
+        height: $icon-size-sm;
+        flex: none;
+    }
+}
+
+// ============= Variants
+.primary {
+    background: $color-green-primary;
+    color: $color-text-inverse;
+    box-shadow: $shadow-xs;
+
+    &:hover:not(:disabled) {
+        background: $color-green-600;
+        box-shadow: $shadow-sm;
+    }
+}
+
+.dark {
+    background: $color-green-dark;
+    color: $color-text-inverse;
+    box-shadow: $shadow-xs;
+
+    &:hover:not(:disabled) {
+        background: $color-green-800;
+        box-shadow: $shadow-sm;
+    }
+}
+
+.outline {
+    background: $color-surface;
+    color: $color-green-dark;
+    border-color: $color-green-primary;
+
+    &:hover:not(:disabled) {
+        background: $color-green-50;
+        border-color: $color-green-600;
+        color: $color-green-800;
+    }
+}
+
+// ============= Sizes
+.sm {
+    min-height: 36px;
+    padding: $spacing-sm $spacing-md;
+    font-size: $font-size-sm;
+    border-radius: $radius-sm;
+}
+
+.md {
+    min-height: 44px;
+    padding: $spacing-md $spacing-2xl;
+}
+
+.lg {
+    min-height: 52px;
+    padding: $spacing-lg $spacing-3xl;
+    font-size: $font-size-lg;
+    border-radius: $radius-lg;
+}
+
+// ============= States
+.disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+.fullWidth {
+    width: 100%;
+}
+
+.spinner {
+    width: 16px;
+    height: 16px;
+    flex: none;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: $radius-full;
+    animation: buttonSpin 0.7s linear infinite;
+}
+
+@keyframes buttonSpin {
+    to {
+        transform: rotate(360deg);
+    }
+}

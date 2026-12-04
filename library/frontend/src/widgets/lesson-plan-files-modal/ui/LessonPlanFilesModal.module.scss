@@ -1,0 +1,53 @@
+@use '@/shared/styles/variables' as *;
+
+.list {
+    display: grid;
+    gap: $spacing-md;
+}
+
+.empty {
+    padding: $spacing-lg;
+    border-radius: $radius-lg;
+    background: $color-gray-light;
+    color: $color-gray-medium;
+    font-size: $font-size-sm;
+}
+
+.content {
+    display: grid;
+    gap: $spacing-lg;
+}
+
+.meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $spacing-xs;
+
+    span {
+        padding: 4px 10px;
+        border-radius: $radius-full;
+        background: $color-gray-light;
+        color: $color-gray-dark;
+        font-size: $font-size-xs;
+    }
+}
+
+.block {
+    display: grid;
+    gap: $spacing-sm;
+}
+
+.blockTitle {
+    margin: 0;
+    font-size: $font-size-sm;
+    font-weight: 600;
+    color: $color-text;
+}
+
+.objectives {
+    margin: 0;
+    white-space: pre-line;
+    font-size: $font-size-sm;
+    line-height: 1.6;
+    color: $color-text-muted;
+}

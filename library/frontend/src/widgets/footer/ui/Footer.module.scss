@@ -1,0 +1,181 @@
+@use '@/shared/styles/variables' as *;
+@use '@/shared/styles/mixins' as *;
+
+.footer {
+	position: relative;
+	margin-top: auto;
+	background: $color-surface;
+	border-top: 1px solid $color-border;
+}
+
+.container {
+	display: flex;
+	flex-direction: column;
+	gap: $spacing-lg;
+	padding-block: $spacing-3xl $spacing-2xl;
+}
+
+.top {
+	display: flex;
+	flex-direction: column;
+	gap: $spacing-lg;
+	padding-bottom: $spacing-lg;
+	border-bottom: 1px solid $color-border;
+
+	@media (min-width: 768px) {
+		flex-direction: row;
+		justify-content: space-between;
+		align-items: center;
+	}
+}
+
+.brand {
+	display: flex;
+	align-items: center;
+	gap: $spacing-sm;
+}
+
+.logo {
+	height: 36px;
+}
+
+.name {
+	font-size: $font-size-xl;
+	font-weight: $font-weight-bold;
+	color: $color-green-700;
+	letter-spacing: $letter-spacing-tight;
+}
+
+.nav {
+	display: flex;
+	flex-wrap: wrap;
+	gap: $spacing-sm $spacing-lg;
+
+	@media (max-width: 767px) {
+		order: 3;
+		width: 100%;
+		justify-content: center;
+	}
+}
+
+.navLink {
+	font-size: $font-size-sm;
+	font-weight: $font-weight-medium;
+	color: $color-gray-dark;
+	text-decoration: none;
+	padding: $spacing-xs $spacing-sm;
+	border-radius: $radius-md;
+	transition: all 0.2s ease;
+
+	&:hover {
+		color: $color-green-dark;
+		background: $color-green-50;
+	}
+
+	@include focus-ring;
+}
+
+.socials {
+	display: flex;
+	gap: $spacing-sm;
+}
+
+.socialButton {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 42px;
+	height: 42px;
+
+	background: $color-surface;
+	border: 1px solid $color-border;
+	border-radius: $radius-md;
+	color: $color-green-primary;
+
+	transition: background $transition-fast, color $transition-fast,
+		border-color $transition-fast, transform $transition-fast;
+
+	&:hover {
+		background: $color-green-primary;
+		color: $color-text-inverse;
+		border-color: $color-green-primary;
+		transform: translateY(-2px);
+	}
+
+	&:active {
+		transform: translateY(0);
+	}
+
+	@include focus-ring;
+}
+
+.legalNav {
+	display: flex;
+	flex-wrap: wrap;
+	gap: $spacing-xs $spacing-lg;
+	padding-top: $spacing-lg;
+	border-top: 1px solid $color-border;
+}
+
+.legalLink {
+	font-size: $font-size-xs;
+	color: $color-text-muted;
+	text-decoration: none;
+
+	&:hover {
+		color: $color-green-dark;
+		text-decoration: underline;
+	}
+
+	@include focus-ring;
+}
+
+.bottom {
+	display: flex;
+	flex-direction: column;
+	gap: $spacing-xs;
+	font-size: $font-size-sm;
+	color: $color-text-muted;
+
+	@media (min-width: 768px) {
+		flex-direction: row;
+		justify-content: space-between;
+		align-items: center;
+	}
+}
+
+.copyright {
+	display: flex;
+	align-items: center;
+	gap: $spacing-xs;
+	font-weight: $font-weight-medium;
+}
+
+.tagline {
+	color: $color-green-primary;
+	font-weight: $font-weight-medium;
+	opacity: 0.85;
+	position: relative;
+	padding-left: $spacing-md;
+
+	&::before {
+		content: '';
+		position: absolute;
+		left: 0;
+		top: 50%;
+		transform: translateY(-50%);
+		width: 4px;
+		height: 4px;
+		background: $color-green-primary;
+		border-radius: 50%;
+		opacity: 0.6;
+	}
+
+	@media (max-width: 767px) {
+		padding-left: 0;
+
+		&::before {
+			display: none;
+		}
+	}
+}

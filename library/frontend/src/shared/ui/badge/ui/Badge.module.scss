@@ -1,0 +1,40 @@
+@use '@/shared/styles/variables' as *;
+@use '@/shared/styles/mixins' as *;
+
+.badge {
+    @include pill;
+    padding: 2px $spacing-sm;
+    font-size: $font-size-xs;
+    font-weight: $font-weight-medium;
+    border: 1px solid transparent;
+}
+
+.neutral {
+    background: $color-surface-muted;
+    border-color: $color-border;
+    color: $color-text-muted;
+}
+
+.success {
+    background: $color-green-50;
+    border-color: $color-green-100;
+    color: $color-green-700;
+}
+
+.warning {
+    background: $color-amber-warning-light;
+    border-color: rgba($color-amber-warning, 0.3);
+    color: #8a5200;
+}
+
+.danger {
+    background: $color-red-error-light;
+    border-color: rgba($color-red-error, 0.3);
+    color: #a3262a;
+}
+
+.info {
+    background: $color-blue-info-light;
+    border-color: rgba($color-blue-info, 0.25);
+    color: #1d4ed8;
+}

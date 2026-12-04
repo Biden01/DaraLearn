@@ -1,0 +1,145 @@
+// ============================================
+// DaraUstaz — қайта қолданылатын миксиндер
+// Қолдану: @use '@/shared/styles/mixins' as *;
+// ============================================
+
+@use 'variables' as *;
+
+// Фокус сақинасы — пернетақтамен жүргенде көрінетін
+@mixin focus-ring($color: $color-green-primary) {
+    &:focus-visible {
+        outline: 2px solid $color;
+        outline-offset: 2px;
+    }
+}
+
+@mixin focus-ring-inset($color: $color-green-primary) {
+    &:focus-visible {
+        outline: none;
+        border-color: $color;
+        box-shadow: $shadow-focus;
+    }
+}
+
+// Ақ беткі қабат (карточка)
+@mixin surface($radius: $radius-lg, $shadow: $shadow-sm) {
+    background: $color-surface;
+    border: 1px solid $color-border;
+    border-radius: $radius;
+    box-shadow: $shadow;
+}
+
+@mixin card($padding: $spacing-2xl, $radius: $radius-lg) {
+    @include surface($radius);
+    padding: $padding;
+}
+
+// Жұмсақ hover көтерілісі (бірыңғай амплитуда)
+@mixin hover-lift($y: -2px, $shadow: $shadow-md) {
+    transition: transform $transition-normal $easing-standard,
+        box-shadow $transition-normal $easing-standard,
+        border-color $transition-fast;
+
+    &:hover {
+        transform: translateY($y);
+        box-shadow: $shadow;
+    }
+
+    &:active {
+        transform: translateY(0);
+    }
+}
+
+// Мәтінді n жолға шектеу
+@mixin clamp-lines($lines: 2) {
+    display: -webkit-box;
+    -webkit-line-clamp: $lines;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+// Чип / pill түймесі
+@mixin pill {
+    display: inline-flex;
+    align-items: center;
+    gap: $spacing-sm;
+    padding: $spacing-sm $spacing-lg;
+    border-radius: $radius-pill;
+    font-size: $font-size-sm;
+    font-weight: $font-weight-medium;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+// Бет бөлімдерінің тік ырғағы
+@mixin section-spacing {
+    padding-top: $section-gap;
+    padding-bottom: $section-gap;
+
+    @media (max-width: $bp-sm) {
+        padding-top: $section-gap-sm;
+        padding-bottom: $section-gap-sm;
+    }
+}
+
+// Жіңішке скроллбар
+@mixin thin-scrollbar($thumb: rgba(95, 107, 100, 0.35)) {
+    scrollbar-width: thin;
+    scrollbar-color: $thumb transparent;
+
+    &::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+    }
+
+    &::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    &::-webkit-scrollbar-thumb {
+        background: $thumb;
+        border-radius: $radius-pill;
+    }
+}
+
+// Тек экран оқырманына арналған мәтін
+@mixin visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+// Breakpoint көмекшілері
+@mixin bp-down($bp) {
+    @media (max-width: $bp) {
+        @content;
+    }
+}
+
+@mixin bp-up($bp) {
+    @media (min-width: $bp + 1px) {
+        @content;
+    }
+}
+
+// Markdown/прозалық мәтіндегі тізім таңбаларын қайтарамыз
+// (глобалды reset `ul li` үшін list-style: none қояды)
+@mixin prose-lists {
+    ul {
+        list-style: disc;
+    }
+
+    ol {
+        list-style: decimal;
+    }
+
+    li {
+        list-style: inherit;
+    }
+}

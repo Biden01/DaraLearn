@@ -1,0 +1,113 @@
+@use '@/shared/styles/variables' as *;
+@use '@/shared/styles/mixins' as *;
+
+.breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: $spacing-md;
+    width: 100%;
+    padding: $spacing-lg 0;
+}
+
+.backButton {
+    display: inline-flex;
+    align-items: center;
+    gap: $spacing-xs;
+    padding: $spacing-sm $spacing-md;
+
+    background: $color-surface;
+    border: 1px solid $color-border;
+    border-radius: $radius-sm;
+
+    font-size: $font-size-sm;
+    font-weight: $font-weight-medium;
+    color: $color-text;
+
+    cursor: pointer;
+    transition: background $transition-fast, border-color $transition-fast,
+        color $transition-fast;
+
+    svg {
+        transition: transform $transition-fast;
+    }
+
+    &:hover {
+        background: $color-green-50;
+        border-color: $color-green-200;
+        color: $color-green-dark;
+
+        svg {
+            transform: translateX(-2px);
+        }
+    }
+
+    @include focus-ring;
+}
+
+.separator {
+    width: 1px;
+    height: 20px;
+    background: $color-border;
+}
+
+.list {
+    display: flex;
+    align-items: center;
+    gap: $spacing-xs;
+    flex-wrap: wrap;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.item {
+    display: flex;
+    align-items: center;
+    gap: $spacing-xs;
+}
+
+.link {
+    padding: $spacing-xs $spacing-sm;
+    border-radius: $radius-xs;
+
+    font-size: $font-size-sm;
+    color: $color-text-muted;
+    text-decoration: none;
+
+    transition: background $transition-fast, color $transition-fast;
+
+    &:hover {
+        background: $color-green-50;
+        color: $color-green-dark;
+    }
+
+    @include focus-ring;
+}
+
+.chevron {
+    color: $color-border-strong;
+}
+
+.current {
+    padding: $spacing-xs $spacing-sm;
+    font-size: $font-size-sm;
+    font-weight: $font-weight-medium;
+    color: $color-green-dark;
+}
+
+@media (max-width: $bp-sm) {
+    .breadcrumb {
+        padding: $spacing-md 0;
+        gap: $spacing-sm;
+    }
+
+    .list,
+    .separator {
+        display: none;
+    }
+
+    .backButton {
+        width: 100%;
+        justify-content: center;
+    }
+}

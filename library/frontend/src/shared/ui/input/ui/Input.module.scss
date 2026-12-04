@@ -1,0 +1,115 @@
+@use '@/shared/styles/variables' as *;
+@use '@/shared/styles/mixins' as *;
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-sm;
+    width: 100%;
+}
+
+.label {
+    font-size: $font-size-sm;
+    font-weight: $font-weight-medium;
+    color: $color-text;
+    transition: color $transition-fast;
+}
+
+.field:focus-within .label {
+    color: $color-green-dark;
+}
+
+.inputWrapper {
+    position: relative;
+    width: 100%;
+}
+
+.iconWrapper {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    color: $color-text-muted;
+    transition: color $transition-fast;
+
+    svg {
+        width: $icon-size-sm;
+        height: $icon-size-sm;
+    }
+}
+
+.input {
+    width: 100%;
+    min-height: 44px;
+    padding: $spacing-md $spacing-lg;
+
+    background: $color-surface;
+    color: $color-text;
+    border: 1px solid $color-border-strong;
+    border-radius: $radius-md;
+
+    font-size: $font-size-base;
+    line-height: $line-height-normal;
+
+    transition: border-color $transition-fast, box-shadow $transition-fast,
+        background $transition-fast;
+
+    &::placeholder {
+        color: $color-text-subtle;
+    }
+
+    &:hover:not(:disabled):not(:focus) {
+        border-color: $color-green-300;
+    }
+
+    &:focus {
+        border-color: $color-green-primary;
+        box-shadow: $shadow-focus;
+        outline: none;
+    }
+
+    &:disabled {
+        background: $color-surface-muted;
+        color: $color-text-subtle;
+        cursor: not-allowed;
+    }
+}
+
+.inputWithIcon {
+    padding-left: 44px;
+}
+
+.inputWrapper:focus-within .iconWrapper {
+    color: $color-green-primary;
+}
+
+.errorInput {
+    border-color: $color-red-error;
+
+    &:hover:not(:disabled):not(:focus),
+    &:focus {
+        border-color: $color-red-error;
+        box-shadow: $shadow-error-focus;
+        outline: none;
+    }
+}
+
+.errorText {
+    font-size: $font-size-xs;
+    line-height: $line-height-snug;
+    color: $color-red-error;
+}
+
+.hint {
+    font-size: $font-size-xs;
+    line-height: $line-height-snug;
+    color: $color-text-muted;
+}
+
+.field:has(.errorInput) .iconWrapper {
+    color: $color-red-error;
+}

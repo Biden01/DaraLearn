@@ -1,0 +1,208 @@
+@use '@/shared/styles/variables' as *;
+
+.field {
+	display: flex;
+	flex-direction: column;
+	gap: $spacing-xs;
+}
+
+.label {
+	font-size: $font-size-sm;
+	font-weight: $font-weight-medium;
+	color: $color-text;
+}
+
+.current {
+	display: flex;
+	align-items: center;
+	gap: $spacing-md;
+	width: 100%;
+	padding: $spacing-sm;
+	border: 1px solid $color-border-strong;
+	border-radius: $radius-md;
+	background: $color-surface;
+	text-align: left;
+	cursor: pointer;
+	transition: border-color 150ms ease, box-shadow 150ms ease;
+
+	&:hover:not(:disabled) {
+		border-color: $color-green-500;
+		box-shadow: 0 0 0 3px $color-green-light;
+	}
+
+	&:disabled {
+		opacity: 0.6;
+		cursor: default;
+	}
+}
+
+.thumb {
+	flex-shrink: 0;
+	width: 72px;
+	aspect-ratio: 16 / 9;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: $radius-xs;
+	background: $color-surface-brand;
+	color: $color-green-500;
+	overflow: hidden;
+
+	img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+}
+
+.currentText {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	flex: 1;
+}
+
+.currentName {
+	font-size: $font-size-sm;
+	font-weight: $font-weight-semibold;
+	color: $color-text;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.currentHint {
+	font-size: $font-size-xs;
+	color: $color-text-muted;
+}
+
+.currentIcon {
+	flex-shrink: 0;
+	color: $color-text-subtle;
+}
+
+.chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: $spacing-xs;
+	margin-bottom: $spacing-lg;
+}
+
+.chip {
+	padding: 6px $spacing-md;
+	border: 1px solid $color-border-strong;
+	border-radius: $radius-pill;
+	background: $color-surface;
+	color: $color-text-muted;
+	font-size: $font-size-sm;
+	cursor: pointer;
+
+	&:hover {
+		color: $color-text;
+	}
+}
+
+.chipActive {
+	background: $color-green-500;
+	border-color: $color-green-500;
+	color: #fff;
+
+	&:hover {
+		color: #fff;
+	}
+}
+
+.grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+	gap: $spacing-md;
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.card {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	gap: $spacing-xs;
+	width: 100%;
+	padding: $spacing-sm;
+	border: 2px solid transparent;
+	border-radius: $radius-md;
+	background: $color-surface-muted;
+	text-align: left;
+	cursor: pointer;
+	transition: border-color 150ms ease, transform 150ms ease;
+
+	&:hover {
+		border-color: $color-green-300;
+		transform: translateY(-2px);
+	}
+}
+
+.cardActive {
+	border-color: $color-green-500;
+	background: $color-surface-brand;
+}
+
+.preview {
+	width: 100%;
+	aspect-ratio: 16 / 9;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: $radius-sm;
+	background: $color-surface;
+	color: $color-text-subtle;
+	overflow: hidden;
+
+	img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+}
+
+.previewPlain {
+	flex-direction: column;
+	gap: $spacing-xs;
+	border: 1px dashed $color-border-strong;
+	font-size: $font-size-sm;
+}
+
+.previewAuto {
+	border-color: $color-green-300;
+	color: $color-green-500;
+	background: $color-surface-brand;
+}
+
+.cardName {
+	font-size: $font-size-sm;
+	font-weight: $font-weight-semibold;
+	color: $color-text;
+	line-height: $line-height-snug;
+}
+
+.cardSubject {
+	font-size: $font-size-xs;
+	color: $color-text-muted;
+}
+
+.check {
+	position: absolute;
+	top: $spacing-md;
+	right: $spacing-md;
+	padding: 3px;
+	box-sizing: content-box;
+	border-radius: 50%;
+	background: $color-green-500;
+	color: #fff;
+}
+
+.empty {
+	margin-top: $spacing-lg;
+	text-align: center;
+	color: $color-text-muted;
+	font-size: $font-size-sm;
+}

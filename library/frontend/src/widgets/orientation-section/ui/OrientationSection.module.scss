@@ -1,0 +1,133 @@
+@use '@/shared/styles/variables' as *;
+@use '@/shared/styles/mixins' as *;
+
+.orientationSection {
+    @include section-spacing;
+    position: relative;
+}
+
+.title {
+    margin-bottom: $spacing-5xl;
+}
+
+.block {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-6xl;
+}
+
+.blockItem {
+    display: flex;
+    gap: $spacing-5xl;
+    align-items: center;
+    animation: fadeInUp 0.8s ease-out backwards;
+
+    &:nth-child(even) {
+        flex-direction: row-reverse;
+
+        .videoWrapper {
+            animation: fadeInLeft 0.8s ease-out 0.3s backwards;
+        }
+    }
+
+    &:nth-child(odd) {
+        .videoWrapper {
+            animation: fadeInRight 0.8s ease-out 0.3s backwards;
+        }
+    }
+}
+
+.videoWrapper {
+    flex-shrink: 0;
+
+    .videoPlaceholder {
+        position: relative;
+        width: 480px;
+        overflow: hidden;
+        border-radius: $radius-lg;
+        box-shadow: $shadow-lg;
+        transition: transform $transition-normal $easing-standard,
+            box-shadow $transition-normal $easing-standard;
+
+        &:hover {
+            transform: translateY(-4px);
+            box-shadow: $shadow-xl;
+        }
+    }
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(40px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fadeInLeft {
+    from {
+        opacity: 0;
+        transform: translateX(-40px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes fadeInRight {
+    from {
+        opacity: 0;
+        transform: translateX(40px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@media (max-width: $bp-lg) {
+    .block {
+        gap: $spacing-5xl;
+    }
+
+    .blockItem {
+        gap: $spacing-4xl;
+
+        &:nth-child(even) {
+            flex-direction: row;
+        }
+    }
+
+    .videoWrapper {
+        .videoPlaceholder {
+            width: 400px;
+        }
+    }
+}
+
+@media (max-width: $bp-sm) {
+    .title {
+        margin-bottom: $spacing-3xl;
+    }
+
+    .block {
+        gap: $spacing-4xl;
+    }
+
+    .blockItem {
+        flex-direction: column !important;
+        gap: $spacing-2xl;
+    }
+
+    .videoWrapper {
+        width: 100%;
+
+        .videoPlaceholder {
+            width: 100%;
+        }
+    }
+}

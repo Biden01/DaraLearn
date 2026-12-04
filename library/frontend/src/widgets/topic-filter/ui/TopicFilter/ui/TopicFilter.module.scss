@@ -1,0 +1,124 @@
+@use '@/shared/styles/variables' as *;
+@use '@/shared/styles/mixins' as *;
+
+.topicFilter {
+    @include card($spacing-2xl);
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-2xl;
+    margin: $spacing-2xl 0 $spacing-3xl;
+}
+
+.header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: $spacing-lg;
+    flex-wrap: wrap;
+}
+
+.headerText {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-xs;
+}
+
+.title {
+    font-size: $font-size-lg;
+    font-weight: $font-weight-semibold;
+    color: $color-green-800;
+}
+
+.hint {
+    font-size: $font-size-sm;
+    color: $color-text-muted;
+}
+
+.empty {
+    font-size: $font-size-sm;
+    color: $color-text-muted;
+}
+
+.levels {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-lg;
+}
+
+.level {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-sm;
+
+    & + & {
+        padding-top: $spacing-lg;
+        border-top: 1px dashed $color-border;
+    }
+}
+
+.levelLabel {
+    font-size: $font-size-xs;
+    font-weight: $font-weight-semibold;
+    letter-spacing: $letter-spacing-wide;
+    text-transform: uppercase;
+    color: $color-text-subtle;
+}
+
+.chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $spacing-sm;
+}
+
+.chip {
+    @include pill;
+    padding: $spacing-sm $spacing-lg;
+
+    background: $color-surface-muted;
+    border: 1px solid transparent;
+    color: $color-text;
+
+    cursor: pointer;
+    transition: background $transition-fast, border-color $transition-fast,
+        color $transition-fast;
+
+    &:hover {
+        background: $color-green-50;
+        border-color: $color-green-200;
+        color: $color-green-dark;
+    }
+
+    @include focus-ring;
+}
+
+.chipBranch::after {
+    content: '›';
+    font-size: $font-size-base;
+    line-height: 1;
+    color: currentColor;
+    opacity: 0.6;
+}
+
+.chipActive {
+    background: $color-green-primary;
+    border-color: $color-green-primary;
+    color: $color-text-inverse;
+
+    &:hover {
+        background: $color-green-600;
+        border-color: $color-green-600;
+        color: $color-text-inverse;
+    }
+}
+
+@media (max-width: $bp-sm) {
+    .topicFilter {
+        padding: $spacing-lg;
+        gap: $spacing-lg;
+    }
+
+    .header {
+        flex-direction: column;
+        align-items: stretch;
+    }
+}

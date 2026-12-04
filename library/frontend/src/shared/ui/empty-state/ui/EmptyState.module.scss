@@ -1,0 +1,47 @@
+@use '@/shared/styles/variables' as *;
+
+.emptyState {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	text-align: center;
+	gap: $spacing-lg;
+	padding: $spacing-6xl $spacing-2xl;
+	grid-column: 1 / -1;
+}
+
+.emptyIcon {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 64px;
+	height: 64px;
+	border-radius: $radius-full;
+	background: $color-green-50;
+	border: 1px solid $color-green-100;
+
+	svg {
+		width: 28px;
+		height: 28px;
+		color: $color-green-primary;
+	}
+}
+
+.emptyTitle {
+	font-size: $font-size-lg;
+	font-weight: $font-weight-semibold;
+	color: $color-text;
+}
+
+.emptyDescription {
+	max-width: 46ch;
+	font-size: $font-size-sm;
+	line-height: $line-height-relaxed;
+	color: $color-text-muted;
+}
+
+@media (max-width: $bp-sm) {
+	.emptyState {
+		padding: $spacing-5xl $spacing-lg;
+	}
+}
