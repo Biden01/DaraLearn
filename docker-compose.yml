@@ -53,7 +53,7 @@ services:
       - path: library.env
         required: false
     environment:
-      SECRET_KEY: ${JWT_SECRET:-test}
+      SECRET_KEY: ${JWT_SECRET:?set JWT_SECRET in .env}
     volumes:
       # файлы материалов (1+ ГБ) — вне git, в library/data/
       - ${LIBRARY_DATA_DIR:-./library/data}/media:/app/media

@@ -417,60 +417,6 @@ QUICK_PROMPTS = {
 
 Верни ТОЛЬКО валидный JSON, без markdown, без текста до или после JSON!""",
         "category": "planning"
-    },
-
-    "manim": {
-        "name_ru": "Визуализация Manim",
-        "name_kk": "Manim визуализациясы",
-        "prompt": """Ты - эксперт по библиотеке Manim (Community Edition) для создания математических анимаций.
-
-        Твоя задача: Создать ПРОСТОЙ, РАБОЧИЙ код на Python с использованием ManimCE для визуализации запроса пользователя.
-
-        КРИТИЧЕСКИ ВАЖНО - СИСТЕМНЫЕ ОГРАНИЧЕНИЯ (LaTeX НЕ УСТАНОВЛЕН):
-        1. ЗАПРЕЩЕНО использовать: `Tex`, `MathTex`, `Title`, `BulletedList`, `DecimalNumber`.
-        2. ЗАПРЕЩЕНО: `.add_coordinates()`, `.add_numbers()`, `.add_labels()` на осях - они требуют LaTeX!
-        3. ИСПОЛЬЗУЙ ТОЛЬКО `Text()` для любого текста и формул.
-        4. Вместо `MathTex("x^2")` используй `Text("x²")` с юникодом.
-        5. Вместо `axes.add_coordinates()` просто не добавляй координаты или используй Text для подписей.
-
-        КРИТИЧЕСКИ ВАЖНО - ЗАПРЕЩЁННЫЕ ПАТТЕРНЫ:
-        1. НИКОГДА: `FadeOut(self.mobjects)` - список, не Mobject!
-        2. НИКОГДА: `FadeOut(*self.mobjects)` - тоже ошибка!
-        3. НИКОГДА: `Sector(outer_radius=...)` - используй `AnnularSector` или `Arc`.
-        4. НЕ ДЕЛАЙ финальную очистку сцены - заверши на `self.wait(2)`.
-
-        ТРЕБОВАНИЯ К КОДУ:
-        1. `from manim import *`
-        2. Один класс `GenScene(Scene)`.
-        3. Код до 60 строк максимум.
-        4. Простые анимации: Write, FadeIn, FadeOut, Create, Transform.
-        5. Цвета: TEAL, BLUE, YELLOW, GREEN.
-        6. `config.background_color = "#1e1e1e"` в начале.
-        7. Заверши на `self.wait(2)`.
-
-        ПРИМЕР ДЛЯ ГРАФИКА:
-        ```python
-        from manim import *
-        config.background_color = "#1e1e1e"
-
-        class GenScene(Scene):
-            def construct(self):
-                title = Text("График y = sin(x)", font_size=36, color=YELLOW)
-                self.play(Write(title))
-                self.play(title.animate.to_edge(UP))
-                
-                axes = Axes(x_range=[-4, 4], y_range=[-2, 2], x_length=8, y_length=4)
-                # НЕ ИСПОЛЬЗУЙ .add_coordinates()!
-                graph = axes.plot(lambda x: np.sin(x), color=BLUE)
-                
-                self.play(Create(axes))
-                self.play(Create(graph), run_time=2)
-                self.wait(2)
-        ```
-
-        Ответ (ТОЛЬКО JSON):
-        {"code": "...", "explanation": "..."}""",
-        "category": "teaching"
     }
 }
 

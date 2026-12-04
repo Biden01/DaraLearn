@@ -1,4 +1,3 @@
-from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, status
@@ -9,23 +8,12 @@ from src.admin import setup_admin
 from src.api.v1.router import api_router
 from src.core.config import settings
 from src.core.storage import UPLOAD_DIR
-from src.db.base import Base
-from src.db.session import engine
 from src.models import User, VerificationCode  # noqa: F401 - для создания таблиц
-
-
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    # Создаём таблицы при старте (для разработки)
-    async with engine.begin() as conn:
-        await conn.run_sync(Base.metadata.create_all)
-    yield
 
 
 app = FastAPI(
     title=settings.PROJECT_NAME,
     openapi_url=f"{settings.API_V1_PREFIX}/openapi.json",
-    lifespan=lifespan,
 )
 
 # CORS

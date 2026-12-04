@@ -111,32 +111,6 @@ export const aiApi = {
         return response.data;
     },
 
-    chatStream: async (
-        request: ChatRequest
-    ): Promise<ReadableStream<Uint8Array>> => {
-        const response = await fetch(
-            `${apiClient.defaults.baseURL}/ai/chat/stream`,
-            {
-                method: 'POST',
-                credentials: 'include', // сессия платформы — cookie dl_session
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify(request)
-            }
-        );
-
-        if (!response.ok) {
-            throw new Error('Failed to get stream response');
-        }
-
-        if (!response.body) {
-            throw new Error('Response body is null');
-        }
-
-        return response.body;
-    },
-
     // Conversations management
     createConversation: async (
         data: ConversationCreate
@@ -435,31 +409,6 @@ export const aiApi = {
 
     getCategories: async (): Promise<{ categories: PromptCategory[] }> => {
         const response = await apiClient.get('/ai/categories');
-        return response.data;
-    },
-
-    // Manim Video Generation
-    generateManimVideo: async (
-        topic: string,
-        detailLevel: string = 'medium',
-        model: string = 'gemini-2.5-flash'
-    ): Promise<Blob> => {
-        const formData = new FormData();
-        formData.append('topic', topic);
-        formData.append('detail_level', detailLevel);
-        formData.append('model', model);
-
-        const response = await apiClient.post(
-            '/ai/generate-manim',
-            formData,
-            {
-                responseType: 'blob',
-                timeout: 300000, // 5 minutes for video rendering
-                headers: {
-                    'Content-Type': 'multipart/form-data'
-                }
-            }
-        );
         return response.data;
     }
 };
