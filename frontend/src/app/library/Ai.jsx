@@ -1,0 +1,394 @@
+// ИИ-помощник учителя DaraUstaz: главная с инструментами (как AI Studio у Jasper/Snowflake — строка «спросить»,
+// карточки инструментов группами с ценой в кредитах, недавние работы), форма инструмента, результат и чат.
+import { useEffect, useRef, useState } from "react";
+import { api } from "../api.js";
+import { Markdown } from "../markdown.jsx";
+import { Crumb, Icon, Loading, useApp } from "../ui.jsx";
+
+export const GRADES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+const TOOL_ICON = { lesson_plan: "doc", presentation: "board", homework: "book", test: "checkc", rubric: "star", chat: "spark" };
+const GROUPS = [["plan", ["lesson_plan", "presentation"]], ["lesson", ["homework", "chat"]], ["assess", ["test", "rubric"]]];
+
+// цены в кредитах — один запрос на сессию
+let costsCache = null;
+export function useCosts() {
+  const [c, setC] = useState(costsCache);
+  useEffect(() => {
+    if (!costsCache) api("/library/billing/me").then((m) => { costsCache = m.costs; setC(m.costs); }).catch(() => {});
+  }, []);
+  return c || {};
+}
+
+export function aiError(t, ex) {
+  if (ex?.status === 402) return null; // окно оплаты открывается само
+  return t.ul.ai.err[ex?.code] || t.error;
+}
+
+export function subjectOptions(t) {
+  return Object.entries(t.ul.subj).filter(([k]) => k !== "all");
+}
+
+export default function AiHub() {
+  const { t } = useApp();
+  const a = t.ul.ai;
+  const costs = useCosts();
+  const [q, setQ] = useState("");
+  const [recent, setRecent] = useState(null);
+  useEffect(() => { api("/library/ai/materials?limit=8").then((d) => setRecent(d.items)).catch(() => setRecent([])); }, []);
+
+  const ask = (e) => {
+    e.preventDefault();
+    if (!q.trim()) return;
+    sessionStorage.setItem("dl_ai_ask", q.trim());
+    window.location.hash = "#/aichat";
+  };
+  const href = (k) => (k === "chat" ? "#/aichat" : `#/aitool/${k}`);
+
+  return (
+    <div className="ai-page">
+      <Crumb items={[[a.title]]} />
+      <h1>{a.title}</h1>
+      <p className="subtitle">{a.sub}</p>
+      <form className="ai-ask card" onSubmit={ask}>
+        <Icon n="spark" s={20} />
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={a.askPh} aria-label={a.askPh} />
+        <button className="btn" disabled={!q.trim()}>{a.ask}</button>
+      </form>
+      {GROUPS.map(([g, keys]) => (
+        <section key={g} className="ai-group">
+          <h2 className="ai-group-title">{a.groups[g]}</h2>
+          <div className="ai-tools">
+            {keys.map((k) => (
+              <a key={k} href={href(k)} className="card ai-tool">
+                <span className="ai-tool-ico"><Icon n={TOOL_ICON[k]} /></span>
+                <span className="ai-tool-body">
+                  <b>{a.tools[k][0]}</b>
+                  <span className="muted small">{a.tools[k][1]}</span>
+                </span>
+                {costs[k] != null && <span className="ai-cost"><Icon n="spark" s={13} />{a.cost(costs[k])}</span>}
+              </a>
+            ))}
+          </div>
+        </section>
+      ))}
+      <section className="ai-group">
+        <h2 className="ai-group-title">{a.recent}</h2>
+        {recent === null ? <Loading /> : recent.length ? (
+          <div className="card ai-recent">
+            {recent.map((m) => (
+              <a key={m.id} href={`#/aimat/${m.id}`} className="ai-recent-row">
+                <span className="ai-tool-ico sm"><Icon n={TOOL_ICON[m.kind] || "doc"} s={16} /></span>
+                <span className="grow"><b>{m.title}</b><span className="muted small">{[a.kinds[m.kind], m.subject, m.grade].filter(Boolean).join(" · ")}</span></span>
+                <span className="muted small">{(m.created_at || "").slice(0, 10).split("-").reverse().join(".")}</span>
+              </a>
+            ))}
+          </div>
+        ) : <p className="muted">{a.none}</p>}
+      </section>
+    </div>
+  );
+}
+
+// ---------- форма инструмента
+export function AiTool() {
+  const { t, route, lang, toast } = useApp();
+  const a = t.ul.ai;
+  const f = a.f;
+  const kind = route.param in a.tools && route.param !== "chat" ? route.param : "lesson_plan";
+  const costs = useCosts();
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  const [templates, setTemplates] = useState([]);
+  useEffect(() => { if (kind === "presentation") api("/library/present/templates").then(setTemplates).catch(() => {}); }, [kind]);
+
+  const submit = async (e) => {
+    e.preventDefault();
+    const v = Object.fromEntries(new FormData(e.target));
+    const body = { subject: t.ul.subj[v.subject] || v.subject, grade: v.grade, topic: v.topic.trim(), lang: v.lang };
+    if (kind === "presentation") Object.assign(body, { slides: Number(v.slides), template: v.template, notes: v.notes || null });
+    else Object.assign(body, {
+      duration: Number(v.duration || 45), count: Number(v.count || 10), difficulty: v.difficulty || "medium",
+      goals: v.goals || null, work_type: v.work_type || null,
+    });
+    setBusy(true); setErr("");
+    try {
+      if (kind === "presentation") {
+        const p = await api("/library/present/presentations/generate", { method: "POST", body });
+        window.location.hash = `#/slides/${p.id}`;
+      } else {
+        const m = await api(`/library/ai/generate/${kind}`, { method: "POST", body });
+        window.location.hash = `#/aimat/${m.id}`;
+      }
+    } catch (ex) {
+      const msg = aiError(t, ex);
+      if (msg) { setErr(msg); toast(msg); }
+    } finally { setBusy(false); }
+  };
+
+  return (
+    <div className="ai-page narrow">
+      <Crumb items={[[a.title, "#/ai"], [a.tools[kind][0]]]} />
+      <div className="row" style={{ gap: 14, alignItems: "center" }}>
+        <span className="ai-tool-ico lg"><Icon n={TOOL_ICON[kind]} s={24} /></span>
+        <div><h1 style={{ margin: 0 }}>{a.tools[kind][0]}</h1><p className="subtitle" style={{ margin: "4px 0 0" }}>{a.tools[kind][1]}</p></div>
+      </div>
+      <form className="card stack ai-form" onSubmit={submit}>
+        <div className="grid g-2">
+          <label className="field">{f.subject}
+            <select name="subject" required defaultValue="math">
+              {subjectOptions(t).map(([k, n]) => <option key={k} value={k}>{n}</option>)}
+            </select></label>
+          <label className="field">{f.grade}
+            <select name="grade" defaultValue="5">{GRADES.map((g) => <option key={g} value={g}>{t.ul.cat.grade(g)}</option>)}</select></label>
+        </div>
+        <label className="field">{f.topic}<input name="topic" required minLength={2} maxLength={300} placeholder={f.topicPh} /></label>
+        <div className="grid g-2">
+          <label className="field">{f.lang}
+            <select name="lang" defaultValue={lang}><option value="kk">Қазақша</option><option value="ru">Русский</option></select></label>
+          {kind === "presentation" ? (
+            <label className="field">{f.slides}<input name="slides" type="number" min={4} max={25} defaultValue={10} /></label>
+          ) : kind === "rubric" ? (
+            <label className="field">{f.workType}<input name="work_type" maxLength={200} placeholder={f.workTypePh} /></label>
+          ) : (
+            <label className="field">{f.duration}<input name="duration" type="number" min={10} max={180} defaultValue={kind === "homework" ? 30 : 45} /></label>
+          )}
+        </div>
+        {(kind === "test" || kind === "homework") && (
+          <div className="grid g-2">
+            <label className="field">{kind === "test" ? f.count : f.tasks}
+              <input name="count" type="number" min={3} max={30} defaultValue={kind === "test" ? 10 : 5} /></label>
+            <label className="field">{f.difficulty}
+              <select name="difficulty" defaultValue="medium">{Object.entries(f.diff).map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></label>
+          </div>
+        )}
+        {kind === "presentation" ? (
+          <>
+            <label className="field">{f.template}
+              <select name="template" defaultValue="auto">
+                <option value="auto">{f.tplAuto}</option><option value="none">{f.tplNone}</option>
+                {templates.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
+              </select></label>
+            <label className="field">{f.notes}<textarea name="notes" rows={3} maxLength={1000} /></label>
+          </>
+        ) : kind !== "rubric" && (
+          <label className="field">{f.goals}<input name="goals" maxLength={1000} placeholder={f.goalsPh} /></label>
+        )}
+        {err && <p className="form-error" role="alert">{err}</p>}
+        {busy && <p className="muted small ai-working"><span className="typing"><i /><i /><i /></span>{f.working}</p>}
+        <button className="btn" disabled={busy}>{f.go(costs[kind] ?? "…")}</button>
+      </form>
+    </div>
+  );
+}
+
+// ---------- результат
+const list = (x) => (Array.isArray(x) ? x : x ? [x] : []);
+
+function Section({ title, children }) {
+  return <section className="ai-sec"><h3>{title}</h3>{children}</section>;
+}
+const Bullets = ({ items }) => (list(items).length ? <ul>{list(items).map((x, i) => <li key={i}>{String(x)}</li>)}</ul> : null);
+
+function LessonPlan({ c, r }) {
+  const d = c.differentiation || {};
+  return (
+    <>
+      {list(c.objectives).length > 0 && <Section title={r.objectives}><Bullets items={c.objectives} /></Section>}
+      {list(c.success_criteria).length > 0 && <Section title={r.criteria}><Bullets items={c.success_criteria} /></Section>}
+      {list(c.materials).length > 0 && <Section title={r.materials}><Bullets items={c.materials} /></Section>}
+      {list(c.lesson_flow).length > 0 && (
+        <Section title={r.flow}>
+          <div className="x-scroll"><table className="tbl ai-flow"><thead><tr><th>{r.stage}</th><th>{r.min}</th><th>{r.teacher}</th><th>{r.students}</th><th>{r.assess}</th></tr></thead>
+            <tbody>{c.lesson_flow.map((s, i) => <tr key={i}><td><b>{s.stage}</b></td><td>{s.duration}</td><td>{s.teacher}</td><td>{s.students}</td><td>{s.assessment}</td></tr>)}</tbody></table></div>
+        </Section>
+      )}
+      {typeof d === "object" && Object.keys(d).length > 0 && (
+        <Section title={r.diff}><ul>{["support", "core", "challenge"].filter((k) => d[k]).map((k) => <li key={k}><b>{r[k]}:</b> {d[k]}</li>)}</ul></Section>
+      )}
+      {c.homework && <Section title={r.homework}><p>{String(c.homework)}</p></Section>}
+      {list(c.reflection).length > 0 && <Section title={r.reflection}><Bullets items={c.reflection} /></Section>}
+    </>
+  );
+}
+
+function TestView({ c, r }) {
+  return (
+    <ol className="ai-qs">
+      {list(c.questions).map((q, i) => (
+        <li key={i}>
+          <b>{q.question}</b>
+          <ol type="A">{list(q.options).map((o, j) => <li key={j} className={j === q.correct ? "ok" : ""}>{String(o)}{j === q.correct && <Icon n="check" s={14} />}</li>)}</ol>
+          {q.explanation && <p className="muted small">{r.answer}: {q.explanation}</p>}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+function Homework({ c, r }) {
+  return (
+    <>
+      {c.instructions && <p>{c.instructions}</p>}
+      <ol className="ai-qs">
+        {list(c.tasks).map((x, i) => (
+          <li key={i}><span className="badge">{x.level}</span> {x.task} {x.points != null && <span className="muted small">· {r.points(x.points)}</span>}
+            {x.answer && <p className="muted small">{r.answer}: {x.answer}</p>}</li>
+        ))}
+      </ol>
+      {list(c.tips).length > 0 && <Section title={r.tips}><Bullets items={c.tips} /></Section>}
+    </>
+  );
+}
+
+function Rubric({ c, r }) {
+  return (
+    <>
+      {c.total_points != null && <p className="muted">{r.total(c.total_points)}</p>}
+      {list(c.criteria).map((cr, i) => (
+        <Section key={i} title={cr.name}>
+          <div className="x-scroll"><table className="tbl"><tbody>
+            {list(cr.descriptors).map((d, j) => <tr key={j}><td style={{ width: 160 }}><b>{d.level}</b></td><td style={{ width: 70 }}>{r.points(d.points)}</td><td>{d.description}</td></tr>)}
+          </tbody></table></div>
+        </Section>
+      ))}
+    </>
+  );
+}
+
+export function AiMaterial() {
+  const { t, route, toast } = useApp();
+  const a = t.ul.ai;
+  const r = a.r;
+  const [m, setM] = useState(null);
+  useEffect(() => { api(`/library/ai/materials/${route.param}`).then(setM).catch(() => setM(false)); }, [route.param]);
+  if (m === null) return <Loading />;
+  if (m === false) return <p className="muted">{t.error}</p>;
+  const c = m.content || {};
+  const toTest = async () => {
+    try { const d = await api(`/library/ai/materials/${m.id}/to-test`, { method: "POST" }); toast(r.made); window.location.hash = `#/ltest/${d.test_id}`; }
+    catch { toast(t.error); }
+  };
+  const del = async () => {
+    if (!window.confirm(r.delAsk)) return;
+    try { await api(`/library/ai/materials/${m.id}`, { method: "DELETE" }); window.location.hash = "#/ai"; } catch { toast(t.error); }
+  };
+  return (
+    <div className="ai-page narrow">
+      <Crumb items={[[a.title, "#/ai"], [a.kinds[m.kind] || m.kind]]} />
+      <div className="page-head">
+        <div>
+          <h1>{c.title || m.title}</h1>
+          <p className="subtitle">{[m.subject, m.grade && t.ul.cat.grade(m.grade), m.topic].filter(Boolean).join(" · ")}</p>
+        </div>
+        <div className="row" style={{ flexWrap: "wrap" }}>
+          <a className="btn" href={`/api/library/ai/materials/${m.id}/docx`}><Icon n="download" s={16} /> {r.docx}</a>
+          {m.kind === "test" && <button className="btn ghost" onClick={toTest}>{r.toTest}</button>}
+          <button className="btn ghost" onClick={del} aria-label={r.del} title={r.del}><Icon n="trash" s={16} /></button>
+        </div>
+      </div>
+      <div className="card ai-result">
+        {m.kind === "lesson_plan" ? <LessonPlan c={c} r={r} /> : m.kind === "test" ? <TestView c={c} r={r} />
+          : m.kind === "homework" ? <Homework c={c} r={r} /> : m.kind === "rubric" ? <Rubric c={c} r={r} />
+          : <pre className="small">{JSON.stringify(c, null, 2)}</pre>}
+      </div>
+    </div>
+  );
+}
+
+// ---------- чат
+export function AiChat() {
+  const { t, route, toast } = useApp();
+  const a = t.ul.ai;
+  const ch = a.chat;
+  const costs = useCosts();
+  const cid = route.param ? Number(route.param) : null;
+  const [convs, setConvs] = useState([]);
+  const [msgs, setMsgs] = useState([]);
+  const [text, setText] = useState("");
+  const [busy, setBusy] = useState(false);
+  const end = useRef(null);
+  const sentFirst = useRef(false);
+
+  const loadConvs = () => api("/library/ai/conversations").then(setConvs).catch(() => {});
+  useEffect(() => { loadConvs(); }, []);
+  useEffect(() => {
+    if (cid) api(`/library/ai/conversations/${cid}`).then((c) => setMsgs(c.messages)).catch(() => setMsgs([]));
+    else setMsgs([]);
+  }, [cid]);
+  useEffect(() => { end.current?.scrollIntoView({ block: "end" }); }, [msgs, busy]);
+
+  const send = async (body) => {
+    const m = (body ?? text).trim();
+    if (!m || busy) return;
+    setText("");
+    setMsgs((x) => [...x, { id: `u${Date.now()}`, role: "user", content: m }]);
+    setBusy(true);
+    try {
+      const d = await api("/library/ai/chat", { method: "POST", body: { message: m, conversation_id: cid } });
+      setMsgs((x) => [...x, { id: `a${Date.now()}`, role: "assistant", content: d.reply }]);
+      loadConvs();
+      if (!cid) window.history.replaceState(null, "", `#/aichat/${d.conversation.id}`);
+    } catch (ex) {
+      setMsgs((x) => x.slice(0, -1));
+      setText(m);
+      const msg = aiError(t, ex);
+      if (msg) toast(msg);
+    } finally { setBusy(false); }
+  };
+  // вопрос со строки «Спросить» на главной ИИ
+  useEffect(() => {
+    const q = sessionStorage.getItem("dl_ai_ask");
+    if (q && !cid && !sentFirst.current) { sentFirst.current = true; sessionStorage.removeItem("dl_ai_ask"); send(q); }
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const del = async (id) => {
+    if (!window.confirm(ch.delAsk)) return;
+    try { await api(`/library/ai/conversations/${id}`, { method: "DELETE" }); loadConvs(); if (id === cid) window.location.hash = "#/aichat"; }
+    catch { toast(t.error); }
+  };
+
+  return (
+    <div className="ai-chat-page">
+      <Crumb items={[[a.title, "#/ai"], [ch.title]]} />
+      <div className="ai-chat">
+        <aside className="ai-chat-side card">
+          <a className="btn block" href="#/aichat" onClick={() => setMsgs([])}><Icon n="plus" s={16} /> {ch.fresh}</a>
+          <div className="muted small ai-chat-h">{ch.history}</div>
+          <nav>
+            {convs.map((c) => (
+              <div key={c.id} className={`ai-conv ${c.id === cid ? "on" : ""}`}>
+                <a href={`#/aichat/${c.id}`}>{c.title || "…"}</a>
+                <button onClick={() => del(c.id)} aria-label={ch.del} title={ch.del}><Icon n="trash" s={14} /></button>
+              </div>
+            ))}
+          </nav>
+        </aside>
+        <section className="card ai-chat-main">
+          <div className="ai-chat-msgs">
+            {msgs.length === 0 && !busy ? (
+              <div className="chat-empty">
+                <span className="ai-tool-ico lg" style={{ margin: "0 auto 12px" }}><Icon n="spark" s={24} /></span>
+                <p className="muted">{ch.empty}</p>
+                <div className="starters">{ch.starters.map((s) => <button key={s} onClick={() => send(s)}>{s}<Icon n="arrow" s={14} /></button>)}</div>
+              </div>
+            ) : msgs.map((m) => (
+              <div key={m.id} className={`msg ${m.role === "user" ? "me" : "bot"}`}>
+                <div className="bubble">{m.role === "user" ? m.content : <div className="md"><Markdown text={m.content} /></div>}</div>
+              </div>
+            ))}
+            {busy && <div className="msg bot"><div className="typing"><i /><i /><i /></div></div>}
+            <div ref={end} />
+          </div>
+          <div className="chat-foot">
+            <form className="chat-input" onSubmit={(e) => { e.preventDefault(); send(); }}>
+              <textarea rows={1} value={text} placeholder={ch.ph} disabled={busy} onChange={(e) => setText(e.target.value)}
+                onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } }} />
+              <button className="btn send" disabled={busy || !text.trim()} aria-label={a.ask}><Icon n="send" s={18} /></button>
+            </form>
+            {costs.chat != null && <div className="chat-hint">{ch.note(costs.chat)}</div>}
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+}

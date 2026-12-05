@@ -1,4 +1,5 @@
 // Строки библиотеки DaraUstaz внутри кабинета: каталог, материал, подписка и кредиты, окно оплаты.
+import { USTAZ } from "./i18n_ustaz.js";
 
 const SUBJ = {
   kk: { math: "Математика", phys: "Физика", chem: "Химия", eng: "Ағылшын тілі", kaz: "Қазақ тілі", bio: "Биология",
@@ -119,3 +120,6 @@ export const LIBRARY = {
     },
   },
 };
+
+// разделы ИИ, презентаций, ҚМЖ, тестов и сброса пароля — отдельным файлом
+for (const l of ["kk", "ru"]) Object.assign(LIBRARY[l], USTAZ[l]);

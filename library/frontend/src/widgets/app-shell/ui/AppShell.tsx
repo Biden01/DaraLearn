@@ -9,34 +9,27 @@ import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { NAV_BOTTOM, NAV_GROUPS, ROLE_LABEL, type NavItem } from './nav'
 import s from './AppShell.module.scss'
 
-// Учитель работает в кабинете /app: там одно меню, а эти разделы открываются в нём через iframe (#/u/<раздел>).
-// Здесь — только содержимое страницы; переход в уже перенесённые разделы уводит всё окно в кабинет.
-const EMBEDDED = typeof window !== 'undefined' && window.self !== window.top
-const SECTION: [RegExp, string][] = [
-	[/^\/(lesson-plans|lesson-plans-list)(\/|$)/, 'plans'],
-	[/^\/tests(\/|$)/, 'tests'],
-	[/^\/(ai-chat|ai-preza|ai-test)(\/|$)/, 'ai'],
-	[/^\/presentations(\/|$)/, 'show'],
-]
+// Учитель работает в кабинете /app: все разделы библиотеки переписаны туда, старые адреса уводят всё окно в кабинет.
 const MOVED: [RegExp, string][] = [
 	[/^\/$/, '/app/'],
 	[/^\/(login|register)(\/|$)/, '/app/'],
+	[/^\/reset-password(\/|$)/, '/app/#reset'],
 	[/^\/(library|subjects|subjects-materials|subject-windows|materials)(\/|$)/, '/app/#/library'],
 	[/^\/(billing|subscriptions)(\/|$)/, '/app/#/billing'],
 	[/^\/(profile|profile-settings)(\/|$)/, '/app/#/profile'],
+	[/^\/(lesson-plans|lesson-plans-list)(\/|$)/, '/app/#/kmzh'],
+	[/^\/tests(\/|$)/, '/app/#/ltests'],
+	[/^\/ai-chat(\/|$)/, '/app/#/aichat'],
+	[/^\/ai-preza(\/|$)/, '/app/#/aitool/presentation'],
+	[/^\/ai-test(\/|$)/, '/app/#/aitool/test'],
+	[/^\/presentations(\/|$)/, '/app/#/pres'],
 ]
-function cabinetUrl(path: string, search: string): string | null {
+const EMBEDDED = typeof window !== 'undefined' && window.self !== window.top
+function cabinetUrl(path: string): string | null {
 	const moved = MOVED.find(([re]) => re.test(path))
-	if (moved) return moved[1]
-	if (EMBEDDED) return null
-	const sec = SECTION.find(([re]) => re.test(path))
-	return sec ? `/app/#/u/${sec[1]}?p=${encodeURIComponent(path + search)}` : null
+	return moved ? moved[1] : null
 }
 
-/**
- * Оболочка DaraUstaz для вошедшего учителя — та же, что в кабинете платформы (/app):
- * боковое меню группами, сверху поиск, язык ҚАЗ/РУС и профиль.
- */
 export const AppShell = ({ children }: { children: ReactNode }) => {
 	const tr = useTr()
 	const { lang, setLang } = useLang()
@@ -52,7 +45,7 @@ export const AppShell = ({ children }: { children: ReactNode }) => {
 	useEffect(() => setMenuOpen(false), [location.pathname])
 
 	// один кабинет: перенесённые разделы и открытые напрямую страницы библиотеки ведут в /app
-	const target = cabinetUrl(location.pathname, location.search)
+	const target = cabinetUrl(location.pathname)
 	useEffect(() => {
 		if (target) (window.top ?? window).location.href = target
 	}, [target])

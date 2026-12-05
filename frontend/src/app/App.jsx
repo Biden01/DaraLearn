@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api } from "./api.js";
 import { STRINGS } from "./i18n.js";
-import { BRAND, LIB_ORIGIN, LOGO, logoFallback } from "./brand.js";
+import { BRAND, LOGO, logoFallback } from "./brand.js";
 import { Ctx, Icon, fox, pick, useApp } from "./ui.jsx";
 import { dateKk } from "./kk.js";
 import { actionHref } from "./pages/actions.js";
@@ -52,6 +52,10 @@ import ParentChild from "./parent/ParentChild.jsx";
 import Library from "./library/Library.jsx";
 import Material from "./library/Material.jsx";
 import Billing, { CreditsChip, PaywallModal } from "./library/Billing.jsx";
+import AiHub, { AiChat, AiMaterial, AiTool } from "./library/Ai.jsx";
+import Presentations, { SlideEditor, Slides } from "./library/Present.jsx";
+import Kmzh, { KmzhPlan } from "./library/Kmzh.jsx";
+import LibTests, { LibTest, LibTestEdit } from "./library/LibTests.jsx";
 import "@fontsource-variable/onest";
 import "@fontsource-variable/inter";
 import "./app.css";
@@ -60,7 +64,9 @@ const NAV_BOTTOM = [["profile", "profile", "user"], ["settings", "settings", "ge
 const COMMON = { profile: Profile, settings: Settings, help: Help, lesson: Lesson };
 const STAFF_VIEW = { class: ClassMap, student: StudentCard };
 // библиотека DaraUstaz внутри кабинета (учитель, куратор, админ)
-const LIB_PAGES = { library: Library, material: Material, billing: Billing, u: UstazFrame };
+const LIB_PAGES = { library: Library, material: Material, billing: Billing, u: OldSection,
+  ai: AiHub, aitool: AiTool, aimat: AiMaterial, aichat: AiChat, pres: Presentations, slides: Slides, slidedit: SlideEditor,
+  kmzh: Kmzh, kmzhp: KmzhPlan, ltests: LibTests, ltest: LibTest, ltestedit: LibTestEdit };
 // меню и страницы по ролям
 const ROLES = {
   student: {
@@ -102,24 +108,20 @@ const ROLES = {
     pages: { "": ParentHome, child: ParentChild },
   },
 };
-// [адрес, подпись, иконка, страница кабинета]. Ещё не переписанные разделы прежней библиотеки открываются
-// внутри кабинета (#/u/<раздел>, iframe того же домена без её меню) — меню всегда одно, кабинетное.
-// На daralearn.kz (другой домен, своя сессия) — по-старому ссылкой на ustaz.daralearn.kz.
-const UFRAME = { plans: "/lesson-plans-list", tests: "/tests", ai: "/ai-chat", show: "/presentations" };
-const LIBRARY = [["#/library", "catalog", "book", "library"],
-  ...[["plans", "doc"], ["tests", "checkc"], ["ai", "spark"], ["show", "board"]].map(([k, icon]) =>
-    (LIB_ORIGIN ? [LIB_ORIGIN + UFRAME[k], k, icon] : [`#/u/${k}`, k, icon, `u/${k}`])),
-  ["#/billing", "billing", "star", "billing"]];
+// [адрес, подпись, иконка, страница кабинета] — раздел «Кітапхана» учителя: всё внутри кабинета.
+const LIBRARY = [["#/library", "catalog", "book", "library"], ["#/kmzh", "plans", "doc", "kmzh"], ["#/ltests", "tests", "checkc", "ltests"],
+  ["#/ai", "ai", "spark", "ai"], ["#/pres", "show", "board", "pres"], ["#/billing", "billing", "star", "billing"]];
 
-function UstazFrame() {
-  const { route, t } = useApp();
-  const k = UFRAME[route.param] ? route.param : "ai";
-  const p = route.query.get("p") || ""; // точный адрес внутри раздела (пришли по старой ссылке)
-  const src = p.startsWith("/") && !p.startsWith("//") ? p : UFRAME[k];
-  return <iframe key={src} className="u-frame" src={src} title={t.lib[k]} allow="clipboard-write; fullscreen" />;
+// старые закладки #/u/<раздел> (раздел прежней библиотеки во фрейме) → новые страницы
+const OLD = { plans: "#/kmzh", tests: "#/ltests", ai: "#/ai", show: "#/pres" };
+function OldSection() {
+  const { route } = useApp();
+  useEffect(() => { window.location.replace(OLD[route.param] || "#/ai"); }, [route.param]);
+  return null;
 }
 const LIBRARY_ROLES = ["teacher", "curator", "admin"];
-const ACTIVE = { lesson: "courses", result: "quiz", class: "classes", student: "classes", edit: "content", child: "", material: "library" };
+const ACTIVE = { lesson: "courses", result: "quiz", class: "classes", student: "classes", edit: "content", child: "", material: "library",
+  aitool: "ai", aimat: "ai", aichat: "ai", slides: "pres", slidedit: "pres", kmzhp: "kmzh", ltest: "ltests", ltestedit: "ltests" };
 
 // «Установить приложение» (PWA): видна, только когда браузер разрешил установку (Chrome/Edge/Android).
 function InstallLink({ collapsed, label }) {
@@ -312,8 +314,7 @@ export default function App() {
       <div className="nav-group" key="library" role="group" aria-label={t.navGroups.library}>
         <div className="nav-group-title" aria-hidden="true">{t.navGroups.library}</div>
         {LIBRARY.map(([path, label, icon, page]) => {
-          const here = route.page === "u" ? `u/${route.param}` : (ACTIVE[route.page] ?? route.page);
-          const on = !!page && here === page;
+          const on = !!page && (ACTIVE[route.page] ?? route.page) === page;
           return (
             <a key={path} href={path} title={collapsed ? t.lib[label] : undefined}
               className={on ? "active" : ""} aria-current={on ? "page" : undefined}>

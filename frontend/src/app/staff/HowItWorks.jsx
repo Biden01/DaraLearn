@@ -1,5 +1,5 @@
 import { Crumb, useApp } from "../ui.jsx";
-import { Markdown } from "./Docs.jsx";
+import { Markdown } from "../markdown.jsx";
 // Текст лежит в docs/: правка .md в git → автодеплой → страница обновлена.
 import RU from "../../../../docs/HOW_IT_WORKS.md?raw";
 import KK from "../../../../docs/HOW_IT_WORKS.kk.md?raw";

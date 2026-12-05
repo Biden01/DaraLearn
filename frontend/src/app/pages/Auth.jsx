@@ -1,13 +1,80 @@
 // Вход строго по ИИН и регистрация учителя (ИИН, ФИО, телефон, пароль) — как было в Ustaz.
 // Аккаунты без ИИН (сотрудники) входят в то же поле своим логином — бэкенд принимает его только у них.
 import { BRAND, LIB_ORIGIN, LOGO, logoFallback } from "../brand.js";
-import { useState } from "react";
-import { api } from "../api.js";
+import { useEffect, useState } from "react";
+import { api, sendForm } from "../api.js";
 import { Icon, fox, useApp } from "../ui.jsx";
+
+// Восстановление пароля: ИИН + PDF удостоверения → модератор проверяет → здесь же новый пароль.
+// Номер заявки хранится в браузере, чтобы можно было закрыть страницу и вернуться.
+const RESET_KEY = "dl_reset_token";
+function Reset({ onBack }) {
+  const { t } = useApp();
+  const r = t.ul.reset;
+  const [token, setToken] = useState(() => { try { return localStorage.getItem(RESET_KEY); } catch { return null; } });
+  const [status, setStatus] = useState(null);
+  const [err, setErr] = useState("");
+  const [busy, setBusy] = useState(false);
+  const keep = (v) => { try { v ? localStorage.setItem(RESET_KEY, v) : localStorage.removeItem(RESET_KEY); } catch { /* */ } setToken(v); };
+  useEffect(() => {
+    if (!token) return undefined;
+    const load = () => api(`/auth/reset-password/${token}`).then((d) => setStatus(d.status)).catch(() => keep(null));
+    load();
+    const id = setInterval(load, 15000);
+    return () => clearInterval(id);
+  }, [token]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const request = async (e) => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    setBusy(true); setErr("");
+    try { const d = await sendForm("/auth/reset-password/request", { iin: String(f.get("iin")).trim(), document: f.get("document") }); setStatus(d.status); keep(d.token); }
+    catch (ex) { setErr(r.err[ex.code] || (ex.status === 429 ? t.ul.auth.errors.too_many : t.error)); }
+    finally { setBusy(false); }
+  };
+  const confirm = async (e) => {
+    e.preventDefault();
+    setBusy(true); setErr("");
+    try { await api(`/auth/reset-password/${token}`, { method: "POST", body: { password: new FormData(e.target).get("password") } }); setStatus("completed"); keep(null); }
+    catch (ex) { setErr(r.err[ex.code] || t.error); }
+    finally { setBusy(false); }
+  };
+
+  return (
+    <>
+      <h1 style={{ margin: 0 }}>{r.title}</h1>
+      {status === "completed" ? <p className="muted">{r.done}</p>
+        : token && status === "approved" ? (
+          <form className="stack" onSubmit={confirm} style={{ gap: 14 }}>
+            <p className="muted" style={{ margin: 0 }}>{r.approved}</p>
+            <label className="field">{r.newPw}<input name="password" type="password" required minLength={8} autoComplete="new-password" />
+              <span className="small">{t.ul.auth.pwRule}</span></label>
+            {err && <p className="form-error" role="alert">{err}</p>}
+            <button className="btn block" disabled={busy}>{r.save}</button>
+          </form>
+        ) : token && status && status !== "rejected" ? (
+          <p className="muted">{r.pending}</p>
+        ) : (
+          <form className="stack" onSubmit={request} style={{ gap: 14 }}>
+            {status === "rejected" && <p className="form-error">{r.rejected}</p>}
+            <p className="muted small" style={{ margin: 0 }}>{r.text}</p>
+            <label className="field">{t.ul.auth.iin}<input name="iin" required pattern="\\d{12}" maxLength={12} inputMode="numeric" placeholder={t.ul.auth.iinHint} /></label>
+            <label className="field">{r.doc}<input name="document" type="file" accept="application/pdf,.pdf" required /></label>
+            {err && <p className="form-error" role="alert">{err}</p>}
+            <button className="btn block" disabled={busy}>{r.send}</button>
+          </form>
+        )}
+      {token && status !== "approved" && status !== "completed" && (
+        <button type="button" className="link small" onClick={() => { keep(null); setStatus(null); }}>{r.again}</button>
+      )}
+      <button type="button" className="link" onClick={onBack} style={{ alignSelf: "center" }}>{r.back}</button>
+    </>
+  );
+}
 
 export default function Auth() {
   const { t, lang, setLang, setUser } = useApp();
-  const [mode, setMode] = useState(window.location.hash.includes("register") ? "register" : "login");
+  const [mode, setMode] = useState(window.location.hash.includes("register") ? "register" : window.location.hash.includes("reset") ? "reset" : "login");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const [showPw, setShowPw] = useState(false);
@@ -47,6 +114,7 @@ export default function Auth() {
         <a href="/" className="small" style={{ color: "#d5e3ff" }}>{a.toSite}</a>
       </div>
       <div className="auth-form">
+        {mode === "reset" ? <div className="auth-reset stack"><Reset onBack={() => setMode("login")} /></div> : (
         <form onSubmit={submit} key={mode}>
           <div className="row between">
             <h1 style={{ margin: 0 }}>{reg ? a.register : a.login}</h1>
@@ -76,7 +144,7 @@ export default function Auth() {
               <span>{a.terms} <a href={`${LIB_ORIGIN}/legal/terms`} target="_blank" rel="noopener noreferrer">{a.termsLink}</a></span>
             </label>
           ) : (
-            <p className="small" style={{ textAlign: "right", margin: 0 }}><a href={`${LIB_ORIGIN}/reset-password`}>{a.forgot}</a></p>
+            <p className="small" style={{ textAlign: "right", margin: 0 }}><button type="button" className="link" onClick={() => setMode("reset")}>{a.forgot}</button></p>
           )}
           {err && <p className="form-error" role="alert">{err}</p>}
           <button className="btn block" disabled={busy}>{reg ? a.register : a.login}</button>
@@ -85,6 +153,7 @@ export default function Auth() {
             <button type="button" className="link" onClick={swap}>{reg ? a.login : a.register}</button>
           </p>
         </form>
+        )}
       </div>
     </div>
   );

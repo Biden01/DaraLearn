@@ -1,0 +1,61 @@
+/* Публичные страницы без входа: показ на уроке (экран, пульт, ввод кода) и тест по ссылке. */
+@import "@fontsource-variable/inter";
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "Inter Variable", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #111329; background: #f5f7fb; }
+button, input { font: inherit; }
+
+.pub-center { min-height: 100vh; display: grid; place-items: center; padding: 20px; }
+.pub-dark { background: #0b0d14; color: #c9cdda; }
+.pub-card { background: #fff; border: 1px solid #e4e7ee; border-radius: 16px; padding: 24px; width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 14px; }
+.pub-card h1 { margin: 0; font-size: 24px; }
+.pub-card label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #6b7086; }
+.pub-card input { border: 1px solid #e4e7ee; border-radius: 10px; padding: 12px 14px; font-size: 16px; color: #111329; outline: none; }
+.pub-card input:focus { border-color: #2563eb; box-shadow: 0 0 0 3px #dbe7ff; }
+.pub-btn { background: #2563eb; color: #fff; border: 0; border-radius: 10px; padding: 13px 18px; font-weight: 600; font-size: 15px; cursor: pointer; }
+.pub-btn:hover { background: #1d4fd8; }
+.pub-err { color: #d92d20; font-size: 14px; margin: 0; }
+.pub-muted { color: #6b7086; margin: 0; }
+
+/* экран в классе */
+.show { position: fixed; inset: 0; background: #000; display: grid; place-items: center; overflow: hidden; }
+.show-slide { position: relative; max-width: 100vw; max-height: 100vh; }
+.show-slide img { display: block; max-width: 100vw; max-height: 100vh; object-fit: contain; }
+.laser { position: absolute; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; background: #ff2d2d; box-shadow: 0 0 18px 6px rgba(255, 45, 45, .6); pointer-events: none; }
+.show-qr { position: absolute; right: 24px; bottom: 24px; background: #fff; border-radius: 16px; padding: 16px; width: 252px; text-align: center; box-shadow: 0 10px 40px rgba(0, 0, 0, .35); }
+.show-qr img { display: block; margin: 0 auto 8px; }
+.show-qr p { margin: 0 0 6px; font-size: 13px; color: #33364a; }
+.show-qr b { font-size: 18px; letter-spacing: .5px; }
+.show-bar { position: absolute; left: 16px; bottom: 14px; color: rgba(255, 255, 255, .55); font-size: 13px; display: flex; gap: 12px; align-items: center; }
+.show-bar button { background: rgba(255, 255, 255, .12); color: #fff; border: 0; border-radius: 8px; padding: 5px 10px; cursor: pointer; font-size: 12px; }
+
+/* пульт на телефоне */
+.remote { min-height: 100vh; background: #0b0d14; color: #fff; display: flex; flex-direction: column; padding: 14px; gap: 12px; user-select: none; -webkit-user-select: none; }
+.remote-top { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; }
+.remote-top b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.remote-top span { color: #9aa0b4; flex: none; }
+.remote-slide { flex: 1; display: grid; place-items: center; }
+.remote-slide img { max-width: 100%; max-height: 55vh; border-radius: 10px; touch-action: none; }
+.remote-hint { text-align: center; color: #9aa0b4; font-size: 12px; margin: 0; }
+.remote-btns { display: grid; grid-template-columns: 1fr 2fr; gap: 10px; }
+.remote-btns button { border: 0; border-radius: 14px; padding: 22px 10px; font-size: 18px; font-weight: 600; background: #1f2330; color: #fff; }
+.remote-btns button.main { background: #2563eb; }
+.remote-btns button:disabled { opacity: .4; }
+
+/* тест по ссылке */
+.take { max-width: 760px; margin: 0 auto; padding: 0 16px 100px; }
+.take-head { position: sticky; top: 0; z-index: 2; background: #f5f7fb; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 16px 0; border-bottom: 1px solid #e4e7ee; font-size: 14px; }
+.take-score { font-weight: 700; color: #2563eb; }
+.take-sent { color: #1a8f5a; font-size: 14px; }
+.take-qs { list-style: none; padding: 0; margin: 16px 0; display: flex; flex-direction: column; gap: 14px; }
+.take-qs .pub-card { max-width: none; gap: 8px; }
+.take-q { font-weight: 600; line-height: 1.5; margin-bottom: 4px; white-space: pre-wrap; }
+.take-q span { color: #2563eb; }
+.take-photo { max-width: 100%; border-radius: 10px; }
+.take-a { text-align: left; border: 1px solid #e4e7ee; background: #fff; border-radius: 10px; padding: 12px 14px; cursor: pointer; font-size: 15px; }
+.take-a:hover:not(:disabled) { border-color: #b8cffb; }
+.take-a.on { border-color: #2563eb; background: #eef4ff; }
+.take-a.ok { border-color: #1a8f5a; background: #e7f6ef; }
+.take-a.bad { border-color: #d92d20; background: #fdecea; }
+.take-a:disabled { cursor: default; color: inherit; }
+.take-foot { position: fixed; left: 0; right: 0; bottom: 0; background: #fff; border-top: 1px solid #e4e7ee; padding: 12px 16px; display: flex; justify-content: center; }
+.take-foot .pub-btn { width: 100%; max-width: 760px; }

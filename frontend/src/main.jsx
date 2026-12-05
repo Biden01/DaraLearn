@@ -12,12 +12,23 @@ window.addEventListener("beforeinstallprompt", (e) => {
 });
 window.addEventListener("appinstalled", () => { window.__dlInstall = null; window.dispatchEvent(new Event("dl:installable")); });
 
-// Лендинг и кабинет — отдельные чанки со своими стилями.
-const isApp = /^\/app(\/|$)/.test(window.location.pathname);
-const Root = isApp ? lazy(() => import("./app/App.jsx")) : lazy(() => import("./landing/Landing.jsx"));
+// Лендинг, кабинет и публичные страницы (показ на уроке, тест по ссылке) — отдельные чанки со своими стилями.
+const path = window.location.pathname;
+const seg = path.split("/").filter(Boolean).map(decodeURIComponent);
+let Root;
+let props = {};
+if (/^\/app(\/|$)/.test(path)) Root = lazy(() => import("./app/App.jsx"));
+else if (seg[0] === "present") {
+  const page = { join: "Join", show: "Screen", control: "Remote" }[seg[1]] || "Join";
+  Root = lazy(() => import("./public/Show.jsx").then((m) => ({ default: m[page] })));
+  props = { code: seg[2] || "", token: seg[3] || "" };
+} else if (seg[0] === "t" && seg[1]) {
+  Root = lazy(() => import("./public/TakeTest.jsx"));
+  props = { code: seg[1] };
+} else Root = lazy(() => import("./landing/Landing.jsx"));
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
-    <Suspense fallback={null}><Root /></Suspense>
+    <Suspense fallback={null}><Root {...props} /></Suspense>
   </React.StrictMode>
 );
