@@ -70,7 +70,19 @@ def ai_usage(user: User = Depends(require_role("admin")), db: Session = Depends(
         cost += c
         models.append({"model": model, "replies": n, "input_tokens": tin or 0, "output_tokens": tout or 0, "cost_usd": round(c, 4)})
     sessions = dict(db.execute(select(TutorSession.result, func.count()).group_by(TutorSession.result)).all())
-    return {"models": models, "cost_usd": round(cost, 4),
+    # библиотека DaraUstaz: ИИ-инструменты учителя (по функциям)
+    from app.modules.library.models import AiUsage
+    lib = []
+    for feature, model, n, tin, tout, fails in db.execute(
+            select(AiUsage.feature, AiUsage.model, func.count(), func.sum(AiUsage.input_tokens),
+                   func.sum(AiUsage.output_tokens), func.count().filter(AiUsage.ok.is_(False)))
+            .group_by(AiUsage.feature, AiUsage.model)).all():
+        pin, pout = PRICES.get(model, (0, 0))
+        c = ((tin or 0) * pin + (tout or 0) * pout) / 1_000_000
+        cost += c
+        lib.append({"feature": feature, "model": model, "calls": n, "failed": fails, "input_tokens": tin or 0,
+                    "output_tokens": tout or 0, "cost_usd": round(c, 4)})
+    return {"models": models, "library": lib, "cost_usd": round(cost, 4),
             "sessions": {str(k or "open"): v for k, v in sessions.items()}}
 
 

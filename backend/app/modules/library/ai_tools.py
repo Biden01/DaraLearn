@@ -1,0 +1,352 @@
+"""ИИ-инструменты учителя DaraUstaz: ҚМЖ (план урока), тест, домашнее задание, рубрика, чат с историей.
+
+Все вызовы — через общий шлюз платформы (tutor/gateway, OpenAI, LLM_API_KEY / LLM_MODEL). Порядок:
+списать кредиты → вызвать ИИ → при ошибке вернуть кредиты; каждый вызов пишется в library.ai_usage.
+Сгенерированное хранится в library.teaching_materials (JSON) — его можно скачать в Word или превратить
+сгенерированный тест в настоящий тест со ссылкой ученикам.
+"""
+import json
+import re
+import uuid
+from datetime import datetime, timezone
+from io import BytesIO
+
+from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi.responses import StreamingResponse
+from pydantic import BaseModel, Field
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
+
+from app.core.config import settings
+from app.core.db import get_db
+from app.modules.library import access
+from app.modules.library.deps import teacher
+from app.modules.library.models import (AiUsage, ChatConversation, ChatMessage, LibAnswer, LibQuestion, LibTest,
+                                        TeachingMaterial)
+from app.modules.school.models import User
+from app.modules.tutor import gateway
+
+router = APIRouter(prefix="/library/ai", tags=["library"])
+
+# Прежний сервис хранил тип материала по имени enum'а
+KINDS = {"lesson_plan": "LESSON_PLAN", "test": "TEST", "homework": "HOMEWORK", "rubric": "RUBRIC"}
+LANG = {"kk": "на казахском языке", "ru": "на русском языке"}
+
+SYSTEM = ("Ты — методист для учителей школ Казахстана (обновлённое содержание, ГОСО, критериальное оценивание). "
+          "Пишешь точно, по делу, без воды. Отвечаешь ТОЛЬКО валидным JSON без markdown и текста вокруг.")
+
+CHAT_SYSTEM = ("Ты — ИИ-помощник учителя DaraUstaz. Помогаешь готовить уроки, задания, объяснения, письма "
+               "родителям, разбираешь методику. Учитываешь школьную программу Казахстана. Отвечай на языке "
+               "учителя (казахский или русский), кратко и практично; используй markdown для списков и таблиц.")
+
+
+class AiUnavailable(Exception):
+    pass
+
+
+def ask(db: Session, user: User, feature: str, system: str, messages: list[dict]) -> str:
+    """Один вызов ИИ с кредитами и учётом расхода."""
+    if not gateway.enabled():
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "ai_disabled")
+    ref = f"{feature}:{uuid.uuid4().hex}"
+    access.spend(db, user, feature, ref)
+    try:
+        text, tin, tout = gateway.complete(system, messages)
+    except gateway.TutorUnavailable:
+        db.add(AiUsage(user_id=user.id, feature=feature, model=settings.llm_model or "?", ok=False))
+        db.commit()
+        access.refund(db, user, ref)
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "ai_unavailable")
+    db.add(AiUsage(user_id=user.id, feature=feature, model=settings.llm_model or "?", input_tokens=tin,
+                   output_tokens=tout, ok=bool(text)))
+    db.commit()
+    if not text:
+        access.refund(db, user, ref)
+        raise HTTPException(status.HTTP_502_BAD_GATEWAY, "ai_empty")
+    return text
+
+
+def parse_json(text: str) -> dict:
+    t = re.sub(r"^```(?:json)?\s*|\s*```$", "", text.strip())
+    start, end = t.find("{"), t.rfind("}")
+    try:
+        data = json.loads(t[start:end + 1] if start >= 0 else t)
+    except ValueError:
+        raise HTTPException(status.HTTP_502_BAD_GATEWAY, "ai_bad_json")
+    if not isinstance(data, dict):
+        raise HTTPException(status.HTTP_502_BAD_GATEWAY, "ai_bad_json")
+    return data
+
+
+# ---------- генерация
+
+class GenIn(BaseModel):
+    subject: str = Field(min_length=1, max_length=100)
+    grade: str = Field(min_length=1, max_length=50)
+    topic: str = Field(min_length=2, max_length=300)
+    lang: str = Field("kk", pattern="^(kk|ru)$")
+    duration: int = Field(45, ge=10, le=180)          # урок / время на ДЗ, минуты
+    count: int = Field(10, ge=3, le=30)               # вопросов в тесте / заданий в ДЗ
+    difficulty: str = Field("medium", pattern="^(easy|medium|hard|mixed)$")
+    goals: str | None = Field(None, max_length=1000)  # цели обучения из программы, если учитель знает
+    work_type: str | None = Field(None, max_length=200)  # для рубрики: что оцениваем
+
+
+def prompt(kind: str, b: GenIn) -> str:
+    head = (f"Предмет: {b.subject}\nКласс: {b.grade}\nТема: {b.topic}\n"
+            + (f"Цели обучения по программе: {b.goals}\n" if b.goals else "")
+            + f"Пиши {LANG[b.lang]}.\n\n")
+    if kind == "lesson_plan":
+        return head + f"""Составь краткосрочный план урока (ҚМЖ) на {b.duration} минут. JSON:
+{{"title": str, "objectives": [str], "success_criteria": [str], "materials": [str],
+  "lesson_flow": [{{"stage": str, "duration": int, "teacher": str, "students": str, "assessment": str}}],
+  "differentiation": {{"support": str, "core": str, "challenge": str}}, "homework": str, "reflection": [str]}}
+Этапы: начало (орг. момент, актуализация), середина (новая тема, практика), конец (рефлексия, ДЗ);
+сумма duration = {b.duration}."""
+    if kind == "test":
+        return head + f"""Составь тест из {b.count} вопросов с одним верным ответом из 4 вариантов, сложность {b.difficulty}.
+Варианты правдоподобные: неверные — типичные ошибки учеников. JSON:
+{{"title": str, "questions": [{{"question": str, "options": [str, str, str, str], "correct": int, "explanation": str}}]}}
+correct — индекс верного варианта (0–3); верный вариант стоит на разных позициях."""
+    if kind == "homework":
+        return head + f"""Составь домашнее задание на {b.duration} минут: {b.count} заданий от простого к сложному, сложность {b.difficulty}. JSON:
+{{"title": str, "instructions": str, "tasks": [{{"task": str, "level": "A"|"B"|"C", "points": int, "answer": str}}], "tips": [str]}}"""
+    if kind == "rubric":
+        return head + f"""Составь рубрику (критериальное оценивание) для работы: {b.work_type or 'работа по теме'}. JSON:
+{{"title": str, "total_points": int, "criteria": [{{"name": str, "descriptors": [{{"level": str, "points": int, "description": str}}]}}]}}
+3–5 критериев, у каждого 3–4 уровня (от высокого к низкому)."""
+    raise HTTPException(status.HTTP_404_NOT_FOUND)
+
+
+def _material_out(m: TeachingMaterial, full: bool = True) -> dict:
+    kind = next((k for k, v in KINDS.items() if v == m.material_type), m.material_type.lower())
+    out = {"id": m.id, "kind": kind, "title": m.title, "subject": m.subject, "grade": m.grade, "topic": m.topic,
+           "created_at": m.created_at.isoformat() if m.created_at else None}
+    if full:
+        out["content"] = m.content
+    return out
+
+
+@router.post("/generate/{kind}", status_code=status.HTTP_201_CREATED)
+def generate(kind: str, body: GenIn, user: User = Depends(teacher), db: Session = Depends(get_db)) -> dict:
+    if kind not in KINDS:
+        raise HTTPException(status.HTTP_404_NOT_FOUND)
+    data = parse_json(ask(db, user, kind, SYSTEM, [{"role": "user", "content": prompt(kind, body)}]))
+    if kind == "test":
+        data["questions"] = [q for q in data.get("questions", []) if _valid_q(q)]
+        if not data["questions"]:
+            raise HTTPException(status.HTTP_502_BAD_GATEWAY, "ai_bad_json")
+    m = TeachingMaterial(user_id=user.id, material_type=KINDS[kind], title=str(data.get("title") or body.topic)[:300],
+                         subject=body.subject, grade=body.grade, topic=body.topic, content=data,
+                         ai_model=(settings.llm_model or "")[:50],
+                         difficulty_level=body.difficulty.upper() if kind in ("test", "homework") else None,
+                         estimated_time=body.duration, question_count=len(data.get("questions", [])) or None)
+    db.add(m)
+    db.commit()
+    return _material_out(m)
+
+
+def _valid_q(q) -> bool:
+    return (isinstance(q, dict) and isinstance(q.get("question"), str) and isinstance(q.get("options"), list)
+            and 2 <= len(q["options"]) <= 8 and isinstance(q.get("correct"), int)
+            and 0 <= q["correct"] < len(q["options"]))
+
+
+@router.get("/materials")
+def materials(kind: str | None = None, skip: int = Query(0, ge=0), limit: int = Query(30, ge=1, le=100),
+              user: User = Depends(teacher), db: Session = Depends(get_db)) -> dict:
+    cond = [TeachingMaterial.user_id == user.id]
+    if kind:
+        cond.append(TeachingMaterial.material_type == KINDS.get(kind, kind))
+    total = db.scalar(select(func.count()).select_from(TeachingMaterial).where(*cond))
+    rows = db.scalars(select(TeachingMaterial).where(*cond).order_by(TeachingMaterial.id.desc()).offset(skip).limit(limit))
+    return {"total": total, "items": [_material_out(m, full=False) for m in rows]}
+
+
+def _mine(db: Session, user: User, mid: int) -> TeachingMaterial:
+    m = db.get(TeachingMaterial, mid)
+    if not m or m.user_id != user.id:
+        raise HTTPException(status.HTTP_404_NOT_FOUND)
+    return m
+
+
+@router.get("/materials/{mid}")
+def material(mid: int, user: User = Depends(teacher), db: Session = Depends(get_db)) -> dict:
+    return _material_out(_mine(db, user, mid))
+
+
+@router.put("/materials/{mid}")
+def edit_material(mid: int, body: dict, user: User = Depends(teacher), db: Session = Depends(get_db)) -> dict:
+    """Учитель правит сгенерированное (тот же JSON)."""
+    m = _mine(db, user, mid)
+    content = body.get("content")
+    if not isinstance(content, dict) or len(json.dumps(content, ensure_ascii=False)) > 200_000:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "content")
+    m.content = content
+    m.title = str(content.get("title") or m.title)[:300]
+    db.commit()
+    return _material_out(m)
+
+
+@router.delete("/materials/{mid}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_material(mid: int, user: User = Depends(teacher), db: Session = Depends(get_db)) -> None:
+    db.delete(_mine(db, user, mid))
+    db.commit()
+
+
+@router.post("/materials/{mid}/to-test", status_code=status.HTTP_201_CREATED)
+def to_test(mid: int, user: User = Depends(teacher), db: Session = Depends(get_db)) -> dict:
+    """Сгенерированный тест → настоящий тест библиотеки (ссылка ученикам, результаты)."""
+    m = _mine(db, user, mid)
+    qs = [q for q in (m.content or {}).get("questions", []) if _valid_q(q)]
+    if m.material_type != "TEST" or not qs:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "not_a_test")
+    t = LibTest(user_id=user.id, title=m.title[:200], subject=m.subject[:200], duration=m.estimated_time or 30,
+                difficulty=(m.difficulty_level or "medium").lower() if (m.difficulty_level or "").lower() in
+                ("easy", "medium", "hard") else "medium",
+                questions=[LibQuestion(text=q["question"], order=i, answers=[
+                    LibAnswer(text=str(o)[:500], is_correct=j == q["correct"], order=j) for j, o in enumerate(q["options"])])
+                    for i, q in enumerate(qs)])
+    db.add(t)
+    db.commit()
+    return {"test_id": t.id}
+
+
+# ---------- Word
+
+def docx(m: TeachingMaterial) -> BytesIO:
+    from docx import Document
+    from docx.shared import Pt
+
+    c = m.content or {}
+    doc = Document()
+    doc.styles["Normal"].font.name = "Arial"
+    doc.styles["Normal"].font.size = Pt(11)
+    doc.add_heading(c.get("title") or m.title, level=1)
+    doc.add_paragraph(f"{m.subject} · {m.grade} · {m.topic}")
+
+    def bullets(title: str, items):
+        if items:
+            doc.add_heading(title, level=2)
+            for x in items:
+                doc.add_paragraph(str(x), style="List Bullet")
+
+    if m.material_type == "LESSON_PLAN":
+        bullets("Мақсаттар / Цели", c.get("objectives"))
+        bullets("Бағалау критерийлері / Критерии успеха", c.get("success_criteria"))
+        bullets("Ресурстар / Материалы", c.get("materials"))
+        flow = c.get("lesson_flow") or []
+        if flow:
+            doc.add_heading("Сабақ барысы / Ход урока", level=2)
+            table = doc.add_table(rows=1, cols=5)
+            table.style = "Table Grid"
+            for cell, h in zip(table.rows[0].cells, ("Кезең / Этап", "Мин", "Мұғалім / Учитель", "Оқушы / Ученики", "Бағалау / Оценивание")):
+                cell.text = h
+            for s in flow:
+                row = table.add_row().cells
+                for cell, key in zip(row, ("stage", "duration", "teacher", "students", "assessment")):
+                    cell.text = str(s.get(key, ""))
+        d = c.get("differentiation") or {}
+        bullets("Саралау / Дифференциация", [f"{k}: {v}" for k, v in d.items()] if isinstance(d, dict) else d)
+        if c.get("homework"):
+            doc.add_heading("Үй жұмысы / Домашнее задание", level=2)
+            doc.add_paragraph(str(c["homework"]))
+        bullets("Рефлексия", c.get("reflection"))
+    elif m.material_type == "TEST":
+        for i, q in enumerate(c.get("questions", []), 1):
+            doc.add_paragraph(f"{i}. {q.get('question', '')}")
+            for j, o in enumerate(q.get("options", [])):
+                doc.add_paragraph(f"{'ABCDEFGH'[j]}) {o}", style="List Bullet")
+        doc.add_page_break()
+        doc.add_heading("Жауаптар / Ответы", level=2)
+        for i, q in enumerate(c.get("questions", []), 1):
+            k = q.get("correct")
+            doc.add_paragraph(f"{i}. {'ABCDEFGH'[k] if isinstance(k, int) and 0 <= k < 8 else '?'} — {q.get('explanation', '')}")
+    elif m.material_type == "HOMEWORK":
+        if c.get("instructions"):
+            doc.add_paragraph(str(c["instructions"]))
+        for i, t in enumerate(c.get("tasks", []), 1):
+            doc.add_paragraph(f"{i}. [{t.get('level', '')}] {t.get('task', '')} ({t.get('points', '')})")
+        bullets("Кеңестер / Советы", c.get("tips"))
+    elif m.material_type == "RUBRIC":
+        for cr in c.get("criteria", []):
+            doc.add_heading(str(cr.get("name", "")), level=2)
+            for d in cr.get("descriptors", []):
+                doc.add_paragraph(f"{d.get('level', '')} ({d.get('points', '')}): {d.get('description', '')}",
+                                  style="List Bullet")
+    out = BytesIO()
+    doc.save(out)
+    out.seek(0)
+    return out
+
+
+@router.get("/materials/{mid}/docx")
+def material_docx(mid: int, user: User = Depends(teacher), db: Session = Depends(get_db)) -> StreamingResponse:
+    from urllib.parse import quote
+    m = _mine(db, user, mid)
+    name = re.sub(r"[^\w\- ]+", "", m.title)[:80].strip() or "material"
+    return StreamingResponse(docx(m), media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                             headers={"Content-Disposition": f"attachment; filename*=UTF-8''{quote(name)}.docx"})
+
+
+# ---------- чат
+
+def _conv_out(c: ChatConversation, messages: bool = False) -> dict:
+    out = {"id": c.id, "title": c.title, "messages_count": c.message_count or 0,
+           "updated_at": c.updated_at.isoformat() if c.updated_at else None}
+    if messages:
+        out["messages"] = [{"id": x.id, "role": "assistant" if x.role in ("model", "assistant") else "user",
+                            "content": x.content, "at": x.created_at.isoformat() if x.created_at else None}
+                           for x in c.messages]
+    return out
+
+
+@router.get("/conversations")
+def conversations(user: User = Depends(teacher), db: Session = Depends(get_db)) -> list[dict]:
+    return [_conv_out(c) for c in db.scalars(select(ChatConversation).where(ChatConversation.user_id == user.id)
+                                             .order_by(ChatConversation.updated_at.desc().nulls_last()).limit(100))]
+
+
+def _conv(db: Session, user: User, cid: int) -> ChatConversation:
+    c = db.get(ChatConversation, cid)
+    if not c or c.user_id != user.id:
+        raise HTTPException(status.HTTP_404_NOT_FOUND)
+    return c
+
+
+@router.get("/conversations/{cid}")
+def conversation(cid: int, user: User = Depends(teacher), db: Session = Depends(get_db)) -> dict:
+    return _conv_out(_conv(db, user, cid), messages=True)
+
+
+@router.delete("/conversations/{cid}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_conversation(cid: int, user: User = Depends(teacher), db: Session = Depends(get_db)) -> None:
+    db.delete(_conv(db, user, cid))
+    db.commit()
+
+
+class ChatIn(BaseModel):
+    message: str = Field(min_length=1, max_length=8000)
+    conversation_id: int | None = None
+
+
+HISTORY = 20  # последних сообщений в контексте
+
+
+@router.post("/chat")
+def chat(body: ChatIn, user: User = Depends(teacher), db: Session = Depends(get_db)) -> dict:
+    c = _conv(db, user, body.conversation_id) if body.conversation_id else None
+    history = [{"role": "assistant" if m.role in ("model", "assistant") else "user", "content": m.content}
+               for m in (c.messages[-HISTORY:] if c else [])]
+    reply = ask(db, user, "chat", CHAT_SYSTEM, [*history, {"role": "user", "content": body.message}])
+    if c is None:
+        c = ChatConversation(user_id=user.id, title=body.message.strip().splitlines()[0][:80], message_count=0)
+        db.add(c)
+        db.flush()
+    db.add_all([ChatMessage(conversation_id=c.id, role="user", content=body.message),
+                ChatMessage(conversation_id=c.id, role="model", content=reply)])
+    c.message_count = (c.message_count or 0) + 2
+    c.updated_at = datetime.now(timezone.utc)
+    db.commit()
+    db.refresh(c)
+    return {"conversation": _conv_out(c), "reply": reply}

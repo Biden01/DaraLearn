@@ -504,3 +504,18 @@ class MaterialView(Base):
     ref: Mapped[int] = mapped_column(Integer)
     month: Mapped[date] = mapped_column(Date)  # первое число месяца
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class AiUsage(Base):
+    """Каждый вызов ИИ из библиотеки: кто, какая функция, модель и токены — для расхода в админке (миграция 0029)."""
+    __tablename__ = "ai_usage"
+    __table_args__ = SCHEMA
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), index=True)
+    feature: Mapped[str] = mapped_column(String(30))
+    model: Mapped[str] = mapped_column(String(60))
+    input_tokens: Mapped[int] = mapped_column(Integer, default=0)
+    output_tokens: Mapped[int] = mapped_column(Integer, default=0)
+    ok: Mapped[bool] = mapped_column(Boolean, default=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now, index=True)
