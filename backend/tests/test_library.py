@@ -154,3 +154,13 @@ def test_teacher_test_link_and_results(school):
     mine = other.ok("POST", f"/api/library/tests/{made['id']}/copy", 201)
     assert mine["can_edit"] and mine["author_id"] != made["author_id"] and len(mine["questions"]) == 2
     assert pupil.get("/api/library/tests/go/nope").status_code == 404
+
+
+def test_file_url_prefixes():
+    from app.modules.library.deps import file_url
+    assert file_url("files/qmj/a.pdf") == "/media/files/qmj/a.pdf"  # пути прежнего сервиса лежат в media/
+    assert file_url("question_photos/q.png") == "/media/question_photos/q.png"
+    assert file_url("uploads/documents/x.pdf") == "/uploads/documents/x.pdf"
+    assert file_url("media/cards/c.png") == "/media/cards/c.png"
+    assert file_url("https://x.kz/a") == "https://x.kz/a"
+    assert file_url(None) is None and file_url("None") is None

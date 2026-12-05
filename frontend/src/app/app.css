@@ -1626,7 +1626,8 @@ svg.i .d { fill: currentColor; fill-opacity: var(--ico-fill, .14); }
 .ai-chat-msgs .bubble .md { white-space: normal; }
 .ai-chat-msgs .bubble .md > :last-child { margin-bottom: 0; }
 
-.pres-grid, .lt-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
+.pres-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
+.lt-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
 .pres-card { padding: 0; overflow: hidden; color: inherit; display: flex; flex-direction: column; transition: border-color .15s, box-shadow .15s; }
 .pres-card:hover, .lt-card:hover { border-color: #b8cffb; box-shadow: 0 6px 20px rgba(0, 88, 244, .08); }
 .pres-thumb { aspect-ratio: 16 / 9; background: #eef2f8; display: grid; place-items: center; color: var(--accent); }

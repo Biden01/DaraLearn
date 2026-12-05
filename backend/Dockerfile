@@ -3,7 +3,7 @@ WORKDIR /app
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 # Библиотека DaraUstaz: PPTX → PDF (LibreOffice) → картинки слайдов (poppler), шрифты с кириллицей и казахским
 RUN apt-get update && apt-get install -y --no-install-recommends \
-        libreoffice-impress-nogui poppler-utils fonts-dejavu-core fonts-liberation2 fonts-noto-core procps \
+        libreoffice-impress-nogui poppler-utils acl fonts-dejavu-core fonts-liberation2 fonts-noto-core procps \
     && rm -rf /var/lib/apt/lists/*
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt

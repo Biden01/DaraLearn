@@ -26,12 +26,15 @@ def ensure_edit(user, author_id: int | None) -> None:
 
 
 def file_url(path: str | None) -> str | None:
-    """Путь из базы («uploads/…», «media/…», «/media/…» или внешняя ссылка) → адрес для браузера."""
-    if not path:
+    """Путь из базы → адрес для браузера. «uploads/…» и «media/…» отдаются как есть; пути прежнего сервиса
+    без префикса («files/qmj/…», «question_photos/…») лежат в media/."""
+    if not path or path.strip() in ("None", "null"):  # прежний сервис местами писал строку «None»
         return None
     if path.startswith(("http://", "https://", "/")):
         return path
-    return "/" + path
+    if path.startswith(("uploads/", "media/")):
+        return "/" + path
+    return "/media/" + path
 
 
 def data_dir() -> Path:

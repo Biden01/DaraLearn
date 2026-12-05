@@ -40,9 +40,9 @@ docker compose build -q
 docker compose up -d db
 docker compose run --rm --no-deps library alembic upgrade head
 # Бэкенд платформы (uid/группа 10001 — на хосте свободны) пишет в файлы библиотеки: даём его группе запись в КАТАЛОГИ
-# (setgid — новые подпапки наследуют группу). Владельцы файлов не меняются, сервис library пишет от root как раньше.
+# (setgid — новые подпапки наследуют группу; на папках есть ACL, поэтому право группы ставим и через setfacl). Владельцы файлов не меняются, сервис library пишет от root как раньше.
 docker compose run --rm --no-deps --user 0 --entrypoint sh backend -c \
-  'chown -R 10001:10001 /app/storage; find /app/library_data/media /app/library_data/uploads -type d ! -group 10001 -exec chgrp 10001 {} + -exec chmod g+rwxs {} +' || true
+  'chown -R 10001:10001 /app/storage; find /app/library_data/media /app/library_data/uploads -type d \( ! -group 10001 -o ! -perm -g=w \) -exec chgrp 10001 {} + -exec chmod g+rwxs {} +; find /app/library_data/media /app/library_data/uploads -type d -exec setfacl -m g::rwx,d:g::rwx {} +' || true
 docker compose up -d
 for i in $(seq 1 40); do
   curl -fs http://127.0.0.1:8000/api/health >/dev/null && curl -fs http://127.0.0.1:8011/health >/dev/null && break

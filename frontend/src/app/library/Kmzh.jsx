@@ -164,7 +164,7 @@ export function KmzhPlan() {
   };
   const viewer = (url) => (/\.(pdf)$/i.test(url) ? url : /\.(docx?|pptx?|xlsx?)$/i.test(url)
     ? `https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(window.location.origin + url)}` : null);
-  const first = p.file_list.find((x) => viewer(x.url));
+  const first = p.file_list.find((x) => /\.pdf$/i.test(x.url)) || p.file_list.find((x) => viewer(x.url)); // PDF — без внешнего просмотрщика
 
   return (
     <div className="kmzh-page narrow">
