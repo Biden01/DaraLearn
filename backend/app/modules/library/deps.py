@@ -41,7 +41,8 @@ def data_dir() -> Path:
 DOC_EXT = {".pdf", ".doc", ".docx", ".ppt", ".pptx", ".xls", ".xlsx", ".txt", ".rtf"}
 IMAGE_EXT = {".jpg", ".jpeg", ".png", ".gif", ".webp"}
 VIDEO_EXT = {".mp4", ".webm", ".mov"}
-LIMITS = {"documents": (DOC_EXT, 20), "images": (IMAGE_EXT, 10), "videos": (VIDEO_EXT, 100)}
+LIMITS = {"documents": (DOC_EXT, 20), "images": (IMAGE_EXT, 10), "videos": (VIDEO_EXT, 100),
+          "presentation_sources": ({".pdf", ".pptx"}, 50)}
 
 
 def save_upload(file: UploadFile, kind: str) -> tuple[str, int, str]:
