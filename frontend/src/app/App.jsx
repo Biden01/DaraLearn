@@ -49,6 +49,9 @@ import { useActivityPing } from "./activity.js";
 import ForcePassword from "./pages/ForcePassword.jsx";
 import ParentHome from "./parent/ParentHome.jsx";
 import ParentChild from "./parent/ParentChild.jsx";
+import Library from "./library/Library.jsx";
+import Material from "./library/Material.jsx";
+import Billing, { CreditsChip, PaywallModal } from "./library/Billing.jsx";
 import "@fontsource-variable/onest";
 import "@fontsource-variable/inter";
 import "./app.css";
@@ -56,6 +59,8 @@ import "./app.css";
 const NAV_BOTTOM = [["profile", "profile", "user"], ["settings", "settings", "gear"], ["help", "help", "help"]];
 const COMMON = { profile: Profile, settings: Settings, help: Help, lesson: Lesson };
 const STAFF_VIEW = { class: ClassMap, student: StudentCard };
+// библиотека DaraUstaz внутри кабинета (учитель, куратор, админ)
+const LIB_PAGES = { library: Library, material: Material, billing: Billing };
 // меню и страницы по ролям
 const ROLES = {
   student: {
@@ -76,12 +81,12 @@ const ROLES = {
       ["time", "time", "clock"], ["calendar", "calendar", "cal"], ["analytics", "analytics", "trend"], ["table", "table", "chart"]],
     groups: [[null, ["", "classes", "feed", "schedule"]], ["learn", ["calendar"]], ["data", ["import", "time"]], ["analyze", ["analytics", "table"]]],
     pages: { "": Profile, classes: Classes, feed: Feed, schedule: Schedule, import: ImportResults, time: TeacherTime, calendar: Calendar,
-      analytics: StudentsProgress, table: StudentsTable, ...STAFF_VIEW },
+      analytics: StudentsProgress, table: StudentsTable, ...STAFF_VIEW, ...LIB_PAGES },
   },
   curator: {
     nav: [["", "cases", "target"], ["classes", "classes", "home"], ["table", "table", "board"], ["feed", "feed", "clip"], ["pilot", "pilot", "chart"]],
     groups: [[null, ["", "classes", "table"]], ["monitor", ["feed", "pilot"]]],
-    pages: { "": Cases, classes: Classes, table: StudentsTable, feed: Feed, pilot: Pilot, ...STAFF_VIEW },
+    pages: { "": Cases, classes: Classes, table: StudentsTable, feed: Feed, pilot: Pilot, ...STAFF_VIEW, ...LIB_PAGES },
   },
   admin: {
     nav: [["", "metrics", "chart"], ["how", "how", "spark"], ["schools", "schools", "home"], ["users", "users", "user"], ["classes", "classes", "case"],
@@ -90,17 +95,18 @@ const ROLES = {
     groups: [[null, ["", "how"]], ["manage", ["schools", "users", "classes"]], ["learn", ["content"]], ["contact", ["leads", "support"]],
       ["system", ["audit", "dev", "docs"]]],
     pages: { "": Metrics, how: HowItWorks, schools: Schools, users: Users, classes: Classes, content: Content, edit: LessonEdit, leads: Leads,
-      support: Support, audit: Audit, dev: DevBoard, docs: Docs, feed: Feed, import: ImportResults, ...STAFF_VIEW },
+      support: Support, audit: Audit, dev: DevBoard, docs: Docs, feed: Feed, import: ImportResults, ...STAFF_VIEW, ...LIB_PAGES },
   },
   parent: {
     nav: [["", "children", "home"]],
     pages: { "": ParentHome, child: ParentChild },
   },
 };
-const LIBRARY = [["/subjects", "catalog", "book"], ["/lesson-plans-list", "plans", "doc"], ["/tests", "tests", "checkc"],
-  ["/ai-chat", "ai", "spark"], ["/presentations", "show", "board"]];
+// [адрес, подпись, иконка, страница кабинета]; без страницы — пока ведёт в прежнюю библиотеку на ustaz.daralearn.kz
+const LIBRARY = [["#/library", "catalog", "book", "library"], ["/lesson-plans-list", "plans", "doc"], ["/tests", "tests", "checkc"],
+  ["/ai-chat", "ai", "spark"], ["/presentations", "show", "board"], ["#/billing", "billing", "star", "billing"]];
 const LIBRARY_ROLES = ["teacher", "curator", "admin"];
-const ACTIVE = { lesson: "courses", result: "quiz", class: "classes", student: "classes", edit: "content", child: "" };
+const ACTIVE = { lesson: "courses", result: "quiz", class: "classes", student: "classes", edit: "content", child: "", material: "library" };
 
 // «Установить приложение» (PWA): видна, только когда браузер разрешил установку (Chrome/Edge/Android).
 function InstallLink({ collapsed, label }) {
@@ -266,7 +272,8 @@ export default function App() {
     const Page = pages[route.page] || pages[""];
     // вложенные страницы подсвечивают родительский пункт; если его нет в меню роли — главный
     const mapped = ACTIVE[route.page] ?? route.page;
-    const active = [...role.nav, ...NAV_BOTTOM].some(([k]) => k === mapped) ? mapped : "";
+    // страницы библиотеки подсвечивают свой пункт в разделе «Кітапхана», а не «Главную»
+    const active = [...role.nav, ...NAV_BOTTOM].some(([k]) => k === mapped) || LIB_PAGES[mapped] ? mapped : "";
     const NAV = role.nav;
     const byKey = Object.fromEntries(NAV.map((x) => [x[0], x]));
     const badges = { plan: planLeft > 0 ? t.min(planLeft) : null, gaps: alerts.length || null };
@@ -291,8 +298,10 @@ export default function App() {
     const library = LIBRARY_ROLES.includes(user.role) && (
       <div className="nav-group" key="library" role="group" aria-label={t.navGroups.library}>
         <div className="nav-group-title" aria-hidden="true">{t.navGroups.library}</div>
-        {LIBRARY.map(([path, label, icon]) => (
-          <a key={path} href={LIB_ORIGIN + path} title={collapsed ? t.lib[label] : undefined}>
+        {LIBRARY.map(([path, label, icon, page]) => (
+          <a key={path} href={page ? path : LIB_ORIGIN + path} title={collapsed ? t.lib[label] : undefined}
+            className={page && (ACTIVE[route.page] ?? route.page) === page ? "active" : ""}
+            aria-current={page && (ACTIVE[route.page] ?? route.page) === page ? "page" : undefined}>
             <i className="nav-ico"><Icon n={icon} /></i><span>{t.lib[label]}</span>
           </a>
         ))}
@@ -315,6 +324,7 @@ export default function App() {
         <main className="main" id="app"><Page key={route.page + route.param} /></main>
         {user.role === "student" && <RankUp x={xp} />}
         <AvatarAsk />
+        {LIBRARY_ROLES.includes(user.role) && <PaywallModal />}
         {tabs && (
           <nav className="tabbar" aria-label={t.menu}>
             {tabs.map((k) => (
@@ -587,6 +597,7 @@ function Header({ alerts, onSeen, onMenu, collapsed }) {
         {user.role === "student" && (
           <Bell alerts={alerts} onSeen={onSeen} />
         )}
+        {LIBRARY_ROLES.includes(user.role) && <CreditsChip />}
         <a href="#/profile" className="user">
           <RankAvatar name={user.name} avatar={user.avatar} rank={user.role === "student" ? xp?.rank : null} size={40} />
           <div className="user-info"><div className="user-name">{user.name}</div>

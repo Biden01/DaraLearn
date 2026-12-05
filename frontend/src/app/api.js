@@ -1,10 +1,16 @@
 // Обёртка над fetch для /api: JSON, cookie-сессия, ошибки с кодом.
 export class ApiError extends Error {
-  constructor(status, code) {
+  constructor(status, code, data = null) {
     super(code || `HTTP ${status}`);
     this.status = status;
     this.code = code;
+    this.data = data; // detail-объект, например 402 {code, need, balance}
   }
+}
+
+// 402 — нужна подписка или кредиты (библиотека DaraUstaz): кабинет открывает окно оплаты
+function paywall(detail) {
+  window.dispatchEvent(new CustomEvent("dl:paywall", { detail }));
 }
 
 export async function api(path, { method = "GET", body } = {}) {
@@ -18,12 +24,32 @@ export async function api(path, { method = "GET", body } = {}) {
   let data = null;
   try { data = await res.json(); } catch { /* пустой ответ */ }
   if (!res.ok) {
-    const code = typeof data?.detail === "string" ? data.detail : null;
+    const obj = data?.detail && typeof data.detail === "object" && !Array.isArray(data.detail) ? data.detail : null;
+    const code = typeof data?.detail === "string" ? data.detail : obj?.code || null;
+    if (res.status === 402) paywall(obj || { code });
     if (res.status === 401) window.dispatchEvent(new Event("dl:unauthorized"));
     // «нет прав» — возможно, в другой вкладке вошли в другой аккаунт (cookie общая): App перепроверит, кто вошёл
     if (res.status === 403 && path !== "/auth/me") window.dispatchEvent(new Event("dl:forbidden"));
-    throw new ApiError(res.status, code);
+    throw new ApiError(res.status, code, obj);
   }
+  if (method !== "GET" && path.startsWith("/library/")) window.dispatchEvent(new Event("dl:credits")); // баланс мог измениться
+  return data;
+}
+
+// Форма с файлами и полями (multipart) — загрузка материалов, презентаций, документов.
+export async function sendForm(path, fields, { method = "POST" } = {}) {
+  const fd = new FormData();
+  for (const [k, v] of Object.entries(fields)) if (v != null && v !== "") fd.append(k, v);
+  const res = await fetch(`/api${path}`, { method, body: fd, credentials: "same-origin" });
+  let data = null;
+  try { data = await res.json(); } catch { /* */ }
+  if (!res.ok) {
+    const obj = data?.detail && typeof data.detail === "object" && !Array.isArray(data.detail) ? data.detail : null;
+    const code = typeof data?.detail === "string" ? data.detail : obj?.code || null;
+    if (res.status === 402) paywall(obj || { code });
+    throw new ApiError(res.status, code, obj);
+  }
+  window.dispatchEvent(new Event("dl:credits"));
   return data;
 }
 

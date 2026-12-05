@@ -7,6 +7,7 @@ import { TEACHER } from "./i18n_teacher.js";
 import { XP } from "./i18n_xp.js";
 import { TRUST } from "./i18n_trust.js";
 import { TABLE } from "./i18n_table.js";
+import { LIBRARY } from "./i18n_library.js";
 import { abl, poss, possDat } from "./kk.js";
 import { gen, pl } from "./ru.js";
 
@@ -75,7 +76,7 @@ const kk = {
     legend: { present: "Оқыды", absent: "Өткізіп алды", today: "Бүгін", frozen: "Мұздатылды" },
     celebrate: { title: "Апта мақсаты орындалды!", text: (n) => `Осы аптада ${n} тапсырма орындадың. Жарайсың!`, close: "Жабу" },
   },
-  lib: { catalog: "Пәндер каталогы", plans: "Сабақ жоспарлары", tests: "Тесттер", ai: "ИИ көмекші", show: "Сабақта көрсету" },
+  lib: { catalog: "Кітапхана", plans: "Сабақ жоспарлары", tests: "Тесттер", ai: "ИИ көмекші", show: "Сабақта көрсету", billing: "Жазылым және кредит" },
   navGroups: { library: "Кітапхана", learn: "Оқу", check: "Тексеру", analyze: "Талдау", data: "Деректер", monitor: "Бақылау", manage: "Басқару", contact: "Байланыс", system: "Жүйе" },
   tabs: { "": "Басты", plan: "Жоспар", subjects: "Пәндер", tutor: "AI Tutor", more: "Тағы" },
   subjects: { sub: "Пәнді таңда, оқуды жалғастыр және мақсаттарыңа жет.", topics: (n) => `${n} тақырып`,
@@ -252,7 +253,7 @@ const ru = {
     legend: { present: "Занятие", absent: "Пропуск", today: "Сегодня", frozen: "Заморожено" },
     celebrate: { title: "Недельная цель выполнена!", text: (n) => `На этой неделе: ${n} ${pl(n, "задание", "задания", "заданий")}. Отличная работа!`, close: "Закрыть" },
   },
-  lib: { catalog: "Каталог предметов", plans: "Планы уроков (КСП)", tests: "Тесты", ai: "ИИ-помощник", show: "Показ на уроке" },
+  lib: { catalog: "Библиотека", plans: "Планы уроков (КСП)", tests: "Тесты", ai: "ИИ-помощник", show: "Показ на уроке", billing: "Подписка и кредиты" },
   navGroups: { library: "Библиотека", learn: "Учёба", check: "Проверка", analyze: "Анализ", data: "Данные", monitor: "Мониторинг", manage: "Управление", contact: "Связь", system: "Система" },
   tabs: { "": "Главная", plan: "План", subjects: "Предметы", tutor: "AI Tutor", more: "Ещё" },
   subjects: { all: "Все предметы", sub: "Выбери предмет, продолжай учиться и достигай целей.", topics: (n) => `${n} ${pl(n, "тема", "темы", "тем")}`,
@@ -365,4 +366,4 @@ const ru = {
 };
 
 const ruBall = (n) => (n % 10 === 1 && n % 100 !== 11 ? "балла" : "баллов");
-export const STRINGS = { kk: { ...kk, ...STAFF.kk, ...PLAN.kk, ...DEV.kk, ...PILOT.kk, ...TEACHER.kk, ...XP.kk, ...TRUST.kk, ...TABLE.kk }, ru: { ...ru, ...STAFF.ru, ...PLAN.ru, ...DEV.ru, ...PILOT.ru, ...TEACHER.ru, ...XP.ru, ...TRUST.ru, ...TABLE.ru } };
+export const STRINGS = { kk: { ...kk, ...STAFF.kk, ...PLAN.kk, ...DEV.kk, ...PILOT.kk, ...TEACHER.kk, ...XP.kk, ...TRUST.kk, ...TABLE.kk, ul: LIBRARY.kk }, ru: { ...ru, ...STAFF.ru, ...PLAN.ru, ...DEV.ru, ...PILOT.ru, ...TEACHER.ru, ...XP.ru, ...TRUST.ru, ...TABLE.ru, ul: LIBRARY.ru } };
