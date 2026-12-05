@@ -7,6 +7,7 @@
 from datetime import date, datetime, timezone
 
 from sqlalchemy import (JSON, Boolean, Column, Date, DateTime, Float, ForeignKey, Integer, String, Table,
+                        UniqueConstraint,
                         Text)
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -317,6 +318,7 @@ class Payment(Base):
     currency: Mapped[str] = mapped_column(String(3), default="KZT")
     status: Mapped[str] = mapped_column(String(32), default="pending")
     provider: Mapped[str] = mapped_column(String(32), default="kaspi_manual")
+    product: Mapped[str] = mapped_column(String(30), default="subscription")  # subscription | credits_100… (0028)
     reference: Mapped[str] = mapped_column(String(16), unique=True)
     external_id: Mapped[str | None] = mapped_column(String(128))
     note: Mapped[str | None] = mapped_column(Text)
@@ -471,4 +473,34 @@ class PasswordResetRequest(Base):
     approve_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     approved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+# ---------- Кредиты ИИ и открытия материалов (миграция 0028)
+
+class CreditEntry(Base):
+    """Журнал кредитов. bucket: month — месячные кредиты подписки (сгорают в конце месяца),
+    extra — стартовые и купленные (не сгорают). key уникален у пользователя — без двойных начислений/списаний."""
+    __tablename__ = "credit_ledger"
+    __table_args__ = (UniqueConstraint("user_id", "key"), SCHEMA)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    bucket: Mapped[str] = mapped_column(String(10))  # month | extra
+    delta: Mapped[int] = mapped_column(Integer)
+    reason: Mapped[str] = mapped_column(String(40))  # welcome | month | expire | pack | grant | spend:<feature> | refund
+    key: Mapped[str] = mapped_column(String(120))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class MaterialView(Base):
+    """Открытие материала без подписки: одна запись на материал в месяц (повтор бесплатен)."""
+    __tablename__ = "material_views"
+    __table_args__ = (UniqueConstraint("user_id", "kind", "ref", "month"), SCHEMA)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    kind: Mapped[str] = mapped_column(String(10))  # card | qmj
+    ref: Mapped[int] = mapped_column(Integer)
+    month: Mapped[date] = mapped_column(Date)  # первое число месяца
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)

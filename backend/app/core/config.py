@@ -30,6 +30,25 @@ class Settings(BaseSettings):
     # Файлы библиотеки DaraUstaz: внутри media/ и uploads/ (пути в базе — «uploads/documents/…», «media/…»)
     library_data_dir: str = "./library_data"
     bookwork_max_photo_mb: int = 8
+
+    # Тариф DaraUstaz (как у Higgsfield): бесплатно — каталог, N открытий в месяц и стартовые кредиты ИИ;
+    # подписка — без лимита открытий и кредиты каждый месяц (не переносятся); сверху — пакеты кредитов.
+    # Пока library_paywall=false, ничего не ограничивается и кредиты не списываются (цифры не утверждены).
+    library_paywall: bool = False
+    library_price_month: int = 2990          # тенге за месяц подписки
+    library_free_views: int = 10             # открытий материалов/ҚМЖ в месяц без подписки
+    library_welcome_credits: int = 30        # один раз, при первом обращении
+    library_month_credits: int = 300         # каждый календарный месяц активной подписки
+    # пакеты кредитов: код → (кредитов, цена в тенге); покупают только подписчики
+    library_credit_packs: dict[str, tuple[int, int]] = {
+        "credits_100": (100, 990), "credits_300": (300, 2490), "credits_1000": (1000, 6990)}
+    # цена действий ИИ в кредитах
+    library_ai_costs: dict[str, int] = {
+        "chat": 1, "slide_rewrite": 1, "homework": 3, "rubric": 3, "test": 5, "lesson_plan": 5,
+        "presentation": 15, "class_assist": 5}
+    kaspi_pay_link: str = ""     # ссылка/QR Kaspi Pay
+    kaspi_phone: str = ""        # перевод по номеру — запасной способ
+    kaspi_recipient: str = ""    # получатель, как его видит плательщик
     # модель OpenAI с поддержкой vision; пусто — берём llm_model
     vision_model: str = ""
 
