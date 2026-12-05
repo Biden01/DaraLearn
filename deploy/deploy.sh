@@ -60,4 +60,6 @@ echo "==> Выкладка фронтенда"
 # ранее от root), а utime() на чужой каталог не даёт даже при праве записи —
 # rsync иначе падает на "failed to set times", и из-за set -e весь деплой срывается.
 rsync -a --omit-dir-times --delete "$ROOT/frontend/dist/" "$WEB_ROOT/"
+# конфиг nginx библиотеки смонтирован файлом: после git reset у него новый inode — перечитываем
+docker compose restart library-web >/dev/null
 echo "Готово: https://daralearn.kz и https://ustaz.daralearn.kz"

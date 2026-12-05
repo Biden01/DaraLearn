@@ -161,12 +161,12 @@ def register_teacher(payload: RegisterTeacherIn, request: Request, response: Res
 def login(payload: LoginIn, request: Request, response: Response, db: Session = Depends(get_db)) -> User:
     check_login_rate(client_ip(request))
     ident = (payload.login or payload.email).strip().lower()
-    # email, логин ученика, ИИН (12 цифр) или телефон учителя DaraUstaz
-    cond = (User.email == ident) | (User.login == ident)
+    # Вход строго по ИИН. Логин/email — только у аккаунтов без ИИН (сотрудники, ученики из выгрузки школы):
+    # у кого ИИН есть, тот входит только по нему; телефон для входа больше не принимается.
     if ident.isdigit() and len(ident) == 12:
-        cond = cond | (User.iin == ident)
-    elif phone := normalize_phone(ident):
-        cond = cond | (User.phone == phone)
+        cond = User.iin == ident
+    else:
+        cond = ((User.email == ident) | (User.login == ident)) & User.iin.is_(None)
     user = db.scalar(select(User).where(cond))
     if not user or not verify_password(payload.password, user.password_hash):
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "bad_credentials")

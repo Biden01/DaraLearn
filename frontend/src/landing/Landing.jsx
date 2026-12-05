@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { TEXT } from "./text.js";
+import { TEXT_USTAZ } from "./text_ustaz.js";
+import { ON_DARAUSTAZ } from "../app/brand.js";
 import { fox } from "../app/ui.jsx";
 import HeroDemo from "./HeroDemo.jsx";
 import HeroCarousel from "./HeroCarousel.jsx";
@@ -36,7 +38,11 @@ const ICONS = {
   calendar: <><rect x="3.5" y="5" width="17" height="15" rx="2" /><path d="M3.5 10h17M8 3v4M16 3v4" /></>,
 };
 const LOOP_ICONS = ["search", "help", "check"];
-const ROLE_ICONS = ["student", "teacher", "bell"];
+const ROLE_ICONS = ON_DARAUSTAZ ? ["book", "calendar", "chart"] : ["student", "teacher", "bell"];
+// ustaz.daralearn.kz — лендинг DaraUstaz для учителей: тот же макет, свои тексты, без ученических секций
+const U = ON_DARAUSTAZ;
+const BRAND = U ? "DaraUstaz" : "DaraLearn";
+const LOGO = U ? "/du-logo.png" : "/logo.png";
 // Карточки карусели в герое: [номер фото, пункт из t.inside.items, роль из t.roles.items].
 const HERO_SLIDES = [[1, 0, 0], [2, 2, 0], [3, 1, 1], [4, 3, 0], [5, 4, 2]];
 const CHIPS = [["pulse", 0], ["map", 1], ["chat", 2], ["chart", 4]];
@@ -91,7 +97,7 @@ function useReveal(lang) {
 export default function Landing() {
   const [lang, setLang] = useState(initialLang);
   const [scrolled, setScrolled] = useState(false);
-  const t = TEXT[lang];
+  const t = (U ? TEXT_USTAZ : TEXT)[lang];
   const [titleA, ...titleB] = t.hero.title.split(". ");
   useReveal(lang);
 
@@ -99,6 +105,12 @@ export default function Landing() {
     document.documentElement.lang = lang;
     try { localStorage.setItem("dl_lang", lang); } catch { /* ignore */ }
   }, [lang]);
+
+  // DaraUstaz: вошедшего учителя сразу ведём в кабинет — лендинг только для гостей
+  useEffect(() => {
+    if (!U) return;
+    fetch("/api/auth/me", { credentials: "include" }).then((r) => { if (r.ok) window.location.replace("/app/"); }).catch(() => {});
+  }, []);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -111,10 +123,10 @@ export default function Landing() {
     <>
       <header className={scrolled ? "top scrolled" : "top"}>
         <div className="wrap top-in">
-          <a href="/" className="brand"><img src="/logo.png" alt="" width="34" height="34" />DaraLearn</a>
+          <a href="/" className="brand"><img src={LOGO} alt="" width="34" height="34" />{BRAND}</a>
           <nav className="top-nav" aria-label={t.nav.aria}>
             <a href="#how">{t.nav.how}</a>
-            <a href="#pilot">{t.nav.schools}</a>
+            <a href={U ? "#plans" : "#pilot"}>{t.nav.schools}</a>
             <a href="#faq">{t.nav.faq}</a>
           </nav>
           <div className="top-act">
@@ -158,7 +170,7 @@ export default function Landing() {
                 <a href="/app#register" className="btn lg">{t.hero.start}<span aria-hidden="true">→</span></a>
                 <p>{t.hero.note}</p>
               </div>
-              <a href="#pilot" className="btn ghost lg">{t.hero.pilot}</a>
+              <a href={U ? "/app" : "#pilot"} className="btn ghost lg">{t.hero.pilot}</a>
             </div>
             <ul className="facts">
               {t.hero.facts.map(([b, s]) => <li key={b}><b>{b}</b><span>{s}</span></li>)}
@@ -168,7 +180,7 @@ export default function Landing() {
         </section>
 
         <div className="sheet">
-        <section className="platform">
+        {!U && <section className="platform">
           <div className="wrap">
             <div className="stage reveal">
               <Head kicker="DaraLearn" title={t.platform.title} lead={t.platform.lead} center />
@@ -187,7 +199,7 @@ export default function Landing() {
               </div>
             </div>
           </div>
-        </section>
+        </section>}
 
         <section id="how" className="band">
           <div className="wrap">
@@ -210,7 +222,7 @@ export default function Landing() {
           </div>
           <FlipbookScrollGallery
             className="book"
-            cover={`${t.inside.kicker} · DaraLearn`}
+            cover={`${t.inside.kicker} · ${BRAND}`}
             labels={t.inside.book}
             scrollDriven={false}
             autoplay
@@ -219,7 +231,7 @@ export default function Landing() {
               id: `feature-${i}`,
               title: h,
               caption: d,
-              date: "DaraLearn",
+              date: BRAND,
               image: UNSPLASH(BOOK_PHOTOS[i][0]),
               backImage: BOOK_PHOTOS[i][1] ? UNSPLASH(BOOK_PHOTOS[i][1]) : undefined,
             }))}
@@ -233,11 +245,11 @@ export default function Landing() {
               <h2>{t.band.title}</h2>
               <p>{t.band.text}</p>
             </div>
-            <a href="#pilot" className="btn yellow lg">{t.hero.pilot}<span aria-hidden="true">→</span></a>
+            <a href={U ? "/app#register" : "#pilot"} className="btn yellow lg">{U ? t.hero.start : t.hero.pilot}<span aria-hidden="true">→</span></a>
           </div>
         </section>
 
-        <section>
+        {!U && <section>
           <div className="wrap honest">
             <div className="reveal">
               <Head kicker={t.honest.kicker} title={t.honest.title} />
@@ -248,9 +260,9 @@ export default function Landing() {
               <div className="meter-row"><span>{t.honest.practice}</span><b className="dim">92%</b><i style={{ "--w": "92%" }} className="soft" /></div>
               <div className="meter-row"><span>{t.honest.check}</span><b>58%</b><i style={{ "--w": "58%" }} /></div>            </div>
           </div>
-        </section>
+        </section>}
 
-        <section className="band">
+        <section className="band" id={U ? "plans" : undefined}>
           <div className="wrap">
             <Head kicker={t.roles.kicker} title={t.roles.title} center />
             <div className="roles">
@@ -264,7 +276,7 @@ export default function Landing() {
           </div>
         </section>
 
-        <section id="pilot" className="pilot">
+        {!U && <section id="pilot" className="pilot">
           <div className="pilot-bg" aria-hidden="true" />
           <div className="wrap pilot-in">
             <div>
@@ -274,14 +286,14 @@ export default function Landing() {
             </div>
             <PilotForm t={t.pilot} key={lang} />
           </div>
-        </section>
+        </section>}
 
         <section id="faq">
           <div className="wrap faq">
             <div>
               <Head kicker={t.faq.kicker} title={t.faq.title} />
               <p className="muted">{t.faq.more}</p>
-              <a href="#pilot" className="btn ghost sm faq-cta">{t.hero.pilot}</a>
+              <a href={U ? "/app" : "#pilot"} className="btn ghost sm faq-cta">{t.hero.pilot}</a>
             </div>
             <div>
               {t.faq.items.map(([q, a]) => (
@@ -296,16 +308,16 @@ export default function Landing() {
       <footer className="foot">
         <div className="wrap foot-in">
           <div className="foot-brand">
-            <a href="/" className="brand"><img src="/logo.png" alt="" width="28" height="28" />DaraLearn</a>
+            <a href="/" className="brand"><img src={LOGO} alt="" width="28" height="28" />{BRAND}</a>
             <p className="muted small">{t.footer.rights}</p>
           </div>
           <nav className="foot-nav" aria-label={t.footer.contact}>
             <a href="#how">{t.nav.how}</a>
-            <a href="#pilot">{t.nav.schools}</a>
+            <a href={U ? "#plans" : "#pilot"}>{t.nav.schools}</a>
             <a href="#faq">{t.nav.faq}</a>
             <a href="/app">{t.nav.login}</a>
           </nav>
-          <span className="muted small foot-copy">© {new Date().getFullYear()} DaraLearn</span>
+          <span className="muted small foot-copy">© {new Date().getFullYear()} {BRAND}</span>
         </div>
       </footer>
     </>

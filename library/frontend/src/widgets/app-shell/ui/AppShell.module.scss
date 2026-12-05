@@ -404,3 +404,14 @@ $ring: 0 0 0 3px rgba(37, 99, 235, 0.35);
 		transition: none;
 	}
 }
+
+// страница внутри кабинета /app (iframe): без меню и шапки
+.embedded {
+	min-height: 100vh;
+	padding: 20px 24px 40px;
+	background: #fff;
+
+	@media (max-width: 760px) {
+		padding: 12px 12px 32px;
+	}
+}

@@ -20,8 +20,15 @@ const ScrollToTop = () => {
 	return null
 }
 
-const LoginPage = lazy(() => import('@/pages/login'))
-const RegisterPage = lazy(() => import('@/pages/register'))
+// Вход и регистрация — только в кабинете /app (по ИИН); старые страницы уводят туда
+const ToCabinet = ({ to }: { to: string }) => {
+	useEffect(() => {
+		;(window.top ?? window).location.replace(to)
+	}, [to])
+	return null
+}
+const LoginPage = () => <ToCabinet to="/app/" />
+const RegisterPage = () => <ToCabinet to="/app/#register" />
 const ResetPasswordPage = lazy(() => import('@/pages/reset-password'))
 const HomePage = lazy(() => import('@/pages/home'))
 const SubjectsMaterialsPage = lazy(() => import('@/pages/subjects-materials'))

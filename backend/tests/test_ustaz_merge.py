@@ -84,8 +84,8 @@ def test_register_teacher_and_login_by_phone(db):
     assert user.iin == p["iin"] and user.phone.startswith("+7") and len(user.phone) == 12
     assert user.terms_version and user.terms_accepted_at and user.terms_accepted_ip
 
-    # вход по телефону в любой записи и по ИИН
-    client().ok("POST", "/api/auth/login", json={"login": user.phone[2:], "password": "Secret123"})
+    # вход только по ИИН: телефон больше не подходит
+    assert client().post("/api/auth/login", json={"login": user.phone[2:], "password": "Secret123"}).status_code == 401
     client().ok("POST", "/api/auth/login", json={"login": p["iin"], "password": "Secret123"})
 
     # повтор ИИН и телефона

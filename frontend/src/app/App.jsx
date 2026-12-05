@@ -60,7 +60,7 @@ const NAV_BOTTOM = [["profile", "profile", "user"], ["settings", "settings", "ge
 const COMMON = { profile: Profile, settings: Settings, help: Help, lesson: Lesson };
 const STAFF_VIEW = { class: ClassMap, student: StudentCard };
 // библиотека DaraUstaz внутри кабинета (учитель, куратор, админ)
-const LIB_PAGES = { library: Library, material: Material, billing: Billing };
+const LIB_PAGES = { library: Library, material: Material, billing: Billing, u: UstazFrame };
 // меню и страницы по ролям
 const ROLES = {
   student: {
@@ -102,9 +102,22 @@ const ROLES = {
     pages: { "": ParentHome, child: ParentChild },
   },
 };
-// [адрес, подпись, иконка, страница кабинета]; без страницы — пока ведёт в прежнюю библиотеку на ustaz.daralearn.kz
-const LIBRARY = [["#/library", "catalog", "book", "library"], ["/lesson-plans-list", "plans", "doc"], ["/tests", "tests", "checkc"],
-  ["/ai-chat", "ai", "spark"], ["/presentations", "show", "board"], ["#/billing", "billing", "star", "billing"]];
+// [адрес, подпись, иконка, страница кабинета]. Ещё не переписанные разделы прежней библиотеки открываются
+// внутри кабинета (#/u/<раздел>, iframe того же домена без её меню) — меню всегда одно, кабинетное.
+// На daralearn.kz (другой домен, своя сессия) — по-старому ссылкой на ustaz.daralearn.kz.
+const UFRAME = { plans: "/lesson-plans-list", tests: "/tests", ai: "/ai-chat", show: "/presentations" };
+const LIBRARY = [["#/library", "catalog", "book", "library"],
+  ...[["plans", "doc"], ["tests", "checkc"], ["ai", "spark"], ["show", "board"]].map(([k, icon]) =>
+    (LIB_ORIGIN ? [LIB_ORIGIN + UFRAME[k], k, icon] : [`#/u/${k}`, k, icon, `u/${k}`])),
+  ["#/billing", "billing", "star", "billing"]];
+
+function UstazFrame() {
+  const { route, t } = useApp();
+  const k = UFRAME[route.param] ? route.param : "ai";
+  const p = route.query.get("p") || ""; // точный адрес внутри раздела (пришли по старой ссылке)
+  const src = p.startsWith("/") && !p.startsWith("//") ? p : UFRAME[k];
+  return <iframe key={src} className="u-frame" src={src} title={t.lib[k]} allow="clipboard-write; fullscreen" />;
+}
 const LIBRARY_ROLES = ["teacher", "curator", "admin"];
 const ACTIVE = { lesson: "courses", result: "quiz", class: "classes", student: "classes", edit: "content", child: "", material: "library" };
 
@@ -298,13 +311,16 @@ export default function App() {
     const library = LIBRARY_ROLES.includes(user.role) && (
       <div className="nav-group" key="library" role="group" aria-label={t.navGroups.library}>
         <div className="nav-group-title" aria-hidden="true">{t.navGroups.library}</div>
-        {LIBRARY.map(([path, label, icon, page]) => (
-          <a key={path} href={page ? path : LIB_ORIGIN + path} title={collapsed ? t.lib[label] : undefined}
-            className={page && (ACTIVE[route.page] ?? route.page) === page ? "active" : ""}
-            aria-current={page && (ACTIVE[route.page] ?? route.page) === page ? "page" : undefined}>
-            <i className="nav-ico"><Icon n={icon} /></i><span>{t.lib[label]}</span>
-          </a>
-        ))}
+        {LIBRARY.map(([path, label, icon, page]) => {
+          const here = route.page === "u" ? `u/${route.param}` : (ACTIVE[route.page] ?? route.page);
+          const on = !!page && here === page;
+          return (
+            <a key={path} href={path} title={collapsed ? t.lib[label] : undefined}
+              className={on ? "active" : ""} aria-current={on ? "page" : undefined}>
+              <i className="nav-ico"><Icon n={icon} /></i><span>{t.lib[label]}</span>
+            </a>
+          );
+        })}
       </div>
     );
     const tabs = role.tabs;

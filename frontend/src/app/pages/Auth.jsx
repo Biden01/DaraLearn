@@ -1,3 +1,5 @@
+// Вход строго по ИИН и регистрация учителя (ИИН, ФИО, телефон, пароль) — как было в Ustaz.
+// Аккаунты без ИИН (сотрудники) входят в то же поле своим логином — бэкенд принимает его только у них.
 import { BRAND, LIB_ORIGIN, LOGO, logoFallback } from "../brand.js";
 import { useState } from "react";
 import { api } from "../api.js";
@@ -9,28 +11,30 @@ export default function Auth() {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const [showPw, setShowPw] = useState(false);
-  const a = t.auth;
+  const a = t.ul.auth;
+  const reg = mode === "register";
 
   async function submit(e) {
     e.preventDefault();
     setBusy(true);
     setErr("");
     const f = Object.fromEntries(new FormData(e.target));
-    const body = mode === "login" ? { login: f.email, password: f.password }
-      : mode === "parent" ? { email: f.email, password: f.password, name: f.name, lang, family_code: f.family_code }
-      : { email: f.email, password: f.password, name: f.name, grade: Number(f.grade), lang, code: f.code || "" };
-    const endpoint = mode === "parent" ? "register-parent" : mode;
+    const iin = (f.iin || "").trim();
     try {
-      const u = await api(`/auth/${endpoint}`, { method: "POST", body });
+      const u = reg
+        ? await api("/auth/register-teacher", { method: "POST", body: { iin, name: f.name, phone: f.phone, password: f.password, accept_terms: !!f.terms, lang } })
+        : await api("/auth/login", { method: "POST", body: { login: iin, password: f.password } });
       setUser(u);
       setLang(u.lang);
-      window.location.hash = mode === "register" && u.role === "student" ? "#/diagnostics" : "#/";
+      window.location.hash = "#/";
     } catch (ex) {
-      setErr(ex.code === "invalid_code" ? t.me.badCode : a.errors[ex.code] || (ex.status === 422 ? a.errors.invalid : t.error));
+      setErr(ex.status === 429 ? a.errors.too_many : a.errors[ex.code] || (ex.status === 422 ? a.errors.bad_iin : t.error));
     } finally {
       setBusy(false);
     }
   }
+
+  const swap = () => { setMode(reg ? "login" : "register"); setErr(""); };
 
   return (
     <div className="auth">
@@ -43,71 +47,43 @@ export default function Auth() {
         <a href="/" className="small" style={{ color: "#d5e3ff" }}>{a.toSite}</a>
       </div>
       <div className="auth-form">
-        <form onSubmit={submit}>
+        <form onSubmit={submit} key={mode}>
           <div className="row between">
-            <h1 style={{ margin: 0 }}>{mode === "login" ? a.login : mode === "parent" ? a.parentTitle : a.register}</h1>
+            <h1 style={{ margin: 0 }}>{reg ? a.register : a.login}</h1>
             <div className="lang" role="group" style={{ display: "inline-flex", border: "1px solid var(--line)", borderRadius: 9, padding: 3 }}>
               {["kk", "ru"].map((l) => <button type="button" key={l} aria-pressed={lang === l} onClick={() => setLang(l)}>{l === "kk" ? "ҚАЗ" : "РУС"}</button>)}
             </div>
           </div>
-          {mode === "register" && (
-            <div className="row" style={{ alignItems: "flex-end" }}>
-              <label className="field grow">{a.name}<input name="name" required maxLength={200} autoComplete="given-name" /></label>
-              <label className="field" style={{ width: 110 }}>{a.gradeL}
-                <select name="grade" defaultValue="8">{[5, 6, 7, 8, 9, 10, 11].map((g) => <option key={g} value={g}>{g}</option>)}</select>
-              </label>
-            </div>
-          )}
-          {mode === "parent" && (
-            <label className="field">{a.name}<input name="name" required maxLength={200} autoComplete="given-name" /></label>
-          )}
-          <label className="field">{mode === "login" ? t.me.loginOrEmail : a.email}
-            <input name="email" type={mode === "login" ? "text" : "email"} required autoComplete={mode === "login" ? "username" : "email"} /></label>
+          <label className="field">{a.iin}
+            <input name="iin" required maxLength={reg ? 12 : 64} autoComplete="username" inputMode={reg ? "numeric" : undefined}
+              pattern={reg ? "\\d{12}" : undefined} placeholder={a.iinHint} autoFocus /></label>
+          {reg && <>
+            <label className="field">{a.name}<input name="name" required minLength={2} maxLength={200} autoComplete="name" /></label>
+            <label className="field">{a.phone}<input name="phone" type="tel" required placeholder="+7 7__ ___ __ __" autoComplete="tel" /></label>
+          </>}
           <label className="field">{a.password}
             <span className="pw-wrap">
-              <input name="password" type={showPw ? "text" : "password"} required minLength={mode === "login" ? undefined : 8}
-                autoComplete={mode === "login" ? "current-password" : "new-password"} />
+              <input name="password" type={showPw ? "text" : "password"} required minLength={reg ? 8 : undefined}
+                autoComplete={reg ? "new-password" : "current-password"} />
               <button type="button" className="pw-eye" onClick={() => setShowPw((v) => !v)} aria-pressed={showPw}
-                aria-label={showPw ? a.hidePw : a.showPw} title={showPw ? a.hidePw : a.showPw}><Icon n={showPw ? "eyeoff" : "eye"} s={18} /></button>
+                aria-label={showPw ? t.auth.hidePw : t.auth.showPw} title={showPw ? t.auth.hidePw : t.auth.showPw}><Icon n={showPw ? "eyeoff" : "eye"} s={18} /></button>
             </span>
-            {mode !== "login" && <span className="small">{a.min8}</span>}
+            {reg && <span className="small">{a.pwRule}</span>}
           </label>
-          {mode === "login" && (
-            <details className="forgot">
-              <summary className="link">{a.forgot}</summary>
-              <p className="small">{a.forgotStudent}</p>
-              <p className="small">{a.forgotTeacher}{" "}<a href={`${LIB_ORIGIN}/reset-password`}>{a.forgotTeacherLink}</a></p>
-            </details>
-          )}
-          {mode === "register" && (
-            <label className="field">{t.me.codeOpt}
-              <input name="code" maxLength={12} defaultValue={new URLSearchParams(window.location.hash.split("?")[1] || "").get("code") || ""}
-                style={{ textTransform: "uppercase", letterSpacing: 2 }} /></label>
-          )}
-          {mode === "parent" && (
-            <label className="field">{a.familyCode}
-              <input name="family_code" required minLength={4} maxLength={8}
-                style={{ textTransform: "uppercase", letterSpacing: 2 }} />
-              <span className="small">{a.familyCodeHelp}</span></label>
+          {reg ? (
+            <label className="row small" style={{ gap: 8, alignItems: "flex-start" }}>
+              <input type="checkbox" name="terms" required style={{ marginTop: 3 }} />
+              <span>{a.terms} <a href={`${LIB_ORIGIN}/legal/terms`} target="_blank" rel="noopener noreferrer">{a.termsLink}</a></span>
+            </label>
+          ) : (
+            <p className="small" style={{ textAlign: "right", margin: 0 }}><a href={`${LIB_ORIGIN}/reset-password`}>{a.forgot}</a></p>
           )}
           {err && <p className="form-error" role="alert">{err}</p>}
-          <button className="btn block" disabled={busy}>{mode === "login" ? a.login : mode === "parent" ? a.parentTitle : a.register}</button>
+          <button className="btn block" disabled={busy}>{reg ? a.register : a.login}</button>
           <p className="muted" style={{ textAlign: "center" }}>
-            {mode === "login" ? a.noAccount : a.haveAccount}{" "}
-            <button type="button" className="link" onClick={() => { setMode(mode === "login" ? "register" : "login"); setErr(""); }}>
-              {mode === "login" ? a.register : a.login}
-            </button>
+            {reg ? a.haveAccount : a.noAccount}{" "}
+            <button type="button" className="link" onClick={swap}>{reg ? a.login : a.register}</button>
           </p>
-          {mode !== "parent" && (
-            <p className="muted small" style={{ textAlign: "center" }}>
-              <button type="button" className="link" onClick={() => { setMode("parent"); setErr(""); }}>{a.parentRegister}</button>
-            </p>
-          )}
-          {mode === "parent" && (
-            <p className="muted small" style={{ textAlign: "center" }}>
-              <button type="button" className="link" onClick={() => { setMode("login"); setErr(""); }}>{a.toParentLogin}</button>
-            </p>
-          )}
         </form>
       </div>
     </div>
