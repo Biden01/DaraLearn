@@ -11,7 +11,7 @@ COPY alembic.ini ./
 COPY migrations ./migrations
 COPY app ./app
 COPY scripts ./scripts
-RUN useradd -r -u 1001 app && mkdir -p /app/storage/bookwork /app/library_data && chown -R app:app /app/storage /app/library_data
+RUN groupadd -r -g 10001 app && useradd -r -u 10001 -g 10001 app && mkdir -p /app/storage/bookwork /app/library_data && chown -R app:app /app/storage /app/library_data
 USER app
 EXPOSE 8000
 CMD ["sh", "-c", "python -m app.migrate && exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --proxy-headers --forwarded-allow-ips=*"]

@@ -35,6 +35,9 @@ services:
     volumes:
       # Фото «Показать решение» (пока BOOKWORK_CHECK_ENABLED=false — пусто, но том готов на будущее).
       - bookwork_storage:/app/storage
+      # Файлы библиотеки DaraUstaz — те же папки, что у сервиса library (переезд в платформу, /api/library/*)
+      - ${LIBRARY_DATA_DIR:-./library/data}/media:/app/library_data/media
+      - ${LIBRARY_DATA_DIR:-./library/data}/uploads:/app/library_data/uploads
     depends_on:
       db:
         condition: service_healthy
