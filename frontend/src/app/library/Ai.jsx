@@ -8,8 +8,14 @@ import { Crumb, Icon, Loading, useApp } from "../ui.jsx";
 export const GRADES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
 const TOOL_ICON = { lesson_plan: "doc", presentation: "board", homework: "book", test: "checkc", rubric: "star", chat: "spark",
   sor: "docchk", soch: "trophy", worksheet: "clip", class_hour: "user", open_lesson: "bulb", ktp: "cal", adapt: "target" };
-const GROUPS = [["plan", ["lesson_plan", "presentation", "open_lesson", "ktp"]],
-  ["lesson", ["worksheet", "homework", "class_hour", "adapt", "chat"]], ["assess", ["sor", "soch", "test", "rubric"]]];
+// главное — крупно (то, что учитель делает каждую неделю), остальное — компактным списком по группам
+const MAIN = ["lesson_plan", "sor", "presentation", "test"];
+const GROUPS = [["plan", ["open_lesson", "ktp", "soch"]], ["lesson", ["worksheet", "homework", "class_hour", "adapt"]],
+  ["assess", ["rubric", "chat"]]];
+const TONE = { lesson_plan: "blue", sor: "orange", presentation: "purple", test: "green" };
+// откуда открыт инструмент: генерация ҚМЖ остаётся в разделе ҚМЖ, теста — в «Тестах», презентации — в «Презентациях»
+export const TOOL_HOME = { lesson_plan: "kmzh", test: "ltests", presentation: "pres" };
+const HOME_HREF = { kmzh: "#/kmzh", ltests: "#/ltests", pres: "#/pres" };
 
 // цены в кредитах — один запрос на сессию
 let costsCache = null;
@@ -56,23 +62,31 @@ export default function AiHub() {
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={a.askPh} aria-label={a.askPh} />
         <button className="btn" disabled={!q.trim()}>{a.ask}</button>
       </form>
-      {GROUPS.map(([g, keys]) => (
-        <section key={g} className="ai-group">
-          <h2 className="ai-group-title">{a.groups[g]}</h2>
-          <div className="ai-tools">
-            {keys.map((k) => (
-              <a key={k} href={href(k)} className="card ai-tool">
-                <span className="ai-tool-ico"><Icon n={TOOL_ICON[k]} /></span>
-                <span className="ai-tool-body">
-                  <b>{a.tools[k][0]}</b>
-                  <span className="muted small">{a.tools[k][1]}</span>
-                </span>
-                {costs[k] != null && <span className="ai-cost"><Icon n="spark" s={13} />{a.cost(costs[k])}</span>}
-              </a>
-            ))}
-          </div>
-        </section>
-      ))}
+      <div className="ai-main">
+        {MAIN.map((k) => (
+          <a key={k} href={href(k)} className={`card ai-main-tile ${TONE[k]}`}>
+            <span className="ai-tool-ico lg"><Icon n={TOOL_ICON[k]} s={24} /></span>
+            <b>{a.tools[k][0]}</b>
+            <span className="muted small">{a.short[k]}</span>
+          </a>
+        ))}
+      </div>
+      <section className="ai-more">
+        <h2 className="ai-group-title">{a.more}</h2>
+        <div className="ai-more-cols">
+          {GROUPS.map(([g, keys]) => (
+            <div key={g} className="ai-more-col">
+              <div className="muted small ai-more-h">{a.groups[g]}</div>
+              {keys.map((k) => (
+                <a key={k} href={href(k)} className="ai-more-row">
+                  <span className="ai-tool-ico sm"><Icon n={TOOL_ICON[k]} s={16} /></span><span>{a.tools[k][0]}</span>
+                  <Icon n="chev" s={14} />
+                </a>
+              ))}
+            </div>
+          ))}
+        </div>
+      </section>
       <section className="ai-group">
         <h2 className="ai-group-title">{a.recent}</h2>
         {recent === null ? <Loading /> : recent.length ? (
@@ -131,7 +145,7 @@ export function AiTool() {
 
   return (
     <div className="ai-page narrow">
-      <Crumb items={[[a.title, "#/ai"], [a.tools[kind][0]]]} />
+      <Crumb items={[TOOL_HOME[kind] ? [t.lib[{ kmzh: "plans", ltests: "tests", pres: "show" }[TOOL_HOME[kind]]], HOME_HREF[TOOL_HOME[kind]]] : [a.title, "#/ai"], [a.tools[kind][0]]]} />
       <div className="row" style={{ gap: 14, alignItems: "center" }}>
         <span className="ai-tool-ico lg"><Icon n={TOOL_ICON[kind]} s={24} /></span>
         <div><h1 style={{ margin: 0 }}>{a.tools[kind][0]}</h1><p className="subtitle" style={{ margin: "4px 0 0" }}>{a.tools[kind][1]}</p></div>
@@ -401,7 +415,7 @@ export function AiMaterial() {
   };
   return (
     <div className="ai-page narrow">
-      <Crumb items={[[a.title, "#/ai"], [a.kinds[m.kind] || m.kind]]} />
+      <Crumb items={[TOOL_HOME[m.kind] ? [t.lib[{ kmzh: "plans", ltests: "tests", pres: "show" }[TOOL_HOME[m.kind]]], HOME_HREF[TOOL_HOME[m.kind]]] : [a.title, "#/ai"], [a.kinds[m.kind] || m.kind]]} />
       <div className="page-head">
         <div>
           <h1>{c.title || m.title}</h1>

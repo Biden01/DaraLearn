@@ -13,7 +13,7 @@ const ACH_ICONS = { first_step: "star", diagnostic: "doc", perfect_test: "target
 const quarterNow = (m = new Date().getMonth()) => (m >= 8 && m <= 9 ? 1 : m >= 10 ? 2 : m <= 2 ? 3 : m <= 4 ? 4 : 1);
 
 export default function Profile() {
-  const { t, user, xp } = useApp();
+  const { t, user, xp, route } = useApp();
   const student = user.role === "student";
   const staff = user.role === "teacher" || user.role === "curator";
   const [d, setD] = useState(null);
@@ -30,6 +30,23 @@ export default function Profile() {
   const pr = t.profile;
   const sub = student ? [t.grade(user.grade), ...classes.map((c) => c.name)].join(" · ") : t.roles[user.role];
 
+  if (staff && route.page !== "profile") {
+    // учителю — без баннера с логином: приветствие и три главных действия, ниже — сегодняшний день
+    const h = t.ul.home;
+    return (
+      <>
+        <div className="page-head home-head">
+          <div><h1>{h.hello(user.name.split(" ")[0])}</h1><p className="subtitle">{h.sub}</p></div>
+          <div className="row" style={{ flexWrap: "wrap" }}>
+            <a className="btn ghost" href="#/pres"><Icon n="board" s={16} /> {h.show}</a>
+            <a className="btn ghost" href="#/aitool/test"><Icon n="checkc" s={16} /> {h.test}</a>
+            <a className="btn" href="#/aitool/lesson_plan"><Icon n="spark" s={16} /> {h.kmzh}</a>
+          </div>
+        </div>
+        <TeacherPart />
+      </>
+    );
+  }
   return (
     <>
       <div className="card" style={{ background: "linear-gradient(135deg, var(--accent) 0%, #4f8bff 100%)", color: "#fff", border: 0, marginBottom: 20, padding: 26 }}>

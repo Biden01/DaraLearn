@@ -55,7 +55,7 @@ import ParentChild from "./parent/ParentChild.jsx";
 import Library from "./library/Library.jsx";
 import Material from "./library/Material.jsx";
 import Billing, { CreditsChip, PaywallModal } from "./library/Billing.jsx";
-import AiHub, { AiChat, AiMaterial, AiTool } from "./library/Ai.jsx";
+import AiHub, { AiChat, AiMaterial, AiTool, TOOL_HOME } from "./library/Ai.jsx";
 import Presentations, { SlideEditor, Slides } from "./library/Present.jsx";
 import Kmzh, { KmzhPlan } from "./library/Kmzh.jsx";
 import LibAdmin from "./library/Admin.jsx";
@@ -328,7 +328,7 @@ export default function App() {
     const pages = { ...COMMON, ...role.pages };
     const Page = pages[route.page] || pages[""];
     // вложенные страницы подсвечивают родительский пункт; если его нет в меню роли — главный
-    const mapped = ACTIVE[route.page] ?? route.page;
+    const mapped = (route.page === "aitool" && TOOL_HOME[route.param]) || (ACTIVE[route.page] ?? route.page);
     // страницы библиотеки подсвечивают свой пункт в разделе «Кітапхана», а не «Главную»
     const active = [...role.nav, ...NAV_BOTTOM].some(([k]) => k === mapped) || LIB_PAGES[mapped] ? mapped : "";
     const NAV = role.nav;

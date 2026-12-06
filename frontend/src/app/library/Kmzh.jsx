@@ -79,8 +79,8 @@ export default function Kmzh() {
       <div className="page-head">
         <div><h1>{k.title}</h1><p className="subtitle">{k.sub}</p></div>
         <div className="row" style={{ flexWrap: "wrap" }}>
-          <a className="btn ghost" href="#/aitool/lesson_plan"><Icon n="spark" s={16} /> {t.ul.ai.tools.lesson_plan[0]}</a>
-          <button className="btn" onClick={() => setAdding(true)}><Icon n="plus" s={16} /> {k.add}</button>
+          <button className="btn ghost" onClick={() => setAdding(true)}><Icon n="plus" s={16} /> {t.ul.ai.manual}</button>
+          <a className="btn" href="#/aitool/lesson_plan"><Icon n="spark" s={16} /> {t.ul.ai.make}</a>
         </div>
       </div>
       {adding && <PlanForm init={{ subject: f.subject, grade: Number(f.grade), quarter: Number(f.quarter) }} onSave={create} onCancel={() => setAdding(false)} />}

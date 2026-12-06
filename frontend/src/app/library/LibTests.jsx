@@ -38,8 +38,8 @@ export default function LibTests() {
       <div className="page-head">
         <div><h1>{l.title}</h1><p className="subtitle">{l.sub}</p></div>
         <div className="row" style={{ flexWrap: "wrap" }}>
-          <a className="btn ghost" href="#/aitool/test"><Icon n="spark" s={16} /> {l.fromAi}</a>
-          <a className="btn" href="#/ltestedit/new"><Icon n="plus" s={16} /> {l.create}</a>
+          <a className="btn ghost" href="#/ltestedit/new"><Icon n="plus" s={16} /> {l.create}</a>
+          <a className="btn" href="#/aitool/test"><Icon n="spark" s={16} /> {l.fromAi}</a>
         </div>
       </div>
       <div className="lt-bar">
