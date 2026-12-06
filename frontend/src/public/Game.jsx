@@ -107,6 +107,7 @@ export function Host({ code }) {
       {(g.phase === "question" || g.phase === "reveal") && q && (
         <div className="gm-q">
           <div className="gm-qhead">
+            {q.photo && <img className="gm-photo" src={q.photo} alt="" />}
             <h1>{q.text}</h1>
             {g.phase === "question" ? <div className="gm-timer" style={{ "--p": g.left / g.seconds }}>{g.left}</div>
               : <div className="gm-timer done">✓</div>}
@@ -217,6 +218,7 @@ function PlayRoom({ code, me, onGone }) {
         s.answered || sent !== null ? <div className="gm-pmsg"><h2>{T.sent}</h2></div> : (
           <>
             <p className="gm-pq">{T.q(s.question.n, s.question.total)} · {s.left}s</p>
+            {s.question.photo && <img className="gm-pphoto" src={s.question.photo} alt="" />}
             <div className={`gm-pbtns n${s.question.options}`}>
               {Array.from({ length: s.question.options }, (_, i) => (
                 <button key={i} className={`gm-opt c${i}`} onClick={() => answer(i)}>{LETTERS[i]}</button>

@@ -136,3 +136,5 @@ button, input { font: inherit; }
 .sor-score { font-size: 32px !important; }
 .sor-ans { background: #f5f7fb; border-radius: 10px; padding: 10px 12px; white-space: pre-wrap; display: flex; flex-direction: column; gap: 4px; }
 .sor-d { color: #d92d20; } .sor-d.ok { color: #16a34a; }
+.gm-photo { flex: none; max-height: 34vh; max-width: 42%; border-radius: 12px; object-fit: contain; background: #f3f4f8; }
+.gm-pphoto { max-height: 30vh; max-width: 100%; align-self: center; border-radius: 12px; background: #fff; object-fit: contain; }

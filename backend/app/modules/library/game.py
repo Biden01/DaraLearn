@@ -18,7 +18,7 @@ from sqlalchemy.orm import Session
 
 from app.core.db import get_db
 from app.core.security import COOKIE
-from app.modules.library.deps import teacher
+from app.modules.library.deps import file_url, teacher
 from app.modules.library.models import LibTestResult, TestLink, utcnow
 from app.modules.library.tests_api import _class_student, _get
 from app.modules.school.access import get_class
@@ -103,7 +103,7 @@ def _question(g: Game, with_key: bool) -> dict | None:
     if g.index < 0 or g.index >= len(g.questions):
         return None
     q = g.questions[g.index]
-    out = {"n": g.index + 1, "total": len(g.questions), "text": q["text"], "options": q["options"]}
+    out = {"n": g.index + 1, "total": len(g.questions), "text": q["text"], "photo": q.get("photo"), "options": q["options"]}
     if with_key:
         out["right"] = q["right"]
     return out
@@ -123,7 +123,7 @@ def start(body: StartIn, user: User = Depends(teacher), db: Session = Depends(ge
         opts = [a for a in q.answers][:6]
         right = next((i for i, a in enumerate(opts) if a.is_correct), None)
         if len(opts) >= 2 and right is not None:
-            qs.append({"text": q.text, "options": [a.text for a in opts], "right": right})
+            qs.append({"text": q.text, "photo": file_url(q.photo), "options": [a.text for a in opts], "right": right})
     if not qs:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "no_questions")
     group = None
@@ -249,7 +249,7 @@ def play(code: str, pid: str) -> dict:
     q = _question(g, with_key=False)
     mine = p.answers.get(g.index)
     out = {"title": g.title, "phase": g.phase, "name": p.name, "score": p.score, "left": _left(g),
-           "question": {"n": q["n"], "total": q["total"], "options": len(q["options"])} if q else None,
+           "question": {"n": q["n"], "total": q["total"], "options": len(q["options"]), "text": q["text"], "photo": q["photo"]} if q else None,
            "answered": mine is not None}
     if g.phase == "reveal" and q:
         out["result"] = {"ok": bool(mine and mine[1]), "points": mine[2] if mine else 0, "streak": p.streak}
