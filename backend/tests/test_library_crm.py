@@ -33,8 +33,10 @@ def test_call_queue(school, admin, db):
 
     r = admin.ok("POST", f"/api/library/admin/crm/lead/{tid}/call", json={"outcome": "no_answer"})
     assert r["next_call_at"] and r["calls"] == 2  # по умолчанию перезвон через 3 часа
+    r = admin.ok("POST", f"/api/library/admin/crm/lead/{tid}/call", json={"outcome": "wa"})
+    assert r["status"] == "wa" and r["next_call_at"]  # написали в WhatsApp — завтра проверить ответ
     admin.ok("POST", f"/api/library/admin/crm/lead/{tid}/call", json={"outcome": "bought"})
     assert admin.ok("GET", f"/api/library/admin/crm/lead/{tid}")["next_call_at"] is None
     s = admin.ok("GET", "/api/library/admin/crm/stats")
-    assert s["bought_today"] >= 1 and s["my_calls_today"] >= 3
+    assert s["bought_today"] >= 1 and s["my_calls_today"] >= 4
     assert admin.post(f"/api/library/admin/crm/lead/{tid}/call", json={"outcome": "maybe"}).status_code == 422

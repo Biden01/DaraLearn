@@ -17,6 +17,54 @@ const fmtPhone = (p) => {
 };
 const at = (h, m = 0, addDays = 0) => { const d = new Date(); d.setDate(d.getDate() + addDays); d.setHours(h, m, 0, 0); return d; };
 
+// Текст для WhatsApp от менеджера: обращение по имени (имя + отчество, без фамилии; заглушки «Мұғалім» — без имени)
+const STUB = /^(мұғалім|учитель|teacher|used user|user|куратор|ученик|другой|test)$/i;
+const SURNAME = /(ова|ева|ёва|ов|ев|ин|ина|ая|ий|ко|бай|баев|баева|ұлы|улы|қызы|кызы)$/i;
+const PATRON = /(овна|евна|ович|евич|қызы|кызы|ұлы|улы)$/i;
+export function greetName(full) {
+  const w = String(full || "").trim().split(/\s+/).filter(Boolean);
+  if (!w.length || STUB.test(w.join(" ")) || /\d/.test(w[0])) return "";
+  if (w.length >= 2 && PATRON.test(w[1])) return `${w[0]} ${w[1]}`;   // Мира Копбосыновна Сырманова
+  if (w.length >= 3 && PATRON.test(w[2])) return `${w[1]} ${w[2]}`;   // Сырманова Мира Копбосыновна
+  if (w.length >= 2 && SURNAME.test(w[0]) && !SURNAME.test(w[1])) return w[1]; // Айтказина Жәйнагүл
+  return w[0];
+}
+const WA_TEXT = {
+  kk: (n) => `Сәлеметсіз бе${n ? `, ${n}` : ""}! 👋
+DaraUstaz командасынан жазып отырмын. Сіз біздің платформаға тіркелгенсіз.
+
+Енді DaraUstaz-да жасанды интеллект *1 минутта* дайындап береді:
+✅ ҚМЖ (ресми формамен, Word-қа жүктеледі)
+✅ БЖБ / ТЖБ дескрипторларымен
+✅ Тест — оқушылар телефоннан онлайн тапсырады
+✅ Презентация, үй жұмысы, сынып сағаты
+✅ Сабақтағы ойын (Kahoot сияқты)
+📚 Сонымен қатар 26 000+ дайын материал
+
+💳 *Жазылым — айына 2 990 ₸* (айына 300 токен + барлық материал шектеусіз).
+3 айға −5%, 6 айға −10%, 1 жылға −20% жеңілдік.
+
+Қосылғыңыз келе ме? Осы чатқа «Иә» деп жазыңыз — Kaspi арқылы төлеп, 5 минутта қосып береміз 🙌
+🌐 ustaz.daralearn.kz`,
+  ru: (n) => `Здравствуйте${n ? `, ${n}` : ""}! 👋
+Пишу из команды DaraUstaz. Вы зарегистрированы на нашей платформе.
+
+Теперь в DaraUstaz искусственный интеллект *за 1 минуту* готовит:
+✅ ҚМЖ/КСП по официальной форме (скачивается в Word)
+✅ БЖБ / ТЖБ (СОР / СОЧ) с дескрипторами
+✅ Тесты — ученики проходят онлайн с телефона
+✅ Презентации, домашние задания, классные часы
+✅ Игру на уроке (как Kahoot)
+📚 Плюс 26 000+ готовых материалов
+
+💳 *Подписка — 2 990 ₸ в месяц* (300 токенов в месяц + все материалы без ограничений).
+Скидки: 3 месяца −5%, 6 месяцев −10%, год −20%.
+
+Хотите подключить? Напишите «Да» в этот чат — оплата через Kaspi, подключим за 5 минут 🙌
+🌐 ustaz.daralearn.kz`,
+};
+const waMsg = (phone, name, lang) => `${waLink(phone)}?text=${encodeURIComponent(WA_TEXT[lang](greetName(name)))}`;
+
 const RS_COLOR = { pending: "orange", approved: "green", rejected: "red", completed: "gray" };
 
 function useDebounced(v, ms = 300) {
@@ -475,7 +523,8 @@ function CallCard({ lead, onDone, onSkip, onBought }) {
   const [cb, setCb] = useState(false);
   const [when, setWhen] = useState("");
   const [busy, setBusy] = useState(false);
-  useEffect(() => { setNote(""); setCb(false); setWhen(""); }, [lead.user.id]);
+  const [waSent, setWaSent] = useState(false);
+  useEffect(() => { setNote(""); setCb(false); setWhen(""); setWaSent(false); }, [lead.user.id]);
   const send = async (outcome, callbackAt) => {
     setBusy(true);
     try {
@@ -500,7 +549,10 @@ function CallCard({ lead, onDone, onSkip, onBought }) {
       </div>
       <div className="cr-dial">
         <a className="btn cr-call" href={tel(u.phone)}><Icon n="phone" s={18} /> {s.call}</a>
-        <a className="btn ghost wa-btn-o" href={waLink(u.phone)} target="_blank" rel="noopener"><Icon n="wa" s={17} /> {s.wa}</a>
+        <a className="btn wa-btn" href={waMsg(u.phone, u.name, "kk")} target="_blank" rel="noopener" onClick={() => setWaSent(true)}>
+          <Icon n="wa" s={17} /> {s.waKk}</a>
+        <a className="btn ghost wa-btn-o" href={waMsg(u.phone, u.name, "ru")} target="_blank" rel="noopener" onClick={() => setWaSent(true)}>
+          <Icon n="wa" s={17} /> {s.waRu}</a>
         <button className="btn ghost" onClick={onSkip} disabled={busy}>{s.skip}</button>
       </div>
       <p className="cr-script">{s.script}</p>
@@ -511,6 +563,7 @@ function CallCard({ lead, onDone, onSkip, onBought }) {
           <button className="btn ghost" disabled={busy} onClick={() => send("no_answer")}>{s.o.no_answer}</button>
           <button className={`btn ghost ${cb ? "on" : ""}`} disabled={busy} onClick={() => setCb((x) => !x)}><Icon n="clock" s={15} /> {s.o.callback}</button>
           <button className="btn ghost" disabled={busy} onClick={() => send("thinking")}>{s.o.thinking}</button>
+          <button className={`btn ${waSent ? "wa-btn" : "ghost"}`} disabled={busy} onClick={() => send("wa")}><Icon n="wa" s={15} /> {s.o.wa}</button>
           <button className="btn cr-buy" disabled={busy} onClick={() => send("bought")}><Icon n="star" s={15} /> {s.o.bought}</button>
           <button className="btn ghost cr-no" disabled={busy} onClick={() => send("refused")}>{s.o.refused}</button>
           <button className="btn ghost cr-no" disabled={busy} onClick={() => send("wrong")}>{s.o.wrong}</button>
@@ -606,6 +659,7 @@ function Calls() {
                 <td className="small muted">{s.calls(x.calls)} {x.manager ? s.by(x.manager) : ""}</td>
                 <td className="adm-act">
                   <button className="btn ghost sm" onClick={() => openLead(x.user.id)}><Icon n="phone" s={14} /> {s.call}</button>
+                  <a className="btn ghost sm wa-btn-o" href={waMsg(x.user.phone, x.user.name, lang)} target="_blank" rel="noopener" aria-label="WhatsApp"><Icon n="wa" s={14} /></a>
                   <button className="btn ghost sm" onClick={() => setPanel(x.user.id)}>{t.ul.adm.cl.open}</button>
                 </td>
               </tr>

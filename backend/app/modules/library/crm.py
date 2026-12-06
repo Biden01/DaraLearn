@@ -20,11 +20,11 @@ from app.modules.school.models import User
 
 router = APIRouter(prefix="/library/admin/crm", tags=["library-admin"])
 LOCK = timedelta(minutes=20)
-OPEN = ("new", "no_answer", "callback", "thinking")
+OPEN = ("new", "no_answer", "callback", "thinking", "wa")  # wa — написали в WhatsApp, ждём ответа
 FINAL = ("bought", "refused", "wrong")
 OUTCOMES = OPEN[1:] + FINAL
 # Если менеджер не выбрал время — когда перезвонить по умолчанию
-DEFAULT_NEXT = {"no_answer": timedelta(hours=3), "thinking": timedelta(days=2), "callback": timedelta(days=1)}
+DEFAULT_NEXT = {"no_answer": timedelta(hours=3), "thinking": timedelta(days=2), "callback": timedelta(days=1), "wa": timedelta(days=1)}
 
 
 def _now() -> datetime:
@@ -98,7 +98,7 @@ def lead(uid: int, me: User = Depends(moderator), db: Session = Depends(get_db))
 
 
 class CallIn(BaseModel):
-    outcome: str = Field(pattern="^(no_answer|callback|thinking|bought|refused|wrong)$")
+    outcome: str = Field(pattern="^(no_answer|callback|thinking|wa|bought|refused|wrong)$")
     note: str | None = Field(None, max_length=1000)
     callback_at: datetime | None = None
 
@@ -156,7 +156,7 @@ def stats(me: User = Depends(moderator), db: Session = Depends(get_db)) -> dict:
 
 
 @router.get("/leads")
-def leads(state: str = Query("due", pattern="^(due|no_answer|callback|thinking|bought|refused|wrong)$"),
+def leads(state: str = Query("due", pattern="^(due|no_answer|callback|thinking|wa|bought|refused|wrong)$"),
           q: str | None = None, limit: int = Query(50, ge=1, le=200),
           me: User = Depends(moderator), db: Session = Depends(get_db)) -> dict:
     now = _now()
