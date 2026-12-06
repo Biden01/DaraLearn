@@ -52,14 +52,15 @@ function Viewer({ c }) {
 }
 
 export default function Material() {
-  const { t, route, toast } = useApp();
+  const { t, route, toast, user } = useApp();
   const s = t.ul;
   const [c, setC] = useState(null);
   const [err, setErr] = useState(null);
 
+  // гостю — превью без файла и ссылки (для поисковиков и «поделиться»), открыть — после входа
   useEffect(() => {
-    api(`/library/cards/${route.param}`).then(setC).catch((e) => setErr(e.status || 500));
-  }, [route.param]);
+    api(`/library/cards/${route.param}${user ? "" : "/preview"}`).then(setC).catch((e) => setErr(e.status || 500));
+  }, [route.param, user]);
 
   if (err === 402) {
     return (
@@ -96,15 +97,26 @@ export default function Material() {
           <h1 className="lib-h1">{c.name}</h1>
           <div className="lib-meta">{meta.map((m) => <span key={m} className="badge gray">{m}</span>)}</div>
         </div>
-        <div className="row">
+        {user && <div className="row">
           <button className={`btn ghost sm ${c.favorite ? "lib-faved" : ""}`} onClick={fav} aria-pressed={c.favorite}>
             <Icon n="star" s={16} /> {c.favorite ? s.card.faved : s.card.fav}
           </button>
           {v?.open && <a className="btn ghost sm" href={v.open} target="_blank" rel="noopener noreferrer">{s.card.open}</a>}
           {c.can_edit && <button className="btn ghost sm" onClick={remove}><Icon n="trash" s={16} /></button>}
-        </div>
+        </div>}
       </div>
-      <Viewer c={c} />
+      {user ? <Viewer c={c} /> : (
+        <div className="card lib-guest-lock">
+          {c.images?.[0] && <img src={c.images[0]} alt="" loading="lazy" onError={(e) => { e.currentTarget.style.display = "none"; }} />}
+          <Icon n="lock" s={28} />
+          <h2>{s.guest.lockTitle}</h2>
+          <p className="muted">{s.guest.lockText}</p>
+          <div className="row" style={{ justifyContent: "center", flexWrap: "wrap" }}>
+            <a className="btn" href="#register">{s.guest.register}</a>
+            <a className="btn ghost" href="#login">{s.guest.login}</a>
+          </div>
+        </div>
+      )}
       <div className="row between lib-under">
         {c.description ? <p className="lib-desc">{c.description}</p> : <span />}
         <div className="muted small" style={{ textAlign: "right" }}>

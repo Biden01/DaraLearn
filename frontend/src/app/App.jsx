@@ -6,6 +6,7 @@ import { Ctx, Icon, fox, pick, useApp } from "./ui.jsx";
 import { dateKk } from "./kk.js";
 import { actionHref } from "./pages/actions.js";
 import Auth from "./pages/Auth.jsx";
+import Legal from "./pages/Legal.jsx";
 import Home from "./pages/Home.jsx";
 import Achievements from "./pages/Achievements.jsx";
 import { RankAvatar, RankUp } from "./Rank.jsx";
@@ -62,7 +63,9 @@ import "@fontsource-variable/inter";
 import "./app.css";
 
 const NAV_BOTTOM = [["profile", "profile", "user"], ["settings", "settings", "gear"], ["help", "help", "help"]];
-const COMMON = { profile: Profile, settings: Settings, help: Help, lesson: Lesson };
+const COMMON = { profile: Profile, settings: Settings, help: Help, lesson: Lesson, legal: Legal };
+// без входа открыты каталог DaraUstaz (превью материалов) и правовые документы — остальное ведёт на вход
+const GUEST = { library: Library, material: Material, legal: Legal };
 const STAFF_VIEW = { class: ClassMap, student: StudentCard };
 // библиотека DaraUstaz внутри кабинета (учитель, куратор, админ)
 const LIB_PAGES = { library: Library, material: Material, billing: Billing, u: OldSection,
@@ -165,6 +168,37 @@ function storedCollapsed() {
 function storedLang() {
   try { const l = localStorage.getItem("dl_lang"); if (l === "kk" || l === "ru") return l; } catch { /* */ }
   return (navigator.language || "").startsWith("ru") ? "ru" : "kk";
+}
+
+// Гость: каталог и документы в простой оболочке без меню; «Войти» возвращает на ту же страницу после входа.
+function GuestShell({ Page }) {
+  const { t, lang, setLang, route } = useApp();
+  const g = t.ul.guest;
+  const back = () => { try { sessionStorage.setItem("dl_back", window.location.hash); } catch { /* */ } };
+  return (
+    <div className="guest">
+      <header className="guest-top">
+        <a href="/" className="brand"><img src={LOGO} onError={logoFallback} alt="" /> <span>{BRAND}</span></a>
+        <nav className="guest-links">
+          <a href="#/library" className={route.page !== "legal" ? "on" : ""}>{t.lib.catalog}</a>
+        </nav>
+        <div className="row guest-actions">
+          <div className="lang" role="group">
+            {["kk", "ru"].map((l) => <button type="button" key={l} aria-pressed={lang === l} onClick={() => setLang(l)}>{l === "kk" ? "ҚАЗ" : "РУС"}</button>)}
+          </div>
+          <a className="btn ghost sm" href="#login" onClick={back}>{g.login}</a>
+          <a className="btn sm" href="#register" onClick={back}>{g.register}</a>
+        </div>
+      </header>
+      <main className="main guest-main" id="app" onClickCapture={(e) => { if (e.target.closest?.("a[href='#login'],a[href='#register']")) back(); }}>
+        <Page key={route.page + route.param} />
+      </main>
+      <footer className="guest-foot small muted">
+        <span>© {BRAND}</span>
+        {["terms", "offer", "privacy", "consent"].map((k) => <a key={k} href={`#/legal/${k}`}>{t.ul.legal.docs[k]}</a>)}
+      </footer>
+    </div>
+  );
 }
 
 export default function App() {
@@ -281,7 +315,8 @@ export default function App() {
   if (user === undefined) return <div className="loading">…</div>;
 
   let body;
-  if (!user) body = <Auth />;
+  if (!user && GUEST[route.page]) body = <GuestShell Page={GUEST[route.page]} />;
+  else if (!user) body = <Auth />;
   else if (user.must_change_password) body = <ForcePassword />;
   else if (route.page === "test") body = <TestRun key={route.param} id={route.param} />;
   else {

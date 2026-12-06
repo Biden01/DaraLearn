@@ -68,9 +68,9 @@ export function MaterialCard({ c }) {
 }
 
 export default function Library() {
-  const { t, route } = useApp();
+  const { t, route, user } = useApp();
   const s = t.ul;
-  const tab = route.param || "all"; // all | favorites | mine
+  const tab = user ? route.param || "all" : "all"; // all | favorites | mine; гостю — только каталог
   const [f, setF] = useState(() => readFilters(route.query));
   const [q, setQ] = useState(f.q || "");
   const [facets, setFacets] = useState(null);
@@ -130,12 +130,12 @@ export default function Library() {
           <h1>{s.cat.title}</h1>
           <p className="subtitle">{total != null ? s.cat.sub(total) : " "}</p>
         </div>
-        <div className="tabs" role="tablist">
+        {user && <div className="tabs" role="tablist">
           {["all", "favorites", "mine"].map((k) => (
             <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? "on" : ""}
               onClick={() => { window.location.hash = k === "all" ? "#/library" : `#/library/${k}`; }}>{s.cat.tabs[k]}</button>
           ))}
-        </div>
+        </div>}
       </div>
 
       {tab === "all" ? (

@@ -125,6 +125,7 @@ export default function Landing() {
         <div className="wrap top-in">
           <a href="/" className="brand"><img src={LOGO} alt="" width="34" height="34" />{BRAND}</a>
           <nav className="top-nav" aria-label={t.nav.aria}>
+            {U && <a href="/app/#/library">{t.nav.catalog}</a>}
             <a href="#how">{t.nav.how}</a>
             <a href={U ? "#plans" : "#pilot"}>{t.nav.schools}</a>
             <a href="#faq">{t.nav.faq}</a>
@@ -316,6 +317,12 @@ export default function Landing() {
             <a href={U ? "#plans" : "#pilot"}>{t.nav.schools}</a>
             <a href="#faq">{t.nav.faq}</a>
             <a href="/app">{t.nav.login}</a>
+            {U && <>
+              <a href="/app/#/library">{t.nav.catalog}</a>
+              <a href="/app/#/legal/terms">{t.footer.terms}</a>
+              <a href="/app/#/legal/offer">{t.footer.offer}</a>
+              <a href="/app/#/legal/privacy">{t.footer.privacy}</a>
+            </>}
           </nav>
           <span className="muted small foot-copy">© {new Date().getFullYear()} {BRAND}</span>
         </div>

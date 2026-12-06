@@ -1,6 +1,6 @@
 // Вход строго по ИИН и регистрация учителя (ИИН, ФИО, телефон, пароль) — как было в Ustaz.
 // Аккаунты без ИИН (сотрудники) входят в то же поле своим логином — бэкенд принимает его только у них.
-import { BRAND, LIB_ORIGIN, LOGO, logoFallback } from "../brand.js";
+import { BRAND, LOGO, logoFallback } from "../brand.js";
 import { useEffect, useState } from "react";
 import { api, sendForm } from "../api.js";
 import { Icon, fox, useApp } from "../ui.jsx";
@@ -93,7 +93,10 @@ export default function Auth() {
         : await api("/auth/login", { method: "POST", body: { login: iin, password: f.password } });
       setUser(u);
       setLang(u.lang);
-      window.location.hash = "#/";
+      // гость пришёл из каталога — вернуть к тому же материалу
+      let back = null;
+      try { back = sessionStorage.getItem("dl_back"); sessionStorage.removeItem("dl_back"); } catch { /* */ }
+      window.location.hash = back && /^#\/(library|material)\b/.test(back) ? back : "#/";
     } catch (ex) {
       setErr(ex.status === 429 ? a.errors.too_many : a.errors[ex.code] || (ex.status === 422 ? a.errors.bad_iin : t.error));
     } finally {
@@ -141,7 +144,7 @@ export default function Auth() {
           {reg ? (
             <label className="row small" style={{ gap: 8, alignItems: "flex-start" }}>
               <input type="checkbox" name="terms" required style={{ marginTop: 3 }} />
-              <span>{a.terms} <a href={`${LIB_ORIGIN}/legal/terms`} target="_blank" rel="noopener noreferrer">{a.termsLink}</a></span>
+              <span>{a.terms} <a href="#/legal/terms" target="_blank" rel="noopener noreferrer">{a.termsLink}</a></span>
             </label>
           ) : (
             <p className="small" style={{ textAlign: "right", margin: 0 }}><button type="button" className="link" onClick={() => setMode("reset")}>{a.forgot}</button></p>
