@@ -58,27 +58,9 @@ jobs:
       - run: npm run build
         working-directory: frontend
 
-  # Библиотека DaraUstaz (library/): типы и сборка фронтенда, синтаксис бэкенда
-  library-frontend:
+  # nginx ustaz.daralearn.kz (deploy/nginx-ustaz-web.conf): синтаксис конфига
+  nginx-ustaz:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-          cache: npm
-          cache-dependency-path: library/frontend/package-lock.json
-      - run: npm ci
-        working-directory: library/frontend
-      - run: npx tsc -b && npx vite build
-        working-directory: library/frontend
-
-  library-backend:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.13"
-      - run: python -m compileall -q src alembic
-        working-directory: library/backend
+      - run: docker run --rm -v "$PWD/deploy/nginx-ustaz-web.conf:/etc/nginx/conf.d/default.conf:ro" nginx:alpine nginx -t

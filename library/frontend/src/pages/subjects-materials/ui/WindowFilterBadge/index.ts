@@ -1,1 +1,0 @@
-export { WindowFilterBadge } from './WindowFilterBadge'

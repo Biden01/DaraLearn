@@ -45,40 +45,20 @@ services:
     ports:
       - "127.0.0.1:8000:8000"
 
-  # ---------------- Библиотека DaraUstaz (бывший Ustaz): материалы, КСП, тесты, ИИ, презентации, оплата.
-  # Таблицы — схема library этой же базы, вход — общая сессия dl_session (секрет = JWT_SECRET).
-  # Секреты библиотеки (DATABASE_URL под ролью library_svc, ключи ИИ, SMS) — в library.env рядом с .env.
-  library:
-    build: ./library/backend
-    restart: unless-stopped
-    logging: *default-logging
-    env_file:
-      - path: library.env
-        required: false
-    environment:
-      SECRET_KEY: ${JWT_SECRET:?set JWT_SECRET in .env}
-    volumes:
-      # файлы материалов (1+ ГБ) — вне git, в library/data/
-      - ${LIBRARY_DATA_DIR:-./library/data}/media:/app/media
-      - ${LIBRARY_DATA_DIR:-./library/data}/uploads:/app/uploads
-    depends_on:
-      db:
-        condition: service_healthy
-    ports:
-      - "127.0.0.1:8011:8000"
-
-  # Статика библиотеки (собирает deploy.sh в library/frontend/dist) + прокси /api/v1, /media, /uploads в library.
+  # ---------------- ustaz.daralearn.kz: основной nginx шлёт сюда всё, кроме /api/, /app/ и /dl-assets.
+  # Лендинг DaraUstaz, публичные страницы (показ, тест по ссылке) — из сборки платформы, файлы библиотеки — с диска,
+  # старые адреса прежней библиотеки — редиректы в кабинет, WebSocket показа — в бэкенд. Своего бэкенда у библиотеки больше нет.
   library-web:
     image: nginx:alpine
     restart: unless-stopped
     logging: *default-logging
     volumes:
-      - ./library/frontend/dist:/usr/share/nginx/html:ro
-      - ./library/frontend/nginx.static.conf:/etc/nginx/conf.d/default.conf:ro
-      # лендинг DaraUstaz на «/» — из сборки платформы (deploy.sh выкладывает её в /var/www/daralearn.kz)
+      - ./deploy/nginx-ustaz-web.conf:/etc/nginx/conf.d/default.conf:ro
       - ${WEB_ROOT:-/var/www/daralearn.kz}:/dl:ro
+      - ${LIBRARY_DATA_DIR:-./library/data}/media:/srv/library/media:ro
+      - ${LIBRARY_DATA_DIR:-./library/data}/uploads:/srv/library/uploads:ro
     depends_on:
-      - library
+      - backend
     ports:
       - "127.0.0.1:8088:80"
 

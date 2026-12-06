@@ -1,1 +1,0 @@
-export { FilterBadge } from './FilterBadge';

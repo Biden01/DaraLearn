@@ -1,1 +1,0 @@
-export { TopicFilterBadge } from './TopicFilterBadge'

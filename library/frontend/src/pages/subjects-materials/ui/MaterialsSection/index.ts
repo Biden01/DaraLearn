@@ -1,1 +1,0 @@
-export { MaterialsSection } from './MaterialsSection';
