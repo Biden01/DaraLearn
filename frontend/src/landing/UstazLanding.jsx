@@ -25,7 +25,7 @@ function initialLang() {
     const saved = localStorage.getItem("dl_lang");
     if (saved === "kk" || saved === "ru") return saved;
   } catch { /* приватный режим */ }
-  return (navigator.language || "").startsWith("ru") ? "ru" : "kk";
+  return "kk"; // по умолчанию казахский; русский — только если пользователь сам выбрал РУС
 }
 
 const P = {

@@ -171,7 +171,7 @@ function storedCollapsed() {
 
 function storedLang() {
   try { const l = localStorage.getItem("dl_lang"); if (l === "kk" || l === "ru") return l; } catch { /* */ }
-  return (navigator.language || "").startsWith("ru") ? "ru" : "kk";
+  return "kk"; // по умолчанию казахский; русский — только если пользователь сам выбрал РУС
 }
 
 // Гость: каталог и документы в простой оболочке без меню; «Войти» возвращает на ту же страницу после входа.
