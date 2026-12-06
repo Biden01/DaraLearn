@@ -21,19 +21,46 @@ from app.modules.school.models import ClassMember, ParentLink, SchoolClass, User
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
-LOGIN_LIMIT = 10        # попыток
+# Защита от перебора — отдельные счётчики, в памяти процесса (окно 10 минут):
+#   вход — только НЕВЕРНЫЕ пароли: 10 на аккаунт и 30 на IP (школа выходит в интернет с одного IP);
+#   регистрация — свой счётчик: созданные аккаунты и «уже занято», ошибки заполнения формы не считаются;
+#   сброс пароля — каждая заявка. Регистрация никогда не блокирует вход, и наоборот.
+LOGIN_LIMIT = 10        # неверных паролей на один аккаунт
+LOGIN_IP_LIMIT = 30     # неверных паролей с одного IP
+REG_LIMIT = 15          # регистраций/«занято» с одного IP
 LOGIN_WINDOW = 600      # секунд
 _attempts: dict[str, deque[float]] = defaultdict(deque)
 
 
-def check_login_rate(ip: str) -> None:
+def _over(key: str, limit: int) -> bool:
     now = time.monotonic()
-    q = _attempts[ip]
+    q = _attempts[key]
     while q and now - q[0] > LOGIN_WINDOW:
         q.popleft()
-    if len(q) >= LOGIN_LIMIT:
+    return len(q) >= limit
+
+
+def _check(key: str, limit: int) -> None:
+    if _over(key, limit):
         raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, "too_many_attempts")
-    q.append(now)
+
+
+def _hit(*keys: str) -> None:
+    now = time.monotonic()
+    for k in keys:
+        _attempts[k].append(now)
+
+
+def check_login_rate(ip: str, kind: str = "reset", limit: int = LOGIN_LIMIT) -> None:
+    """Каждый вызов — попытка (сброс пароля и т. п.)."""
+    _check(f"{kind}:{ip}", limit)
+    _hit(f"{kind}:{ip}")
+
+
+def _taken(ip: str, code: str) -> HTTPException:
+    """«Уже занято» тоже считаем — иначе можно перебирать, какие ИИН/почты зарегистрированы."""
+    _hit(f"reg:{ip}")
+    return HTTPException(status.HTTP_409_CONFLICT, code)
 
 
 class RegisterIn(BaseModel):
@@ -115,10 +142,12 @@ class UserOut(BaseModel):
 
 @router.post("/register", response_model=UserOut, status_code=status.HTTP_201_CREATED)
 def register(payload: RegisterIn, request: Request, response: Response, db: Session = Depends(get_db)) -> User:
-    check_login_rate(client_ip(request))
+    ip = client_ip(request)
+    _check(f"reg:{ip}", REG_LIMIT)
     email = payload.email.lower()
     if db.scalar(select(func.count()).select_from(User).where(User.email == email)):
-        raise HTTPException(status.HTTP_409_CONFLICT, "email_taken")
+        raise _taken(ip, "email_taken")
+    _hit(f"reg:{ip}")
     inv = find_invite(db, payload.code) if payload.code.strip() else None
     user = User(email=email, password_hash=hash_password(payload.password), name=payload.name.strip(),
                 grade=payload.grade, lang=payload.lang,
@@ -135,7 +164,7 @@ def register(payload: RegisterIn, request: Request, response: Response, db: Sess
 @router.post("/register-teacher", response_model=UserOut, status_code=status.HTTP_201_CREATED)
 def register_teacher(payload: RegisterTeacherIn, request: Request, response: Response, db: Session = Depends(get_db)) -> User:
     ip = client_ip(request)
-    check_login_rate(ip)
+    _check(f"reg:{ip}", REG_LIMIT)
     if not payload.accept_terms:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "terms_required")
     if not iin_checksum_ok(payload.iin):
@@ -147,9 +176,10 @@ def register_teacher(payload: RegisterTeacherIn, request: Request, response: Res
     if not (re.search(r"[A-Z]", pw) and re.search(r"[a-z]", pw) and re.search(r"\d", pw)):
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "weak_password")
     if db.scalar(select(func.count()).select_from(User).where(User.iin == payload.iin)):
-        raise HTTPException(status.HTTP_409_CONFLICT, "iin_taken")
+        raise _taken(ip, "iin_taken")
     if db.scalar(select(func.count()).select_from(User).where(User.phone == phone)):
-        raise HTTPException(status.HTTP_409_CONFLICT, "phone_taken")
+        raise _taken(ip, "phone_taken")
+    _hit(f"reg:{ip}")
     user = User(iin=payload.iin, phone=phone, name=payload.name.strip(), password_hash=hash_password(pw),
                 role="teacher", lang=payload.lang, terms_accepted_at=datetime.now(timezone.utc),
                 terms_version=settings.terms_version, terms_accepted_ip=ip[:45])
@@ -161,8 +191,10 @@ def register_teacher(payload: RegisterTeacherIn, request: Request, response: Res
 
 @router.post("/login", response_model=UserOut)
 def login(payload: LoginIn, request: Request, response: Response, db: Session = Depends(get_db)) -> User:
-    check_login_rate(client_ip(request))
+    ip = client_ip(request)
     ident = (payload.login or payload.email).strip().lower()
+    _check(f"login:{ip}", LOGIN_IP_LIMIT)
+    _check(f"acc:{ident}", LOGIN_LIMIT)
     # Вход строго по ИИН. Логин/email — только у аккаунтов без ИИН (сотрудники, ученики из выгрузки школы):
     # у кого ИИН есть, тот входит только по нему; телефон для входа больше не принимается.
     if ident.isdigit() and len(ident) == 12:
@@ -171,6 +203,7 @@ def login(payload: LoginIn, request: Request, response: Response, db: Session = 
         cond = ((User.email == ident) | (User.login == ident)) & User.iin.is_(None)
     user = db.scalar(select(User).where(cond))
     if not user or not verify_password(payload.password, user.password_hash):
+        _hit(f"login:{ip}", f"acc:{ident}")
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "bad_credentials")
     if needs_rehash(user.password_hash):
         # старый Django-хеш из Ustaz: переводим на bcrypt, пока знаем пароль
@@ -236,10 +269,12 @@ def _link_child(db: Session, parent: User, code: str) -> None:
 @router.post("/register-parent", response_model=UserOut, status_code=status.HTTP_201_CREATED)
 def register_parent(payload: RegisterParentIn, request: Request, response: Response, db: Session = Depends(get_db)) -> User:
     """Регистрация родителя: сразу привязывается к ученику по его коду (см. /auth/family-code)."""
-    check_login_rate(client_ip(request))
+    ip = client_ip(request)
+    _check(f"reg:{ip}", REG_LIMIT)
     email = payload.email.lower()
     if db.scalar(select(func.count()).select_from(User).where(User.email == email)):
-        raise HTTPException(status.HTTP_409_CONFLICT, "email_taken")
+        raise _taken(ip, "email_taken")
+    _hit(f"reg:{ip}")
     user = User(email=email, password_hash=hash_password(payload.password), name=payload.name.strip(),
                 lang=payload.lang, role="parent")
     db.add(user)
