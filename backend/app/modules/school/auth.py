@@ -17,6 +17,7 @@ from app.modules.leads.router import client_ip
 from app.modules.school.access import get_student, new_code
 from app.modules.school.invites import apply_invite, find_invite
 from app.modules.school.kz import iin_checksum_ok, normalize_phone
+from app.modules.decisions.models import AuditLog
 from app.modules.school.models import ClassMember, ParentLink, SchoolClass, User
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -161,6 +162,48 @@ def register(payload: RegisterIn, request: Request, response: Response, db: Sess
     return user
 
 
+def _strong(pw: str) -> bool:
+    return bool(re.search(r"[A-Z]", pw) and re.search(r"[a-z]", pw) and re.search(r"\d", pw))
+
+
+def _can_reclaim(u: User, phone: str | None) -> bool:
+    """Старый аккаунт Ustaz (на новой платформе ни разу не входили — Django-хеш) и телефон совпадает с базой."""
+    return (u.role == "teacher" and needs_rehash(u.password_hash) and bool(u.phone) and bool(phone)
+            and normalize_phone(u.phone) == phone)
+
+
+def _set_password(db: Session, u: User, pw: str, ip: str, terms: bool = False) -> None:
+    u.password_hash = hash_password(pw)
+    u.must_change_password = False
+    if terms:
+        u.terms_accepted_at, u.terms_version, u.terms_accepted_ip = datetime.now(timezone.utc), settings.terms_version, ip[:45]
+    db.add(AuditLog(actor_id=u.id, action="auth.reclaim", entity="user", entity_id=u.id, data={"ip": ip[:45]}))
+    db.commit()
+
+
+class PhoneResetIn(BaseModel):
+    iin: str = Field(min_length=12, max_length=12)
+    phone: str = Field(min_length=10, max_length=20)
+    password: str = Field(min_length=8, max_length=128)
+
+
+@router.post("/reset-by-phone", response_model=UserOut)
+def reset_by_phone(payload: PhoneResetIn, request: Request, response: Response, db: Session = Depends(get_db)) -> User:
+    """«Забыли пароль?» для учителей старого Ustaz: ИИН + телефон из базы → новый пароль и сразу вход.
+    Аккаунтам, уже входившим на новую платформу, — только по документу или через менеджера."""
+    ip = client_ip(request)
+    _check(f"reset:{ip}", LOGIN_LIMIT)
+    if not _strong(payload.password):
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "weak_password")
+    u = db.scalar(select(User).where(User.iin == payload.iin.strip()))
+    if not u or not _can_reclaim(u, normalize_phone(payload.phone)):
+        _hit(f"reset:{ip}")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "no_match")
+    _set_password(db, u, payload.password, ip)
+    set_session(response, u.id)
+    return u
+
+
 @router.post("/register-teacher", response_model=UserOut, status_code=status.HTTP_201_CREATED)
 def register_teacher(payload: RegisterTeacherIn, request: Request, response: Response, db: Session = Depends(get_db)) -> User:
     ip = client_ip(request)
@@ -173,9 +216,18 @@ def register_teacher(payload: RegisterTeacherIn, request: Request, response: Res
     if not phone:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "bad_phone")
     pw = payload.password
-    if not (re.search(r"[A-Z]", pw) and re.search(r"[a-z]", pw) and re.search(r"\d", pw)):
+    if not _strong(pw):
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "weak_password")
-    if db.scalar(select(func.count()).select_from(User).where(User.iin == payload.iin)):
+    old = db.scalar(select(User).where(User.iin == payload.iin))
+    if old:
+        # Учитель со старого Ustaz забыл пароль и пытается зарегистрироваться: ИИН и телефон совпадают —
+        # это его аккаунт, просто меняем пароль (новый аккаунт не создаём).
+        if _can_reclaim(old, phone):
+            _hit(f"reg:{ip}")
+            _set_password(db, old, pw, ip, terms=True)
+            set_session(response, old.id)
+            response.status_code = status.HTTP_200_OK
+            return old
         raise _taken(ip, "iin_taken")
     if db.scalar(select(func.count()).select_from(User).where(User.phone == phone)):
         raise _taken(ip, "phone_taken")

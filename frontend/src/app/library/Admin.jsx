@@ -216,6 +216,12 @@ function ClientPanel({ id, onClose, onChanged }) {
     catch { toast(t.error); }
   };
   const wa = u?.phone ? `https://wa.me/${u.phone.replace(/\D/g, "")}` : null;
+  const [pw, setPw] = useState(null);
+  useEffect(() => setPw(null), [id]);
+  const newPw = async () => {
+    if (!window.confirm(s.pwAsk)) return;
+    try { setPw(await api(`/library/admin/users/${id}/password`, { method: "POST" })); } catch { toast(t.error); }
+  };
   return (
     <>
       <div className="drawer-bg" onClick={onClose} />
@@ -284,6 +290,16 @@ function ClientPanel({ id, onClose, onChanged }) {
                   </div>
                 </div>
               ))}
+            </section>
+            <section className="crm-sec">
+              {pw ? (
+                <div className="crm-pw">
+                  <span className="muted small">{s.pwNew}</span>
+                  <code>{pw.password}</code>
+                  {u.phone && <a className="btn sm wa-btn" target="_blank" rel="noopener"
+                    href={`${waLink(u.phone)}?text=${encodeURIComponent(s.pwText(pw.login, pw.password))}`}><Icon n="wa" s={15} /> {s.pwSend}</a>}
+                </div>
+              ) : u.role === "teacher" && <button className="btn ghost sm" style={{ alignSelf: "flex-start" }} onClick={newPw}>{s.pw}</button>}
             </section>
             {u.subscribed && <button className="btn ghost sm crm-revoke" onClick={revoke}>{s.revoke}</button>}
           </>

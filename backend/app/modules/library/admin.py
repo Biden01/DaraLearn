@@ -2,6 +2,7 @@
 
 Платежи, начисления и сбросы пароля — в billing.py и password_reset.py, шаблоны презентаций — в present_editor.py.
 """
+import secrets
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -11,7 +12,7 @@ from sqlalchemy import delete, func, insert, or_, select
 from sqlalchemy.orm import Session
 
 from app.core.db import get_db
-from app.core.security import require_role
+from app.core.security import hash_password, require_role
 from app.modules.library import access
 from app.modules.library.billing import moderator
 from app.modules.library.deps import data_dir
@@ -100,6 +101,23 @@ def user_card(uid: int, user: User = Depends(moderator), db: Session = Depends(g
         "history": [{"at": a.created_at.isoformat(), "action": a.action.split(".")[1], "by": name, **(a.data or {})}
                     for a, name in logs],
     }
+
+
+@router.post("/users/{uid}/password")
+def temp_password(uid: int, user: User = Depends(moderator), db: Session = Depends(get_db)) -> dict:
+    """Учитель забыл пароль (часто — старый аккаунт Ustaz): менеджер выдаёт временный пароль и отправляет его
+    в WhatsApp; при входе учитель сразу задаёт свой. Только учителям — не модераторам и не админам."""
+    u = db.get(User, uid)
+    if not u or u.role != "teacher" or u.library_admin:
+        raise HTTPException(status.HTTP_404_NOT_FOUND)
+    alphabet = "abcdefghjkmnpqrstuvwxyz"
+    pw = (secrets.choice(alphabet.upper()) + "".join(secrets.choice(alphabet) for _ in range(4))
+          + "".join(secrets.choice("23456789") for _ in range(3)))
+    u.password_hash = hash_password(pw)
+    u.must_change_password = True
+    audit(db, user, "library.temp_password", "user", u.id)
+    db.commit()
+    return {"password": pw, "login": u.iin or u.email or u.login}
 
 
 class UserPatch(BaseModel):
