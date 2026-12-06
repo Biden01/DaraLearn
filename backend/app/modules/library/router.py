@@ -1,9 +1,10 @@
 """API библиотеки DaraUstaz внутри платформы: /api/library/*."""
 from fastapi import APIRouter
 
-from app.modules.library import admin, ai_tools, billing, catalog, kmzh, password_reset, present, present_editor, tests_api
+from app.modules.library import (admin, ai_tools, billing, catalog, game, kmzh, password_reset, present, present_editor,
+                                 tests_api)
 
 router = APIRouter()
 for r in (catalog.router, kmzh.router, tests_api.router, billing.router,
-          password_reset.router, present.router, present_editor.router, ai_tools.router, admin.router):
+          password_reset.router, present.router, present_editor.router, ai_tools.router, admin.router, game.router):
     router.include_router(r)
