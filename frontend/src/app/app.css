@@ -1818,3 +1818,17 @@ a.bill-pack { text-decoration: none; color: inherit; }
 .lt-game { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 16px; background: linear-gradient(120deg, #f4f0ff, #eef4ff); border-color: #ddd3ff; }
 .lt-game .ai-tool-ico { background: #fff; color: #6d3fd8; }
 .lt-game select { border: 1px solid var(--line); border-radius: 10px; padding: 9px 10px; background: #fff; }
+
+/* БЖБ/ТЖБ онлайн */
+.sor-online { margin-top: 16px; background: linear-gradient(120deg, #f0f6ff, #f7f3ff); border-color: #d9e4fb; }
+.sor-make select { border: 1px solid var(--line); border-radius: 10px; padding: 9px 10px; background: #fff; }
+.sor-make { flex-wrap: wrap; }
+.sor-grade { margin-top: 16px; }
+.sor-total { font-size: 18px; color: var(--accent); }
+.sor-g-task { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--line); padding-top: 14px; }
+.sor-g-ans { background: #f6f8fc; border-radius: 10px; padding: 10px 12px; white-space: pre-wrap; }
+.sor-g-ans > span { display: block; margin-bottom: 4px; }
+.sor-g-desc { display: flex; flex-direction: column; gap: 6px; }
+.sor-g-desc label { display: flex; gap: 10px; align-items: center; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; cursor: pointer; }
+.sor-g-desc label.on { border-color: #86d3a3; background: #effaf3; }
+.sor-g-desc input { width: 18px; height: 18px; flex: none; }

@@ -435,6 +435,134 @@ export function AiMaterial() {
           : m.kind === "ktp" ? <Ktp c={c} r={r} /> : m.kind === "adapt" ? <Adapted c={c} r={r} />
           : <pre className="small">{JSON.stringify(c, null, 2)}</pre>}
       </div>
+      {(m.kind === "sor" || m.kind === "soch") && list(c.tasks).length > 0 && <SorOnline m={m} />}
+    </div>
+  );
+}
+
+
+// ---------- БЖБ/ТЖБ онлайн: ссылка ученикам, работы, проверка по дескрипторам
+function SorOnline({ m }) {
+  const { t, toast } = useApp();
+  const so = t.ul.ai.so;
+  const [d, setD] = useState(null);
+  const [classes, setClasses] = useState([]);
+  const [open, setOpen] = useState(null); // работа, которую проверяем
+  const load = () => api(`/library/sor/${m.id}`).then(setD).catch(() => setD({ links: [], answers: [] }));
+  useEffect(() => { load(); api("/school/classes").then(setClasses).catch(() => {}); }, [m.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  const url = (code) => `${window.location.origin}/s/${code}`;
+  const copy = (code) => navigator.clipboard?.writeText(url(code)).then(() => toast(so.copied)).catch(() => window.prompt(so.copy, url(code)));
+  const make = async (e) => {
+    e.preventDefault();
+    const f = Object.fromEntries(new FormData(e.target));
+    try {
+      const k = await api(`/library/sor/${m.id}/links`, { method: "POST", body: { class_id: f.cls ? Number(f.cls) : null, days: Number(f.days || 7) } });
+      copy(k.code);
+      load();
+    } catch { toast(t.error); }
+  };
+  const close = async (id) => { try { await api(`/library/sor/links/${id}/close`, { method: "POST" }); load(); } catch { toast(t.error); } };
+  const openWork = async (id) => { try { setOpen(await api(`/library/sor/answers/${id}`)); } catch { toast(t.error); } };
+
+  if (open) {
+    const ungraded = (d?.answers || []).filter((a) => !a.graded && a.id !== open.id);
+    return <SorGrade m={m} a={open} so={so} onBack={() => { setOpen(null); load(); }}
+      onNext={ungraded.length ? () => openWork(ungraded[ungraded.length - 1].id) : null} />;
+  }
+  return (
+    <div className="card stack sor-online">
+      <div className="row" style={{ gap: 14 }}>
+        <span className="ai-tool-ico lg"><Icon n="docchk" s={24} /></span>
+        <div className="grow"><b>{so.title}</b><p className="muted small" style={{ margin: "2px 0 0" }}>{so.sub}</p></div>
+      </div>
+      <form className="row sor-make" onSubmit={make}>
+        {classes.length > 0 && (
+          <select name="cls" defaultValue="" aria-label={so.cls}>
+            <option value="">{so.noCls}</option>
+            {classes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+          </select>
+        )}
+        <select name="days" defaultValue="7" aria-label={so.days}>{[1, 3, 7, 14, 30].map((n) => <option key={n} value={n}>{n} {so.dayN}</option>)}</select>
+        <button className="btn"><Icon n="clip" s={16} /> {so.make}</button>
+      </form>
+      {d?.links?.length > 0 && (
+        <div className="stack" style={{ gap: 6 }}>
+          <span className="muted small">{so.links}</span>
+          {d.links.map((k) => (
+            <div key={k.id} className="row between lt-link">
+              <span className="grow"><b>{k.group_name || "—"}</b> <span className="muted small">{k.active ? so.n(k.answers) : so.closed}</span></span>
+              {k.active && <><button type="button" className="btn ghost sm" onClick={() => copy(k.code)}>{so.copy}</button>
+                <button type="button" className="btn ghost sm" onClick={() => close(k.id)}>{so.close}</button></>}
+            </div>
+          ))}
+        </div>
+      )}
+      {d && d.links.length > 0 && (
+        <div className="stack" style={{ gap: 6 }}>
+          <span className="muted small">{so.works}</span>
+          {!d.answers.length ? <p className="muted">{so.none}</p> : (
+            <div className="x-scroll"><table className="tbl">
+              <tbody>{d.answers.map((a) => (
+                <tr key={a.id}>
+                  <td><b>{a.name}</b><div className="muted small">{a.group || ""}</div></td>
+                  <td>{a.graded ? <span className="pill done">{so.total(a.points, a.max)}</span> : <span className="muted small">{so.wait}</span>}</td>
+                  <td style={{ textAlign: "right" }}><button className={a.graded ? "btn ghost sm" : "btn sm"} onClick={() => openWork(a.id)}>{so.check}</button></td>
+                </tr>
+              ))}</tbody>
+            </table></div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function SorGrade({ m, a, so, onBack, onNext }) {
+  const { t, toast } = useApp();
+  const tasks = list(m.content?.tasks);
+  const [marks, setMarks] = useState(() => Object.fromEntries(tasks.map((x) => [String(x.n), a.marks?.[String(x.n)] || []])));
+  const [comment, setComment] = useState(a.comment || "");
+  const [busy, setBusy] = useState(false);
+  const toggle = (n, i) => setMarks((mk) => ({ ...mk, [n]: mk[n].includes(i) ? mk[n].filter((x) => x !== i) : [...mk[n], i] }));
+  const total = tasks.reduce((s, x) => s + list(x.descriptors).reduce((ss, dd, i) => ss + (marks[String(x.n)]?.includes(i) ? Number(dd.points) || 0 : 0), 0), 0);
+  const save = async (next) => {
+    setBusy(true);
+    try {
+      await api(`/library/sor/answers/${a.id}`, { method: "PUT", body: { marks, comment } });
+      toast(so.saved);
+      if (next && onNext) onNext(); else onBack();
+    } catch { toast(t.error); } finally { setBusy(false); }
+  };
+  return (
+    <div className="card stack sor-grade">
+      <div className="row between">
+        <button className="btn ghost sm" onClick={onBack}>← {so.back}</button>
+        <b className="sor-total">{so.total(total, a.max)}</b>
+      </div>
+      <h3 style={{ margin: 0 }}>{a.name}</h3>
+      {tasks.map((x) => {
+        const n = String(x.n);
+        return (
+          <div key={n} className="sor-g-task">
+            <p style={{ margin: 0 }}><b>{x.n}.</b> {x.task}</p>
+            <div className="sor-g-ans"><span className="muted small">{so.answer}</span><div>{a.answers?.[n] || <span className="muted">{so.empty}</span>}</div></div>
+            {x.answer && <p className="muted small" style={{ margin: 0 }}>{so.key}: {x.answer}</p>}
+            <div className="sor-g-desc">
+              {list(x.descriptors).map((dd, i) => (
+                <label key={i} className={marks[n]?.includes(i) ? "on" : ""}>
+                  <input type="checkbox" checked={!!marks[n]?.includes(i)} onChange={() => toggle(n, i)} />
+                  <span className="grow">{dd.text}</span><b>{dd.points}</b>
+                </label>
+              ))}
+            </div>
+          </div>
+        );
+      })}
+      <label className="field">{so.comment}<textarea rows={2} value={comment} maxLength={2000} onChange={(e) => setComment(e.target.value)} /></label>
+      <div className="row" style={{ justifyContent: "flex-end", flexWrap: "wrap" }}>
+        <button className="btn ghost" disabled={busy} onClick={() => save(false)}>{so.save}</button>
+        {onNext && <button className="btn" disabled={busy} onClick={() => save(true)}>{so.saveNext} →</button>}
+      </div>
     </div>
   );
 }

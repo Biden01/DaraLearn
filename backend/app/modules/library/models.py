@@ -521,3 +521,41 @@ class AiUsage(Base):
     output_tokens: Mapped[int] = mapped_column(Integer, default=0)
     ok: Mapped[bool] = mapped_column(Boolean, default=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now, index=True)
+
+
+# ---------- БЖБ/ТЖБ онлайн (миграция 0031)
+
+class SorLink(Base):
+    """Ссылка ученикам на БЖБ/ТЖБ из ИИ-материала: ученик пишет ответы, учитель ставит баллы по дескрипторам."""
+    __tablename__ = "sor_links"
+    __table_args__ = SCHEMA
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    material_id: Mapped[int] = mapped_column(_fk("teaching_materials", "CASCADE"), index=True)
+    owner_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    class_id: Mapped[int | None] = mapped_column(ForeignKey("classes.id", ondelete="SET NULL"), index=True)
+    code: Mapped[str] = mapped_column(String(32), unique=True)
+    group_name: Mapped[str | None] = mapped_column(String(200))
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True)
+    expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class SorAnswer(Base):
+    """Работа ученика: ответы по заданиям; marks — отмеченные дескрипторы {n: [индексы]}, points — итог."""
+    __tablename__ = "sor_answers"
+    __table_args__ = SCHEMA
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    link_id: Mapped[int] = mapped_column(_fk("sor_links", "CASCADE"), index=True)
+    student_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), index=True)
+    student_name: Mapped[str] = mapped_column(String(200))
+    token: Mapped[str] = mapped_column(String(32), unique=True)  # ученик по нему видит свой балл
+    answers: Mapped[dict] = mapped_column(JSON)
+    marks: Mapped[dict | None] = mapped_column(JSON)
+    comment: Mapped[str | None] = mapped_column(Text)
+    points: Mapped[int | None] = mapped_column(Integer)
+    max_points: Mapped[int] = mapped_column(Integer)
+    seconds: Mapped[int | None] = mapped_column(Integer)
+    submitted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    graded_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

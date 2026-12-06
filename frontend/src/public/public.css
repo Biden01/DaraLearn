@@ -121,3 +121,18 @@ button, input { font: inherit; }
 .gm-pmsg { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; border-radius: 20px; padding: 20px; }
 .gm-pmsg h2 { margin: 0; font-size: 34px; } .gm-pmsg p { margin: 0; font-size: 18px; }
 .gm-big { font-size: 26px !important; font-weight: 800; }
+
+/* БЖБ/ТЖБ онлайн (ученик) */
+.sor-pub { max-width: 720px; margin: 0 auto; padding: 16px 16px 96px; display: flex; flex-direction: column; gap: 12px; }
+.sor-pub h1 { font-size: 22px; margin: 4px 0; }
+.sor-pub .pub-card { max-width: none; }
+.sor-top { position: sticky; top: 0; z-index: 2; background: #f5f7fb; display: flex; justify-content: space-between; padding: 10px 0; font-size: 15px; }
+.sor-top .late { color: #d92d20; font-weight: 700; }
+.sor-task p { margin: 0; line-height: 1.5; }
+.sor-task textarea { border: 1px solid #e4e7ee; border-radius: 10px; padding: 12px; font: inherit; font-size: 16px; resize: vertical; outline: none; }
+.sor-task textarea:focus { border-color: #2563eb; box-shadow: 0 0 0 3px #dbe7ff; }
+.sor-send { position: sticky; bottom: 12px; }
+.sor-done b { font-size: 18px; }
+.sor-score { font-size: 32px !important; }
+.sor-ans { background: #f5f7fb; border-radius: 10px; padding: 10px 12px; white-space: pre-wrap; display: flex; flex-direction: column; gap: 4px; }
+.sor-d { color: #d92d20; } .sor-d.ok { color: #16a34a; }
