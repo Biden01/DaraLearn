@@ -13,6 +13,11 @@ function paywall(detail) {
   window.dispatchEvent(new CustomEvent("dl:paywall", { detail }));
 }
 
+// Файлы библиотеки (/media, /uploads) раздаёт nginx только на ustaz.daralearn.kz; на daralearn.kz ведём ссылки туда.
+const HOST = typeof window !== "undefined" ? window.location.hostname : "";
+const MEDIA = /(^|\.)daralearn\.kz$/.test(HOST) && !HOST.startsWith("ustaz.") ? "https://ustaz.daralearn.kz" : "";
+const fixMedia = (_, v) => (typeof v === "string" && /^\/(media|uploads)\//.test(v) ? MEDIA + v : v);
+
 export async function api(path, { method = "GET", body } = {}) {
   const res = await fetch(`/api${path}`, {
     method,
@@ -22,7 +27,7 @@ export async function api(path, { method = "GET", body } = {}) {
   });
   if (res.status === 204) return null;
   let data = null;
-  try { data = await res.json(); } catch { /* пустой ответ */ }
+  try { data = MEDIA ? JSON.parse(await res.text(), fixMedia) : await res.json(); } catch { /* пустой ответ */ }
   if (!res.ok) {
     const obj = data?.detail && typeof data.detail === "object" && !Array.isArray(data.detail) ? data.detail : null;
     const code = typeof data?.detail === "string" ? data.detail : obj?.code || null;

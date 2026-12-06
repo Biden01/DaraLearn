@@ -8,6 +8,15 @@ import { Box, Crumb, Icon, Loading, useApp } from "../ui.jsx";
 const TABS = ["calls", "overview", "users", "resets", "materials", "templates"];
 const fmtDate = (s, lang) => (s ? new Date(s).toLocaleDateString(lang === "kk" ? "kk-KZ" : "ru-RU") : "—");
 const fmtDT = (s, lang) => (s ? new Date(s).toLocaleString(lang === "kk" ? "kk-KZ" : "ru-RU", { dateStyle: "short", timeStyle: "short" }) : "—");
+const tenge = (n) => `${Number(n || 0).toLocaleString("ru-RU")} ₸`;
+const tel = (p) => `tel:+${String(p).replace(/\D/g, "").replace(/^8/, "7")}`;
+const waLink = (p) => `https://wa.me/${String(p).replace(/\D/g, "").replace(/^8/, "7")}`;
+const fmtPhone = (p) => {
+  const d = String(p || "").replace(/\D/g, "").replace(/^8/, "7");
+  return d.length === 11 ? `+${d[0]} ${d.slice(1, 4)} ${d.slice(4, 7)} ${d.slice(7, 9)} ${d.slice(9)}` : p;
+};
+const at = (h, m = 0, addDays = 0) => { const d = new Date(); d.setDate(d.getDate() + addDays); d.setHours(h, m, 0, 0); return d; };
+
 const RS_COLOR = { pending: "orange", approved: "green", rejected: "red", completed: "gray" };
 
 function useDebounced(v, ms = 300) {
@@ -30,28 +39,43 @@ function Overview({ go }) {
   const { t } = useApp();
   const s = t.ul.adm.st;
   const [d, setD] = useState(null);
-  useEffect(() => { api("/library/admin/stats").then(setD).catch(() => setD(false)); }, []);
+  const [c, setC] = useState(null);
+  useEffect(() => {
+    api("/library/admin/stats").then(setD).catch(() => setD(false));
+    api("/library/admin/crm/stats").then(setC).catch(() => {});
+  }, []);
   if (d === null) return <Loading />;
   if (d === false) return <p className="muted">{t.error}</p>;
-  const top = [
-    ["user", "", d.subscriptions.active, s.active, "users"],
-    ["clock", "purple", d.subscriptions.expiring_7d, s.expiring, "users"],
-    ["star", "green", tenge(d.revenue_month), `${s.revenue} · ${d.grants_month}`, "users"],
-    ["spark", "orange", d.credits_spent_month, s.credits, "users"],
+  const num = (v) => Number(v || 0).toLocaleString("ru-RU");
+  const sales = [
+    ["star", "green", tenge(d.revenue_month), s.revenue, s.grantsN(d.grants_month), "users"],
+    ["user", "", num(d.subscriptions.active), s.active, null, "users"],
+    ["clock", "orange", num(d.subscriptions.expiring_7d), s.expiring, null, "users"],
+    ["phone", "purple", c ? num(c.calls_today) : "—", s.calls, c ? s.boughtN(c.bought_today) : null, "calls"],
   ];
-  const rest = [[s.teachers, d.teachers], [s.cards, d.cards], [s.broken, d.broken_cards], [s.kmzh, d.kmzh], [s.tests, d.tests],
-    [s.pres, d.presentations], [s.aiCalls, d.ai_calls_30d], [s.aiUsers, d.ai_users_30d]];
+  const lib = [[s.teachers, d.teachers], [s.cards, d.cards], [s.broken, d.broken_cards, "materials"], [s.kmzh, d.kmzh],
+    [s.tests, d.tests], [s.pres, d.presentations], [s.aiCalls, d.ai_calls_30d], [s.aiUsers, d.ai_users_30d], [s.credits, d.credits_spent_month]];
   return (
     <>
-      <div className="grid g-4" style={{ marginBottom: 16 }}>
-        {top.map(([icon, c, v, l, tab]) => (
-          <button key={l} className="card row adm-kpi" onClick={() => go(tab)}>
-            <Box icon={icon} c={c} /><div><div className="adm-kpi-v">{v}</div><div className="muted small">{l}</div></div>
+      <h2 className="adm-h">{s.sales}</h2>
+      <div className="adm-kpis">
+        {sales.map(([icon, col, v, l, sub, tab]) => (
+          <button key={l} className="card adm-kpi2" onClick={() => go(tab)}>
+            <Box icon={icon} c={col} />
+            <div className="adm-kpi-v">{v}</div>
+            <div className="adm-kpi-l">{l}</div>
+            {sub && <div className="muted small">{sub}</div>}
           </button>
         ))}
       </div>
-      <div className="card adm-mini">
-        {rest.map(([l, v]) => <div key={l}><b>{Number(v).toLocaleString("ru-RU")}</b><span className="muted small">{l}</span></div>)}
+      <h2 className="adm-h">{s.lib}</h2>
+      <div className="card adm-stats">
+        {lib.map(([l, v, tab]) => (
+          <div key={l} className={tab && v ? "warn" : ""}>
+            <b>{num(v)}</b><span>{l}</span>
+            {tab && v ? <button className="link-btn" onClick={() => go(tab)}>{s.fix}</button> : null}
+          </div>
+        ))}
       </div>
     </>
   );
@@ -102,7 +126,6 @@ function Resets() {
   );
 }
 
-const tenge = (n) => `${Number(n || 0).toLocaleString("ru-RU")} ₸`;
 
 // Панель клиента (как в Stripe/Square): статус, быстрые кнопки тарифов, способ оплаты, история, отключение
 function ClientPanel({ id, onClose, onChanged }) {
@@ -269,20 +292,21 @@ function Users() {
       ) : (
         <div className="card x-scroll">
           <table className="tbl adm-tbl">
-            <thead><tr><th>{t.ul.adm.pay.who}</th><th>{t.ul.auth.iin}</th><th>{s.sub}</th><th>{s.credits}</th><th>{s.mod}</th><th /></tr></thead>
-            <tbody>{d.items.flatMap((u) => [
-              <tr key={u.id}>
-                <td>{u.name}<div className="muted small">{u.phone || t.roles?.[u.role] || u.role}</div></td>
-                <td className="small"><code>{u.iin || "—"}</code></td>
+            <thead><tr><th>{t.ul.adm.pay.who}</th><th>{t.ul.auth.iin}</th><th>{s.sub}</th><th className="num">{s.credits}</th>
+              {user.role === "admin" && <th className="ctr">{s.mod}</th>}<th /></tr></thead>
+            <tbody>{d.items.map((u) => (
+              <tr key={u.id} className="adm-row" onClick={() => setOpen(u.id)}>
+                <td><b className="adm-name">{u.name}</b>{u.phone && <div className="muted small tnum">{fmtPhone(u.phone)}</div>}</td>
+                <td className="muted small tnum">{u.iin || "—"}</td>
                 <td>{u.subscription_end
                   ? <span className={`badge ${u.subscribed ? "green" : "gray"}`}>{s.until(fmtDate(u.subscription_end, lang))}</span>
-                  : <span className="muted small">{s.none}</span>}</td>
-                <td><b>{u.credits?.total ?? u.credits ?? 0}</b></td>
-                <td><input type="checkbox" checked={!!u.library_admin} disabled={user.role !== "admin" || u.id === user.id}
-                  onChange={() => toggleMod(u)} aria-label={s.mod} /></td>
-                <td className="adm-act"><button className="btn sm" onClick={() => setOpen(u.id)}><Icon n="star" s={14} /> {t.ul.adm.cl.give}</button></td>
-              </tr>,
-            ])}</tbody>
+                  : <span className="muted">—</span>}</td>
+                <td className="num tnum">{u.credits?.total ?? u.credits ?? 0}</td>
+                {user.role === "admin" && <td className="ctr" onClick={(e) => e.stopPropagation()}>
+                  <input type="checkbox" checked={!!u.library_admin} disabled={u.id === user.id} onChange={() => toggleMod(u)} aria-label={s.mod} /></td>}
+                <td className="adm-act"><button className="btn ghost sm adm-give" onClick={(e) => { e.stopPropagation(); setOpen(u.id); }}>{t.ul.adm.cl.give}</button></td>
+              </tr>
+            ))}</tbody>
           </table>
         </div>
       )}
@@ -444,14 +468,6 @@ function Templates() {
 }
 
 // Обзвон базы (дозвонщик как в Close/HubSpot): «Следующий звонок» → позвонить → итог → сразу следующий.
-const tel = (p) => `tel:+${String(p).replace(/\D/g, "").replace(/^8/, "7")}`;
-const waLink = (p) => `https://wa.me/${String(p).replace(/\D/g, "").replace(/^8/, "7")}`;
-const fmtPhone = (p) => {
-  const d = String(p || "").replace(/\D/g, "").replace(/^8/, "7");
-  return d.length === 11 ? `+${d[0]} ${d.slice(1, 4)} ${d.slice(4, 7)} ${d.slice(7, 9)} ${d.slice(9)}` : p;
-};
-const at = (h, m = 0, addDays = 0) => { const d = new Date(); d.setDate(d.getDate() + addDays); d.setHours(h, m, 0, 0); return d; };
-
 function CallCard({ lead, onDone, onSkip, onBought }) {
   const { t, lang, toast } = useApp();
   const s = t.ul.adm.cr;
@@ -552,13 +568,16 @@ function Calls() {
   };
   const openLead = (id) => api(`/library/admin/crm/lead/${id}`).then(setLead).then(() => window.scrollTo({ top: 0, behavior: "smooth" })).catch(() => toast(t.error));
   const kpis = st ? [["user", "", st.new, s.k.new], ["clock", "orange", st.due, s.k.due, "due"], ["spark", "purple", st.thinking, s.k.thinking, "thinking"],
-    ["star", "green", st.bought_today, s.k.bought, "bought"], ["phone", "", `${st.my_calls_today} / ${st.calls_today}`, `${s.k.mine} / ${s.k.all}`]] : [];
+    ["star", "green", st.bought_today, s.k.bought, "bought"], ["phone", "", st.calls_today, s.k.all, null, `${s.k.mine}: ${st.my_calls_today}`]] : [];
   return (
     <>
-      <div className="grid g-5 cr-kpis">
-        {kpis.map(([icon, c, v, l, to]) => (
-          <button key={l} className={`card row adm-kpi ${to && to === list ? "on" : ""}`} onClick={() => to && setList(to)} disabled={!to}>
-            <Box icon={icon} c={c} /><div><div className="adm-kpi-v">{typeof v === "number" ? v.toLocaleString("ru-RU") : v}</div><div className="muted small">{l}</div></div>
+      <div className="adm-kpis cr-kpis">
+        {kpis.map(([icon, c, v, l, to, sub]) => (
+          <button key={l} className={`card adm-kpi2 ${to && to === list ? "on" : ""}`} onClick={() => to && setList(to)} disabled={!to}>
+            <Box icon={icon} c={c} size={36} />
+            <div className="adm-kpi-v">{Number(v).toLocaleString("ru-RU")}</div>
+            <div className="adm-kpi-l">{l}</div>
+            {sub && <div className="muted small">{sub}</div>}
           </button>
         ))}
       </div>
@@ -566,7 +585,7 @@ function Calls() {
         : (
           <div className="card cr-start">
             {empty && <p className="muted">{s.empty}</p>}
-            <button className="btn lg" onClick={next} disabled={busy}><Icon n="phone" s={18} /> {s.start}</button>
+            <button className="btn cr-go" onClick={next} disabled={busy}><Icon n="phone" s={18} /> {s.start}</button>
           </div>
         )}
       <div className="adm-bar" style={{ marginTop: 20 }}>
