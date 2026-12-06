@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { api, sendForm } from "../api.js";
 import { Box, Crumb, Icon, Loading, useApp } from "../ui.jsx";
 
-const TABS = ["overview", "users", "resets", "materials", "templates"];
+const TABS = ["calls", "overview", "users", "resets", "materials", "templates"];
 const fmtDate = (s, lang) => (s ? new Date(s).toLocaleDateString(lang === "kk" ? "kk-KZ" : "ru-RU") : "—");
 const fmtDT = (s, lang) => (s ? new Date(s).toLocaleString(lang === "kk" ? "kk-KZ" : "ru-RU", { dateStyle: "short", timeStyle: "short" }) : "—");
 const RS_COLOR = { pending: "orange", approved: "green", rejected: "red", completed: "gray" };
@@ -36,7 +36,7 @@ function Overview({ go }) {
   const top = [
     ["user", "", d.subscriptions.active, s.active, "users"],
     ["clock", "purple", d.subscriptions.expiring_7d, s.expiring, "users"],
-    ["star", "green", d.grants_month, s.grants, "users"],
+    ["star", "green", tenge(d.revenue_month), `${s.revenue} · ${d.grants_month}`, "users"],
     ["spark", "orange", d.credits_spent_month, s.credits, "users"],
   ];
   const rest = [[s.teachers, d.teachers], [s.cards, d.cards], [s.broken, d.broken_cards], [s.kmzh, d.kmzh], [s.tests, d.tests],
@@ -102,30 +102,123 @@ function Resets() {
   );
 }
 
-function Grant({ u, onDone, onClose }) {
-  const { t, toast } = useApp();
-  const s = t.ul.adm.us;
+const tenge = (n) => `${Number(n || 0).toLocaleString("ru-RU")} ₸`;
+
+// Панель клиента (как в Stripe/Square): статус, быстрые кнопки тарифов, способ оплаты, история, отключение
+function ClientPanel({ id, onClose, onChanged }) {
+  const { t, lang, toast } = useApp();
+  const s = t.ul.adm.cl;
+  const [u, setU] = useState(null);
+  const [plans, setPlans] = useState(null);
+  const [f, setF] = useState({ months: 1, credits: 0, paid: 0, method: "kaspi", note: "", pick: "" });
   const [busy, setBusy] = useState(false);
-  const submit = async (e) => {
+  const load = () => api(`/library/admin/users/${id}`).then(setU).catch(() => setU(false));
+  useEffect(() => { setU(null); load(); }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    api("/library/billing/plans").then((p) => {
+      setPlans(p);
+      setF((x) => ({ ...x, months: 1, credits: 0, paid: p.subscription[0].price, pick: "m1" }));
+    }).catch(() => {});
+  }, []);
+  useEffect(() => {
+    const onKey = (e) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+  const set = (k) => (e) => setF((x) => ({ ...x, [k]: e.target.value, pick: k === "note" ? x.pick : "" }));
+  const pickSub = (p) => setF((x) => ({ ...x, months: p.months, credits: 0, paid: x.method === "free" ? 0 : p.price, pick: `m${p.months}` }));
+  const pickPack = (p) => setF((x) => ({ ...x, months: 0, credits: p.credits, paid: x.method === "free" ? 0 : p.price, pick: p.code }));
+  const method = (m) => setF((x) => ({ ...x, method: m, paid: m === "free" ? 0 : x.paid }));
+  const give = async (e) => {
     e.preventDefault();
-    const f = Object.fromEntries(new FormData(e.target));
     const months = Number(f.months || 0), credits = Number(f.credits || 0);
     if (!months && !credits) return;
     setBusy(true);
-    try { await api("/library/billing/admin/grant", { method: "POST", body: { user_id: u.id, months, credits, note: f.note || null } }); toast(t.saved); onDone(); }
-    catch { toast(t.error); } finally { setBusy(false); }
+    try {
+      await api("/library/billing/admin/grant", { method: "POST", body: { user_id: id, months, credits, paid: Number(f.paid || 0), method: f.method, note: f.note || null } });
+      toast(s.done); setF((x) => ({ ...x, note: "" })); load(); onChanged();
+    } catch { toast(t.error); } finally { setBusy(false); }
   };
+  const revoke = async () => {
+    if (!window.confirm(s.revokeAsk)) return;
+    try { await api("/library/billing/admin/revoke", { method: "POST", body: { user_id: id } }); toast(s.revoked); load(); onChanged(); }
+    catch { toast(t.error); }
+  };
+  const wa = u?.phone ? `https://wa.me/${u.phone.replace(/\D/g, "")}` : null;
   return (
-    <tr className="adm-grant"><td colSpan={6}>
-      <form className="row wrap" onSubmit={submit} style={{ gap: 10, alignItems: "flex-end" }}>
-        <b style={{ flexBasis: "100%" }}>{s.grantTitle(u.name)}</b>
-        <label className="field">{s.months}<input name="months" type="number" min={0} max={24} defaultValue={0} style={{ width: 90 }} /></label>
-        <label className="field">{s.credits}<input name="credits" type="number" min={0} max={100000} defaultValue={0} style={{ width: 110 }} /></label>
-        <label className="field grow">{s.note}<input name="note" maxLength={200} /></label>
-        <button className="btn sm" disabled={busy}>{s.give}</button>
-        <button type="button" className="btn ghost sm" onClick={onClose}>{t.ul.kmzh.form.cancel}</button>
-      </form>
-    </td></tr>
+    <>
+      <div className="drawer-bg" onClick={onClose} />
+      <aside className="drawer crm" role="dialog" aria-label={u?.name || ""}>
+        <button className="btn ghost sm crm-x" onClick={onClose} aria-label="×"><Icon n="x" s={16} /></button>
+        {u === null ? <Loading /> : u === false ? <p className="muted">{t.error}</p> : (
+          <>
+            <div className="crm-head">
+              <h2>{u.name}</h2>
+              <div className="muted small">{[u.iin && `ЖСН ${u.iin}`, u.phone, u.email].filter(Boolean).join(" · ")}</div>
+              {u.phone && <div className="row" style={{ gap: 8, marginTop: 10 }}>
+                <a className="btn sm" href={tel(u.phone)}><Icon n="phone" s={15} /> {fmtPhone(u.phone)}</a>
+                <a className="btn ghost sm wa-btn-o" href={wa} target="_blank" rel="noopener"><Icon n="wa" s={15} /> {s.wa}</a></div>}
+            </div>
+            <div className="crm-stats">
+              <div><span className="muted small">{s.sub}</span>
+                {u.unlimited ? <b>{s.unlimited}</b> : u.subscribed ? <b className="ok">{s.until(fmtDate(u.subscription_end, lang), u.days_left)}</b>
+                  : u.subscription_end ? <b className="bad">{s.ended(fmtDate(u.subscription_end, lang))}</b> : <b className="bad">{s.noSub}</b>}</div>
+              <div><span className="muted small">{s.tokens}</span><b>{u.credits.total}</b></div>
+              <div><span className="muted small">{s.paid}</span><b>{tenge(u.paid_total)}</b></div>
+            </div>
+
+            <form className="crm-give" onSubmit={give}>
+              <h3>{s.give}</h3>
+              {plans && (
+                <>
+                  <span className="muted small">{s.plans}</span>
+                  <div className="crm-opts">{plans.subscription.map((p) => (
+                    <button type="button" key={p.months} className={f.pick === `m${p.months}` ? "on" : ""} onClick={() => pickSub(p)}>
+                      <b>{s.month(p.months)}</b><span>{tenge(p.price)}</span></button>
+                  ))}</div>
+                  <span className="muted small">{s.packs}</span>
+                  <div className="crm-opts">{plans.packs.map((p) => (
+                    <button type="button" key={p.code} className={f.pick === p.code ? "on" : ""} onClick={() => pickPack(p)}>
+                      <b>{s.pack(p.credits)}</b><span>{tenge(p.price)}</span></button>
+                  ))}</div>
+                </>
+              )}
+              <div className="crm-fields">
+                <label className="field">{s.monthsF}<input type="number" min={0} max={24} value={f.months} onChange={set("months")} /></label>
+                <label className="field">{s.tokensF}<input type="number" min={0} max={100000} value={f.credits} onChange={set("credits")} /></label>
+                <label className="field">{s.paidF}<input type="number" min={0} value={f.paid} onChange={set("paid")} disabled={f.method === "free"} /></label>
+              </div>
+              <span className="muted small">{s.method}</span>
+              <Chips value={f.method} onChange={method} options={Object.entries(s.methods)} />
+              <label className="field">{s.note}<input maxLength={200} value={f.note} onChange={set("note")} /></label>
+              <button className="btn" disabled={busy || (!Number(f.months) && !Number(f.credits))}>
+                <Icon n="star" s={16} /> {s.confirm(f.method !== "free" && Number(f.paid) ? tenge(f.paid) : "")}</button>
+            </form>
+
+            <section className="crm-sec">
+              <h3>{s.ai}</h3>
+              {!u.ai_30d.length ? <p className="muted small">{s.noAi}</p> : (
+                <div className="crm-tags">{u.ai_30d.map((x) => <span key={x.feature}>{t.ul.ai.kinds?.[x.feature] || x.feature} · {x.count}</span>)}</div>
+              )}
+            </section>
+            <section className="crm-sec">
+              <h3>{s.history}</h3>
+              {!u.history.length ? <p className="muted small">{s.noHistory}</p> : u.history.map((h, i) => (
+                <div key={i} className="crm-h">
+                  <span className={`badge ${h.action === "grant" ? "green" : "red"}`}>{s.h[h.action]}</span>
+                  <div className="grow">
+                    <b>{[h.months ? s.month(h.months) : "", h.credits ? s.pack(h.credits) : ""].filter(Boolean).join(" + ") || "—"}</b>
+                    {h.paid ? <> · {tenge(h.paid)}</> : null}{h.method ? <span className="muted small"> · {s.methods[h.method] || h.method}</span> : null}
+                    <div className="muted small">{fmtDate(h.at, lang)} {h.by ? s.by(h.by) : ""}{h.note ? ` · ${h.note}` : ""}</div>
+                  </div>
+                </div>
+              ))}
+            </section>
+            {u.subscribed && <button className="btn ghost sm crm-revoke" onClick={revoke}>{s.revoke}</button>}
+          </>
+        )}
+      </aside>
+    </>
   );
 }
 
@@ -168,7 +261,7 @@ function Users() {
                 <td>{x.user.name}<div className="muted small">{x.user.phone || ""}</div></td>
                 <td>{s.until(fmtDate(x.end_date, lang))} <span className={`badge ${x.days_left < 0 ? "red" : x.days_left <= 7 ? "orange" : "green"}`}>
                   {x.days_left < 0 ? s.subs.expired : s.daysLeft(x.days_left)}</span></td>
-                <td />
+                <td className="adm-act"><button className="btn ghost sm" onClick={() => setOpen(x.user.id)}>{t.ul.adm.cl.open}</button></td>
               </tr>
             ))}</tbody>
           </table>
@@ -187,9 +280,8 @@ function Users() {
                 <td><b>{u.credits?.total ?? u.credits ?? 0}</b></td>
                 <td><input type="checkbox" checked={!!u.library_admin} disabled={user.role !== "admin" || u.id === user.id}
                   onChange={() => toggleMod(u)} aria-label={s.mod} /></td>
-                <td className="adm-act"><button className="btn ghost sm" onClick={() => setOpen(open === u.id ? null : u.id)}><Icon n="star" s={14} /> {s.grant}</button></td>
+                <td className="adm-act"><button className="btn sm" onClick={() => setOpen(u.id)}><Icon n="star" s={14} /> {t.ul.adm.cl.give}</button></td>
               </tr>,
-              open === u.id && <Grant key={`g${u.id}`} u={u} onClose={() => setOpen(null)} onDone={() => { setOpen(null); load(); }} />,
             ])}</tbody>
           </table>
         </div>
@@ -198,6 +290,7 @@ function Users() {
         <button className="btn ghost" style={{ marginTop: 12 }} onClick={() => setLimit((l) => Math.min(l + 25, 100))} disabled={limit >= 100}>
           {s.more} ({d.items.length}/{d.total})</button>
       )}
+      {open && <ClientPanel id={open} onClose={() => setOpen(null)} onChanged={load} />}
     </>
   );
 }
@@ -350,7 +443,163 @@ function Templates() {
   );
 }
 
-const VIEWS = { overview: Overview, resets: Resets, users: Users, materials: Materials, templates: Templates };
+// Обзвон базы (дозвонщик как в Close/HubSpot): «Следующий звонок» → позвонить → итог → сразу следующий.
+const tel = (p) => `tel:+${String(p).replace(/\D/g, "").replace(/^8/, "7")}`;
+const waLink = (p) => `https://wa.me/${String(p).replace(/\D/g, "").replace(/^8/, "7")}`;
+const fmtPhone = (p) => {
+  const d = String(p || "").replace(/\D/g, "").replace(/^8/, "7");
+  return d.length === 11 ? `+${d[0]} ${d.slice(1, 4)} ${d.slice(4, 7)} ${d.slice(7, 9)} ${d.slice(9)}` : p;
+};
+const at = (h, m = 0, addDays = 0) => { const d = new Date(); d.setDate(d.getDate() + addDays); d.setHours(h, m, 0, 0); return d; };
+
+function CallCard({ lead, onDone, onSkip, onBought }) {
+  const { t, lang, toast } = useApp();
+  const s = t.ul.adm.cr;
+  const [note, setNote] = useState("");
+  const [cb, setCb] = useState(false);
+  const [when, setWhen] = useState("");
+  const [busy, setBusy] = useState(false);
+  useEffect(() => { setNote(""); setCb(false); setWhen(""); }, [lead.user.id]);
+  const send = async (outcome, callbackAt) => {
+    setBusy(true);
+    try {
+      await api(`/library/admin/crm/lead/${lead.user.id}/call`, { method: "POST",
+        body: { outcome, note: note.trim() || null, callback_at: callbackAt ? callbackAt.toISOString() : null } });
+      toast(s.saved);
+      if (outcome === "bought") onBought(lead.user.id); else onDone();
+    } catch { toast(t.error); } finally { setBusy(false); }
+  };
+  const quick = [[s.in1h, new Date(Date.now() + 3600e3)], [s.eve, at(18)], [s.tmr, at(10, 0, 1)], [s.in3d, at(10, 0, 3)]]
+    .filter(([, d]) => d > new Date());
+  const u = lead.user;
+  return (
+    <div className="card cr-card">
+      <div className="cr-who">
+        <div>
+          <span className={`badge ${lead.status === "new" ? "" : "orange"}`}>{s.st[lead.status] || lead.status}</span>
+          <h2>{u.name}</h2>
+          <div className="muted small">{u.iin ? `ЖСН ${u.iin} · ` : ""}{lead.calls ? s.calls(lead.calls) : s.firstCall}</div>
+        </div>
+        <a className="cr-phone" href={tel(u.phone)}>{fmtPhone(u.phone)}</a>
+      </div>
+      <div className="cr-dial">
+        <a className="btn cr-call" href={tel(u.phone)}><Icon n="phone" s={18} /> {s.call}</a>
+        <a className="btn ghost wa-btn-o" href={waLink(u.phone)} target="_blank" rel="noopener"><Icon n="wa" s={17} /> {s.wa}</a>
+        <button className="btn ghost" onClick={onSkip} disabled={busy}>{s.skip}</button>
+      </div>
+      <p className="cr-script">{s.script}</p>
+      {lead.note && <p className="cr-last"><Icon n="clock" s={14} /> {lead.note}</p>}
+      <textarea className="cr-note" rows={2} placeholder={s.note} value={note} onChange={(e) => setNote(e.target.value)} maxLength={1000} />
+      <div className="cr-res"><span className="muted small">{s.result}</span>
+        <div className="cr-outs">
+          <button className="btn ghost" disabled={busy} onClick={() => send("no_answer")}>{s.o.no_answer}</button>
+          <button className={`btn ghost ${cb ? "on" : ""}`} disabled={busy} onClick={() => setCb((x) => !x)}><Icon n="clock" s={15} /> {s.o.callback}</button>
+          <button className="btn ghost" disabled={busy} onClick={() => send("thinking")}>{s.o.thinking}</button>
+          <button className="btn cr-buy" disabled={busy} onClick={() => send("bought")}><Icon n="star" s={15} /> {s.o.bought}</button>
+          <button className="btn ghost cr-no" disabled={busy} onClick={() => send("refused")}>{s.o.refused}</button>
+          <button className="btn ghost cr-no" disabled={busy} onClick={() => send("wrong")}>{s.o.wrong}</button>
+        </div>
+      </div>
+      {cb && (
+        <div className="cr-cb"><span className="muted small">{s.later}</span>
+          <div className="cr-outs">{quick.map(([l, d]) => <button key={l} className="btn ghost sm" disabled={busy} onClick={() => send("callback", d)}>{l}</button>)}</div>
+          <div className="row" style={{ gap: 8 }}>
+            <input type="datetime-local" value={when} onChange={(e) => setWhen(e.target.value)} aria-label={s.pick} />
+            <button className="btn sm" disabled={busy || !when} onClick={() => send("callback", new Date(when))}>{s.setCb}</button>
+          </div>
+        </div>
+      )}
+      {!!lead.log.length && (
+        <div className="cr-log">{lead.log.map((c, i) => (
+          <div key={i}><span className="badge gray">{s.st[c.outcome] || c.outcome}</span>
+            <span className="muted small">{fmtDT(c.at, lang)} {c.by ? s.by(c.by) : ""}</span>{c.note ? <span> — {c.note}</span> : null}</div>
+        ))}</div>
+      )}
+    </div>
+  );
+}
+
+function Calls() {
+  const { t, lang, toast } = useApp();
+  const s = t.ul.adm.cr;
+  const [st, setSt] = useState(null);
+  const [lead, setLead] = useState(null);
+  const [empty, setEmpty] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [list, setList] = useState("due");
+  const [q, setQ] = useState("");
+  const dq = useDebounced(q);
+  const [rows, setRows] = useState(null);
+  const [panel, setPanel] = useState(null);
+  const loadStats = () => api("/library/admin/crm/stats").then(setSt).catch(() => {});
+  const loadList = () => {
+    const qs = new URLSearchParams({ state: list, ...(dq.trim() ? { q: dq.trim() } : {}) });
+    return api(`/library/admin/crm/leads?${qs}`).then(setRows).catch(() => setRows(false));
+  };
+  useEffect(() => { loadStats(); }, []);
+  useEffect(() => { setRows(null); loadList(); }, [list, dq]); // eslint-disable-line react-hooks/exhaustive-deps
+  const next = async () => {
+    setBusy(true); setEmpty(false);
+    try { setLead(await api("/library/admin/crm/next", { method: "POST" })); }
+    catch (e) { if (e.status === 404) { setLead(null); setEmpty(true); } else toast(t.error); }
+    finally { setBusy(false); }
+  };
+  const refresh = () => { loadStats(); loadList(); };
+  const done = () => { refresh(); next(); };
+  const skip = async () => {
+    await api(`/library/admin/crm/lead/${lead.user.id}/release`, { method: "POST" }).catch(() => {});
+    done();
+  };
+  const openLead = (id) => api(`/library/admin/crm/lead/${id}`).then(setLead).then(() => window.scrollTo({ top: 0, behavior: "smooth" })).catch(() => toast(t.error));
+  const kpis = st ? [["user", "", st.new, s.k.new], ["clock", "orange", st.due, s.k.due, "due"], ["spark", "purple", st.thinking, s.k.thinking, "thinking"],
+    ["star", "green", st.bought_today, s.k.bought, "bought"], ["phone", "", `${st.my_calls_today} / ${st.calls_today}`, `${s.k.mine} / ${s.k.all}`]] : [];
+  return (
+    <>
+      <div className="grid g-5 cr-kpis">
+        {kpis.map(([icon, c, v, l, to]) => (
+          <button key={l} className={`card row adm-kpi ${to && to === list ? "on" : ""}`} onClick={() => to && setList(to)} disabled={!to}>
+            <Box icon={icon} c={c} /><div><div className="adm-kpi-v">{typeof v === "number" ? v.toLocaleString("ru-RU") : v}</div><div className="muted small">{l}</div></div>
+          </button>
+        ))}
+      </div>
+      {lead ? <CallCard lead={lead} onDone={done} onSkip={skip} onBought={(id) => { refresh(); setPanel(id); }} />
+        : (
+          <div className="card cr-start">
+            {empty && <p className="muted">{s.empty}</p>}
+            <button className="btn lg" onClick={next} disabled={busy}><Icon n="phone" s={18} /> {s.start}</button>
+          </div>
+        )}
+      <div className="adm-bar" style={{ marginTop: 20 }}>
+        <Chips value={list} onChange={setList} options={Object.entries(s.lists)} />
+        <label className="lib-search adm-search"><Icon n="search" s={18} />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={s.search} aria-label={s.search} /></label>
+      </div>
+      {rows === null ? <Loading /> : rows === false ? <p className="muted">{t.error}</p> : !rows.items.length ? (
+        <div className="card empty"><p className="muted">{s.none}</p></div>
+      ) : (
+        <div className="card x-scroll">
+          <table className="tbl adm-tbl">
+            <tbody>{rows.items.map((x) => (
+              <tr key={x.user.id}>
+                <td>{x.user.name}<div className="muted small"><a href={tel(x.user.phone)}>{fmtPhone(x.user.phone)}</a></div></td>
+                <td className="small">{x.next_call_at ? <b>{s.at(fmtDT(x.next_call_at, lang))}</b> : <span className="badge gray">{s.st[x.status]}</span>}
+                  {x.note ? <div className="muted">{x.note}</div> : null}</td>
+                <td className="small muted">{s.calls(x.calls)} {x.manager ? s.by(x.manager) : ""}</td>
+                <td className="adm-act">
+                  <button className="btn ghost sm" onClick={() => openLead(x.user.id)}><Icon n="phone" s={14} /> {s.call}</button>
+                  <button className="btn ghost sm" onClick={() => setPanel(x.user.id)}>{t.ul.adm.cl.open}</button>
+                </td>
+              </tr>
+            ))}</tbody>
+          </table>
+        </div>
+      )}
+      {panel && <ClientPanel id={panel} onClose={() => { setPanel(null); if (lead && lead.user.id === panel) done(); }} onChanged={refresh} />}
+    </>
+  );
+}
+
+const VIEWS = { calls: Calls, overview: Overview, resets: Resets, users: Users, materials: Materials, templates: Templates };
 
 export default function LibAdmin() {
   const { t, route, user } = useApp();

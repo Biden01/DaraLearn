@@ -1832,3 +1832,60 @@ a.bill-pack { text-decoration: none; color: inherit; }
 .sor-g-desc label { display: flex; gap: 10px; align-items: center; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; cursor: pointer; }
 .sor-g-desc label.on { border-color: #86d3a3; background: #effaf3; }
 .sor-g-desc input { width: 18px; height: 18px; flex: none; }
+
+/* CRM: панель клиента справа (Stripe/Square) */
+.drawer-bg { position: fixed; inset: 0; background: rgba(15, 23, 42, .28); z-index: 60; animation: fade .15s; }
+.drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(480px, 100vw); background: #fff; z-index: 61; overflow-y: auto;
+  box-shadow: -20px 0 60px rgba(15, 23, 42, .18); padding: 22px; display: flex; flex-direction: column; gap: 18px; animation: drawer-in .2s ease; }
+@keyframes drawer-in { from { transform: translateX(40px); opacity: 0; } }
+@keyframes fade { from { opacity: 0; } }
+.crm-x { position: absolute; top: 14px; right: 14px; }
+.crm-head h2 { margin: 0 40px 4px 0; font-size: 22px; }
+.crm-head .wa-btn-o { margin-top: 10px; color: #128c4b; border-color: #bfe9cf; }
+.crm-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.crm-stats > div { background: #f6f8fc; border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; }
+.crm-stats b { font-size: 14px; } .crm-stats b.ok { color: #16a34a; } .crm-stats b.bad { color: #dc2626; }
+.crm-give { display: flex; flex-direction: column; gap: 10px; border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
+.crm-give h3, .crm-sec h3 { margin: 0; font-size: 16px; }
+.crm-opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+.crm-opts button { border: 1px solid var(--line); background: #fff; border-radius: 12px; padding: 10px 8px; display: flex; flex-direction: column; gap: 2px; cursor: pointer; font: inherit; text-align: left; }
+.crm-opts button span { font-size: 12px; color: var(--muted); }
+.crm-opts button.on { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 1px var(--accent); }
+.crm-fields { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.crm-fields input { width: 100%; }
+.crm-sec { display: flex; flex-direction: column; gap: 8px; }
+.crm-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.crm-tags span { background: #f2f4f8; border-radius: 999px; padding: 4px 10px; font-size: 13px; }
+.crm-h { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.crm-revoke { align-self: flex-start; color: #dc2626; }
+@media (max-width: 520px) { .crm-stats, .crm-fields { grid-template-columns: 1fr 1fr; } }
+
+/* Обзвон */
+.g-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.cr-kpis { margin-bottom: 16px; }
+.adm-kpi:disabled { cursor: default; opacity: 1; color: inherit; }
+.adm-kpi.on { box-shadow: 0 0 0 2px var(--accent); }
+.cr-start { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 32px; }
+.btn.lg { padding: 14px 26px; font-size: 16px; }
+.cr-card { display: flex; flex-direction: column; gap: 14px; padding: 22px; }
+.cr-who { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+.cr-who h2 { margin: 6px 0 4px; font-size: 24px; }
+.cr-phone { font-size: 26px; font-weight: 700; letter-spacing: .5px; color: var(--text, #111); text-decoration: none; white-space: nowrap; }
+.cr-dial { display: flex; gap: 10px; flex-wrap: wrap; }
+.btn.cr-call { background: #16a34a; border-color: #16a34a; padding: 12px 22px; font-size: 16px; }
+.btn.cr-call:hover { background: #15803d; }
+.wa-btn-o { color: #128c4b; border-color: #bfe9cf; }
+.cr-script { margin: 0; padding: 12px 14px; background: #f6f8fc; border-radius: 12px; font-size: 14px; color: var(--muted); }
+.cr-last { margin: 0; font-size: 14px; display: flex; gap: 6px; align-items: center; }
+.cr-note { width: 100%; resize: vertical; }
+.cr-res, .cr-cb { display: flex; flex-direction: column; gap: 8px; }
+.cr-outs { display: flex; gap: 8px; flex-wrap: wrap; }
+.cr-outs .btn.on { box-shadow: 0 0 0 2px var(--accent); }
+.btn.cr-buy { background: #16a34a; border-color: #16a34a; }
+.btn.cr-no { color: #dc2626; }
+.cr-cb { padding: 12px; border: 1px dashed var(--line); border-radius: 12px; }
+.cr-log { display: flex; flex-direction: column; gap: 6px; border-top: 1px solid var(--line); padding-top: 10px; font-size: 14px; }
+.cr-log > div { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+@media (max-width: 1100px) { .g-5 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .g-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cr-phone { font-size: 22px; } .cr-dial .btn { flex: 1; justify-content: center; } }
+@media (max-width: 640px) { .cr-kpis { gap: 8px; } .cr-kpis .adm-kpi { padding: 10px 12px; } .cr-kpis .adm-kpi .box { display: none; } .cr-kpis .adm-kpi-v { font-size: 20px; } }

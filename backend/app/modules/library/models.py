@@ -559,3 +559,33 @@ class SorAnswer(Base):
     seconds: Mapped[int | None] = mapped_column(Integer)
     submitted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
     graded_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class CrmLead(Base):
+    """Обзвон учителей: состояние контакта. locked_* — номер выдан менеджеру, другим не выдаём (20 мин)."""
+    __tablename__ = "crm_leads"
+    __table_args__ = SCHEMA
+
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    status: Mapped[str] = mapped_column(String(20), default="new", index=True)  # new|no_answer|callback|thinking|bought|refused|wrong
+    next_call_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), index=True)
+    last_call_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    calls: Mapped[int] = mapped_column(Integer, default=0)
+    note: Mapped[str | None] = mapped_column(Text)
+    manager_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    locked_by: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    locked_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class CrmCall(Base):
+    """Журнал звонков: кто звонил, итог, комментарий, когда перезвонить."""
+    __tablename__ = "crm_calls"
+    __table_args__ = SCHEMA
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    manager_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), index=True)
+    outcome: Mapped[str] = mapped_column(String(20))
+    note: Mapped[str | None] = mapped_column(Text)
+    callback_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now, index=True)

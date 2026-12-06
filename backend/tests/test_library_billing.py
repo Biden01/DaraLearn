@@ -102,3 +102,21 @@ def test_public_plans(school):
     d = client().ok("GET", "/api/library/billing/plans")
     assert d["price_month"] > 0 and d["subscription"][0]["months"] == 1 and d["costs"]["lesson_plan"] > 0
     assert d["teachers"] >= 1 and "whatsapp" in d and len(d["packs"]) == 3
+
+
+def test_manager_crm_card_payment_and_revoke(school, admin):
+    t = school["teacher"]
+    tid = t.ok("GET", "/api/auth/me")["id"]
+    assert admin.post("/api/library/billing/admin/grant", json={"user_id": tid}).status_code == 422  # пусто
+    before = admin.ok("GET", "/api/library/admin/stats")["revenue_month"]
+    admin.ok("POST", "/api/library/billing/admin/grant", json={"user_id": tid, "months": 1, "paid": 2990, "method": "kaspi"})
+    admin.ok("POST", "/api/library/billing/admin/grant", json={"user_id": tid, "credits": 100, "paid": 5000, "method": "free"})
+    assert admin.ok("GET", "/api/library/admin/stats")["revenue_month"] == before + 2990  # «бесплатно» — без выручки
+    card = admin.ok("GET", f"/api/library/admin/users/{tid}")
+    assert card["subscribed"] and card["paid_total"] == 2990 and card["credits"]["extra"] == 130
+    assert [h["action"] for h in card["history"]] == ["grant", "grant"] and card["history"][1]["method"] == "kaspi"
+    assert t.get(f"/api/library/admin/users/{tid}").status_code == 403
+    admin.ok("POST", "/api/library/billing/admin/revoke", json={"user_id": tid, "note": "ошибка"})
+    card = admin.ok("GET", f"/api/library/admin/users/{tid}")
+    assert not card["subscribed"] and card["history"][0]["action"] == "revoke"
+    assert admin.post("/api/library/billing/admin/revoke", json={"user_id": tid}).status_code == 404

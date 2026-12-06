@@ -4,7 +4,7 @@
 после оплаты менеджер (модератор библиотеки) начисляет месяцы подписки и/или кредиты в админке — admin_grant.
 Старые записи library.payments остаются в базе как история.
 """
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, Field
@@ -86,10 +86,15 @@ def moderator(user: User = Depends(current_user)) -> User:
     return user
 
 
+METHODS = ("kaspi", "transfer", "cash", "free")
+
+
 class GrantIn(BaseModel):
     user_id: int
     months: int = Field(0, ge=0, le=24)
     credits: int = Field(0, ge=0, le=100000)
+    paid: int = Field(0, ge=0, le=10_000_000)  # сколько заплатил, ₸ (0 — бесплатно: пробный период, компенсация)
+    method: str = Field("kaspi", pattern="^(kaspi|transfer|cash|free)$")
     note: str | None = Field(None, max_length=200)
 
 
@@ -99,6 +104,8 @@ def admin_grant(body: GrantIn, user: User = Depends(moderator), db: Session = De
     target = db.get(User, body.user_id)
     if not target:
         raise HTTPException(status.HTTP_404_NOT_FOUND)
+    if not body.months and not body.credits:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "nothing")
     stamp = datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S%f")
     if body.months:
         sub = access.subscription(db, target.id)
@@ -109,8 +116,27 @@ def admin_grant(body: GrantIn, user: User = Depends(moderator), db: Session = De
             sub.end_date = access.add_months(max(sub.end_date, today), body.months)
     if body.credits:
         access.grant(db, target.id, body.credits, "grant", f"grant:{user.id}:{stamp}")
-    audit(db, user, "library.grant", "user", target.id, months=body.months, credits=body.credits, note=body.note)
+    audit(db, user, "library.grant", "user", target.id, months=body.months, credits=body.credits,
+          paid=body.paid if body.method != "free" else 0, method=body.method, note=body.note)
     db.commit()
     sub = access.subscription(db, target.id)
     return {"user_id": target.id, "end_date": sub.end_date.isoformat() if sub else None,
             "credits": access.balance(db, target)}
+
+
+class RevokeIn(BaseModel):
+    user_id: int
+    note: str | None = Field(None, max_length=200)
+
+
+@router.post("/admin/revoke")
+def admin_revoke(body: RevokeIn, user: User = Depends(moderator), db: Session = Depends(get_db)) -> dict:
+    """Отключить подписку (ошибка менеджера, возврат денег): заканчивается вчерашним днём."""
+    sub = access.subscription(db, body.user_id)
+    if not sub or sub.end_date < access.today():
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "no_subscription")
+    old = sub.end_date
+    sub.end_date = access.today() - timedelta(days=1)
+    audit(db, user, "library.revoke", "user", body.user_id, was=old.isoformat(), note=body.note)
+    db.commit()
+    return {"user_id": body.user_id, "end_date": sub.end_date.isoformat()}

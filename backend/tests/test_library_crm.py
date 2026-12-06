@@ -1,0 +1,40 @@
+"""Обзвон: очередь выдаёт номер и закрепляет его, итог звонка ставит перезвон, купившие уходят из очереди."""
+from datetime import datetime, timedelta, timezone
+import random
+
+from app.modules.school.models import User
+
+
+def _phone():
+    return "7" + "".join(random.choice("0123456789") for _ in range(10))
+
+
+def test_call_queue(school, admin, db):
+    t = school["teacher"]
+    tid = t.ok("GET", "/api/auth/me")["id"]
+    u = db.get(User, tid)
+    u.phone = _phone()
+    db.commit()
+    assert t.post("/api/library/admin/crm/next").status_code == 403
+
+    for _ in range(100):  # в общей тестовой базе могут быть чужие перезвоны — закрываем их, пока не дойдём до нашего
+        lead = admin.ok("POST", "/api/library/admin/crm/next")
+        assert admin.ok("POST", "/api/library/admin/crm/next")["user"]["id"] == lead["user"]["id"]  # закреплён за мной
+        if lead["user"]["id"] == tid:
+            break
+        admin.ok("POST", f"/api/library/admin/crm/lead/{lead['user']['id']}/call", json={"outcome": "wrong"})
+    assert lead["user"]["id"] == tid and lead["status"] == "new"
+
+    when = (datetime.now(timezone.utc) + timedelta(hours=2)).isoformat()
+    r = admin.ok("POST", f"/api/library/admin/crm/lead/{tid}/call", json={"outcome": "callback", "note": "сабақта", "callback_at": when})
+    assert r["status"] == "callback" and r["calls"] == 1 and r["log"][0]["note"] == "сабақта"
+    assert admin.ok("GET", "/api/library/admin/crm/leads?state=callback&q=" + u.phone)["total"] == 1
+    assert admin.ok("GET", "/api/library/admin/crm/leads?state=due&q=" + u.phone)["total"] == 0  # ещё не время
+
+    r = admin.ok("POST", f"/api/library/admin/crm/lead/{tid}/call", json={"outcome": "no_answer"})
+    assert r["next_call_at"] and r["calls"] == 2  # по умолчанию перезвон через 3 часа
+    admin.ok("POST", f"/api/library/admin/crm/lead/{tid}/call", json={"outcome": "bought"})
+    assert admin.ok("GET", f"/api/library/admin/crm/lead/{tid}")["next_call_at"] is None
+    s = admin.ok("GET", "/api/library/admin/crm/stats")
+    assert s["bought_today"] >= 1 and s["my_calls_today"] >= 3
+    assert admin.post(f"/api/library/admin/crm/lead/{tid}/call", json={"outcome": "maybe"}).status_code == 422

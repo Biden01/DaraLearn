@@ -17,6 +17,7 @@ from app.modules.library.billing import moderator
 from app.modules.library.deps import data_dir
 from app.modules.library.models import (AiUsage, Card, CardIssue, CreditEntry, LibTest, PlatformSubscription,
                                         Presentation, Qmj, TeachingMaterial, utcnow)
+from app.modules.decisions.models import AuditLog
 from app.modules.school.models import User
 from app.modules.school.router import audit
 
@@ -40,7 +41,9 @@ def stats(user: User = Depends(moderator), db: Session = Depends(get_db)) -> dic
         "subscriptions": {"active": count(PlatformSubscription, PlatformSubscription.end_date >= today),
                           "expiring_7d": count(PlatformSubscription, PlatformSubscription.end_date >= today,
                                                PlatformSubscription.end_date <= today + timedelta(days=7))},
-        "grants_month": count(CreditEntry, CreditEntry.reason == "grant", CreditEntry.created_at >= month_start),
+        "grants_month": count(AuditLog, AuditLog.action == "library.grant", AuditLog.created_at >= month_start),
+        "revenue_month": sum(int((r or {}).get("paid") or 0) for r in db.scalars(select(AuditLog.data).where(
+            AuditLog.action == "library.grant", AuditLog.created_at >= month_start))),
         "credits_spent_month": -(db.scalar(select(func.coalesce(func.sum(CreditEntry.delta), 0)).where(
             or_(CreditEntry.reason.like("spend%"), CreditEntry.reason == "refund"),
             CreditEntry.created_at >= month_start)) or 0),
@@ -69,6 +72,34 @@ def users(q: str | None = None, moderators: bool = False, skip: int = Query(0, g
         {"id": u.id, "name": u.name, "phone": u.phone, "iin": u.iin, "role": u.role, "library_admin": u.library_admin,
          "subscription_end": end.isoformat() if end else None, "subscribed": bool(end and end >= today),
          "credits": access.balance(db, u)} for u, end in rows]}
+
+
+@router.get("/users/{uid}")
+def user_card(uid: int, user: User = Depends(moderator), db: Session = Depends(get_db)) -> dict:
+    """Карточка клиента для менеджера: подписка, токены, активность и история оплат/начислений."""
+    u = db.get(User, uid)
+    if not u or u.role not in ("teacher", "curator", "admin"):
+        raise HTTPException(status.HTTP_404_NOT_FOUND)
+    sub = access.subscription(db, u.id)
+    today = access.today()
+    since = datetime.now(timezone.utc) - timedelta(days=30)
+    logs = db.execute(select(AuditLog, User.name).outerjoin(User, User.id == AuditLog.actor_id)
+                      .where(AuditLog.entity == "user", AuditLog.entity_id == u.id,
+                             AuditLog.action.in_(("library.grant", "library.revoke")))
+                      .order_by(AuditLog.id.desc()).limit(30)).all()
+    usage = db.execute(select(AiUsage.feature, func.count()).where(AiUsage.user_id == u.id, AiUsage.created_at >= since)
+                       .group_by(AiUsage.feature).order_by(func.count().desc())).all()
+    return {
+        "id": u.id, "name": u.name, "iin": u.iin, "phone": u.phone, "email": u.email, "role": u.role,
+        "created_at": u.created_at.isoformat() if getattr(u, "created_at", None) else None,
+        "subscription_end": sub.end_date.isoformat() if sub else None,
+        "subscribed": bool(sub and sub.end_date >= today), "days_left": (sub.end_date - today).days if sub else None,
+        "credits": access.balance(db, u), "unlimited": access.unlimited(u),
+        "ai_30d": [{"feature": f, "count": n} for f, n in usage],
+        "paid_total": sum(int((a.data or {}).get("paid") or 0) for a, _ in logs if a.action == "library.grant"),
+        "history": [{"at": a.created_at.isoformat(), "action": a.action.split(".")[1], "by": name, **(a.data or {})}
+                    for a, name in logs],
+    }
 
 
 class UserPatch(BaseModel):
