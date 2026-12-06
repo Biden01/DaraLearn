@@ -20,7 +20,8 @@ class Settings(BaseSettings):
     deepseek_model: str = "deepseek-chat"
     deepseek_base_url: str = "https://api.deepseek.com"
     # тест — тоже DeepSeek: 30 вопросов на казахском у Claude не укладываются в 60 с (таймаут nginx)
-    llm_fast_features: set[str] = {"chat", "slide_rewrite", "homework", "rubric", "test"}
+    llm_fast_features: set[str] = {"chat", "slide_rewrite", "homework", "rubric", "test", "sor", "soch", "worksheet",
+                                    "class_hour", "open_lesson", "ktp", "adapt"}
     tutor_daily_limit: int = 60       # сообщений AI Tutor на ученика в сутки
     check_delay_hours: int = 48       # через сколько после помощи — отложенная проверка
 
@@ -55,7 +56,8 @@ class Settings(BaseSettings):
     # цена действий ИИ в кредитах
     library_ai_costs: dict[str, int] = {
         "chat": 1, "slide_rewrite": 1, "homework": 3, "rubric": 3, "test": 5, "lesson_plan": 5,
-        "presentation": 15, "class_assist": 5}
+        "presentation": 15, "class_assist": 5, "sor": 5, "soch": 5, "worksheet": 3, "class_hour": 3,
+        "open_lesson": 5, "ktp": 5, "adapt": 2}
     whatsapp_phone: str = ""     # WhatsApp менеджера колл-центра (только цифры, 77XXXXXXXXX): подписка и кредиты — через него
     # модель OpenAI с поддержкой vision; пусто — берём llm_model
     vision_model: str = ""

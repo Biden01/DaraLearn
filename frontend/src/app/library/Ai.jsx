@@ -6,8 +6,10 @@ import { Markdown } from "../markdown.jsx";
 import { Crumb, Icon, Loading, useApp } from "../ui.jsx";
 
 export const GRADES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
-const TOOL_ICON = { lesson_plan: "doc", presentation: "board", homework: "book", test: "checkc", rubric: "star", chat: "spark" };
-const GROUPS = [["plan", ["lesson_plan", "presentation"]], ["lesson", ["homework", "chat"]], ["assess", ["test", "rubric"]]];
+const TOOL_ICON = { lesson_plan: "doc", presentation: "board", homework: "book", test: "checkc", rubric: "star", chat: "spark",
+  sor: "docchk", soch: "trophy", worksheet: "clip", class_hour: "user", open_lesson: "bulb", ktp: "cal", adapt: "target" };
+const GROUPS = [["plan", ["lesson_plan", "presentation", "open_lesson", "ktp"]],
+  ["lesson", ["worksheet", "homework", "class_hour", "adapt", "chat"]], ["assess", ["sor", "soch", "test", "rubric"]]];
 
 // цены в кредитах — один запрос на сессию
 let costsCache = null;
@@ -104,11 +106,13 @@ export function AiTool() {
   const submit = async (e) => {
     e.preventDefault();
     const v = Object.fromEntries(new FormData(e.target));
-    const body = { subject: t.ul.subj[v.subject] || v.subject, grade: v.grade, topic: v.topic.trim(), lang: v.lang };
+    const topic = kind === "adapt" ? (v.text || "").trim().split(/\s+/).slice(0, 8).join(" ") : (v.topic || "").trim();
+    const body = { subject: t.ul.subj[v.subject] || v.subject, grade: v.grade, topic, lang: v.lang };
     if (kind === "presentation") Object.assign(body, { slides: Number(v.slides), template: v.template, notes: v.notes || null });
     else Object.assign(body, {
       duration: Number(v.duration || 45), count: Number(v.count || 10), difficulty: v.difficulty || "medium",
-      goals: v.goals || null, work_type: v.work_type || null,
+      goals: v.goals || null, work_type: v.work_type || null, section: v.section || null,
+      quarter: Number(v.quarter || 1), hours: Number(v.hours || 2), text: v.text || null, mode: v.mode || "simplify",
     });
     setBusy(true); setErr("");
     try {
@@ -141,22 +145,41 @@ export function AiTool() {
           <label className="field">{f.grade}
             <select name="grade" defaultValue="5">{GRADES.map((g) => <option key={g} value={g}>{t.ul.cat.grade(g)}</option>)}</select></label>
         </div>
-        <label className="field">{f.topic}<input name="topic" required minLength={2} maxLength={300} placeholder={f.topicPh} /></label>
+        {kind === "adapt" ? (
+          <label className="field">{f.text}<textarea name="text" required minLength={20} maxLength={8000} rows={8} placeholder={f.textPh} /></label>
+        ) : (
+          <label className="field">{kind === "ktp" ? f.ktpTopic : kind === "class_hour" ? f.chTopic : f.topic}
+            <input name="topic" required minLength={2} maxLength={300}
+              placeholder={kind === "ktp" ? f.ktpTopicPh : kind === "class_hour" ? f.chTopicPh : f.topicPh} /></label>
+        )}
+        {(kind === "lesson_plan" || kind === "sor") && (
+          <label className="field">{f.section}<input name="section" maxLength={300} placeholder={f.sectionPh} /></label>
+        )}
         <div className="grid g-2">
-          <label className="field">{f.lang}
+          <label className="field">{kind === "adapt" ? f.langTo : f.lang}
             <select name="lang" defaultValue={lang}><option value="kk">Қазақша</option><option value="ru">Русский</option></select></label>
           {kind === "presentation" ? (
             <label className="field">{f.slides}<input name="slides" type="number" min={4} max={25} defaultValue={10} /></label>
           ) : kind === "rubric" ? (
             <label className="field">{f.workType}<input name="work_type" maxLength={200} placeholder={f.workTypePh} /></label>
+          ) : kind === "adapt" ? (
+            <label className="field">{f.mode}
+              <select name="mode" defaultValue="simplify">{Object.entries(f.modes).map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></label>
+          ) : kind === "ktp" ? (
+            <label className="field">{f.hours}<input name="hours" type="number" min={1} max={10} defaultValue={2} /></label>
           ) : (
-            <label className="field">{f.duration}<input name="duration" type="number" min={10} max={180} defaultValue={kind === "homework" ? 30 : 45} /></label>
+            <label className="field">{f.duration}<input name="duration" type="number" min={10} max={180}
+              defaultValue={kind === "homework" ? 30 : kind === "sor" ? 20 : kind === "worksheet" ? 20 : kind === "class_hour" ? 30 : 45} /></label>
           )}
         </div>
-        {(kind === "test" || kind === "homework") && (
+        {(kind === "soch" || kind === "ktp") && (
+          <label className="field">{f.quarter}
+            <select name="quarter" defaultValue="1">{[1, 2, 3, 4].map((q) => <option key={q} value={q}>{q}</option>)}</select></label>
+        )}
+        {["test", "homework", "worksheet", "sor", "soch"].includes(kind) && (
           <div className="grid g-2">
             <label className="field">{kind === "test" ? f.count : f.tasks}
-              <input name="count" type="number" min={3} max={30} defaultValue={kind === "test" ? 10 : 5} /></label>
+              <input name="count" type="number" min={3} max={30} defaultValue={kind === "test" ? 10 : kind === "homework" ? 5 : kind === "soch" ? 6 : kind === "sor" ? 4 : 6} /></label>
             <label className="field">{f.difficulty}
               <select name="difficulty" defaultValue="medium">{Object.entries(f.diff).map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></label>
           </div>
@@ -170,7 +193,7 @@ export function AiTool() {
               </select></label>
             <label className="field">{f.notes}<textarea name="notes" rows={3} maxLength={1000} /></label>
           </>
-        ) : kind !== "rubric" && (
+        ) : !["rubric", "adapt", "class_hour", "ktp"].includes(kind) && (
           <label className="field">{f.goals}<input name="goals" maxLength={1000} placeholder={f.goalsPh} /></label>
         )}
         {err && <p className="form-error" role="alert">{err}</p>}
@@ -189,7 +212,111 @@ function Section({ title, children }) {
 }
 const Bullets = ({ items }) => (list(items).length ? <ul>{list(items).map((x, i) => <li key={i}>{String(x)}</li>)}</ul> : null);
 
-function LessonPlan({ c, r }) {
+// ҚМЖ по форме приказа №130 (новый формат: flow); старые планы (lesson_flow) — LessonPlanOld
+function LessonPlan({ c, r, m, t }) {
+  if (!c.flow) return <LessonPlanOld c={c} r={r} />;
+  return (
+    <>
+      <table className="tbl kmzh-head"><tbody>
+        {c.section && <tr><th>{r.section}</th><td>{c.section}</td></tr>}
+        <tr><th>{t.ul.ai.f.topic}</th><td>{m.topic}</td></tr>
+        <tr><th>{r.lo}</th><td><Bullets items={c.learning_objectives} /></td></tr>
+        <tr><th>{r.goal}</th><td><Bullets items={c.lesson_objectives} /></td></tr>
+      </tbody></table>
+      <div className="x-scroll"><table className="tbl ai-flow kmzh-flow">
+        <thead><tr>{r.cols.map((h) => <th key={h}>{h}</th>)}</tr></thead>
+        <tbody>{list(c.flow).map((s, i) => (
+          <tr key={i}><td><b>{s.stage}</b><div className="muted small">{s.minutes} {r.min.toLowerCase()}</div></td>
+            <td>{s.teacher}</td><td>{s.students}</td><td>{s.assessment}</td><td>{s.resources}</td></tr>
+        ))}
+          {c.homework && <tr><td colSpan={5}><b>{r.homework}:</b> {c.homework}</td></tr>}
+        </tbody></table></div>
+      {c.special_needs && <Section title={r.sen}><p>{c.special_needs}</p></Section>}
+    </>
+  );
+}
+
+function Sor({ c, r }) {
+  return (
+    <>
+      <p className="muted">{[c.section, c.time && r.time(c.time), c.total_points != null && r.total(c.total_points)].filter(Boolean).join(" · ")}</p>
+      <ol className="ai-qs">
+        {list(c.tasks).map((x, i) => (
+          <li key={i}>
+            <b>{x.task}</b>
+            <div className="muted small">{[x.objective, x.criterion, x.thinking].filter(Boolean).join(" · ")}</div>
+            <table className="tbl sor-desc"><tbody>
+              {list(x.descriptors).map((d, j) => <tr key={j}><td>{d.text}</td><td style={{ width: 70 }}>{r.points(d.points)}</td></tr>)}
+            </tbody></table>
+            {x.answer && <p className="muted small">{r.answer}: {x.answer}</p>}
+          </li>
+        ))}
+      </ol>
+    </>
+  );
+}
+
+function Worksheet({ c, r }) {
+  return (
+    <>
+      {c.instructions && <p>{c.instructions}</p>}
+      <ol className="ai-qs">
+        {list(c.tasks).map((x, i) => (
+          <li key={i}>{x.type && <span className="badge">{x.type}</span>} {x.task}
+            {x.answer && <p className="muted small">{r.answer}: {x.answer}</p>}</li>
+        ))}
+      </ol>
+      {list(c.self_check).length > 0 && <Section title={r.selfCheck}><Bullets items={c.self_check} /></Section>}
+    </>
+  );
+}
+
+function Scenario({ c, r, open }) {
+  return (
+    <>
+      {c.goal && <p><b>{r.aim}:</b> {c.goal}</p>}
+      {list(c.values).length > 0 && <Section title={r.values}><Bullets items={c.values} /></Section>}
+      {list(c.methods).length > 0 && <Section title={r.methods}><Bullets items={c.methods} /></Section>}
+      {list(c.materials || c.equipment).length > 0 && <Section title={r.equipment}><Bullets items={c.materials || c.equipment} /></Section>}
+      <div className="x-scroll"><table className="tbl ai-flow">
+        <thead><tr><th>{r.stage}</th><th>{r.min}</th>{open ? <><th>{r.teacher}</th><th>{r.students}</th><th>{r.assess}</th></> : <th>{r.content}</th>}</tr></thead>
+        <tbody>{list(c.flow).map((s, i) => (
+          <tr key={i}><td><b>{s.stage}</b></td><td>{s.minutes}</td>
+            {open ? <><td>{s.teacher}</td><td>{s.students}</td><td>{s.assessment}</td></> : <td>{s.content}</td>}</tr>
+        ))}</tbody></table></div>
+      {c.conclusion && <Section title={r.conclusion}><p>{c.conclusion}</p></Section>}
+      {c.reflection && <Section title={r.reflection}><p>{c.reflection}</p></Section>}
+      {c.homework && <Section title={r.homework}><p>{c.homework}</p></Section>}
+    </>
+  );
+}
+
+function Ktp({ c, r }) {
+  return (
+    <div className="x-scroll"><table className="tbl">
+      <thead><tr>{r.ktpCols.map((h) => <th key={h}>{h}</th>)}</tr></thead>
+      <tbody>{list(c.rows).map((x, i) => (
+        <tr key={i}><td>{x.n}</td><td>{x.section}</td><td><b>{x.topic}</b>{x.note && <div className="muted small">{x.note}</div>}</td>
+          <td className="small">{x.objectives}</td><td>{x.hours}</td></tr>
+      ))}</tbody></table></div>
+  );
+}
+
+function Adapted({ c, r }) {
+  return (
+    <>
+      <div className="ai-text">{String(c.text || "").split("\n").map((p, i) => <p key={i}>{p}</p>)}</div>
+      {list(c.glossary).length > 0 && (
+        <Section title={r.glossary}><table className="tbl"><tbody>
+          {list(c.glossary).map((g, i) => <tr key={i}><td style={{ width: 180 }}><b>{g.word}</b></td><td>{g.meaning}</td></tr>)}
+        </tbody></table></Section>
+      )}
+      {list(c.questions).length > 0 && <Section title={r.questions}><Bullets items={c.questions} /></Section>}
+    </>
+  );
+}
+
+function LessonPlanOld({ c, r }) {
   const d = c.differentiation || {};
   return (
     <>
@@ -287,8 +414,11 @@ export function AiMaterial() {
         </div>
       </div>
       <div className="card ai-result">
-        {m.kind === "lesson_plan" ? <LessonPlan c={c} r={r} /> : m.kind === "test" ? <TestView c={c} r={r} />
+        {m.kind === "lesson_plan" ? <LessonPlan c={c} r={r} m={m} t={t} /> : m.kind === "test" ? <TestView c={c} r={r} />
           : m.kind === "homework" ? <Homework c={c} r={r} /> : m.kind === "rubric" ? <Rubric c={c} r={r} />
+          : m.kind === "sor" || m.kind === "soch" ? <Sor c={c} r={r} /> : m.kind === "worksheet" ? <Worksheet c={c} r={r} />
+          : m.kind === "class_hour" || m.kind === "open_lesson" ? <Scenario c={c} r={r} open={m.kind === "open_lesson"} />
+          : m.kind === "ktp" ? <Ktp c={c} r={r} /> : m.kind === "adapt" ? <Adapted c={c} r={r} />
           : <pre className="small">{JSON.stringify(c, null, 2)}</pre>}
       </div>
     </div>

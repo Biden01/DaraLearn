@@ -1,4 +1,5 @@
-"""ИИ-инструменты учителя DaraUstaz: ҚМЖ (план урока), тест, домашнее задание, рубрика, чат с историей.
+"""ИИ-инструменты учителя DaraUstaz: ҚМЖ по форме приказа №130, БЖБ/ТЖБ, тест, ДЗ, рабочий лист, рубрика,
+тәрбие сағаты, сценарий открытого урока, КТП, адаптация/перевод текста и чат с историей.
 
 Все вызовы — через общий шлюз платформы (tutor/gateway, OpenAI, LLM_API_KEY / LLM_MODEL). Порядок:
 списать кредиты → вызвать ИИ → при ошибке вернуть кредиты; каждый вызов пишется в library.ai_usage.
@@ -29,7 +30,9 @@ from app.modules.tutor import gateway
 router = APIRouter(prefix="/library/ai", tags=["library"])
 
 # Прежний сервис хранил тип материала по имени enum'а
-KINDS = {"lesson_plan": "LESSON_PLAN", "test": "TEST", "homework": "HOMEWORK", "rubric": "RUBRIC"}
+KINDS = {"lesson_plan": "LESSON_PLAN", "test": "TEST", "homework": "HOMEWORK", "rubric": "RUBRIC",
+         "sor": "SOR", "soch": "SOCH", "worksheet": "WORKSHEET", "class_hour": "CLASS_HOUR",
+         "open_lesson": "OPEN_LESSON", "ktp": "KTP", "adapt": "ADAPT"}
 LANG = {"kk": "на казахском языке", "ru": "на русском языке"}
 
 SYSTEM = ("Ты — методист для учителей школ Казахстана (обновлённое содержание, ГОСО, критериальное оценивание). "
@@ -45,11 +48,13 @@ class AiUnavailable(Exception):
     pass
 
 
-def ask(db: Session, user: User, feature: str, system: str, messages: list[dict]) -> str:
+def ask(db: Session, user: User, feature: str, system: str, messages: list[dict], _ref: list | None = None) -> str:
     """Один вызов ИИ с кредитами и учётом расхода."""
     if not gateway.enabled():
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "ai_disabled")
     ref = f"{feature}:{uuid.uuid4().hex}"
+    if _ref is not None:
+        _ref.append(ref)
     access.spend(db, user, feature, ref)
     try:
         text, tin, tout = gateway.complete(system, messages, tier="fast" if feature in settings.llm_fast_features else "main")
@@ -65,6 +70,17 @@ def ask(db: Session, user: User, feature: str, system: str, messages: list[dict]
         access.refund(db, user, ref)
         raise HTTPException(status.HTTP_502_BAD_GATEWAY, "ai_empty")
     return text
+
+
+def ask_json(db: Session, user: User, feature: str, system: str, messages: list[dict]) -> dict:
+    """ask() + разбор JSON; если ответ не читается — кредиты возвращаются."""
+    ref: list = []
+    text = ask(db, user, feature, system, messages, ref)
+    try:
+        return parse_json(text)
+    except HTTPException:
+        access.refund(db, user, ref[0])
+        raise
 
 
 def parse_json(text: str) -> dict:
@@ -91,19 +107,31 @@ class GenIn(BaseModel):
     difficulty: str = Field("medium", pattern="^(easy|medium|hard|mixed)$")
     goals: str | None = Field(None, max_length=1000)  # цели обучения из программы, если учитель знает
     work_type: str | None = Field(None, max_length=200)  # для рубрики: что оцениваем
+    section: str | None = Field(None, max_length=300)    # раздел (бөлім) — для ҚМЖ, БЖБ
+    quarter: int = Field(1, ge=1, le=4)                  # четверть — ТЖБ, КТП
+    hours: int = Field(2, ge=1, le=10)                   # часов в неделю — КТП
+    text: str | None = Field(None, max_length=8000)      # исходный текст — адаптация
+    mode: str = Field("simplify", pattern="^(simplify|sen|translate|harder)$")
 
 
 def prompt(kind: str, b: GenIn) -> str:
     head = (f"Предмет: {b.subject}\nКласс: {b.grade}\nТема: {b.topic}\n"
+            + (f"Раздел (бөлім): {b.section}\n" if b.section else "")
             + (f"Цели обучения по программе: {b.goals}\n" if b.goals else "")
             + f"Пиши {LANG[b.lang]}.\n\n")
+    stages = ("«Сабақтың басы», «Сабақтың ортасы», «Сабақтың соңы»" if b.lang == "kk"
+              else "«Начало урока», «Середина урока», «Конец урока»")
     if kind == "lesson_plan":
-        return head + f"""Составь краткосрочный план урока (ҚМЖ) на {b.duration} минут. JSON:
-{{"title": str, "objectives": [str], "success_criteria": [str], "materials": [str],
-  "lesson_flow": [{{"stage": str, "duration": int, "teacher": str, "students": str, "assessment": str}}],
-  "differentiation": {{"support": str, "core": str, "challenge": str}}, "homework": str, "reflection": [str]}}
-Этапы: начало (орг. момент, актуализация), середина (новая тема, практика), конец (рефлексия, ДЗ);
-сумма duration = {b.duration}."""
+        return head + f"""Составь краткосрочный (поурочный) план — ҚМЖ строго по форме приложения к приказу МОН РК №130
+на {b.duration} минут. В форме только: раздел, тема, цели обучения по учебной программе (с кодами вида 5.1.2.1, если знаешь),
+цели урока и таблица «Ход урока» из 5 колонок: этап/время, действия педагога, действия ученика, оценивание, ресурсы.
+Дескрипторы и критерии оценивания — в колонке «оценивание», дифференциация — в действиях педагога.
+Этапы (stage) — только {stages}; середина может состоять из 2–4 строк (каждая — отдельное задание с тем же stage).
+Сумма минут = {b.duration}. JSON:
+{{"title": str, "section": str, "learning_objectives": [str], "lesson_objectives": [str],
+  "flow": [{{"stage": str, "minutes": int, "teacher": str, "students": str, "assessment": str, "resources": str}}],
+  "homework": str, "special_needs": str}}
+special_needs — кратко, как поддержать учеников с особыми образовательными потребностями."""
     if kind == "test":
         return head + f"""Составь тест из {b.count} вопросов с одним верным ответом из 4 вариантов, сложность {b.difficulty}.
 Варианты правдоподобные: неверные — типичные ошибки учеников. JSON:
@@ -116,6 +144,51 @@ correct — индекс верного варианта (0–3); верный �
         return head + f"""Составь рубрику (критериальное оценивание) для работы: {b.work_type or 'работа по теме'}. JSON:
 {{"title": str, "total_points": int, "criteria": [{{"name": str, "descriptors": [{{"level": str, "points": int, "description": str}}]}}]}}
 3–5 критериев, у каждого 3–4 уровня (от высокого к низкому)."""
+    if kind in ("sor", "soch"):
+        what = ("суммативное оценивание за раздел (БЖБ / СОР) по теме и разделу"
+                if kind == "sor" else f"суммативное оценивание за {b.quarter} четверть (ТЖБ / СОЧ) по разделам четверти")
+        return head + f"""Составь {what} по методике НАО им. Алтынсарина: {b.count} заданий, время {b.duration} минут.
+Для каждого задания — цель обучения (с кодом, если знаешь), критерий оценивания, уровень мыслительных навыков
+(«Знание и понимание» / «Применение» / «Навыки высокого порядка»), дескрипторы с баллами (1 дескриптор = 1–2 балла) и ответ.
+JSON:
+{{"title": str, "section": str, "time": int, "total_points": int,
+  "tasks": [{{"n": int, "objective": str, "criterion": str, "thinking": str, "task": str,
+             "descriptors": [{{"text": str, "points": int}}], "answer": str}}]}}
+total_points = сумма баллов всех дескрипторов."""
+    if kind == "worksheet":
+        return head + f"""Составь рабочий лист (жұмыс парағы) для ученика на {b.duration} минут, сложность {b.difficulty}:
+{b.count} заданий разных видов (заполни пропуски, соотнеси, верно/неверно, короткий ответ, задача, рисунок/схема словами).
+Задания печатаются, поэтому без ссылок и цветных картинок. JSON:
+{{"title": str, "instructions": str, "tasks": [{{"n": int, "type": str, "task": str, "lines": int, "answer": str}}],
+  "self_check": [str]}}
+lines — сколько строк оставить для ответа (0–6); self_check — 2–3 вопроса для самооценки."""
+    if kind == "class_hour":
+        return head + f"""Составь сценарий классного часа (тәрбие сағаты) на {b.duration} минут на тему «{b.topic}»
+(предмет можно не учитывать). Ценности программы «Адал азамат»/«Біртұтас тәрбие», активные формы, обсуждение. JSON:
+{{"title": str, "goal": str, "values": [str], "materials": [str],
+  "flow": [{{"stage": str, "minutes": int, "content": str}}], "conclusion": str}}"""
+    if kind == "open_lesson":
+        return head + f"""Составь подробный сценарий открытого урока (ашық сабақ) на {b.duration} минут:
+эффектное начало, деление на группы, 3–5 активных заданий с приёмами формативного оценивания, работа с ООП,
+рефлексия. Пиши реплики учителя и ожидаемые ответы учеников. JSON:
+{{"title": str, "goal": str, "methods": [str], "equipment": [str],
+  "flow": [{{"stage": str, "minutes": int, "teacher": str, "students": str, "assessment": str}}],
+  "reflection": str, "homework": str}}"""
+    if kind == "ktp":
+        return head + f"""Составь календарно-тематический план (КТП / КТЖ) на {b.quarter} четверть, {b.hours} ч. в неделю
+(≈{b.hours * 9} уроков). Опирайся на типовую учебную программу обновлённого содержания для этого предмета и класса;
+тема в запросе — подсказка по разделам. Включи уроки БЖБ и ТЖБ. JSON:
+{{"title": str, "rows": [{{"n": int, "section": str, "topic": str, "objectives": str, "hours": int, "note": str}}]}}"""
+    if kind == "adapt":
+        goal = {"simplify": "упрости текст для ученика этого класса: короткие предложения, простые слова, сохрани смысл",
+                "sen": "адаптируй текст для ученика с особыми образовательными потребностями (ООП): очень просто, по шагам, с опорными словами",
+                "harder": "усложни текст для сильных учеников: больше деталей, термины, вопрос на рассуждение",
+                "translate": "переведи текст на " + ("казахский" if b.lang == "kk" else "русский") + " язык точно, школьной терминологией"}[b.mode]
+        return head + f"""Задача: {goal}. Добавь словарик трудных слов и 3–5 вопросов на понимание. Исходный текст:
+<<<
+{(b.text or "").strip()}
+>>>
+JSON: {{"title": str, "text": str, "glossary": [{{"word": str, "meaning": str}}], "questions": [str]}}"""
     raise HTTPException(status.HTTP_404_NOT_FOUND)
 
 
@@ -132,14 +205,19 @@ def _material_out(m: TeachingMaterial, full: bool = True) -> dict:
 def generate(kind: str, body: GenIn, user: User = Depends(teacher), db: Session = Depends(get_db)) -> dict:
     if kind not in KINDS:
         raise HTTPException(status.HTTP_404_NOT_FOUND)
-    data = parse_json(ask(db, user, kind, SYSTEM, [{"role": "user", "content": prompt(kind, body)}]))
+    if kind == "adapt" and not (body.text or "").strip():
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "text")
+    data = ask_json(db, user, kind, SYSTEM, [{"role": "user", "content": prompt(kind, body)}])
+    data["_lang"], data["_teacher"] = body.lang, user.name
+    if body.section and not data.get("section"):
+        data["section"] = body.section
     if kind == "test":
         data["questions"] = [q for q in data.get("questions", []) if _valid_q(q)]
         if not data["questions"]:
             raise HTTPException(status.HTTP_502_BAD_GATEWAY, "ai_bad_json")
     m = TeachingMaterial(user_id=user.id, material_type=KINDS[kind], title=str(data.get("title") or body.topic)[:300],
                          subject=body.subject, grade=body.grade, topic=body.topic, content=data,
-                         ai_model=(settings.llm_model or "")[:50],
+                         ai_model=gateway.last_model()[:50],
                          difficulty_level=body.difficulty.upper() if kind in ("test", "homework") else None,
                          estimated_time=body.duration, question_count=len(data.get("questions", [])) or None)
     db.add(m)
@@ -215,66 +293,246 @@ def to_test(mid: int, user: User = Depends(teacher), db: Session = Depends(get_d
 
 # ---------- Word
 
+L = {  # подписи документов: форма ҚМЖ — по приложению к приказу №130
+    "kk": {"plan": "Қысқа мерзімді (сабақ) жоспары", "school": "Білім беру ұйымының атауы", "section": "Бөлім:",
+           "teacher": "Педагогтің аты-жөні:", "date": "Күні:", "grade": "Сынып:", "present": "Қатысушылар саны:",
+           "absent": "Қатыспағандар саны:", "topic": "Сабақтың тақырыбы:",
+           "lo": "Оқу бағдарламасына сәйкес оқыту мақсаттары", "goal": "Сабақтың мақсаты", "flow": "Сабақтың барысы",
+           "cols": ("Сабақтың кезеңі / уақыт", "Педагогтің әрекеті", "Оқушының әрекеті", "Бағалау", "Ресурстар"),
+           "min": "мин", "hw": "Үй тапсырмасы", "sen": "Ерекше білім беру қажеттіліктері бар білім алушыларға арналған іс-әрекет жоспары",
+           "answers": "Жауаптар", "tips": "Кеңестер", "sor": "Бөлім бойынша жиынтық бағалау", "soch": "Тоқсандық жиынтық бағалау",
+           "time": "Орындау уақыты", "total": "Барлық балл", "obj": "Оқу мақсаты", "crit": "Бағалау критерийі",
+           "think": "Ойлау дағдыларының деңгейі", "task": "Тапсырма", "desc": "Дескриптор", "pts": "Балл",
+           "name": "Аты-жөні: ____________________   Сынып: ______   Күні: ________", "self": "Өзіңді тексер",
+           "goalw": "Мақсаты", "values": "Құндылықтар", "mats": "Көрнекіліктер / құрал-жабдықтар", "stage": "Кезең",
+           "content": "Мазмұны", "concl": "Қорытынды", "methods": "Әдіс-тәсілдер", "refl": "Рефлексия",
+           "ktpcols": ("№", "Бөлім", "Сабақтың тақырыбы", "Оқу мақсаттары", "Сағат", "Ескерту"),
+           "gloss": "Сөздік", "qs": "Сұрақтар", "teacherA": "Педагог", "studentsA": "Оқушылар"},
+    "ru": {"plan": "Краткосрочный (поурочный) план", "school": "Наименование организации образования", "section": "Раздел:",
+           "teacher": "ФИО педагога:", "date": "Дата:", "grade": "Класс:", "present": "Количество присутствующих:",
+           "absent": "Количество отсутствующих:", "topic": "Тема урока:",
+           "lo": "Цели обучения в соответствии с учебной программой", "goal": "Цели урока", "flow": "Ход урока",
+           "cols": ("Этап урока / время", "Действия педагога", "Действия ученика", "Оценивание", "Ресурсы"),
+           "min": "мин", "hw": "Домашнее задание", "sen": "План действий для обучающихся с особыми образовательными потребностями",
+           "answers": "Ответы", "tips": "Советы", "sor": "Суммативное оценивание за раздел", "soch": "Суммативное оценивание за четверть",
+           "time": "Время выполнения", "total": "Всего баллов", "obj": "Цель обучения", "crit": "Критерий оценивания",
+           "think": "Уровень мыслительных навыков", "task": "Задание", "desc": "Дескриптор", "pts": "Балл",
+           "name": "ФИО: ____________________   Класс: ______   Дата: ________", "self": "Проверь себя",
+           "goalw": "Цель", "values": "Ценности", "mats": "Оборудование", "stage": "Этап",
+           "content": "Содержание", "concl": "Итог", "methods": "Методы и приёмы", "refl": "Рефлексия",
+           "ktpcols": ("№", "Раздел", "Тема урока", "Цели обучения", "Часы", "Примечание"),
+           "gloss": "Словарь", "qs": "Вопросы", "teacherA": "Педагог", "studentsA": "Ученики"},
+}
+
+
+def _lang(m: TeachingMaterial) -> str:
+    c = m.content or {}
+    if c.get("_lang") in L:
+        return c["_lang"]
+    return "ru" if re.search(r"[а-яё]", (m.topic or "") + (m.title or ""), re.I) and not re.search(r"[әғқңөұүһі]", (m.title or "") + (m.topic or ""), re.I) else "kk"
+
+
 def docx(m: TeachingMaterial) -> BytesIO:
     from docx import Document
-    from docx.shared import Pt
+    from docx.enum.text import WD_ALIGN_PARAGRAPH
+    from docx.shared import Cm, Pt
 
     c = m.content or {}
+    t = L[_lang(m)]
     doc = Document()
-    doc.styles["Normal"].font.name = "Arial"
+    for sec in doc.sections:
+        sec.left_margin = sec.right_margin = Cm(1.5)
+        sec.top_margin = sec.bottom_margin = Cm(1.5)
+    doc.styles["Normal"].font.name = "Times New Roman"
     doc.styles["Normal"].font.size = Pt(11)
-    doc.add_heading(c.get("title") or m.title, level=1)
-    doc.add_paragraph(f"{m.subject} · {m.grade} · {m.topic}")
 
-    def bullets(title: str, items):
+    def para(text: str, bold: bool = False, center: bool = False, size: int | None = None):
+        p = doc.add_paragraph()
+        r = p.add_run(str(text))
+        r.bold = bold
+        if size:
+            r.font.size = Pt(size)
+        if center:
+            p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        return p
+
+    def cell(c_, text, bold=False):
+        c_.text = ""
+        r = c_.paragraphs[0].add_run(str(text if text is not None else ""))
+        r.bold = bold
+
+    def table(header, rows, widths=None):
+        tb = doc.add_table(rows=1, cols=len(header))
+        tb.style = "Table Grid"
+        for c_, h in zip(tb.rows[0].cells, header):
+            cell(c_, h, True)
+        for row in rows:
+            cells = tb.add_row().cells
+            for c_, v in zip(cells, row):
+                cell(c_, v)
+        if widths:
+            for row in tb.rows:
+                for c_, w in zip(row.cells, widths):
+                    c_.width = Cm(w)
+        return tb
+
+    def lines(items):
+        return "\n".join(f"• {x}" if len(items) > 1 else str(x) for x in items)
+
+    def as_list(x):
+        return x if isinstance(x, list) else [x] if x else []
+
+    def bullets(title, items):
+        items = as_list(items)
         if items:
-            doc.add_heading(title, level=2)
+            para(title, bold=True)
             for x in items:
                 doc.add_paragraph(str(x), style="List Bullet")
 
-    if m.material_type == "LESSON_PLAN":
-        bullets("Мақсаттар / Цели", c.get("objectives"))
-        bullets("Бағалау критерийлері / Критерии успеха", c.get("success_criteria"))
-        bullets("Ресурстар / Материалы", c.get("materials"))
-        flow = c.get("lesson_flow") or []
-        if flow:
-            doc.add_heading("Сабақ барысы / Ход урока", level=2)
-            table = doc.add_table(rows=1, cols=5)
-            table.style = "Table Grid"
-            for cell, h in zip(table.rows[0].cells, ("Кезең / Этап", "Мин", "Мұғалім / Учитель", "Оқушы / Ученики", "Бағалау / Оценивание")):
-                cell.text = h
-            for s in flow:
-                row = table.add_row().cells
-                for cell, key in zip(row, ("stage", "duration", "teacher", "students", "assessment")):
-                    cell.text = str(s.get(key, ""))
-        d = c.get("differentiation") or {}
-        bullets("Саралау / Дифференциация", [f"{k}: {v}" for k, v in d.items()] if isinstance(d, dict) else d)
+    title = c.get("title") or m.title
+    kind = m.material_type
+    if kind == "LESSON_PLAN" and "flow" in c:  # форма приказа №130
+        para(t["school"] + ": ______________________________", size=10)
+        para(t["plan"], bold=True, center=True, size=13)
+        para(f'{t["topic"]} {m.topic}', bold=True, center=True)
+        head = doc.add_table(rows=0, cols=4)
+        head.style = "Table Grid"
+
+        def hrow(label, value, merge=True):
+            r = head.add_row().cells
+            cell(r[0], label, True)
+            if merge:
+                r[1].merge(r[3])
+            cell(r[1], value)
+
+        hrow(t["section"], c.get("section") or "")
+        hrow(t["teacher"], c.get("_teacher") or "")
+        hrow(t["date"], "")
+        r = head.add_row().cells
+        cell(r[0], f'{t["grade"]} {m.grade}', True)
+        cell(r[1], f'{t["present"]} ____', True)
+        r[2].merge(r[3])
+        cell(r[2], f'{t["absent"]} ____', True)
+        hrow(t["topic"], m.topic)
+        hrow(t["lo"], lines(as_list(c.get("learning_objectives"))))
+        hrow(t["goal"], lines(as_list(c.get("lesson_objectives"))))
+        for row in head.rows:
+            row.cells[0].width = Cm(5)
+        para("")
+        para(t["flow"], bold=True, center=True)
+        rows = [(f'{s.get("stage", "")}\n{s.get("minutes", "")} {t["min"]}', s.get("teacher", ""), s.get("students", ""),
+                 s.get("assessment", ""), s.get("resources", "")) for s in as_list(c.get("flow")) if isinstance(s, dict)]
+        tb = table(t["cols"], rows, widths=(2.8, 5.6, 4.2, 3.4, 2.8))
         if c.get("homework"):
-            doc.add_heading("Үй жұмысы / Домашнее задание", level=2)
-            doc.add_paragraph(str(c["homework"]))
-        bullets("Рефлексия", c.get("reflection"))
-    elif m.material_type == "TEST":
-        for i, q in enumerate(c.get("questions", []), 1):
-            doc.add_paragraph(f"{i}. {q.get('question', '')}")
-            for j, o in enumerate(q.get("options", [])):
-                doc.add_paragraph(f"{'ABCDEFGH'[j]}) {o}", style="List Bullet")
+            r = tb.add_row().cells
+            r[0].merge(r[4])
+            cell(r[0], f'{t["hw"]}: {c["homework"]}')
+        if c.get("special_needs"):
+            para("")
+            para(t["sen"] + ":", bold=True)
+            para(c["special_needs"])
+    elif kind in ("SOR", "SOCH"):
+        para(t["sor"] if kind == "SOR" else t["soch"], bold=True, center=True, size=13)
+        para(title, bold=True, center=True)
+        para(f'{m.subject} · {m.grade}' + (f' · {t["section"]} {c["section"]}' if c.get("section") else ""), center=True)
+        para(f'{t["time"]}: {c.get("time") or m.estimated_time or ""} {t["min"]}   ·   {t["total"]}: {c.get("total_points", "")}')
+        para(t["name"])
+        for x in as_list(c.get("tasks")):
+            para(f'{x.get("n", "")}. {x.get("task", "")}', bold=True)
+            doc.add_paragraph("_" * 90)
         doc.add_page_break()
-        doc.add_heading("Жауаптар / Ответы", level=2)
-        for i, q in enumerate(c.get("questions", []), 1):
-            k = q.get("correct")
-            doc.add_paragraph(f"{i}. {'ABCDEFGH'[k] if isinstance(k, int) and 0 <= k < 8 else '?'} — {q.get('explanation', '')}")
-    elif m.material_type == "HOMEWORK":
+        para(f'{t["desc"]} · {t["pts"]}', bold=True, center=True)
+        rows = []
+        for x in as_list(c.get("tasks")):
+            descs = as_list(x.get("descriptors"))
+            rows.append((x.get("objective", ""), x.get("criterion", ""), x.get("thinking", ""), str(x.get("n", "")),
+                         "\n".join(f'{d.get("text", "")}' for d in descs if isinstance(d, dict)),
+                         "\n".join(str(d.get("points", "")) for d in descs if isinstance(d, dict))))
+        table((t["obj"], t["crit"], t["think"], "№", t["desc"], t["pts"]), rows, widths=(3.2, 3.6, 2.6, 0.9, 6, 1.2))
+        para(f'{t["total"]}: {c.get("total_points", "")}', bold=True)
+        para(t["answers"], bold=True)
+        for x in as_list(c.get("tasks")):
+            doc.add_paragraph(f'{x.get("n", "")}. {x.get("answer", "")}')
+    elif kind == "WORKSHEET":
+        para(title, bold=True, center=True, size=14)
+        para(t["name"])
         if c.get("instructions"):
-            doc.add_paragraph(str(c["instructions"]))
-        for i, t in enumerate(c.get("tasks", []), 1):
-            doc.add_paragraph(f"{i}. [{t.get('level', '')}] {t.get('task', '')} ({t.get('points', '')})")
-        bullets("Кеңестер / Советы", c.get("tips"))
-    elif m.material_type == "RUBRIC":
-        for cr in c.get("criteria", []):
-            doc.add_heading(str(cr.get("name", "")), level=2)
-            for d in cr.get("descriptors", []):
-                doc.add_paragraph(f"{d.get('level', '')} ({d.get('points', '')}): {d.get('description', '')}",
-                                  style="List Bullet")
+            para(c["instructions"])
+        for x in as_list(c.get("tasks")):
+            para(f'{x.get("n", "")}. {x.get("task", "")}', bold=True)
+            for _ in range(int(x.get("lines") or 0) if str(x.get("lines") or "0").isdigit() else 0):
+                doc.add_paragraph("_" * 90)
+        bullets(t["self"], c.get("self_check"))
+        doc.add_page_break()
+        para(t["answers"], bold=True)
+        for x in as_list(c.get("tasks")):
+            doc.add_paragraph(f'{x.get("n", "")}. {x.get("answer", "")}')
+    elif kind in ("CLASS_HOUR", "OPEN_LESSON"):
+        para(title, bold=True, center=True, size=14)
+        para(f'{m.subject} · {m.grade}', center=True)
+        if c.get("goal"):
+            para(f'{t["goalw"]}: {c["goal"]}')
+        bullets(t["values"], c.get("values"))
+        bullets(t["methods"], c.get("methods"))
+        bullets(t["mats"], c.get("materials") or c.get("equipment"))
+        flow = [s for s in as_list(c.get("flow")) if isinstance(s, dict)]
+        if kind == "CLASS_HOUR":
+            table((t["stage"], t["min"], t["content"]), [(s.get("stage"), s.get("minutes"), s.get("content")) for s in flow],
+                  widths=(3.5, 1.3, 13))
+        else:
+            table((t["stage"], t["min"], t["teacherA"], t["studentsA"], t["cols"][3]),
+                  [(s.get("stage"), s.get("minutes"), s.get("teacher"), s.get("students"), s.get("assessment")) for s in flow],
+                  widths=(2.6, 1.1, 6.2, 4.6, 3.3))
+        for key, label in (("conclusion", t["concl"]), ("reflection", t["refl"]), ("homework", t["hw"])):
+            if c.get(key):
+                para(f'{label}: {c[key]}')
+    elif kind == "KTP":
+        para(title, bold=True, center=True, size=14)
+        para(f'{m.subject} · {m.grade}', center=True)
+        table(t["ktpcols"], [(r.get("n"), r.get("section"), r.get("topic"), r.get("objectives"), r.get("hours"), r.get("note"))
+                             for r in as_list(c.get("rows")) if isinstance(r, dict)], widths=(0.9, 3, 4.5, 6.5, 1.2, 2))
+    elif kind == "ADAPT":
+        para(title, bold=True, center=True, size=14)
+        for chunk in str(c.get("text", "")).split("\n"):
+            doc.add_paragraph(chunk)
+        gl = [g for g in as_list(c.get("glossary")) if isinstance(g, dict)]
+        if gl:
+            para(t["gloss"], bold=True)
+            table(("", ""), [(g.get("word"), g.get("meaning")) for g in gl], widths=(4, 13))
+        bullets(t["qs"], c.get("questions"))
+    else:
+        doc.add_heading(title, level=1)
+        doc.add_paragraph(f"{m.subject} · {m.grade} · {m.topic}")
+        if kind == "LESSON_PLAN":  # старый формат (до формы №130)
+            bullets("Мақсаттар / Цели", c.get("objectives"))
+            flow = c.get("lesson_flow") or []
+            if flow:
+                table(("Кезең / Этап", "Мин", "Мұғалім / Учитель", "Оқушы / Ученики", "Бағалау / Оценивание"),
+                      [(s.get("stage"), s.get("duration"), s.get("teacher"), s.get("students"), s.get("assessment")) for s in flow])
+            if c.get("homework"):
+                para(f'{t["hw"]}: {c["homework"]}')
+        elif kind == "TEST":
+            for i, q in enumerate(c.get("questions", []), 1):
+                doc.add_paragraph(f"{i}. {q.get('question', '')}")
+                for j, o in enumerate(q.get("options", [])):
+                    doc.add_paragraph(f"{'ABCDEFGH'[j]}) {o}")
+            doc.add_page_break()
+            para(t["answers"], bold=True)
+            for i, q in enumerate(c.get("questions", []), 1):
+                k = q.get("correct")
+                doc.add_paragraph(f"{i}. {'ABCDEFGH'[k] if isinstance(k, int) and 0 <= k < 8 else '?'} — {q.get('explanation', '')}")
+        elif kind == "HOMEWORK":
+            if c.get("instructions"):
+                doc.add_paragraph(str(c["instructions"]))
+            for i, x in enumerate(c.get("tasks", []), 1):
+                doc.add_paragraph(f"{i}. [{x.get('level', '')}] {x.get('task', '')} ({x.get('points', '')})")
+            bullets(t["tips"], c.get("tips"))
+        elif kind == "RUBRIC":
+            for cr in c.get("criteria", []):
+                para(str(cr.get("name", "")), bold=True)
+                table((t["stage"], t["pts"], t["desc"]),
+                      [(d.get("level"), d.get("points"), d.get("description")) for d in cr.get("descriptors", [])],
+                      widths=(4, 1.5, 12))
     out = BytesIO()
     doc.save(out)
     out.seek(0)

@@ -22,7 +22,7 @@ from sqlalchemy.orm import Session
 
 from app.core.db import SessionLocal, get_db
 from app.modules.library import slides
-from app.modules.library.ai_tools import SYSTEM, ask, parse_json
+from app.modules.library.ai_tools import SYSTEM, ask_json
 from app.modules.library.billing import moderator
 from app.modules.library.deps import data_dir, teacher
 from app.modules.library.models import Presentation, PresentationDraft, PresentationTemplate
@@ -215,8 +215,8 @@ def generate(body: GenIn, background: BackgroundTasks, user: User = Depends(teac
         template_path(db, tid)  # проверка до траты кредитов
     else:
         tid = pick_template(db, body.subject, body.topic, f"{user.id}|{body.topic}") if body.template == "auto" else None
-    data = normalize(parse_json(ask(db, user, "presentation", SYSTEM,
-                                    [{"role": "user", "content": deck_prompt(body)}])))
+    data = normalize(ask_json(db, user, "presentation", SYSTEM,
+                                    [{"role": "user", "content": deck_prompt(body)}]))
     if not data["slides"]:
         raise HTTPException(status.HTTP_502_BAD_GATEWAY, "ai_bad_json")
     source = write_source(build(db, tid, data))
@@ -301,8 +301,8 @@ def rewrite(pid: int, body: RewriteIn, user: User = Depends(teacher), db: Sessio
            f"Просьба учителя: {body.instruction}\n"
            "Верни слайд в том же JSON-формате (type, title, subtitle | content | left_content, right_content); "
            "3–6 коротких пунктов.")
-    return {"slide": normalize_slide(parse_json(ask(db, user, "slide_rewrite", SYSTEM,
-                                                     [{"role": "user", "content": msg}])))}
+    return {"slide": normalize_slide(ask_json(db, user, "slide_rewrite", SYSTEM,
+                                                     [{"role": "user", "content": msg}]))}
 
 
 @router.get("/presentations/{pid}/file")

@@ -1780,3 +1780,20 @@ svg.i .d { fill: currentColor; fill-opacity: var(--ico-fill, .14); }
 .btn.wa-btn:hover { background: #1ebe5b; }
 a.bill-pack { text-decoration: none; color: inherit; }
 .bill-pack.off { opacity: .5; pointer-events: none; }
+
+/* ҚМЖ по форме №130 и новые ИИ-инструменты */
+.kmzh-head th { width: 34%; text-align: left; font-weight: 600; background: var(--soft, #f6f7fb); vertical-align: top; }
+.kmzh-head td ul, .kmzh-head td { margin: 0; }
+.kmzh-flow td { vertical-align: top; font-size: 14px; }
+.kmzh-flow th:nth-child(1), .kmzh-flow td:nth-child(1) { width: 120px; }
+.sor-desc { margin: 6px 0; font-size: 14px; }
+.ai-text p { margin: 0 0 8px; line-height: 1.55; }
+.kmzh-head, .kmzh-flow, .sor-desc { width: 100%; table-layout: fixed; }
+.kmzh-head td, .kmzh-head th, .kmzh-flow td, .kmzh-flow th, .sor-desc td, .ai-result .tbl td { white-space: normal; word-break: break-word; }
+.kmzh-head th { width: 30%; }
+.kmzh-flow { min-width: 860px; }
+.kmzh-flow th:nth-child(2), .kmzh-flow td:nth-child(2) { width: 30%; }
+.kmzh-flow th:nth-child(3), .kmzh-flow td:nth-child(3) { width: 24%; }
+.kmzh-flow th:nth-child(4), .kmzh-flow td:nth-child(4) { width: 20%; }
+.kmzh-flow td { line-height: 1.45; }
+.kmzh-head { margin-bottom: 18px; }

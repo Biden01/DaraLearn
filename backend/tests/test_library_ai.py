@@ -11,10 +11,31 @@ TEST_JSON = {"title": "Дроби", "questions": [
     {"question": "плохой", "options": ["a"], "correct": 3},
     {"question": "2/3 от 9?", "options": ["3", "6", "9", "2"], "correct": 1, "explanation": "9:3·2"},
 ]}
-PLAN_JSON = {"title": "Сложение дробей", "objectives": ["складывать дроби"], "success_criteria": ["верно складывает"],
-             "materials": ["доска"], "lesson_flow": [{"stage": "Начало", "duration": 5, "teacher": "приветствие",
-                                                    "students": "отвечают", "assessment": "устно"}],
-             "differentiation": {"support": "карточки"}, "homework": "№12", "reflection": ["что было трудно?"]}
+PLAN_JSON = {"title": "Сложение дробей", "section": "Дроби", "learning_objectives": ["5.1.2.1 складывать дроби"],
+             "lesson_objectives": ["все: складывают дроби с одинаковыми знаменателями"],
+             "flow": [{"stage": "Начало урока", "minutes": 5, "teacher": "приветствие", "students": "отвечают",
+                       "assessment": "устно", "resources": "доска"},
+                      {"stage": "Середина урока", "minutes": 35, "teacher": "объяснение", "students": "решают",
+                       "assessment": "дескрипторы", "resources": "учебник"},
+                      {"stage": "Конец урока", "minutes": 5, "teacher": "рефлексия", "students": "оценивают",
+                       "assessment": "светофор", "resources": "стикеры"}],
+             "homework": "№12", "special_needs": "карточки с образцом"}
+OTHER = {
+    "sor": {"title": "БЖБ 1", "time": 20, "total_points": 3, "tasks": [
+        {"n": 1, "objective": "5.1.2.1", "criterion": "складывает", "thinking": "Применение", "task": "1/3+1/3",
+         "descriptors": [{"text": "находит сумму", "points": 1}, {"text": "сокращает", "points": 2}], "answer": "2/3"}]},
+    "worksheet": {"title": "Лист", "instructions": "реши", "tasks": [{"n": 1, "type": "пропуск", "task": "1/2+1/2=__",
+                                                                     "lines": 2, "answer": "1"}], "self_check": ["понял?"]},
+    "class_hour": {"title": "Адалдық", "goal": "честность", "values": ["адалдық"], "materials": ["видео"],
+                   "flow": [{"stage": "Начало", "minutes": 5, "content": "беседа"}], "conclusion": "итог"},
+    "open_lesson": {"title": "Открытый урок", "goal": "цель", "methods": ["кластер"], "equipment": ["проектор"],
+                    "flow": [{"stage": "Начало", "minutes": 5, "teacher": "привет", "students": "ответ", "assessment": "устно"}],
+                    "reflection": "лестница", "homework": "№1"},
+    "ktp": {"title": "КТП", "rows": [{"n": 1, "section": "Дроби", "topic": "Понятие дроби", "objectives": "5.1.2.1",
+                                      "hours": 1, "note": ""}]},
+    "adapt": {"title": "Проще", "text": "Дробь — часть целого.", "glossary": [{"word": "дробь", "meaning": "часть"}],
+              "questions": ["Что такое дробь?"]},
+}
 
 
 @pytest.fixture
@@ -28,6 +49,10 @@ def ai(monkeypatch):
             return "```json\n" + json.dumps(TEST_JSON, ensure_ascii=False) + "\n```", 100, 200
         if "ҚМЖ" in last:
             return json.dumps(PLAN_JSON, ensure_ascii=False), 120, 300
+        for k, key in (("sor", "СОР"), ("sor", "СОЧ"), ("worksheet", "рабочий лист"), ("class_hour", "классного часа"),
+                       ("open_lesson", "открытого урока"), ("ktp", "календарно-тематический"), ("adapt", "Исходный текст")):
+            if key in last:
+                return json.dumps(OTHER[k], ensure_ascii=False), 50, 100
         return "Ответ помощника", 10, 20
     monkeypatch.setattr(settings, "llm_api_key", "sk-test")
     monkeypatch.setattr(settings, "llm_model", "gpt-test")
@@ -74,6 +99,7 @@ def test_credits_charged_and_refunded(school, ai, monkeypatch):
 
     monkeypatch.setattr(gateway, "complete", lambda s, m, **_: ("не json", 1, 1))
     assert t.post("/api/library/ai/generate/lesson_plan", json=BODY).status_code == 502
+    assert t.ok("GET", "/api/library/billing/me")["credits"]["total"] == 25  # нечитаемый ответ — кредиты вернули
     for _ in range(5):
         monkeypatch.setattr(gateway, "complete", lambda s, m, **_: (json.dumps(TEST_JSON), 1, 1))
         t.post("/api/library/ai/generate/test", json=BODY)
@@ -98,3 +124,26 @@ def test_chat_keeps_history(school, ai):
 def test_ai_disabled_without_key(school, monkeypatch):
     monkeypatch.setattr(settings, "llm_api_key", "")
     assert school["teacher"].post("/api/library/ai/chat", json={"message": "привет"}).status_code == 503
+
+
+def test_form_130_and_new_tools_word(school, ai):
+    from io import BytesIO
+
+    from docx import Document
+    t = school["teacher"]
+    plan = t.ok("POST", "/api/library/ai/generate/lesson_plan", 201, json={**BODY, "section": "Дроби"})
+    assert plan["content"]["_lang"] == "ru" and "приказ" in ai[-1][-1]["content"]
+    doc = Document(BytesIO(t.get(f"/api/library/ai/materials/{plan['id']}/docx").content))
+    text = "\n".join(c.text for tb in doc.tables for r in tb.rows for c in r.cells) + "\n".join(p.text for p in doc.paragraphs)
+    for label in ("Краткосрочный (поурочный) план", "Раздел:", "ФИО педагога:", "Количество присутствующих:",
+                  "Цели обучения в соответствии с учебной программой", "Цели урока", "Этап урока / время",
+                  "Действия педагога", "Действия ученика", "Оценивание", "Ресурсы", "5.1.2.1 складывать дроби"):
+        assert label in text, label
+
+    for kind, extra in (("sor", {}), ("soch", {"quarter": 2}), ("worksheet", {}), ("class_hour", {}),
+                        ("open_lesson", {}), ("ktp", {"hours": 5}), ("adapt", {"text": "Дробь есть часть целого", "mode": "sen"})):
+        m = t.ok("POST", f"/api/library/ai/generate/{kind}", 201, json={**BODY, **extra})
+        assert m["kind"] == kind, kind
+        r = t.get(f"/api/library/ai/materials/{m['id']}/docx")
+        assert r.status_code == 200 and r.content[:2] == b"PK", kind
+    assert t.post("/api/library/ai/generate/adapt", json=BODY).status_code == 400  # без текста
