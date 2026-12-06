@@ -259,6 +259,7 @@ class LibTestResult(Base):
     started_at: Mapped[datetime | None] = mapped_column(DateTime)
     completed_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
     link_id: Mapped[int | None] = mapped_column(_fk("test_links", "SET NULL"), index=True)  # миграция 0027
+    student_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), index=True)  # 0030: вошедший ученик
 
 
 class TestLink(Base):
@@ -275,6 +276,7 @@ class TestLink(Base):
     expires_at: Mapped[datetime | None] = mapped_column(DateTime)
     attempts_count: Mapped[int] = mapped_column(Integer, default=0)
     owner_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    class_id: Mapped[int | None] = mapped_column(ForeignKey("classes.id", ondelete="SET NULL"), index=True)  # миграция 0030
     created_at: Mapped[datetime | None] = mapped_column(DateTime, default=utcnow)
     updated_at: Mapped[datetime | None] = mapped_column(DateTime, default=utcnow, onupdate=utcnow)
 

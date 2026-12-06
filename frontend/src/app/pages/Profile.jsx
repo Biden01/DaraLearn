@@ -9,6 +9,9 @@ import { reasons } from "../staff/StudentsProgress.jsx";
 const ACH_ICONS = { first_step: "star", diagnostic: "doc", perfect_test: "target", streak5: "fire", five_mastered: "book", all_mastered: "check" };
 
 // Личный кабинет: кто я, мои успехи, цель месяца, классы и достижения. Настройки — отдельная страница.
+// четверть казахстанского учебного года: сен–окт · ноя–дек · янв–мар · апр–май (летом — 1-я, к новому году)
+const quarterNow = (m = new Date().getMonth()) => (m >= 8 && m <= 9 ? 1 : m >= 10 ? 2 : m <= 2 ? 3 : m <= 4 ? 4 : 1);
+
 export default function Profile() {
   const { t, user, xp } = useApp();
   const student = user.role === "student";
@@ -190,6 +193,11 @@ function TeacherPart() {
                         <span className="grow"><b>{x.class_name}</b>{x.room && <span className="muted small"> · {t.sched.roomShort(x.room)}</span>}</span>
                         {st === "live" && <span className="pill tc-live">{tp.now}</span>}
                         {st === "soon" && <span className="pill todo">{tp.next}</span>}
+                        <span className="tc-mats">
+                          <a className="tlink small" href={`#/kmzh?subject=${x.subject || "math"}&grade=${x.grade}&quarter=${quarterNow()}`}>{t.ul.ct.kmzh}</a>
+                          <a className="tlink small" href={`#/library?subject=${x.subject || "math"}&grade=${x.grade}`}>{t.ul.ct.lib}</a>
+                          <a className="tlink small" href="#/pres">{t.ul.ct.show}</a>
+                        </span>
                         <a className="btn sm ghost" href={`#/class/${x.class_id}`}>{tp.open}</a>
                       </li>
                     );

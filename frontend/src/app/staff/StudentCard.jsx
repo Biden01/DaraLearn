@@ -8,6 +8,7 @@ import AttendanceCard from "../Attendance.jsx";
 import FamilyCode from "../pages/FamilyCode.jsx";
 import { RankCard } from "../Rank.jsx";
 import { TrustBadge, TrustReasons, TrustSummary } from "../Trust.jsx";
+import { StudentLibTests } from "../library/ClassTests.jsx";
 
 export default function StudentCard() {
   const { t, L, route } = useApp();
@@ -65,6 +66,7 @@ export default function StudentCard() {
         </div>
         </div>
       </div>
+      <div style={{ marginTop: 20 }}><StudentLibTests studentId={route.param} /></div>
     </>
   );
 }

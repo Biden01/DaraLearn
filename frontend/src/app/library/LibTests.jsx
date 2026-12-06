@@ -89,6 +89,8 @@ export function LibTest() {
   const id = route.param;
   const [x, setX] = useState(null);
   const [res, setRes] = useState(null);
+  const [classes, setClasses] = useState([]);
+  useEffect(() => { api("/school/classes").then(setClasses).catch(() => {}); }, []);
   const loadRes = () => api(`/library/tests/${id}/results`).then(setRes).catch(() => setRes({ links: [], results: [] }));
   useEffect(() => {
     api(`/library/tests/${id}`).then(setX).catch(() => setX(false));
@@ -103,7 +105,7 @@ export function LibTest() {
     e.preventDefault();
     const f = Object.fromEntries(new FormData(e.target));
     try {
-      const link = await api(`/library/tests/${id}/links`, { method: "POST", body: { group_name: f.group || null, days: Number(f.days || 7) } });
+      const link = await api(`/library/tests/${id}/links`, { method: "POST", body: { group_name: f.group || null, days: Number(f.days || 7), class_id: f.cls ? Number(f.cls) : null } });
       copy(url(link.code));
       e.target.reset();
       loadRes();
@@ -135,6 +137,15 @@ export function LibTest() {
       <div className="grid g-2 lt-top">
         <form className="card stack" onSubmit={makeLink}>
           <b>{l.link}</b>
+          {classes.length > 0 && (
+            <label className="field">{l.cls}
+              <select name="cls" defaultValue="">
+                <option value="">{l.noCls}</option>
+                {classes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+              </select>
+              <span className="small muted">{l.clsHelp}</span>
+            </label>
+          )}
           <div className="grid g-2">
             <label className="field">{l.group}<input name="group" maxLength={200} placeholder="7А" /></label>
             <label className="field">{l.days}<input name="days" type="number" min={1} max={90} defaultValue={7} /></label>

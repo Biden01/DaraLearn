@@ -1,21 +1,26 @@
 """Тесты учителя: создание целиком (вопросы и варианты одним запросом), каталог, ссылка ученикам и результаты.
 
 Ученик проходит тест по ссылке без аккаунта: вводит имя (и класс), ответы проверяются на сервере,
-результат виден учителю. Привязка тестов к классам платформы — этап 7 плана.
+результат виден учителю. Ссылку можно выдать своему классу платформы: если ученик класса вошёл в DaraLearn,
+результат записывается на него (имя не вводит) и виден на странице класса и в карточке ученика.
 """
 import secrets
 from datetime import timedelta
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+import jwt
+from fastapi import APIRouter, Cookie, Depends, HTTPException, Query, status
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.core.config import settings
 from app.core.db import get_db
+from app.core.security import COOKIE
 from app.modules.library.deps import can_edit, ensure_edit, file_url, teacher
 from app.modules.library.models import LibAnswer, LibQuestion, LibTest, LibTestResult, TestLink, utcnow
 from app.modules.library.subject_codes import test_codes_for
-from app.modules.school.models import User
+from app.modules.school.access import class_students, get_class, get_student
+from app.modules.school.models import ClassMember, User
 
 router = APIRouter(prefix="/library/tests", tags=["library"])
 
@@ -150,12 +155,15 @@ def copy(test_id: int, user: User = Depends(teacher), db: Session = Depends(get_
 class LinkIn(BaseModel):
     group_name: str | None = Field(None, max_length=200)
     days: int | None = Field(7, ge=1, le=90)
+    class_id: int | None = None  # свой класс платформы: результаты — на странице класса
 
 
 @router.post("/{test_id}/links", status_code=status.HTTP_201_CREATED)
 def make_link(test_id: int, body: LinkIn, user: User = Depends(teacher), db: Session = Depends(get_db)) -> dict:
     t = _get(db, test_id)
-    link = TestLink(test_id=t.id, unique_hash=secrets.token_urlsafe(9), group_name=(body.group_name or "").strip() or None,
+    c = get_class(db, user, body.class_id) if body.class_id else None
+    link = TestLink(test_id=t.id, unique_hash=secrets.token_urlsafe(9),
+                    group_name=(body.group_name or "").strip() or (c.name if c else None), class_id=c.id if c else None,
                     expires_at=utcnow() + timedelta(days=body.days) if body.days else None, owner_id=user.id)
     db.add(link)
     db.commit()
@@ -163,7 +171,7 @@ def make_link(test_id: int, body: LinkIn, user: User = Depends(teacher), db: Ses
 
 
 def _link_out(link: TestLink) -> dict:
-    return {"id": link.id, "code": link.unique_hash, "group_name": link.group_name, "active": link.is_valid,
+    return {"id": link.id, "code": link.unique_hash, "group_name": link.group_name, "class_id": link.class_id, "active": link.is_valid,
             "expires_at": link.expires_at.isoformat() if link.expires_at else None, "attempts": link.attempts_count}
 
 
@@ -195,13 +203,26 @@ def _link(db: Session, code: str) -> TestLink:
     return link
 
 
+def _class_student(db: Session, link: TestLink, session: str) -> User | None:
+    """Ученик этого класса, если он вошёл в DaraLearn (сессия общая на домене). Иначе — гость с именем."""
+    if not link.class_id or not session:
+        return None
+    try:
+        uid = int(jwt.decode(session, settings.jwt_secret, algorithms=["HS256"])["sub"])
+    except (jwt.PyJWTError, KeyError, ValueError):
+        return None
+    member = db.scalar(select(ClassMember).where(ClassMember.class_id == link.class_id, ClassMember.user_id == uid))
+    return db.get(User, uid) if member else None
+
+
 @router.get("/go/{code}")
-def open_by_link(code: str, db: Session = Depends(get_db)) -> dict:
-    """Для ученика (без входа): тест без ключа ответов."""
+def open_by_link(code: str, db: Session = Depends(get_db), session: str = Cookie("", alias=COOKIE)) -> dict:
+    """Для ученика (без входа): тест без ключа ответов. Вошедший ученик класса — сразу с именем."""
     link = _link(db, code)
     t = _get(db, link.test_id)
+    me = _class_student(db, link, session)
     return {"title": t.title, "duration": t.duration, "group_name": link.group_name,
-            "questions": _questions(t, with_key=False)}
+            "me": {"name": me.name} if me else None, "questions": _questions(t, with_key=False)}
 
 
 class SubmitIn(BaseModel):
@@ -223,12 +244,15 @@ def score(t: LibTest, answers: dict[int, int]) -> tuple[int, int, list[dict]]:
 
 
 @router.post("/go/{code}")
-def submit_by_link(code: str, body: SubmitIn, db: Session = Depends(get_db)) -> dict:
+def submit_by_link(code: str, body: SubmitIn, db: Session = Depends(get_db),
+                   session: str = Cookie("", alias=COOKIE)) -> dict:
     link = _link(db, code)
     t = _get(db, link.test_id)
+    me = _class_student(db, link, session)
     correct, total, review = score(t, body.answers)
     done = utcnow()
-    r = LibTestResult(test_id=t.id, link_id=link.id, student_name=body.name.strip(),
+    r = LibTestResult(test_id=t.id, link_id=link.id, student_id=me.id if me else None,
+                      student_name=me.name if me else body.name.strip(),
                       group_name=(body.group_name or link.group_name or "").strip() or None,
                       correct_answers=correct, total_questions=total,
                       percentage=100.0 * correct / total if total else 0.0, warning_count=body.warnings,
@@ -246,3 +270,37 @@ def self_check(test_id: int, body: dict[int, int], user: User = Depends(teacher)
     correct, total, review = score(_get(db, test_id), body)
     return {"correct": correct, "total": total, "percent": round(100 * correct / total) if total else 0,
             "review": review}
+
+
+# ---------- тесты библиотеки в классе и в карточке ученика
+
+@router.get("/classes/{class_id}")
+def class_tests(class_id: int, user: User = Depends(teacher), db: Session = Depends(get_db)) -> dict:
+    """Ссылки на тесты, выданные этому классу: кто прошёл, средний процент, лучший результат каждого ученика."""
+    c = get_class(db, user, class_id)
+    kids = class_students(db, c.id)
+    links = db.execute(select(TestLink, LibTest).join(LibTest, LibTest.id == TestLink.test_id)
+                       .where(TestLink.class_id == c.id).order_by(TestLink.id.desc()).limit(50)).all()
+    out = []
+    for link, t in links:
+        res = list(db.scalars(select(LibTestResult).where(LibTestResult.link_id == link.id)))
+        best: dict[int, int] = {}
+        for r in res:
+            if r.student_id:
+                best[r.student_id] = max(best.get(r.student_id, 0), round(r.percentage))
+        out.append({**_link_out(link), "test": {"id": t.id, "title": t.title},
+                    "created_at": link.created_at.isoformat() if link.created_at else None,
+                    "results": len(res), "avg": round(sum(r.percentage for r in res) / len(res)) if res else None,
+                    "done": len(best), "students": len(kids),
+                    "by_student": [{"id": k.id, "name": k.name, "percent": best.get(k.id)} for k in kids]})
+    return {"class": {"id": c.id, "name": c.name}, "links": out}
+
+
+@router.get("/students/{student_id}")
+def student_tests(student_id: int, user: User = Depends(teacher), db: Session = Depends(get_db)) -> list[dict]:
+    """Результаты ученика по тестам библиотеки (только пройденные под своим аккаунтом)."""
+    s = get_student(db, user, student_id)
+    rows = db.execute(select(LibTestResult, LibTest).join(LibTest, LibTest.id == LibTestResult.test_id)
+                      .where(LibTestResult.student_id == s.id).order_by(LibTestResult.completed_at.desc()).limit(50)).all()
+    return [{"test": {"id": t.id, "title": t.title}, "percent": round(r.percentage), "correct": r.correct_answers,
+             "total": r.total_questions, "warnings": r.warning_count, "at": r.completed_at.isoformat()} for r, t in rows]

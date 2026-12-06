@@ -5,6 +5,7 @@ import ClassAttendance from "./ClassAttendance.jsx";
 import ClassPlan from "./ClassPlan.jsx";
 import RecItem from "./RecItem.jsx";
 import { feedView } from "./feedView.js";
+import { ClassLibTests } from "../library/ClassTests.jsx";
 
 const ORDER = ["mastered", "likely", "learning", "gap", "unknown"];
 
@@ -13,6 +14,7 @@ export default function ClassMap() {
   const [d, setD] = useState(null);
   const [feed, setFeed] = useState(null);
   const [assign, setAssign] = useState("");
+  const [helpLesson, setHelpLesson] = useState("");
   const m = t.map;
   const id = route.param;
   const load = () => {
@@ -38,10 +40,14 @@ export default function ClassMap() {
   return (
     <>
       <Crumb items={[[t.classes.title, "#/classes"], [d.class.name]]} />
-      <h1>{d.class.name}</h1>
+      <div className="row between wrap" style={{ gap: 10 }}>
+        <h1 style={{ margin: 0 }}>{d.class.name}</h1>
+        <a className="btn sm" href={`#/live/${id}`}><span className="live-dot" /> {t.live.open}</a>
+      </div>
       <p className="subtitle">{t.classes.students(d.students.length)} · Математика · {t.grade(d.class.grade)}</p>
       <ClassPlan classId={id} />
       <ClassAttendance classId={id} />
+      <ClassLibTests classId={id} />
       <div className="grid g-main" style={{ marginBottom: 20 }}>
         <div className="card">
           <div className="row wrap" style={{ gap: 24, alignItems: "flex-start" }}>
@@ -72,6 +78,16 @@ export default function ClassMap() {
                 {d.lessons.map((l) => <option key={l.slug} value={l.slug}>{L(l.title)}</option>)}
               </select>
               <button className="btn sm" disabled={!assign || user.role === "curator"} onClick={doAssign}>{t.start}</button>
+            </div>
+          </div>
+          <div className="card">
+            <p className="card-title" style={{ marginBottom: 8 }}>{t.assist.title}</p>
+            <p className="muted small" style={{ marginTop: 0 }}>{t.assist.help}</p>
+            <div className="row">
+              <select className="grow" value={helpLesson} onChange={(e) => setHelpLesson(e.target.value)} style={{ border: "1px solid var(--line)", borderRadius: 9, padding: 10 }}>
+                {[...d.lessons].sort((a, b) => b.gaps - a.gaps).map((l) => <option key={l.slug} value={l.slug}>{L(l.title)}{l.gaps ? ` · ${m.gaps(l.gaps)}` : ""}</option>)}
+              </select>
+              <a className="btn sm" href={`#/assist/${id}?lesson=${helpLesson || [...d.lessons].sort((a, b) => b.gaps - a.gaps)[0]?.slug || ""}`}>{t.open}</a>
             </div>
           </div>
           <div className="card">

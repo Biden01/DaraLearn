@@ -77,8 +77,9 @@ export default function TakeTest({ code }) {
         }}>
           <h1>{test.title}</h1>
           <p className="pub-muted">{T.questions(test.questions.length)} · {T.minutes(test.duration)}</p>
-          <label>{T.name}<input name="name" required minLength={2} maxLength={200} autoFocus /></label>
-          {!test.group_name && <label>{T.group}<input name="group" maxLength={200} /></label>}
+          {test.me ? <><input type="hidden" name="name" value={test.me.name} /><p className="pub-muted"><b>{test.me.name}</b>{test.group_name ? ` · ${test.group_name}` : ""}</p></>
+            : <label>{T.name}<input name="name" required minLength={2} maxLength={200} autoFocus /></label>}
+          {!test.group_name && !test.me && <label>{T.group}<input name="group" maxLength={200} /></label>}
           <button className="pub-btn">{T.start}</button>
         </form>
       </div>

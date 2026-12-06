@@ -1,7 +1,9 @@
 """Proof Engine и Student State: уверенность оценки, динамика, последняя проверка; практика и независимая проверка учитываются отдельно."""
 from datetime import date, datetime, timedelta, timezone
+from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, status
+from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
@@ -46,6 +48,58 @@ def student_dashboard(student_id: int, user: User = Depends(require_role("teache
     out["plan"] = {"rate": round(rate, 2), "items": total}
     out["outcomes"] = outcome_stats(db, {s.id})
     return out
+
+
+@router.get("/classes/{class_id}/live")
+def class_live_view(class_id: int, user: User = Depends(require_role("teacher", "curator")),
+                    db: Session = Depends(get_db)) -> dict:
+    """Живой экран урока: статус каждого ученика сейчас (позвал / застрял / работает / отошёл / не заходил)."""
+    from app.modules.state.live import class_live
+    c = get_class(db, user, class_id)
+    return class_live(db, c, class_students(db, c.id))
+
+
+def _class_lesson(db: Session, user: User, class_id: int, slug: str):
+    c = get_class(db, user, class_id)
+    lesson = next((l for l in lessons_of(db, subject_by_slug(db, c.subject).id) if l.slug == slug), None)
+    if not lesson:
+        raise HTTPException(status.HTTP_404_NOT_FOUND)
+    return c, lesson
+
+
+@router.get("/classes/{class_id}/assist")
+def class_assist(class_id: int, lesson: str, user: User = Depends(require_role("teacher", "curator")),
+                 db: Session = Depends(get_db)) -> dict:
+    """Помощник учителя: кто с пробелом, ошибки класса, квиз на 5 минут и exit ticket из банка (без ИИ)."""
+    from app.modules.state import assist
+    c, l = _class_lesson(db, user, class_id, lesson)
+    stats = assist.class_skill(db, c, class_students(db, c.id), l)
+    return {"class": {"id": c.id, "name": c.name, "grade": c.grade, "subject": c.subject},
+            "lesson": {"slug": l.slug, "title": l.title}, **stats,
+            "quiz": assist.pick_tasks(db, l, assist.QUIZ_N, ("practice", "verification")),
+            "exit": assist.pick_tasks(db, l, assist.EXIT_N, ("verification",))}
+
+
+class AssistPlanIn(BaseModel):
+    lesson: str = Field(max_length=80)
+    lang: Literal["kk", "ru"] = "ru"
+
+
+@router.post("/classes/{class_id}/assist/plan")
+def class_assist_plan(class_id: int, payload: AssistPlanIn, user: User = Depends(require_role("teacher", "curator")),
+                      db: Session = Depends(get_db)) -> dict:
+    """План группового объяснения на 10 минут: ИИ по теории навыка и ошибкам класса. Тратит кредиты DaraUstaz."""
+    from app.modules.library.ai_tools import ask
+    from app.modules.school.router import audit
+    from app.modules.state import assist
+    c, l = _class_lesson(db, user, class_id, payload.lesson)
+    if not (l.theory.get("ru") or l.theory.get("kk")):
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "no_theory")
+    system, messages = assist.plan_prompt(l, assist.class_skill(db, c, class_students(db, c.id), l), payload.lang)
+    text = ask(db, user, "class_assist", system, messages)
+    audit(db, user, "assist.plan", "lesson", l.id, class_id=c.id)
+    db.commit()
+    return {"text": text}
 
 
 @router.get("/classes/{class_id}")

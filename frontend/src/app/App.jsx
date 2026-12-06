@@ -43,6 +43,8 @@ import DevBoard from "./staff/DevBoard.jsx";
 import Docs from "./staff/Docs.jsx";
 import HowItWorks from "./staff/HowItWorks.jsx";
 import TeacherTime from "./staff/TeacherTime.jsx";
+import ClassAssist from "./staff/ClassAssist.jsx";
+import ClassLive from "./staff/ClassLive.jsx";
 import Schedule from "./staff/Schedule.jsx";
 import StudentsProgress from "./staff/StudentsProgress.jsx";
 import StudentsTable from "./staff/StudentsTable.jsx";
@@ -66,7 +68,7 @@ const NAV_BOTTOM = [["profile", "profile", "user"], ["settings", "settings", "ge
 const COMMON = { profile: Profile, settings: Settings, help: Help, lesson: Lesson, legal: Legal };
 // без входа открыты каталог DaraUstaz (превью материалов) и правовые документы — остальное ведёт на вход
 const GUEST = { library: Library, material: Material, legal: Legal };
-const STAFF_VIEW = { class: ClassMap, student: StudentCard };
+const STAFF_VIEW = { class: ClassMap, student: StudentCard, assist: ClassAssist, live: ClassLive };
 // библиотека DaraUstaz внутри кабинета (учитель, куратор, админ)
 const LIB_PAGES = { library: Library, material: Material, billing: Billing, u: OldSection,
   ai: AiHub, aitool: AiTool, aimat: AiMaterial, aichat: AiChat, pres: Presentations, slides: Slides, slidedit: SlideEditor,
@@ -126,7 +128,7 @@ function OldSection() {
   return null;
 }
 const LIBRARY_ROLES = ["teacher", "curator", "admin"];
-const ACTIVE = { lesson: "courses", result: "quiz", class: "classes", student: "classes", edit: "content", child: "", material: "library",
+const ACTIVE = { lesson: "courses", result: "quiz", class: "classes", student: "classes", assist: "classes", live: "classes", edit: "content", child: "", material: "library",
   aitool: "ai", aimat: "ai", aichat: "ai", slides: "pres", slidedit: "pres", kmzhp: "kmzh", ltest: "ltests", ltestedit: "ltests" };
 
 // «Установить приложение» (PWA): видна, только когда браузер разрешил установку (Chrome/Edge/Android).
