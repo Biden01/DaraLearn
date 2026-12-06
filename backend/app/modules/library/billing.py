@@ -31,6 +31,31 @@ def price(product: str, months: int = 1) -> int:
     return settings.library_credit_packs[product][1]
 
 
+_STATS: dict = {}
+
+
+@router.get("/plans")
+def plans(db: Session = Depends(get_db)) -> dict:
+    """Публично, для лендинга: тарифы, цены действий ИИ, WhatsApp менеджера и счётчики (кэш 10 минут)."""
+    import time
+
+    from sqlalchemy import func, select
+
+    from app.modules.library.models import Card
+    if time.time() - _STATS.get("at", 0) > 600:
+        _STATS.update(at=time.time(), materials=db.scalar(select(func.count()).select_from(Card)) or 0,
+                      teachers=db.scalar(select(func.count()).select_from(User).where(User.role == "teacher")) or 0)
+    return {
+        "price_month": settings.library_price_month,
+        "subscription": [{"months": m, "price": price("subscription", m), "discount": DISCOUNT[m]} for m in MONTHS],
+        "free_views": settings.library_free_views, "welcome_credits": settings.library_welcome_credits,
+        "month_credits": settings.library_month_credits,
+        "packs": [{"code": k, "credits": c, "price": p} for k, (c, p) in settings.library_credit_packs.items()],
+        "costs": settings.library_ai_costs, "whatsapp": settings.whatsapp_phone,
+        "materials": _STATS["materials"], "teachers": _STATS["teachers"],
+    }
+
+
 @router.get("/me")
 def me(user: User = Depends(teacher), db: Session = Depends(get_db)) -> dict:
     """Всё для экрана «Подписка и кредиты»: план, баланс, лимиты, цены и WhatsApp менеджера."""

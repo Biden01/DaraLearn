@@ -6,6 +6,7 @@ import { fox } from "../app/ui.jsx";
 import HeroDemo from "./HeroDemo.jsx";
 import HeroCarousel from "./HeroCarousel.jsx";
 import PilotForm from "./PilotForm.jsx";
+import UstazLanding from "./UstazLanding.jsx";
 import RevealText from "../components/ui/reveal-text.jsx";
 import { MacbookPro } from "../components/ui/macbook-pro.jsx";
 import { FlipbookScrollGallery } from "../components/ui/flipbook-scroll-gallery.jsx";
@@ -94,7 +95,7 @@ function useReveal(lang) {
   }, [lang]);
 }
 
-export default function Landing() {
+function DaraLearnLanding() {
   const [lang, setLang] = useState(initialLang);
   const [scrolled, setScrolled] = useState(false);
   const t = (U ? TEXT_USTAZ : TEXT)[lang];
@@ -330,3 +331,6 @@ export default function Landing() {
     </>
   );
 }
+
+// ustaz.daralearn.kz — свой лендинг для учителей (UstazLanding.jsx)
+export default U ? UstazLanding : DaraLearnLanding;

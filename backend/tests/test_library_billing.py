@@ -95,3 +95,10 @@ def test_no_limits_without_paywall(school, db):
         db.add(c)
         db.commit()
         assert t.get(f"/api/library/cards/{c.id}").status_code == 200
+
+
+def test_public_plans(school):
+    from tests.conftest import client
+    d = client().ok("GET", "/api/library/billing/plans")
+    assert d["price_month"] > 0 and d["subscription"][0]["months"] == 1 and d["costs"]["lesson_plan"] > 0
+    assert d["teachers"] >= 1 and "whatsapp" in d and len(d["packs"]) == 3
