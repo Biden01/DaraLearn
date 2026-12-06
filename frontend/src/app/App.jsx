@@ -91,13 +91,15 @@ const ROLES = {
     // главная учителя — кабинет («что у меня сегодня»), классы — отдельным пунктом
     nav: [["", "home", "home"], ["classes", "classes", "board"], ["feed", "feed", "target"], ["schedule", "schedule", "sched"], ["import", "import", "doc"],
       ["time", "time", "clock"], ["calendar", "calendar", "cal"], ["analytics", "analytics", "trend"], ["table", "table", "chart"]],
-    groups: [[null, ["", "classes", "feed", "schedule"]], ["learn", ["calendar"]], ["data", ["import", "time"]], ["analyze", ["analytics", "table"]]],
+    // меню по задачам учителя: сегодня → подготовка к уроку → классы и успеваемость → данные
+    groups: [[null, ["", "schedule", "calendar"]], ["prep", ["ai", "library", "kmzh", "ltests", "pres"]],
+      ["classes", ["classes", "feed", "analytics", "table"]], ["data", ["import", "time"]]],
     pages: { "": Profile, classes: Classes, feed: Feed, schedule: Schedule, import: ImportResults, time: TeacherTime, calendar: Calendar,
       analytics: StudentsProgress, table: StudentsTable, ...STAFF_VIEW, ...LIB_PAGES },
   },
   curator: {
     nav: [["", "cases", "target"], ["classes", "classes", "home"], ["table", "table", "board"], ["feed", "feed", "clip"], ["pilot", "pilot", "chart"]],
-    groups: [[null, ["", "classes", "table"]], ["monitor", ["feed", "pilot"]]],
+    groups: [[null, ["", "classes", "table"]], ["monitor", ["feed", "pilot"]], ["prep", ["ai", "library", "kmzh", "ltests", "pres"]]],
     pages: { "": Cases, classes: Classes, table: StudentsTable, feed: Feed, pilot: Pilot, ...STAFF_VIEW, ...LIB_PAGES },
   },
   admin: {
@@ -105,7 +107,7 @@ const ROLES = {
       ["content", "content", "book"], ["leads", "leads", "doc"], ["support", "support", "help"],
       ["audit", "audit", "clip"], ["dev", "dev", "board"], ["docs", "docs", "bulb"]],
     groups: [[null, ["", "how"]], ["manage", ["schools", "users", "classes"]], ["learn", ["content"]], ["contact", ["leads", "support"]],
-      ["system", ["audit", "dev", "docs"]]],
+      ["system", ["audit", "dev", "docs"]], ["ustaz", ["ladmin", "library", "ai", "pres"]]],
     pages: { "": Metrics, how: HowItWorks, schools: Schools, users: Users, classes: Classes, content: Content, edit: LessonEdit, leads: Leads,
       support: Support, audit: Audit, dev: DevBoard, docs: Docs, feed: Feed, import: ImportResults, ...STAFF_VIEW, ...LIB_PAGES },
   },
@@ -114,11 +116,11 @@ const ROLES = {
     pages: { "": ParentHome, child: ParentChild },
   },
 };
-// [адрес, подпись, иконка, страница кабинета] — раздел «Кітапхана» учителя: всё внутри кабинета.
-const LIBRARY = [["#/library", "catalog", "book", "library"], ["#/kmzh", "plans", "doc", "kmzh"], ["#/ltests", "tests", "checkc", "ltests"],
-  ["#/ai", "ai", "spark", "ai"], ["#/pres", "show", "board", "pres"], ["#/billing", "billing", "star", "billing"]];
-// модераторам DaraUstaz и админу — оплаты, сбросы пароля, подписки, материалы, шаблоны
-const LIB_ADMIN = ["#/ladmin", "ladmin", "gear", "ladmin"];
+// пункты DaraUstaz в меню: [страница, подпись (t.lib), иконка] — встраиваются в группы ролей
+const LIB_NAV = [["library", "catalog", "book"], ["kmzh", "plans", "doc"], ["ltests", "tests", "checkc"],
+  ["ai", "ai", "spark"], ["pres", "show", "board"], ["ladmin", "ladmin", "gear"]];
+// подписка — внизу, рядом с профилем (как у Google Classroom/SchoolAI: оплата не среди рабочих разделов)
+const LIB_BOTTOM = ["billing", "billing", "star"];
 
 // старые закладки #/u/<раздел> (раздел прежней библиотеки во фрейме) → новые страницы
 const OLD = { plans: "#/kmzh", tests: "#/ltests", ai: "#/ai", show: "#/pres" };
@@ -330,9 +332,11 @@ export default function App() {
     // страницы библиотеки подсвечивают свой пункт в разделе «Кітапхана», а не «Главную»
     const active = [...role.nav, ...NAV_BOTTOM].some(([k]) => k === mapped) || LIB_PAGES[mapped] ? mapped : "";
     const NAV = role.nav;
-    const byKey = Object.fromEntries(NAV.map((x) => [x[0], x]));
+    const libAdmin = user.role === "admin" || user.library_admin;
+    const byKey = Object.fromEntries([...NAV, ...LIB_NAV, LIB_BOTTOM].map((x) => [x[0], x]));
+    const bottom = LIBRARY_ROLES.includes(user.role) ? [NAV_BOTTOM[0], LIB_BOTTOM, ...NAV_BOTTOM.slice(1)] : NAV_BOTTOM;
     const badges = { plan: planLeft > 0 ? t.min(planLeft) : null, gaps: alerts.length || null };
-    const name = (label) => t.nav[label] ?? t.snav[label];
+    const name = (label) => t.nav[label] ?? t.snav[label] ?? t.lib[label];
     const link = ([k, label, icon]) => (
       <a key={k} href={`#/${k}`} className={active === k ? "active" : ""} aria-current={active === k ? "page" : undefined}
         title={collapsed ? name(label) : undefined}>
@@ -345,24 +349,13 @@ export default function App() {
       ? role.groups.map(([g, keys]) => (
         <div className="nav-group" key={g || "top"} role="group" aria-label={g ? t.navGroups[g] : undefined}>
           {g && <div className="nav-group-title" aria-hidden="true">{t.navGroups[g]}</div>}
-          {keys.map((k) => link(byKey[k]))}
+          {keys.filter((k) => byKey[k] && (k !== "ladmin" || libAdmin)).map((k) => link(byKey[k]))}
         </div>
       ))
       : NAV.map(link);
-    // учителям — раздел «Кітапхана»: материалы, КМЖ, тесты, ИИ и показ на уроке
-    const library = LIBRARY_ROLES.includes(user.role) && (
-      <div className="nav-group" key="library" role="group" aria-label={t.navGroups.library}>
-        <div className="nav-group-title" aria-hidden="true">{t.navGroups.library}</div>
-        {[...LIBRARY, ...(user.role === "admin" || user.library_admin ? [LIB_ADMIN] : [])].map(([path, label, icon, page]) => {
-          const on = !!page && (ACTIVE[route.page] ?? route.page) === page;
-          return (
-            <a key={path} href={path} title={collapsed ? t.lib[label] : undefined}
-              className={on ? "active" : ""} aria-current={on ? "page" : undefined}>
-              <i className="nav-ico"><Icon n={icon} /></i><span>{t.lib[label]}</span>
-            </a>
-          );
-        })}
-      </div>
+    // модератор DaraUstaz без роли админа — пункт админки отдельной группой
+    const library = libAdmin && user.role !== "admin" && (
+      <div className="nav-group" key="ustaz" role="group">{link(byKey.ladmin)}</div>
     );
     const tabs = role.tabs;
     const moreActive = tabs && !tabs.includes(active);
@@ -372,7 +365,7 @@ export default function App() {
           <a href="#/" className="brand"><img src={LOGO} onError={logoFallback} alt="" /> <span>{BRAND}</span></a>
           <nav className="nav" aria-label={t.menu}>{navMain}{library}</nav>
           <nav className="nav nav-bottom">
-            {NAV_BOTTOM.map(link)}
+            {bottom.map(link)}
             <InstallLink collapsed={collapsed} label={t.install} />
           </nav>
         </aside>
@@ -408,7 +401,7 @@ export default function App() {
                 ) : null;
               })}
               <div className="nav-group sheet-bottom">
-                {NAV_BOTTOM.map(link)}
+                {bottom.map(link)}
                 <InstallLink label={t.install} />
               </div>
             </div>
