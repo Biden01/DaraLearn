@@ -97,6 +97,7 @@ class UserOut(BaseModel):
     email: str | None
     login: str | None
     phone: str | None = None  # учителя DaraUstaz входят по телефону/ИИН — показываем в профиле
+    iin: str | None = None  # свой ИИН — для сообщения менеджеру в WhatsApp
     ustaz_linked: bool = False
     library_admin: bool = False  # модератор DaraUstaz — видит «Админку DaraUstaz»
     school_id: int | None

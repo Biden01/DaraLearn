@@ -23,7 +23,7 @@ def env(tmp_path, monkeypatch):
     monkeypatch.setattr(settings, "llm_api_key", "sk-test")
     monkeypatch.setattr(slides, "convert_sync", lambda pid, src: [f"presentations/{pid}/slide_001.png"])
 
-    def fake(system, messages):
+    def fake(system, messages, **_):
         if "Перепиши этот слайд" in messages[-1]["content"]:
             return json.dumps({"type": "content", "title": "Проще", "content": ["коротко"]}), 5, 5
         return json.dumps(DECK, ensure_ascii=False), 50, 400

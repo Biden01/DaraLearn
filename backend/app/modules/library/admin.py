@@ -15,7 +15,7 @@ from app.core.security import require_role
 from app.modules.library import access
 from app.modules.library.billing import moderator
 from app.modules.library.deps import data_dir
-from app.modules.library.models import (AiUsage, Card, CardIssue, CreditEntry, LibTest, Payment, PlatformSubscription,
+from app.modules.library.models import (AiUsage, Card, CardIssue, CreditEntry, LibTest, PlatformSubscription,
                                         Presentation, Qmj, TeachingMaterial, utcnow)
 from app.modules.school.models import User
 from app.modules.school.router import audit
@@ -40,9 +40,7 @@ def stats(user: User = Depends(moderator), db: Session = Depends(get_db)) -> dic
         "subscriptions": {"active": count(PlatformSubscription, PlatformSubscription.end_date >= today),
                           "expiring_7d": count(PlatformSubscription, PlatformSubscription.end_date >= today,
                                                PlatformSubscription.end_date <= today + timedelta(days=7))},
-        "payments": {"awaiting": count(Payment, Payment.status == Payment.AWAITING),
-                     "paid_month_kzt": db.scalar(select(func.coalesce(func.sum(Payment.amount), 0)).where(
-                         Payment.status == Payment.PAID, Payment.paid_at >= month_start)) or 0},
+        "grants_month": count(CreditEntry, CreditEntry.reason == "grant", CreditEntry.created_at >= month_start),
         "credits_spent_month": -(db.scalar(select(func.coalesce(func.sum(CreditEntry.delta), 0)).where(
             or_(CreditEntry.reason.like("spend%"), CreditEntry.reason == "refund"),
             CreditEntry.created_at >= month_start)) or 0),

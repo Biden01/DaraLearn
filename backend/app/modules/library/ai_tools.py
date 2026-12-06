@@ -51,13 +51,13 @@ def ask(db: Session, user: User, feature: str, system: str, messages: list[dict]
     ref = f"{feature}:{uuid.uuid4().hex}"
     access.spend(db, user, feature, ref)
     try:
-        text, tin, tout = gateway.complete(system, messages)
+        text, tin, tout = gateway.complete(system, messages, tier="fast" if feature in settings.llm_fast_features else "main")
     except gateway.TutorUnavailable:
         db.add(AiUsage(user_id=user.id, feature=feature, model=settings.llm_model or "?", ok=False))
         db.commit()
         access.refund(db, user, ref)
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "ai_unavailable")
-    db.add(AiUsage(user_id=user.id, feature=feature, model=settings.llm_model or "?", input_tokens=tin,
+    db.add(AiUsage(user_id=user.id, feature=feature, model=gateway.last_model()[:60], input_tokens=tin,
                    output_tokens=tout, ok=bool(text)))
     db.commit()
     if not text:

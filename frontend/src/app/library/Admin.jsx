@@ -1,15 +1,13 @@
 // Админка DaraUstaz в кабинете (админ платформы и модераторы библиотеки): #/ladmin/<вкладка>.
-// Обзор · Оплаты Kaspi (подтвердить/отклонить) · Сбросы пароля по документу · Учителя (подписка, кредиты, модератор)
+// Обзор · Сбросы пароля по документу · Учителя (менеджер начисляет подписку и кредиты после оплаты через WhatsApp, модераторы)
 // · Битые материалы (перепроверка) · Шаблоны презентаций. Вместо прежней CRM /crm.
 import { useEffect, useRef, useState } from "react";
 import { api, sendForm } from "../api.js";
 import { Box, Crumb, Icon, Loading, useApp } from "../ui.jsx";
 
-const TABS = ["overview", "payments", "resets", "users", "materials", "templates"];
+const TABS = ["overview", "users", "resets", "materials", "templates"];
 const fmtDate = (s, lang) => (s ? new Date(s).toLocaleDateString(lang === "kk" ? "kk-KZ" : "ru-RU") : "—");
 const fmtDT = (s, lang) => (s ? new Date(s).toLocaleString(lang === "kk" ? "kk-KZ" : "ru-RU", { dateStyle: "short", timeStyle: "short" }) : "—");
-const tenge = (n) => `${Number(n || 0).toLocaleString("ru-RU")} ₸`;
-const PAY_COLOR = { paid: "green", awaiting_confirmation: "orange", pending: "gray", rejected: "red", cancelled: "gray" };
 const RS_COLOR = { pending: "orange", approved: "green", rejected: "red", completed: "gray" };
 
 function useDebounced(v, ms = 300) {
@@ -36,13 +34,13 @@ function Overview({ go }) {
   if (d === null) return <Loading />;
   if (d === false) return <p className="muted">{t.error}</p>;
   const top = [
-    ["star", "orange", d.payments.awaiting, s.awaiting, "payments"],
-    ["chart", "green", tenge(d.payments.paid_month_kzt), s.paidMonth, "payments"],
     ["user", "", d.subscriptions.active, s.active, "users"],
     ["clock", "purple", d.subscriptions.expiring_7d, s.expiring, "users"],
+    ["star", "green", d.grants_month, s.grants, "users"],
+    ["spark", "orange", d.credits_spent_month, s.credits, "users"],
   ];
   const rest = [[s.teachers, d.teachers], [s.cards, d.cards], [s.broken, d.broken_cards], [s.kmzh, d.kmzh], [s.tests, d.tests],
-    [s.pres, d.presentations], [s.aiCalls, d.ai_calls_30d], [s.aiUsers, d.ai_users_30d], [s.credits, d.credits_spent_month]];
+    [s.pres, d.presentations], [s.aiCalls, d.ai_calls_30d], [s.aiUsers, d.ai_users_30d]];
   return (
     <>
       <div className="grid g-4" style={{ marginBottom: 16 }}>
@@ -55,64 +53,6 @@ function Overview({ go }) {
       <div className="card adm-mini">
         {rest.map(([l, v]) => <div key={l}><b>{Number(v).toLocaleString("ru-RU")}</b><span className="muted small">{l}</span></div>)}
       </div>
-    </>
-  );
-}
-
-function Payments() {
-  const { t, lang, toast } = useApp();
-  const p = t.ul.adm.pay;
-  const [st, setSt] = useState("awaiting_confirmation");
-  const [q, setQ] = useState("");
-  const dq = useDebounced(q);
-  const [rows, setRows] = useState(null);
-  const load = () => api(`/library/billing/admin/payments?${new URLSearchParams({ ...(st ? { status: st } : {}), ...(dq.trim() ? { q: dq.trim() } : {}) })}`)
-    .then(setRows).catch(() => setRows(false));
-  useEffect(() => { setRows(null); load(); }, [st, dq]); // eslint-disable-line react-hooks/exhaustive-deps
-  const act = async (id, kind) => {
-    let body;
-    if (kind === "reject") {
-      const note = window.prompt(p.rejectAsk, "");
-      if (note === null) return;
-      body = { note: note || null };
-    }
-    try { await api(`/library/billing/admin/payments/${id}/${kind}`, { method: "POST", body }); toast(t.saved); load(); }
-    catch { toast(t.error); }
-  };
-  const what = (x) => (x.product === "subscription" ? p.sub(x.months) : p.pack(String(x.product).replace(/\D/g, "")));
-  return (
-    <>
-      <div className="adm-bar">
-        <Chips value={st} onChange={setSt} options={[["awaiting_confirmation", p.status.awaiting_confirmation], ["pending", p.status.pending],
-          ["paid", p.status.paid], ["rejected", p.status.rejected], ["", p.all]]} />
-        <label className="lib-search adm-search"><Icon n="search" s={18} />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={p.search} aria-label={p.search} /></label>
-      </div>
-      {rows === null ? <Loading /> : rows === false ? <p className="muted">{t.error}</p> : !rows.length ? (
-        <div className="card empty"><p className="muted">{p.empty}</p></div>
-      ) : (
-        <div className="card x-scroll">
-          <table className="tbl adm-tbl">
-            <thead><tr><th>{p.code}</th><th>{p.who}</th><th>{p.what}</th><th>{p.sum}</th><th>{p.date}</th><th /><th /></tr></thead>
-            <tbody>{rows.map((x) => (
-              <tr key={x.id}>
-                <td><code>{x.reference}</code></td>
-                <td>{x.user.name}<div className="muted small">{x.user.phone || x.user.email || ""}</div></td>
-                <td>{what(x)}{x.note && <div className="muted small">{x.note}</div>}</td>
-                <td><b>{tenge(x.amount)}</b></td>
-                <td className="small">{fmtDT(x.paid_at || x.created_at, lang)}</td>
-                <td><span className={`badge ${PAY_COLOR[x.status] || "gray"}`}>{p.status[x.status] || x.status}</span></td>
-                <td className="adm-act">
-                  {(x.status === "awaiting_confirmation" || x.status === "pending") && <>
-                    <button className="btn sm" onClick={() => act(x.id, "confirm")}>{p.confirm}</button>
-                    <button className="btn ghost sm" onClick={() => act(x.id, "reject")}>{p.reject}</button>
-                  </>}
-                </td>
-              </tr>
-            ))}</tbody>
-          </table>
-        </div>
-      )}
     </>
   );
 }
@@ -410,7 +350,7 @@ function Templates() {
   );
 }
 
-const VIEWS = { overview: Overview, payments: Payments, resets: Resets, users: Users, materials: Materials, templates: Templates };
+const VIEWS = { overview: Overview, resets: Resets, users: Users, materials: Materials, templates: Templates };
 
 export default function LibAdmin() {
   const { t, route, user } = useApp();

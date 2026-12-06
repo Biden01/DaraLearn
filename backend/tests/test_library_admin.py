@@ -20,7 +20,7 @@ def test_moderator_rights_and_stats(school, admin):
     admin.ok("PATCH", f"/api/library/admin/users/{cid}", json={"library_admin": True})
     assert cur.ok("GET", "/api/auth/me")["library_admin"] is True  # кабинет покажет «Админку DaraUstaz»
     s = cur.ok("GET", "/api/library/admin/stats")  # модератор видит сводку
-    assert {"cards", "broken_cards", "subscriptions", "payments", "ai_calls_30d"} <= s.keys()
+    assert {"cards", "broken_cards", "subscriptions", "grants_month", "ai_calls_30d"} <= s.keys() and "payments" not in s
     assert cur.patch(f"/api/library/admin/users/{cid}", json={"library_admin": False}).status_code == 403
     found = admin.ok("GET", "/api/library/admin/users", params={"moderators": True, "q": "Куратор"})
     assert cid in [u["id"] for u in found["items"]] and found["items"][0]["credits"]["total"] >= 0

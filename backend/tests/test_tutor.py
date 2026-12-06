@@ -55,7 +55,7 @@ def test_call_teacher_button_goes_to_feed(school):
 
 def test_low_confidence_marker_escalates_and_is_hidden(monkeypatch):
     monkeypatch.setattr(gateway, "enabled", lambda: True)
-    monkeypatch.setattr(gateway, "complete", lambda system, msgs: (
+    monkeypatch.setattr(gateway, "complete", lambda system, msgs, **_: (
         "[[LOW_CONFIDENCE]] Не уверен. [[MISCONCEPTION: путает корень и квадрат]]", 10, 5))
     s = register()
     diagnostic(s, wrong={"sqrt"})
@@ -71,7 +71,7 @@ def test_free_topic_is_grounded_in_subject_theory(monkeypatch):
     seen = {}
     monkeypatch.setattr(gateway, "enabled", lambda: True)
 
-    def complete(system, msgs):
+    def complete(system, msgs, **_):
         seen["system"] = system
         return "Ок", 1, 1
 

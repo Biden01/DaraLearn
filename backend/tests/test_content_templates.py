@@ -119,7 +119,7 @@ def test_generate_task_drafts(admin, monkeypatch):
     monkeypatch.setattr(gateway, "enabled", lambda: True)
     seen = {}
 
-    def complete(system, msgs):
+    def complete(system, msgs, **_):
         seen["prompt"] = msgs[0]["content"]
         return ('```json\n{"tasks": ['
                 '{"question": {"kk": "√49 = ?", "ru": "√49 = ?"}, "options": ["7", "-7", "49", {"kk": "жоқ", "ru": "нет"}],'
@@ -144,7 +144,7 @@ def test_generate_task_drafts(admin, monkeypatch):
     assert admin.post("/api/content/admin/tasks", json={"lesson": "sqrt", **bad}).status_code == 400  # у верного — нельзя
     admin.ok("DELETE", f"/api/content/admin/tasks/{t['id']}", 204)
 
-    monkeypatch.setattr(gateway, "complete", lambda s, m: ("не JSON", 1, 1))
+    monkeypatch.setattr(gateway, "complete", lambda s, m, **_: ("не JSON", 1, 1))
     assert admin.post("/api/content/admin/lessons/sqrt/generate", json={}).status_code == 422
     assert admin.post("/api/content/admin/lessons/sqrt/generate", json={"count": 9}).status_code == 422
     assert admin.post("/api/content/admin/lessons/nope-xx/generate", json={}).status_code == 404

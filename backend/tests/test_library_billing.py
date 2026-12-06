@@ -1,4 +1,4 @@
-"""Тариф DaraUstaz: подписка через Kaspi, кредиты ИИ (месячные сгорают), бесплатные открытия."""
+"""Тариф DaraUstaz: подписка через менеджера (WhatsApp), кредиты ИИ (месячные сгорают), бесплатные открытия."""
 from datetime import date
 
 import pytest
@@ -21,43 +21,25 @@ def _me(c):
     return c.ok("GET", "/api/library/billing/me")
 
 
-def test_subscription_flow_kaspi(school, admin):
+def test_subscription_via_manager(school, admin, monkeypatch):
+    """Онлайн-оплаты нет: учитель пишет менеджеру в WhatsApp, менеджер начисляет в админке."""
+    monkeypatch.setattr(settings, "whatsapp_phone", "77001234567")
     t = school["teacher"]
     me = _me(t)
     assert me["credits"] == {"month": 0, "extra": 30, "total": 30} and not me["subscription"]["active"]
     assert [p["amount"] for p in me["prices"]["subscription"]] == [2990, 8522, 16146, 28704]
+    assert me["whatsapp"] == "77001234567" and "kaspi" not in me
+    assert t.post("/api/library/billing/payments", json={"months": 1}).status_code in (404, 405)  # Kaspi-потока больше нет
+    assert admin.get("/api/library/billing/admin/payments").status_code in (404, 405)
 
-    p = t.ok("POST", "/api/library/billing/payments", 201, json={"product": "subscription", "months": 3})
-    assert p["reference"].startswith("UZ") and p["status"] == "pending"
-    assert t.ok("POST", "/api/library/billing/payments", 201, json={"months": 3})["id"] == p["id"]  # тот же счёт
-    assert t.post("/api/library/billing/payments", json={"product": "credits_100"}).status_code == 400  # сначала подписка
-
-    t.ok("POST", f"/api/library/billing/payments/{p['id']}/claim", json={"note": "оплатил с карты жены"})
-    assert school["curator"].get("/api/library/billing/admin/payments").status_code == 403
-    waiting = admin.ok("GET", "/api/library/billing/admin/payments", params={"status": "awaiting_confirmation",
-                                                                            "q": p["reference"]})
-    assert [w["id"] for w in waiting] == [p["id"]]
-    admin.ok("POST", f"/api/library/billing/admin/payments/{p['id']}/confirm")
-    admin.ok("POST", f"/api/library/billing/admin/payments/{p['id']}/confirm")  # повтор безопасен
-
+    tid = t.ok("GET", "/api/auth/me")["id"]
+    assert t.post("/api/library/billing/admin/grant", json={"user_id": tid, "months": 3}).status_code == 403
+    admin.ok("POST", "/api/library/billing/admin/grant", json={"user_id": tid, "months": 3, "note": "оплата через менеджера"})
     me = _me(t)
     assert me["subscription"]["active"] and me["subscription"]["end_date"] == access.add_months(access.today(), 3).isoformat()
     assert me["credits"] == {"month": 300, "extra": 30, "total": 330}
-
-    pack = t.ok("POST", "/api/library/billing/payments", 201, json={"product": "credits_100"})
-    assert pack["amount"] == 990
-    admin.ok("POST", f"/api/library/billing/admin/payments/{pack['id']}/confirm")
+    admin.ok("POST", "/api/library/billing/admin/grant", json={"user_id": tid, "credits": 100})
     assert _me(t)["credits"]["extra"] == 130
-
-
-def test_reject_and_cancel(school, admin):
-    t = school["teacher"]
-    p = t.ok("POST", "/api/library/billing/payments", 201, json={"months": 1})
-    admin.ok("POST", f"/api/library/billing/admin/payments/{p['id']}/reject", json={"note": "оплаты нет"})
-    assert admin.post(f"/api/library/billing/admin/payments/{p['id']}/confirm").status_code == 400
-    q = t.ok("POST", "/api/library/billing/payments", 201, json={"months": 6})
-    assert t.ok("POST", f"/api/library/billing/payments/{q['id']}/cancel")["status"] == "cancelled"
-    assert not _me(t)["subscription"]["active"]
 
 
 def test_spend_refund_and_402(school, db, paywall):

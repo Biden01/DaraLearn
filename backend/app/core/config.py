@@ -8,9 +8,18 @@ class Settings(BaseSettings):
     environment: str = "development"
     database_url: str = "postgresql+psycopg://daralearn:daralearn@localhost:5432/daralearn"
     cors_origins: list[str] = ["http://localhost:5173"]
+    # Основная модель (сложные задачи: ҚМЖ, тесты, презентации, тьютор). Любой OpenAI-совместимый API:
+    # OpenAI — base_url пустой; Claude — LLM_BASE_URL=https://api.anthropic.com/v1/ и его ключ/модель.
     llm_api_key: str = ""
-    # нет надёжного дефолта — модели OpenAI меняются быстро, задавать явно в .env
+    # нет надёжного дефолта — модели меняются быстро, задавать явно в .env
     llm_model: str = ""
+    llm_base_url: str = ""
+    # Быстрая модель для простых задач (DeepSeek): ИИ-чат, слайд, ДЗ, рубрика. Она же — запасная,
+    # если основной нет или он не ответил (например, кончились деньги на счёте).
+    deepseek_api_key: str = ""
+    deepseek_model: str = "deepseek-chat"
+    deepseek_base_url: str = "https://api.deepseek.com"
+    llm_fast_features: set[str] = {"chat", "slide_rewrite", "homework", "rubric"}
     tutor_daily_limit: int = 60       # сообщений AI Tutor на ученика в сутки
     check_delay_hours: int = 48       # через сколько после помощи — отложенная проверка
 
@@ -46,9 +55,7 @@ class Settings(BaseSettings):
     library_ai_costs: dict[str, int] = {
         "chat": 1, "slide_rewrite": 1, "homework": 3, "rubric": 3, "test": 5, "lesson_plan": 5,
         "presentation": 15, "class_assist": 5}
-    kaspi_pay_link: str = ""     # ссылка/QR Kaspi Pay
-    kaspi_phone: str = ""        # перевод по номеру — запасной способ
-    kaspi_recipient: str = ""    # получатель, как его видит плательщик
+    whatsapp_phone: str = ""     # WhatsApp менеджера колл-центра (только цифры, 77XXXXXXXXX): подписка и кредиты — через него
     # модель OpenAI с поддержкой vision; пусто — берём llm_model
     vision_model: str = ""
 

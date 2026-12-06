@@ -25,7 +25,7 @@ def test_teacher_assist_quiz_exit_and_plan(school, db, monkeypatch):
         monkeypatch.setattr(gateway, "enabled", lambda: True)
         seen = {}
 
-        def complete(system, msgs):
+        def complete(system, msgs, **_):
             seen["system"], seen["user"] = system, msgs[0]["content"]
             return "## Цель\nПонять √", 10, 20
         monkeypatch.setattr(gateway, "complete", complete)

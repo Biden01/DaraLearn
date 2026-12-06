@@ -21,7 +21,7 @@ PLAN_JSON = {"title": "Сложение дробей", "objectives": ["скла�
 def ai(monkeypatch):
     calls = []
 
-    def fake(system, messages):
+    def fake(system, messages, **_):
         calls.append(messages)
         last = messages[-1]["content"]
         if "тест из" in last:
@@ -66,16 +66,16 @@ def test_credits_charged_and_refunded(school, ai, monkeypatch):
     t.ok("POST", "/api/library/ai/generate/test", 201, json=BODY)
     assert t.ok("GET", "/api/library/billing/me")["credits"]["total"] == 25
 
-    def down(system, messages):
+    def down(system, messages, **_):
         raise gateway.TutorUnavailable
     monkeypatch.setattr(gateway, "complete", down)
     assert t.post("/api/library/ai/generate/test", json=BODY).status_code == 503
     assert t.ok("GET", "/api/library/billing/me")["credits"]["total"] == 25  # вернули
 
-    monkeypatch.setattr(gateway, "complete", lambda s, m: ("не json", 1, 1))
+    monkeypatch.setattr(gateway, "complete", lambda s, m, **_: ("не json", 1, 1))
     assert t.post("/api/library/ai/generate/lesson_plan", json=BODY).status_code == 502
     for _ in range(5):
-        monkeypatch.setattr(gateway, "complete", lambda s, m: (json.dumps(TEST_JSON), 1, 1))
+        monkeypatch.setattr(gateway, "complete", lambda s, m, **_: (json.dumps(TEST_JSON), 1, 1))
         t.post("/api/library/ai/generate/test", json=BODY)
     r = t.post("/api/library/ai/generate/test", json=BODY)
     assert r.status_code == 402 and r.json()["detail"]["code"] == "no_credits"

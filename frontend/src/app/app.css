@@ -1773,3 +1773,10 @@ svg.i .d { fill: currentColor; fill-opacity: var(--ico-fill, .14); }
 .ct-kid:last-of-type { border-bottom: 0; }
 .tc-mats { display: inline-flex; gap: 10px; margin-right: 6px; }
 @media (max-width: 720px) { .tc-mats { display: none; } }
+
+/* Подписка через менеджера в WhatsApp */
+.bill-wa { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+.btn.wa-btn { background: #25d366; border-color: #25d366; color: #fff; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.btn.wa-btn:hover { background: #1ebe5b; }
+a.bill-pack { text-decoration: none; color: inherit; }
+.bill-pack.off { opacity: .5; pointer-events: none; }

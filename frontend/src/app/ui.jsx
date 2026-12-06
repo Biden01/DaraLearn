@@ -68,6 +68,7 @@ const P = {
   help: <><circle className="d" cx="12" cy="12" r="9.5" /><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.3M12 17h.01" /></>,
   clock: <><circle className="d" cx="12" cy="12" r="9.5" /><path d="M12 7v5l3.5 2" /></>,
   trash: <><path d="M4 6.5h16M9 6.5V5a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 5v1.5" /><path className="d" d="M6 6.5l.8 12a2.5 2.5 0 0 0 2.5 2h5.4a2.5 2.5 0 0 0 2.5-2l.8-12" /><path d="M10 11v5M14 11v5" /></>,
+  wa: <><path d="M3 21l1.65-4.6A8.5 8.5 0 1 1 7.6 19.4z" /><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1.2-1.4-1.9-1-0.9.8a4 4 0 0 1-2.3-2.3l.8-.9-1-1.9z" /></>,
   send: <><path className="d" d="M20.5 3.5 3.5 10l7 3 3 7.5z" /><path d="M20.5 3.5l-10 9.5" /></>,
   lock: <><rect className="d" x="4.5" y="10.5" width="15" height="10" rx="3" /><path d="M8 10.5v-3a4 4 0 0 1 8 0v3M12 14.5v2" /></>,
   bell: <><path className="d" d="M6 10a6 6 0 0 1 12 0c0 4.5 1.5 6 2.5 7h-17c1-1 2.5-2.5 2.5-7z" /><path d="M10 20.5a2.3 2.3 0 0 0 4 0" /></>,
