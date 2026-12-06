@@ -262,7 +262,7 @@ export default function UstazLanding() {
                 <span className="ul-word">W · Word</span>
               </div>
               <div className="ul-phone"><b>3/8 + 2/8</b>{["A", "B", "C", "D"].map((x, j) => <span key={x} className={`c${j}`}>{x}</span>)}</div>
-              <div className="ul-badge"><Ico n="ok" s={16} /> №130</div>
+              <div className="ul-badge"><Ico n="ok" s={16} /> Word</div>
             </div>
           </div>
           <div className="wrap">
