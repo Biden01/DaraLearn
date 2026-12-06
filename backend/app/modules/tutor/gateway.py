@@ -53,7 +53,7 @@ class TutorUnavailable(Exception):
 
 def _call(kind: str, system: str, messages: list[dict]) -> tuple[str, int, int]:
     model = settings.deepseek_model if kind == "fast" else settings.llm_model
-    limit = {"max_tokens": 4000} if kind == "fast" else {"max_completion_tokens": 4000}
+    limit = {"max_tokens": 8000} if kind == "fast" else {"max_completion_tokens": 8000}  # ҚМЖ на казахском длинный
     try:
         resp = _client(kind).chat.completions.create(
             model=model, messages=[{"role": "system", "content": system}, *messages], **limit)

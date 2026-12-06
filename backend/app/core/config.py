@@ -14,12 +14,13 @@ class Settings(BaseSettings):
     # нет надёжного дефолта — модели меняются быстро, задавать явно в .env
     llm_model: str = ""
     llm_base_url: str = ""
-    # Быстрая модель для простых задач (DeepSeek): ИИ-чат, слайд, ДЗ, рубрика. Она же — запасная,
+    # Быстрая модель для простых задач (DeepSeek): ИИ-чат, слайд, ДЗ, рубрика, тест. Она же — запасная,
     # если основной нет или он не ответил (например, кончились деньги на счёте).
     deepseek_api_key: str = ""
     deepseek_model: str = "deepseek-chat"
     deepseek_base_url: str = "https://api.deepseek.com"
-    llm_fast_features: set[str] = {"chat", "slide_rewrite", "homework", "rubric"}
+    # тест — тоже DeepSeek: 30 вопросов на казахском у Claude не укладываются в 60 с (таймаут nginx)
+    llm_fast_features: set[str] = {"chat", "slide_rewrite", "homework", "rubric", "test"}
     tutor_daily_limit: int = 60       # сообщений AI Tutor на ученика в сутки
     check_delay_hours: int = 48       # через сколько после помощи — отложенная проверка
 
