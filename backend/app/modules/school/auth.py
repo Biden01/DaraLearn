@@ -98,6 +98,7 @@ class UserOut(BaseModel):
     login: str | None
     phone: str | None = None  # учителя DaraUstaz входят по телефону/ИИН — показываем в профиле
     ustaz_linked: bool = False
+    library_admin: bool = False  # модератор DaraUstaz — видит «Админку DaraUstaz»
     school_id: int | None
     must_change_password: bool
     name: str

@@ -55,6 +55,7 @@ import Billing, { CreditsChip, PaywallModal } from "./library/Billing.jsx";
 import AiHub, { AiChat, AiMaterial, AiTool } from "./library/Ai.jsx";
 import Presentations, { SlideEditor, Slides } from "./library/Present.jsx";
 import Kmzh, { KmzhPlan } from "./library/Kmzh.jsx";
+import LibAdmin from "./library/Admin.jsx";
 import LibTests, { LibTest, LibTestEdit } from "./library/LibTests.jsx";
 import "@fontsource-variable/onest";
 import "@fontsource-variable/inter";
@@ -66,7 +67,7 @@ const STAFF_VIEW = { class: ClassMap, student: StudentCard };
 // библиотека DaraUstaz внутри кабинета (учитель, куратор, админ)
 const LIB_PAGES = { library: Library, material: Material, billing: Billing, u: OldSection,
   ai: AiHub, aitool: AiTool, aimat: AiMaterial, aichat: AiChat, pres: Presentations, slides: Slides, slidedit: SlideEditor,
-  kmzh: Kmzh, kmzhp: KmzhPlan, ltests: LibTests, ltest: LibTest, ltestedit: LibTestEdit };
+  kmzh: Kmzh, kmzhp: KmzhPlan, ltests: LibTests, ltest: LibTest, ltestedit: LibTestEdit, ladmin: LibAdmin };
 // меню и страницы по ролям
 const ROLES = {
   student: {
@@ -111,6 +112,8 @@ const ROLES = {
 // [адрес, подпись, иконка, страница кабинета] — раздел «Кітапхана» учителя: всё внутри кабинета.
 const LIBRARY = [["#/library", "catalog", "book", "library"], ["#/kmzh", "plans", "doc", "kmzh"], ["#/ltests", "tests", "checkc", "ltests"],
   ["#/ai", "ai", "spark", "ai"], ["#/pres", "show", "board", "pres"], ["#/billing", "billing", "star", "billing"]];
+// модераторам DaraUstaz и админу — оплаты, сбросы пароля, подписки, материалы, шаблоны
+const LIB_ADMIN = ["#/ladmin", "ladmin", "gear", "ladmin"];
 
 // старые закладки #/u/<раздел> (раздел прежней библиотеки во фрейме) → новые страницы
 const OLD = { plans: "#/kmzh", tests: "#/ltests", ai: "#/ai", show: "#/pres" };
@@ -313,7 +316,7 @@ export default function App() {
     const library = LIBRARY_ROLES.includes(user.role) && (
       <div className="nav-group" key="library" role="group" aria-label={t.navGroups.library}>
         <div className="nav-group-title" aria-hidden="true">{t.navGroups.library}</div>
-        {LIBRARY.map(([path, label, icon, page]) => {
+        {[...LIBRARY, ...(user.role === "admin" || user.library_admin ? [LIB_ADMIN] : [])].map(([path, label, icon, page]) => {
           const on = !!page && (ACTIVE[route.page] ?? route.page) === page;
           return (
             <a key={path} href={path} title={collapsed ? t.lib[label] : undefined}
