@@ -1,6 +1,6 @@
-// «Подписка и кредиты»: план, баланс (месячные + докупленные), бесплатные открытия, цены.
+// «Подписка и токены»: план, баланс (месячные + докупленные), бесплатные открытия, цены.
 // Онлайн-оплаты нет: кнопка открывает WhatsApp менеджера с готовым сообщением (тариф, ФИО, ИИН),
-// после оплаты менеджер начисляет подписку/кредиты в «Админке DaraUstaz».
+// после оплаты менеджер начисляет подписку/токены в «Админке DaraUstaz».
 import { useEffect, useState } from "react";
 import { api } from "../api.js";
 import { Crumb, Icon, Loading, useApp } from "../ui.jsx";
@@ -113,7 +113,7 @@ function WaButton({ phone, text, label, block }) {
   ) : <button className={`btn ${block ? "block" : ""}`} style={block ? { marginTop: 14 } : undefined} disabled>{label}</button>;
 }
 
-// Счётчик кредитов в шапке (как у Higgsfield/Bloom): число + переход к пополнению. Обновляется после действий в библиотеке.
+// Счётчик токенов в шапке (как у Higgsfield/Bloom): число + переход к пополнению. Обновляется после действий в библиотеке.
 export function CreditsChip() {
   const { t } = useApp();
   const [c, setC] = useState(null);
@@ -131,7 +131,7 @@ export function CreditsChip() {
   );
 }
 
-// Окно «Кредиты закончились / лимит материалов» — на любой 402 из библиотеки.
+// Окно «Токены закончились / лимит материалов» — на любой 402 из библиотеки.
 export function PaywallModal() {
   const { t, user } = useApp();
   const p = t.ul.pay;

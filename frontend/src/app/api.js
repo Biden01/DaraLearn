@@ -8,7 +8,7 @@ export class ApiError extends Error {
   }
 }
 
-// 402 — нужна подписка или кредиты (библиотека DaraUstaz): кабинет открывает окно оплаты
+// 402 — нужна подписка или токены (библиотека DaraUstaz): кабинет открывает окно оплаты
 function paywall(detail) {
   window.dispatchEvent(new CustomEvent("dl:paywall", { detail }));
 }

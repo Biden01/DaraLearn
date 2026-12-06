@@ -1,5 +1,5 @@
 // ИИ-помощник учителя DaraUstaz: главная с инструментами (как AI Studio у Jasper/Snowflake — строка «спросить»,
-// карточки инструментов группами с ценой в кредитах, недавние работы), форма инструмента, результат и чат.
+// карточки инструментов группами с ценой в токенах, недавние работы), форма инструмента, результат и чат.
 import { useEffect, useRef, useState } from "react";
 import { api } from "../api.js";
 import { Markdown } from "../markdown.jsx";
@@ -17,7 +17,7 @@ const TONE = { lesson_plan: "blue", sor: "orange", presentation: "purple", test:
 export const TOOL_HOME = { lesson_plan: "kmzh", test: "ltests", presentation: "pres" };
 const HOME_HREF = { kmzh: "#/kmzh", ltests: "#/ltests", pres: "#/pres" };
 
-// цены в кредитах — один запрос на сессию
+// цены в токенах — один запрос на сессию
 let costsCache = null;
 export function useCosts() {
   const [c, setC] = useState(costsCache);

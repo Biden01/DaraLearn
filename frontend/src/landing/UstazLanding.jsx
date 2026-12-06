@@ -1,6 +1,6 @@
 // Лендинг DaraUstaz (ustaz.daralearn.kz). Устроен по лучшим практикам конкурентов (Telly, UstazAI, SabaqAI, MagicSchool):
 // герой с продуктом → «посмотреть без регистрации» (настоящие ҚМЖ/БЖБ с Word, тест, игра, живой каталог) → инструменты
-// с ценой в кредитах → 3 шага → «вместо нескольких сервисов» → тарифы (покупка — в WhatsApp менеджеру) → FAQ → призыв.
+// с ценой в токенах → 3 шага → «вместо нескольких сервисов» → тарифы (покупка — в WhatsApp менеджеру) → FAQ → призыв.
 import { useEffect, useMemo, useState } from "react";
 import { TEXT_USTAZ } from "./text_ustaz.js";
 import S from "./samples.json";
@@ -374,7 +374,7 @@ export default function UstazLanding() {
                 <h3>{t.plans.packs.title}</h3>
                 {p.packs.map((x) => (
                   <div key={x.code} className="ul-pack">
-                    <b>{x.credits} кр.</b><span>{money(x.price)}</span>
+                    <b>{t.tools.cr(x.credits)}</b><span>{money(x.price)}</span>
                     <a href={wa(p.whatsapp, t.plans.packs.msg(x.credits))} target="_blank" rel="noopener" className="btn ghost sm">{t.plans.packs.buy}</a>
                   </div>
                 ))}
