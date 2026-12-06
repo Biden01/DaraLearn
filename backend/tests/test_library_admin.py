@@ -27,8 +27,15 @@ def test_moderator_rights_and_stats(school, admin):
 
     tid = t.ok("GET", "/api/auth/me")["id"]
     admin.ok("POST", "/api/library/billing/admin/grant", json={"user_id": tid, "months": 1})
-    subs = admin.ok("GET", "/api/library/admin/subscriptions", params={"state": "active"})
-    assert tid in [x["user"]["id"] for x in subs["items"]]
+    def active_ids():  # в общей тестовой базе подписок может быть много — листаем все страницы
+        ids, skip = [], 0
+        while True:
+            page = admin.ok("GET", "/api/library/admin/subscriptions", params={"state": "active", "limit": 100, "skip": skip})
+            ids += [x["user"]["id"] for x in page["items"]]
+            skip += 100
+            if skip >= page["total"]:
+                return ids
+    assert tid in active_ids()
     assert tid not in [x["user"]["id"] for x in admin.ok("GET", "/api/library/admin/subscriptions",
                                                           params={"state": "expired"})["items"]]
 
