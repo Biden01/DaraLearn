@@ -413,7 +413,7 @@ export default function UstazLanding() {
             <p className="muted small">{t.footer.rights}</p>
           </div>
           <nav className="foot-nav" aria-label={t.footer.contact}>
-            <a href="#try">{t.nav.try}</a><a href="#plans">{t.nav.plans}</a><a href="#faq">{t.nav.faq}</a><a href="/app">{t.nav.login}</a>
+            <a href="#try">{t.nav.try}</a><a href="/katalog">{t.nav.catalog}</a><a href="#plans">{t.nav.plans}</a><a href="#faq">{t.nav.faq}</a><a href="/app">{t.nav.login}</a>
             {p.whatsapp && <a href={wa(p.whatsapp, "")} target="_blank" rel="noopener">{t.footer.wa}</a>}
             <a href="/app/#/legal/terms">{t.footer.terms}</a><a href="/app/#/legal/offer">{t.footer.offer}</a><a href="/app/#/legal/privacy">{t.footer.privacy}</a>
           </nav>
