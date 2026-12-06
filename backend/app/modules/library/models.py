@@ -306,7 +306,7 @@ class PlatformSubscription(Base):
 
 
 class Payment(Base):
-    """Платёж Kaspi: pending → awaiting_confirmation → paid | rejected | cancelled."""
+    """Платёж прежнего ручного потока (до 06.12.2026; сейчас оплата через менеджера, таблица — история): pending → awaiting_confirmation → paid | rejected | cancelled."""
     __tablename__ = "payments"
     __table_args__ = SCHEMA
 
