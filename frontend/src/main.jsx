@@ -22,6 +22,12 @@ else if (seg[0] === "present") {
   const page = { join: "Join", show: "Screen", control: "Remote" }[seg[1]] || "Join";
   Root = lazy(() => import("./public/Show.jsx").then((m) => ({ default: m[page] })));
   props = { code: seg[2] || "", token: seg[3] || "" };
+} else if (seg[0] === "game" && seg[1]) {
+  Root = lazy(() => import("./public/Game.jsx").then((m) => ({ default: m.Host })));
+  props = { code: seg[1] };
+} else if (seg[0] === "g") {
+  Root = lazy(() => import("./public/Game.jsx").then((m) => ({ default: m.Play })));
+  props = { code: seg[1] || "" };
 } else if (seg[0] === "t" && seg[1]) {
   Root = lazy(() => import("./public/TakeTest.jsx"));
   props = { code: seg[1] };

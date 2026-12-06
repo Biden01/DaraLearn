@@ -59,3 +59,65 @@ button, input { font: inherit; }
 .take-a:disabled { cursor: default; color: inherit; }
 .take-foot { position: fixed; left: 0; right: 0; bottom: 0; background: #fff; border-top: 1px solid #e4e7ee; padding: 12px 16px; display: flex; justify-content: center; }
 .take-foot .pub-btn { width: 100%; max-width: 760px; }
+
+/* Игра на уроке: экран в классе */
+.gm { min-height: 100vh; background: linear-gradient(160deg, #1d2bb8 0%, #3b2aa0 60%, #5b21b6 100%); color: #fff; display: flex; flex-direction: column; }
+.gm-top { display: flex; align-items: center; gap: 16px; padding: 16px 28px; font-size: 18px; }
+.gm-top b { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gm-ghost { background: rgba(255, 255, 255, .14); color: #fff; border: 0; border-radius: 10px; padding: 8px 14px; cursor: pointer; font-weight: 600; }
+.gm-btn { background: #fff; color: #2a1fa0; border: 0; border-radius: 14px; padding: 16px 34px; font-size: 20px; font-weight: 800; cursor: pointer; }
+.gm-btn:disabled { opacity: .5; cursor: default; }
+.gm-lobby { flex: 1; display: grid; grid-template-columns: minmax(300px, 420px) 1fr; gap: 28px; padding: 10px 28px 28px; }
+.gm-join { background: #fff; color: #111329; border-radius: 22px; padding: 26px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.gm-join p { margin: 0; font-size: 18px; color: #4a5270; }
+.gm-code { font-size: 64px; font-weight: 900; letter-spacing: 4px; }
+.gm-players { display: flex; flex-direction: column; gap: 16px; align-items: flex-start; }
+.gm-players h2 { margin: 0; font-size: 30px; }
+.gm-chips { display: flex; flex-wrap: wrap; gap: 10px; flex: 1; align-content: flex-start; }
+.gm-chips span { background: rgba(255, 255, 255, .16); border-radius: 12px; padding: 10px 16px; font-size: 20px; font-weight: 700; animation: gm-pop .3s ease; }
+.gm-chips em { opacity: .7; font-size: 20px; }
+@keyframes gm-pop { from { transform: scale(.6); opacity: 0; } }
+.gm-q { flex: 1; display: flex; flex-direction: column; gap: 22px; padding: 10px 28px 24px; }
+.gm-qhead { display: flex; gap: 24px; align-items: center; background: #fff; color: #111329; border-radius: 22px; padding: 26px 30px; }
+.gm-qhead h1 { flex: 1; margin: 0; font-size: clamp(24px, 3.2vw, 44px); line-height: 1.2; }
+.gm-timer { flex: none; width: 92px; height: 92px; border-radius: 50%; display: grid; place-items: center; font-size: 38px; font-weight: 900; color: #2a1fa0;
+  background: conic-gradient(#5b21b6 calc(var(--p, 1) * 360deg), #e9e4ff 0); position: relative; }
+.gm-timer::before { content: ""; position: absolute; inset: 9px; border-radius: 50%; background: #fff; }
+.gm-timer { isolation: isolate; } .gm-timer::before { z-index: -1; }
+.gm-timer.done { background: #1f9d55; color: #fff; } .gm-timer.done::before { display: none; }
+.gm-opts { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.gm-opt { border: 0; border-radius: 18px; color: #fff; display: flex; align-items: center; gap: 16px; padding: 20px 24px; font-size: clamp(18px, 2.2vw, 30px); font-weight: 700; position: relative; transition: opacity .2s, transform .2s; }
+.gm-opt.c0 { background: #e5484d; } .gm-opt.c1 { background: #2f6fed; } .gm-opt.c2 { background: #e6a700; } .gm-opt.c3 { background: #1f9d55; } .gm-opt.c4 { background: #8e4ec6; } .gm-opt.c5 { background: #0e9aa7; }
+.gm-opt.dim { opacity: .28; } .gm-opt.right { transform: scale(1.02); box-shadow: 0 0 0 5px #fff; }
+.gm-letter { flex: none; width: 52px; height: 52px; border-radius: 12px; background: rgba(255, 255, 255, .22); display: grid; place-items: center; font-weight: 900; }
+.gm-otext { flex: 1; }
+.gm-count { flex: none; display: flex; align-items: center; gap: 10px; font-size: 22px; min-width: 120px; }
+.gm-count i { display: block; height: 12px; border-radius: 6px; background: rgba(255, 255, 255, .75); }
+.gm-bar { display: flex; align-items: center; gap: 20px; font-size: 20px; }
+.gm-bar > span { opacity: .85; }
+.gm-mini { flex: 1; display: flex; gap: 18px; flex-wrap: wrap; font-size: 18px; }
+.gm-bar .gm-btn { margin-left: auto; }
+.gm-final { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 10px 28px 28px; }
+.gm-final h1 { font-size: 46px; margin: 0; }
+.gm-podium { display: flex; align-items: flex-end; gap: 18px; }
+.gm-place { width: 210px; text-align: center; display: flex; flex-direction: column; gap: 6px; }
+.gm-place b { font-size: 24px; } .gm-place span { opacity: .85; }
+.gm-place div { background: rgba(255, 255, 255, .18); border-radius: 16px 16px 0 0; font-size: 48px; font-weight: 900; display: grid; place-items: center; }
+.gm-place.p1 div { height: 190px; background: #f5c400; color: #3b2a00; } .gm-place.p2 div { height: 140px; } .gm-place.p3 div { height: 104px; }
+.gm-list { margin: 0; padding-left: 28px; font-size: 20px; columns: 2; column-gap: 48px; }
+.gm-list li span { opacity: .75; margin-left: 8px; }
+.gm-final .pub-muted { color: rgba(255, 255, 255, .8); }
+@media (max-width: 800px) { .gm-lobby { grid-template-columns: 1fr; } .gm-opts { grid-template-columns: 1fr; } }
+
+/* Игра: телефон ученика */
+.gm-phone { min-height: 100vh; background: #2a1fa0; color: #fff; display: flex; flex-direction: column; padding: 14px; gap: 14px; }
+.gm-phone.reveal .ok { background: #1f9d55; } .gm-phone.reveal .bad { background: #e5484d; }
+.gm-ptop { display: flex; justify-content: space-between; font-size: 16px; }
+.gm-pq { margin: 0; text-align: center; opacity: .85; }
+.gm-pbtns { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.gm-pbtns.n2 { grid-template-columns: 1fr; } .gm-pbtns.n3 { grid-template-columns: 1fr; }
+.gm-pbtns .gm-opt { justify-content: center; font-size: 48px; font-weight: 900; min-height: 120px; cursor: pointer; }
+.gm-pbtns .gm-opt:active { transform: scale(.97); }
+.gm-pmsg { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; border-radius: 20px; padding: 20px; }
+.gm-pmsg h2 { margin: 0; font-size: 34px; } .gm-pmsg p { margin: 0; font-size: 18px; }
+.gm-big { font-size: 26px !important; font-weight: 800; }

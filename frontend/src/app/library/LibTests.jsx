@@ -111,6 +111,15 @@ export function LibTest() {
       loadRes();
     } catch { toast(t.error); }
   };
+  const startGame = async (e) => {
+    e.preventDefault();
+    const f = Object.fromEntries(new FormData(e.target));
+    const tab = window.open("", "_blank");
+    try {
+      const g = await api("/library/game", { method: "POST", body: { test_id: x.id, class_id: f.gcls ? Number(f.gcls) : null, seconds: Number(f.sec || 20) } });
+      if (tab) tab.location = `/game/${g.code}`; else window.location.href = `/game/${g.code}`;
+    } catch { tab?.close(); toast(t.error); }
+  };
   const copyToMe = async () => {
     try { const c = await api(`/library/tests/${id}/copy`, { method: "POST" }); window.location.hash = `#/ltestedit/${c.id}`; } catch { toast(t.error); }
   };
@@ -133,6 +142,19 @@ export function LibTest() {
           {x.can_edit && <button className="btn ghost" onClick={del} aria-label={l.del} title={l.del}><Icon n="trash" s={16} /></button>}
         </div>
       </div>
+
+      <form className="card lt-game" onSubmit={startGame}>
+        <span className="ai-tool-ico lg"><Icon n="trophy" s={24} /></span>
+        <div className="grow"><b>{l.game}</b><p className="muted small" style={{ margin: "2px 0 0" }}>{l.gameSub}</p></div>
+        {classes.length > 0 && (
+          <select name="gcls" defaultValue="" aria-label={l.cls}>
+            <option value="">{l.noCls}</option>
+            {classes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+          </select>
+        )}
+        <select name="sec" defaultValue="20" aria-label={l.gameSec}>{[10, 20, 30, 60].map((n) => <option key={n} value={n}>{l.gameSecN(n)}</option>)}</select>
+        <button className="btn"><Icon n="board" s={16} /> {l.gameGo}</button>
+      </form>
 
       <div className="grid g-2 lt-top">
         <form className="card stack" onSubmit={makeLink}>
