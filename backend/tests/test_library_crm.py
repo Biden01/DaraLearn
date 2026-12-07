@@ -64,7 +64,11 @@ def test_skip_overdue_lead_moves_it_out_of_due_queue(school, admin, db):
     admin.ok("POST", f"/api/library/admin/crm/lead/{tid}/release")
     after = admin.ok("GET", f"/api/library/admin/crm/lead/{tid}")
     assert after["next_call_at"] > opened["next_call_at"]  # больше не «просрочен» прямо сейчас
+    assert after["status"] == "skipped"  # не путаем с реальным «не ответил» (no_answer)
+    assert after["log"][0]["outcome"] == "skipped"  # видно в истории, кто и когда пропустил
     assert admin.ok("GET", "/api/library/admin/crm/leads?state=due&q=" + u.phone)["total"] == 0
+    assert admin.ok("GET", "/api/library/admin/crm/leads?state=skipped&q=" + u.phone)["total"] == 1
+    assert admin.ok("GET", "/api/library/admin/crm/leads?state=no_answer&q=" + u.phone)["total"] == 0
 
 
 def _teacher_id(admin, db) -> int:

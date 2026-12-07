@@ -567,7 +567,7 @@ class CrmLead(Base):
     __table_args__ = SCHEMA
 
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
-    status: Mapped[str] = mapped_column(String(20), default="new", index=True)  # new|no_answer|callback|thinking|bought|refused|wrong
+    status: Mapped[str] = mapped_column(String(20), default="new", index=True)  # new|no_answer|callback|thinking|wa|skipped|bought|refused|wrong
     next_call_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), index=True)
     last_call_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     calls: Mapped[int] = mapped_column(Integer, default=0)

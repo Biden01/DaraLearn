@@ -20,7 +20,7 @@ from app.modules.school.models import User
 
 router = APIRouter(prefix="/library/admin/crm", tags=["library-admin"])
 LOCK = timedelta(minutes=20)
-OPEN = ("new", "no_answer", "callback", "thinking", "wa")  # wa — написали в WhatsApp, ждём ответа
+OPEN = ("new", "no_answer", "callback", "thinking", "wa", "skipped")  # wa — написали в WhatsApp, ждём ответа; skipped — пропустили без звонка
 FINAL = ("bought", "refused", "wrong")
 OUTCOMES = OPEN[1:] + FINAL
 # Если менеджер не выбрал время — когда перезвонить по умолчанию
@@ -141,16 +141,16 @@ def log_call(uid: int, body: CallIn, me: User = Depends(moderator), db: Session 
 
 @router.post("/lead/{uid}/release")
 def release(uid: int, me: User = Depends(moderator), db: Session = Depends(get_db)) -> dict:
-    """Пропустить номер без звонка: снять закрепление и отодвинуть время следующего звонка —
-    иначе просроченный лид (next_call_at уже в прошлом) тут же выдаётся «следующим» снова,
-    и «Пропустить» выглядит так, будто кнопка ничего не делает."""
+    """Пропустить номер без звонка: отдельный статус skipped — не путаем с no_answer (туда
+    попадают только реальные дозвоны, на которые не взяли трубку), своя категория в списке
+    «Обзвон» и в истории звонков. Снимает закрепление и отодвигает следующий показ — иначе
+    просроченный лид тут же выдавался бы «следующим» снова, и «Пропустить» выглядело бы так,
+    будто кнопка ничего не делает."""
     lead = db.get(CrmLead, uid)
     if lead and lead.locked_by == me.id:
         lead.locked_by = lead.locked_until = None
-        if lead.status == "new" and not lead.calls:
-            lead.status, lead.next_call_at = "no_answer", _now() + timedelta(hours=1)
-        elif lead.status in OPEN[1:]:
-            lead.next_call_at = _now() + timedelta(hours=1)
+        lead.status, lead.next_call_at = "skipped", _now() + timedelta(hours=1)
+        db.add(CrmCall(user_id=uid, manager_id=me.id, outcome="skipped"))
         db.commit()
     return {"ok": True}
 
@@ -171,7 +171,7 @@ def stats(me: User = Depends(moderator), db: Session = Depends(get_db)) -> dict:
 
 
 @router.get("/leads")
-def leads(state: str = Query("due", pattern="^(due|no_answer|callback|thinking|wa|bought|refused|wrong)$"),
+def leads(state: str = Query("due", pattern="^(due|no_answer|callback|thinking|wa|skipped|bought|refused|wrong)$"),
           q: str | None = None, limit: int = Query(50, ge=1, le=200),
           me: User = Depends(moderator), db: Session = Depends(get_db)) -> dict:
     now = _now()
