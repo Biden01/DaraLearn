@@ -406,6 +406,9 @@ export default function App() {
           <a href="#/" className="brand"><img src={LOGO} onError={logoFallback} alt="" /> <span>{BRAND}</span></a>
           <nav className="nav" aria-label={t.menu}>{navMain}{library}</nav>
           <nav className="nav nav-bottom">
+            {user.role === "admin" && (
+              <label className="viewas-side"><span>{t.viewAs.label}</span><ViewAsPick /></label>
+            )}
             {bottom.map(link)}
             <InstallLink collapsed={collapsed} label={t.install} />
           </nav>

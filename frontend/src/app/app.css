@@ -1948,5 +1948,8 @@ a.bill-pack { text-decoration: none; color: inherit; }
   .viewas-bar { gap: 8px; padding: 0 10px; }
   .viewas-bar .viewas-hint, .viewas-bar > svg { display: none; }
   .viewas-bar .viewas-pick { max-width: 110px; }
-  .header-right .viewas-pick { display: none; } /* на телефоне — через «Пользователи» */
+  .header-right .viewas-pick { display: none; } /* на телефоне — в выезжающем меню */
 }
+.viewas-side { display: flex; flex-direction: column; gap: 6px; padding: 4px 12px 10px; font-size: 12px; color: #6b6f85; }
+.viewas-side .viewas-pick { max-width: none; width: 100%; }
+@media (min-width: 901px) { .nav-min .viewas-side { display: none; } }
