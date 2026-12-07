@@ -4,6 +4,7 @@ import random
 
 from app.modules.library.models import CrmLead
 from app.modules.school.models import User
+from tests.conftest import register, uid
 
 
 def _phone():
@@ -64,3 +65,34 @@ def test_skip_overdue_lead_moves_it_out_of_due_queue(school, admin, db):
     after = admin.ok("GET", f"/api/library/admin/crm/lead/{tid}")
     assert after["next_call_at"] > opened["next_call_at"]  # больше не «просрочен» прямо сейчас
     assert admin.ok("GET", "/api/library/admin/crm/leads?state=due&q=" + u.phone)["total"] == 0
+
+
+def _teacher_id(admin, db) -> int:
+    """Отдельный учитель вне фикстуры school() — чтобы завести несколько независимых лидов."""
+    s = admin.ok("POST", "/api/school/schools", 201, json={"name": f"Школа {uid()}", "city": "Астана"})
+    inv = admin.ok("POST", f"/api/school/schools/{s['id']}/invites", 201, json={"role": "teacher"})
+    t = register(code=inv["code"], name="Учитель")
+    tid = t.ok("GET", "/api/auth/me")["id"]
+    u = db.get(User, tid)
+    u.phone = _phone()
+    db.commit()
+    return tid
+
+
+def test_queue_prioritizes_new_over_overdue_callback(admin, db):
+    """Просроченный перезвон не должен обгонять свежую, ещё ни разу не обзвоненную регистрацию в очереди."""
+    admin_id = admin.ok("GET", "/api/auth/me")["id"]
+    for stale in db.query(CrmLead).filter(CrmLead.locked_by == admin_id):  # хвост закреплений от прошлых тестов
+        stale.locked_by = stale.locked_until = None
+    db.commit()
+
+    overdue_id = _teacher_id(admin, db)
+    admin.ok("POST", f"/api/library/admin/crm/lead/{overdue_id}/call", json={"outcome": "no_answer"})
+    lead = db.get(CrmLead, overdue_id)
+    lead.next_call_at = datetime.now(timezone.utc) - timedelta(hours=1)
+    db.commit()
+
+    fresh_id = _teacher_id(admin, db)  # зарегистрирован позже, ещё ни разу не звонили
+
+    got = admin.ok("POST", "/api/library/admin/crm/next")
+    assert got["user"]["id"] == fresh_id and got["status"] == "new"

@@ -1,7 +1,7 @@
 """Обзвон базы учителей (как дозвонщик в HubSpot/Close): «Следующий звонок» выдаёт номер и закрепляет его
 за менеджером на 20 минут, менеджер звонит и отмечает итог — сразу открывается следующий.
 
-Порядок очереди: свой незаконченный → перезвоны, время которых пришло → новые (свежие регистрации первыми).
+Порядок очереди: свой незаконченный → новые (свежие регистрации первыми) → перезвоны, время которых пришло.
 Купившие, отказавшиеся, неверные номера и уже подписанные в очередь не попадают.
 """
 from datetime import datetime, timedelta, timezone
@@ -70,13 +70,6 @@ def next_lead(me: User = Depends(moderator), db: Session = Depends(get_db)) -> d
                                            CrmLead.status.in_(OPEN)).limit(1))
     if mine:
         return _out(db, db.get(User, mine.user_id), mine)
-    due = db.scalar(select(CrmLead).join(User, User.id == CrmLead.user_id)
-                    .where(CrmLead.status.in_(OPEN[1:]), CrmLead.next_call_at <= now, _free(me, now), ~_subscribed())
-                    .order_by(CrmLead.next_call_at).limit(1).with_for_update(skip_locked=True, of=CrmLead))
-    if due:
-        _lock(due, me, now)
-        db.commit()
-        return _out(db, db.get(User, due.user_id), due)
     for _ in range(5):  # двое менеджеров могли взять одного и того же — тогда берём следующего
         u = db.scalar(select(User).where(_teacher(), ~exists().where(CrmLead.user_id == User.id), ~_subscribed())
                       .order_by(User.id.desc()).limit(1))
@@ -90,6 +83,13 @@ def next_lead(me: User = Depends(moderator), db: Session = Depends(get_db)) -> d
             return _out(db, u, lead)
         except IntegrityError:
             db.rollback()
+    due = db.scalar(select(CrmLead).join(User, User.id == CrmLead.user_id)
+                    .where(CrmLead.status.in_(OPEN[1:]), CrmLead.next_call_at <= now, _free(me, now), ~_subscribed())
+                    .order_by(CrmLead.next_call_at).limit(1).with_for_update(skip_locked=True, of=CrmLead))
+    if due:
+        _lock(due, me, now)
+        db.commit()
+        return _out(db, db.get(User, due.user_id), due)
     raise HTTPException(status.HTTP_404_NOT_FOUND, "queue_empty")
 
 
