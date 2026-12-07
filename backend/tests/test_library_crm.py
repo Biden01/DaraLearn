@@ -24,6 +24,7 @@ def test_call_queue(school, admin, db):
             break
         admin.ok("POST", f"/api/library/admin/crm/lead/{lead['user']['id']}/call", json={"outcome": "wrong"})
     assert lead["user"]["id"] == tid and lead["status"] == "new"
+    assert lead["user"]["created_at"]  # дата регистрации для менеджера
 
     when = (datetime.now(timezone.utc) + timedelta(hours=2)).isoformat()
     r = admin.ok("POST", f"/api/library/admin/crm/lead/{tid}/call", json={"outcome": "callback", "note": "сабақта", "callback_at": when})

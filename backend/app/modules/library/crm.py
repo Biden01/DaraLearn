@@ -46,12 +46,16 @@ def _free(me: User, now: datetime):
 def _out(db: Session, u: User, lead: CrmLead | None) -> dict:
     calls = db.execute(select(CrmCall, User.name).outerjoin(User, User.id == CrmCall.manager_id)
                        .where(CrmCall.user_id == u.id).order_by(CrmCall.id.desc()).limit(20)).all()
-    return {"user": {"id": u.id, "name": u.name, "phone": u.phone, "iin": u.iin},
+    return {"user": {"id": u.id, "name": u.name, "phone": u.phone, "iin": u.iin, "created_at": _iso(u.created_at)},
             "status": lead.status if lead else "new", "calls": lead.calls if lead else 0,
             "note": lead.note if lead else None,
             "next_call_at": lead.next_call_at.isoformat() if lead and lead.next_call_at else None,
             "log": [{"at": c.created_at.isoformat(), "outcome": c.outcome, "note": c.note, "by": name,
                      "callback_at": c.callback_at.isoformat() if c.callback_at else None} for c, name in calls]}
+
+
+def _iso(d: datetime | None) -> str | None:
+    return d.isoformat() if d else None
 
 
 def _lock(lead: CrmLead, me: User, now: datetime) -> None:
@@ -171,6 +175,6 @@ def leads(state: str = Query("due", pattern="^(due|no_answer|callback|thinking|w
     order = CrmLead.next_call_at if state in OPEN else CrmLead.last_call_at.desc()
     rows = db.execute(base.order_by(order).limit(limit)).all()
     return {"total": total, "items": [{
-        "user": {"id": u.id, "name": u.name, "phone": u.phone}, "status": ld.status, "calls": ld.calls, "note": ld.note,
+        "user": {"id": u.id, "name": u.name, "phone": u.phone, "created_at": _iso(u.created_at)}, "status": ld.status, "calls": ld.calls, "note": ld.note,
         "manager": m, "next_call_at": ld.next_call_at.isoformat() if ld.next_call_at else None,
         "last_call_at": ld.last_call_at.isoformat() if ld.last_call_at else None} for ld, u, m in rows]}

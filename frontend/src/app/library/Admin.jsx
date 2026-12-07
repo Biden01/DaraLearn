@@ -7,6 +7,8 @@ import { Box, Crumb, Icon, Loading, useApp } from "../ui.jsx";
 
 const TABS = ["calls", "overview", "users", "resets", "materials", "templates"];
 const fmtDate = (s, lang) => (s ? new Date(s).toLocaleDateString(lang === "kk" ? "kk-KZ" : "ru-RU") : "—");
+// «Зарегистрирован 12.03.2024 · 2 г. назад» — менеджеру видно, свежий это учитель или давний из Ustaz
+const daysAgo = (s) => (s ? Math.max(0, Math.floor((Date.now() - new Date(s)) / 864e5)) : null);
 const fmtDT = (s, lang) => (s ? new Date(s).toLocaleString(lang === "kk" ? "kk-KZ" : "ru-RU", { dateStyle: "short", timeStyle: "short" }) : "—");
 const tenge = (n) => `${Number(n || 0).toLocaleString("ru-RU")} ₸`;
 const tel = (p) => `tel:+${String(p).replace(/\D/g, "").replace(/^8/, "7")}`;
@@ -560,6 +562,7 @@ function CallCard({ lead, onDone, onSkip, onBought }) {
           <span className={`badge ${lead.status === "new" ? "" : "orange"}`}>{s.st[lead.status] || lead.status}</span>
           <h2>{u.name}</h2>
           <div className="muted small">{u.iin ? `ЖСН ${u.iin} · ` : ""}{lead.calls ? s.calls(lead.calls) : s.firstCall}</div>
+          {u.created_at && <div className="muted small cr-reg"><Icon n="user" s={13} /> {s.reg(fmtDate(u.created_at, lang), s.ago(daysAgo(u.created_at)))}</div>}
         </div>
         <a className="cr-phone" href={tel(u.phone)}>{fmtPhone(u.phone)}</a>
       </div>
@@ -669,7 +672,8 @@ function Calls() {
           <table className="tbl adm-tbl">
             <tbody>{rows.items.map((x) => (
               <tr key={x.user.id}>
-                <td>{x.user.name}<div className="muted small"><a href={tel(x.user.phone)}>{fmtPhone(x.user.phone)}</a></div></td>
+                <td>{x.user.name}<div className="muted small"><a href={tel(x.user.phone)}>{fmtPhone(x.user.phone)}</a>
+                  {x.user.created_at ? ` · ${s.reg(fmtDate(x.user.created_at, lang), s.ago(daysAgo(x.user.created_at)))}` : ""}</div></td>
                 <td className="small">{x.next_call_at ? <b>{s.at(fmtDT(x.next_call_at, lang))}</b> : <span className="badge gray">{s.st[x.status]}</span>}
                   {x.note ? <div className="muted">{x.note}</div> : null}</td>
                 <td className="small muted">{s.calls(x.calls)} {x.manager ? s.by(x.manager) : ""}</td>
