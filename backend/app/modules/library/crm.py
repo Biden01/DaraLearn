@@ -95,10 +95,17 @@ def next_lead(me: User = Depends(moderator), db: Session = Depends(get_db)) -> d
 
 @router.get("/lead/{uid}")
 def lead(uid: int, me: User = Depends(moderator), db: Session = Depends(get_db)) -> dict:
+    """Открыть карточку (и из очереди, и по клику в таблице/поиске): закрепляем за собой,
+    иначе «Пропустить»/итог звонка после ручного открытия молча не срабатывают (лид не наш)."""
     u = db.get(User, uid)
     if not u:
         raise HTTPException(status.HTTP_404_NOT_FOUND)
-    return _out(db, u, db.get(CrmLead, uid))
+    ld = db.get(CrmLead, uid)
+    now = _now()
+    if ld and ld.status in OPEN and (ld.locked_until is None or ld.locked_until < now or ld.locked_by == me.id):
+        _lock(ld, me, now)
+        db.commit()
+    return _out(db, u, ld)
 
 
 class CallIn(BaseModel):
@@ -134,12 +141,16 @@ def log_call(uid: int, body: CallIn, me: User = Depends(moderator), db: Session 
 
 @router.post("/lead/{uid}/release")
 def release(uid: int, me: User = Depends(moderator), db: Session = Depends(get_db)) -> dict:
-    """Пропустить номер без звонка: снять закрепление (вернётся в очередь позже)."""
+    """Пропустить номер без звонка: снять закрепление и отодвинуть время следующего звонка —
+    иначе просроченный лид (next_call_at уже в прошлом) тут же выдаётся «следующим» снова,
+    и «Пропустить» выглядит так, будто кнопка ничего не делает."""
     lead = db.get(CrmLead, uid)
     if lead and lead.locked_by == me.id:
         lead.locked_by = lead.locked_until = None
         if lead.status == "new" and not lead.calls:
             lead.status, lead.next_call_at = "no_answer", _now() + timedelta(hours=1)
+        elif lead.status in OPEN[1:]:
+            lead.next_call_at = _now() + timedelta(hours=1)
         db.commit()
     return {"ok": True}
 

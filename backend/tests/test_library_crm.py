@@ -2,6 +2,7 @@
 from datetime import datetime, timedelta, timezone
 import random
 
+from app.modules.library.models import CrmLead
 from app.modules.school.models import User
 
 
@@ -41,3 +42,25 @@ def test_call_queue(school, admin, db):
     s = admin.ok("GET", "/api/library/admin/crm/stats")
     assert s["bought_today"] >= 1 and s["my_calls_today"] >= 4
     assert admin.post(f"/api/library/admin/crm/lead/{tid}/call", json={"outcome": "maybe"}).status_code == 422
+
+
+def test_skip_overdue_lead_moves_it_out_of_due_queue(school, admin, db):
+    """Просроченный (overdue) лид, уже бывавший в звонках: «Пропустить» не должен тут же
+    возвращать его же следующим — next_call_at должен сдвинуться в будущее."""
+    t = school["teacher"]
+    tid = t.ok("GET", "/api/auth/me")["id"]
+    u = db.get(User, tid)
+    u.phone = _phone()
+    db.commit()
+    # уже звонили раньше, итог просрочен (next_call_at в прошлом) — похоже на карточку из скриншота
+    admin.ok("POST", f"/api/library/admin/crm/lead/{tid}/call", json={"outcome": "no_answer"})
+    lead = db.get(CrmLead, tid)
+    lead.next_call_at = datetime.now(timezone.utc) - timedelta(hours=1)
+    db.commit()
+
+    opened = admin.ok("GET", f"/api/library/admin/crm/lead/{tid}")  # открыли вручную (поиск/таблица due)
+    assert opened["status"] == "no_answer"
+    admin.ok("POST", f"/api/library/admin/crm/lead/{tid}/release")
+    after = admin.ok("GET", f"/api/library/admin/crm/lead/{tid}")
+    assert after["next_call_at"] > opened["next_call_at"]  # больше не «просрочен» прямо сейчас
+    assert admin.ok("GET", "/api/library/admin/crm/leads?state=due&q=" + u.phone)["total"] == 0
