@@ -12,7 +12,8 @@ from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.core.db import get_db
-from app.core.security import clear_session, current_user, hash_password, needs_rehash, require_role, set_session, verify_password
+from app.core.security import (clear_session, current_user, hash_password, needs_rehash, require_role, session_impersonator,
+                               set_session, verify_password)
 from app.modules.leads.router import client_ip
 from app.modules.school.access import get_student, new_code
 from app.modules.school.invites import apply_invite, find_invite
@@ -137,6 +138,7 @@ class UserOut(BaseModel):
     weekly_goal: int
     gender: str | None = None
     avatar: str | None = None
+    impersonator: str | None = None  # имя админа, если он смотрит кабинет глазами этого пользователя
 
     model_config = {"from_attributes": True}
 
@@ -271,8 +273,71 @@ def logout(response: Response) -> None:
 
 
 @router.get("/me", response_model=UserOut)
-def me(user: User = Depends(current_user)) -> User:
-    return user
+def me(user: User = Depends(current_user), imp: int | None = Depends(session_impersonator),
+       db: Session = Depends(get_db)) -> UserOut:
+    out = UserOut.model_validate(user)
+    admin = db.get(User, imp) if imp else None
+    if admin and admin.role == "admin":
+        out.impersonator = admin.name
+        out.must_change_password = False  # админ смотрит, а не входит: экран смены пароля не показываем
+    return out
+
+
+# --- «Смотреть как»: админ открывает кабинет любой роли (или конкретного человека) и возвращается обратно ---
+VIEW_ROLES = ("student", "teacher", "curator", "parent")
+
+
+class ViewAsIn(BaseModel):
+    role: Literal["student", "teacher", "curator", "parent"] | None = None
+    user_id: int | None = None
+
+
+def _real_admin(user: User = Depends(current_user), imp: int | None = Depends(session_impersonator),
+                db: Session = Depends(get_db)) -> User:
+    """Настоящий админ сессии: сам пользователь или админ, который сейчас смотрит «как» кто-то."""
+    admin = db.get(User, imp) if imp else user
+    if not admin or admin.role != "admin":
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "forbidden")
+    return admin
+
+
+def _sample_user(db: Session, role: str) -> User | None:
+    """Показательный пользователь роли: сначала демо-аккаунты, потом те, у кого есть классы/дети, потом самый старый."""
+    demo = func.lower(func.coalesce(User.email, "") + " " + func.coalesce(User.login, "") + " " + User.name).like("%demo%")
+    linked = (select(ParentLink.id).where(ParentLink.parent_id == User.id) if role == "parent"
+              else select(ClassMember.id).where(ClassMember.user_id == User.id)).exists()
+    return db.scalar(select(User).where(User.role == role)
+                     .order_by(demo.desc(), linked.desc(), User.id).limit(1))
+
+
+@router.post("/view-as", response_model=UserOut)
+def view_as(payload: ViewAsIn, response: Response, admin: User = Depends(_real_admin),
+            db: Session = Depends(get_db)) -> UserOut:
+    if payload.user_id:
+        target = db.get(User, payload.user_id)
+        if not target:
+            raise HTTPException(status.HTTP_404_NOT_FOUND)
+    elif payload.role:
+        target = _sample_user(db, payload.role)
+        if not target:
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "no_user_with_role")
+    else:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "role_or_user_required")
+    if target.role not in VIEW_ROLES:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "cannot_view_as_admin")
+    db.add(AuditLog(actor_id=admin.id, action="auth.view_as", entity="user", entity_id=target.id, data={"role": target.role}))
+    db.commit()
+    set_session(response, target.id, imp=admin.id)
+    out = UserOut.model_validate(target)
+    out.impersonator = admin.name
+    out.must_change_password = False
+    return out
+
+
+@router.post("/view-as/stop", response_model=UserOut)
+def view_as_stop(response: Response, admin: User = Depends(_real_admin)) -> User:
+    set_session(response, admin.id)
+    return admin
 
 
 @router.patch("/me", response_model=UserOut)

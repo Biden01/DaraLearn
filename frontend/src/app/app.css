@@ -1931,3 +1931,22 @@ a.bill-pack { text-decoration: none; color: inherit; }
 .reset-other.hl { border: 1px solid #fde2b8; background: #fffaf0; border-radius: 12px; padding: 14px; }
 .crm-pw { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 12px; background: #f6f8fc; border-radius: 12px; }
 .crm-pw code { font-size: 18px; font-weight: 700; letter-spacing: 1px; }
+
+/* ---------- Режим просмотра «Смотреть как» (админ видит кабинет другой роли) ---------- */
+.viewas-pick { min-height: 36px; padding: 6px 10px; font-size: 13px; max-width: 170px; }
+.viewas-bar {
+  position: fixed; top: 0; left: 0; right: 0; height: 44px; z-index: 40;
+  display: flex; align-items: center; gap: 12px; padding: 0 16px;
+  background: #fff6e0; border-bottom: 1px solid #f3d58a; color: #5a4200; font-size: 13px;
+}
+.viewas-bar .grow { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.viewas-bar .viewas-pick { background-color: #fff; border-color: #f3d58a; }
+.viewing-as .sidebar { top: 44px; }
+.viewing-as .header { top: 44px; }
+.viewing-as .main { padding-top: calc(var(--header) + 44px + 32px); }
+@media (max-width: 900px) {
+  .viewas-bar { gap: 8px; padding: 0 10px; }
+  .viewas-bar .viewas-hint, .viewas-bar > svg { display: none; }
+  .viewas-bar .viewas-pick { max-width: 110px; }
+  .header-right .viewas-pick { display: none; } /* на телефоне — через «Пользователи» */
+}

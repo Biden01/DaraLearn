@@ -3,7 +3,7 @@ import { api } from "../api.js";
 import { Crumb, Loading, useApp } from "../ui.jsx";
 
 export default function Users() {
-  const { t, toast, user } = useApp();
+  const { t, toast, user, viewAs } = useApp();
   const [list, setList] = useState(null);
   const [schools, setSchools] = useState([]);
   const [q, setQ] = useState("");
@@ -39,7 +39,9 @@ export default function Users() {
                   {Object.entries(t.roles).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></td>
                 <td><select value={u.school_id || 0} onChange={(e) => patch(u.id, { school_id: Number(e.target.value) })}>
                   <option value={0}>—</option>{schools.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select></td>
-                <td><button className="link small" onClick={() => patch(u.id, { reset_password: true })}>{a.reset}</button></td>
+                <td className="row" style={{ gap: 12, flexWrap: "nowrap" }}>
+                  <button className="link small" onClick={() => patch(u.id, { reset_password: true })}>{a.reset}</button>
+                  {u.role !== "admin" && <button className="link small" onClick={() => viewAs({ user_id: u.id })}>{t.viewAs.btn}</button>}</td>
               </tr>
             ))}</tbody>
           </table>

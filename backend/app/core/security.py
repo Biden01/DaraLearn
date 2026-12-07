@@ -45,15 +45,28 @@ def verify_password(password: str, hashed: str) -> bool:
         return False
 
 
-def set_session(response: Response, user_id: int) -> None:
+def set_session(response: Response, user_id: int, imp: int | None = None) -> None:
+    """imp — id админа, который смотрит кабинет глазами этого пользователя (режим «Смотреть как»)."""
     exp = datetime.now(timezone.utc) + timedelta(days=settings.session_days)
-    token = jwt.encode({"sub": str(user_id), "exp": exp}, settings.jwt_secret, algorithm="HS256")
+    claims = {"sub": str(user_id), "exp": exp}
+    if imp:
+        claims["imp"] = str(imp)
+    token = jwt.encode(claims, settings.jwt_secret, algorithm="HS256")
     response.set_cookie(COOKIE, token, max_age=settings.session_days * 86400, httponly=True,
                         secure=settings.is_production, samesite="lax", path="/api")
 
 
 def clear_session(response: Response) -> None:
     response.delete_cookie(COOKIE, path="/api")
+
+
+def session_impersonator(dl_session: str = Cookie(default="")) -> int | None:
+    """id админа, если текущая сессия — режим «Смотреть как», иначе None."""
+    try:
+        imp = jwt.decode(dl_session, settings.jwt_secret, algorithms=["HS256"]).get("imp")
+    except jwt.PyJWTError:
+        return None
+    return int(imp) if imp else None
 
 
 def current_user(dl_session: str = Cookie(default=""), db: Session = Depends(get_db)):

@@ -133,6 +133,34 @@ const LIBRARY_ROLES = ["teacher", "curator", "admin"];
 const ACTIVE = { lesson: "courses", result: "quiz", class: "classes", student: "classes", assist: "classes", live: "classes", edit: "content", child: "", material: "library",
   aitool: "ai", aimat: "ai", aichat: "ai", slides: "pres", slidedit: "pres", kmzhp: "kmzh", ltest: "ltests", ltestedit: "ltests" };
 
+const VIEW_ROLES = ["student", "teacher", "curator", "parent"];
+
+// Выбор роли для просмотра (у админа в шапке и на плашке режима просмотра)
+function ViewAsPick({ label }) {
+  const { t, viewAs, user } = useApp();
+  return (
+    <select className="viewas-pick" aria-label={t.viewAs.label} value=""
+      onChange={(e) => e.target.value && viewAs({ role: e.target.value })}>
+      <option value="">{label || t.viewAs.pick}</option>
+      {VIEW_ROLES.filter((r) => r !== user.role || !user.impersonator).map((r) => <option key={r} value={r}>{t.roles[r]}</option>)}
+    </select>
+  );
+}
+
+// Плашка режима просмотра: кого видит админ, смена роли и возврат
+function ViewAsBar() {
+  const { t, user, viewAs } = useApp();
+  return (
+    <div className="viewas-bar" role="status">
+      <Icon n="user" s={18} />
+      <span className="grow"><b>{t.viewAs.banner(user.name, t.roles[user.role])}</b>
+        <span className="viewas-hint"> · {t.viewAs.hint}</span></span>
+      <ViewAsPick label={t.viewAs.switchRole} />
+      <button className="btn sm" onClick={() => viewAs(null)}>{t.viewAs.back}</button>
+    </div>
+  );
+}
+
 // «Установить приложение» (PWA): видна, только когда браузер разрешил установку (Chrome/Edge/Android).
 function InstallLink({ collapsed, label }) {
   const [ready, setReady] = useState(() => !!window.__dlInstall);
@@ -287,8 +315,20 @@ export default function App() {
     api("/decisions/me/seen", { method: "POST", body: { ids } }).catch(() => {});
   }, []);
 
+  // «Смотреть как»: админ открывает кабинет роли или конкретного человека; stop — обратно в админку
+  const viewAs = useCallback(async (body) => {
+    try {
+      const u = await api(body ? "/auth/view-as" : "/auth/view-as/stop", { method: "POST", body: body || {} });
+      setAlerts([]); setXp(null); setPlanLeft(0);
+      setUser(u);
+      window.location.hash = "#/";
+    } catch (e) {
+      toast(e.code === "no_user_with_role" ? t.viewAs.noUser : t.error);
+    }
+  }, [t, toast]);
+
   const ctx = useMemo(() => ({
-    t, lang, setLang, user, setUser, toast, route, alerts, xp,
+    t, lang, setLang, user, setUser, toast, route, alerts, xp, viewAs,
     L: (v) => pick(v, lang),
     go: (hash) => { window.location.hash = hash; },
     startTest: async (body) => {
@@ -303,7 +343,7 @@ export default function App() {
         } else toast(t.error);
       }
     },
-  }), [t, lang, setLang, user, toast, route, alerts, xp]);
+  }), [t, lang, setLang, user, toast, route, alerts, xp, viewAs]);
 
   // на телефоне бургер открывает выезжающее меню, на компьютере сворачивает его до иконок
   const onMenu = () => {
@@ -314,7 +354,7 @@ export default function App() {
     });
   };
 
-  useActivityPing(!!user && user.role === "student" && !user.must_change_password);
+  useActivityPing(!!user && user.role === "student" && !user.must_change_password && !user.impersonator); // просмотр админом — не время ученика
 
   if (user === undefined) return <div className="loading">…</div>;
 
@@ -360,7 +400,8 @@ export default function App() {
     const tabs = role.tabs;
     const moreActive = tabs && !tabs.includes(active);
     body = (
-      <div className={`${menuOpen ? "menu-open" : ""} ${collapsed ? "nav-min" : ""}`}>
+      <div className={`${menuOpen ? "menu-open" : ""} ${collapsed ? "nav-min" : ""} ${user.impersonator ? "viewing-as" : ""}`}>
+        {user.impersonator && <ViewAsBar />}
         <aside className="sidebar" style={menuOpen ? { transform: "none" } : undefined}>
           <a href="#/" className="brand"><img src={LOGO} onError={logoFallback} alt="" /> <span>{BRAND}</span></a>
           <nav className="nav" aria-label={t.menu}>{navMain}{library}</nav>
@@ -648,6 +689,7 @@ function Header({ alerts, onSeen, onMenu, collapsed }) {
           <Bell alerts={alerts} onSeen={onSeen} />
         )}
         {LIBRARY_ROLES.includes(user.role) && <CreditsChip />}
+        {user.role === "admin" && <ViewAsPick />}
         <a href="#/profile" className="user">
           <RankAvatar name={user.name} avatar={user.avatar} rank={user.role === "student" ? xp?.rank : null} size={40} />
           <div className="user-info"><div className="user-name">{user.name}</div>
