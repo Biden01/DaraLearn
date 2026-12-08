@@ -46,6 +46,8 @@ export async function api(path, { method = "GET", body } = {}) {
 // по этому событию через пару секунд может всплыть окошко пікір (library/Feedback.jsx).
 function used(method, path) {
   if (!path.startsWith("/library/") || /^\/library\/(feedback|admin)\b/.test(path)) return;
+  // после ИИ-генерации учителя спрашивают прямо под материалом («Қалай шықты?») — общее окошко не дублирует
+  if (/^\/library\/ai\/(generate\/|materials\/\d+\/(rate|publish))/.test(path)) return;
   if (method === "GET" && !/^\/library\/cards\/\d+$/.test(path)) return;
   window.dispatchEvent(new CustomEvent("dl:used", { detail: { path } }));
 }

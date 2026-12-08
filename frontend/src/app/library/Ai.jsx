@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { api } from "../api.js";
 import { Markdown } from "../markdown.jsx";
 import { Crumb, Icon, Loading, useApp } from "../ui.jsx";
+import { Stars } from "./Feedback.jsx";
 
 export const GRADES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
 const TOOL_ICON = { lesson_plan: "doc", presentation: "board", homework: "book", test: "checkc", rubric: "star", chat: "spark",
@@ -444,8 +445,101 @@ export function AiMaterial() {
           <button className="btn ghost" onClick={del} aria-label={r.del} title={r.del}><Icon n="trash" s={16} /></button>
         </div>
       </div>
+      <RateAi m={m} onSaved={(rating) => setM((x) => ({ ...x, rating }))} />
       <MaterialBody m={m} />
       {(m.kind === "sor" || m.kind === "soch") && list(c.tasks).length > 0 && <SorOnline m={m} />}
+      <Publish m={m} onChange={(publication) => setM((x) => ({ ...x, publication }))} />
+    </div>
+  );
+}
+
+// «Қалай шықты?» — сразу под заголовком новой генерации: звёзды, а если не 5 — что не понравилось
+const ISSUES = ["errors", "off_topic", "form", "language", "level", "shallow", "too_long", "other"];
+
+function RateAi({ m, onSaved }) {
+  const { t, toast } = useApp();
+  const s = t.ul.ai.rate;
+  const [rating, setRating] = useState(m.rating?.rating || 0);
+  const [issues, setIssues] = useState(m.rating?.issues || []);
+  const [text, setText] = useState(m.rating?.text || "");
+  const [edit, setEdit] = useState(!m.rating);
+  const [busy, setBusy] = useState(false);
+  const save = async (r = rating) => {
+    setBusy(true);
+    try {
+      const out = await api(`/library/ai/materials/${m.id}/rate`, { method: "POST", body: { rating: r, issues: r < 5 ? issues : [], text: text.trim() || null } });
+      onSaved(out); setEdit(false); toast(s.thanks);
+    } catch { toast(t.error); } finally { setBusy(false); }
+  };
+  const pick = (n) => { setRating(n); if (n === 5) save(5); };
+  if (!edit && m.rating) {
+    return (
+      <div className="card row ai-rate done" style={{ gap: 10, alignItems: "center", flexWrap: "wrap", padding: "10px 16px" }}>
+        <span className="muted small">{s.yours}</span>
+        <Stars value={m.rating.rating} onChange={() => setEdit(true)} labels={s.stars} size={20} />
+        {m.rating.issues?.length > 0 && <span className="muted small">{m.rating.issues.map((i) => s.issues[i]).join(", ")}</span>}
+        <button className="link-btn small" onClick={() => setEdit(true)}>{s.change}</button>
+      </div>
+    );
+  }
+  return (
+    <div className="card stack ai-rate" style={{ gap: 10 }}>
+      <div className="row" style={{ gap: 14, alignItems: "center", flexWrap: "wrap" }}>
+        <b>{s.ask}</b>
+        <Stars value={rating} onChange={pick} labels={s.stars} />
+      </div>
+      {rating > 0 && rating < 5 && (
+        <>
+          <span className="muted small">{s.what}</span>
+          <div className="chips" style={{ marginBottom: 0 }}>
+            {ISSUES.map((k) => (
+              <button key={k} type="button" className={`chip ${issues.includes(k) ? "on" : ""}`} aria-pressed={issues.includes(k)}
+                onClick={() => setIssues((x) => (x.includes(k) ? x.filter((i) => i !== k) : [...x, k]))}>{s.issues[k]}</button>
+            ))}
+          </div>
+          <textarea rows={2} maxLength={2000} value={text} onChange={(e) => setText(e.target.value)} placeholder={s.textPh} aria-label={s.what} />
+          <button className="btn sm" style={{ alignSelf: "flex-start" }} disabled={busy} onClick={() => save()}>{s.send}</button>
+        </>
+      )}
+    </div>
+  );
+}
+
+// Опубликовать в общий каталог: только по кнопке учителя → модерация → карточка «Автор: …»
+function Publish({ m, onChange }) {
+  const { t, toast } = useApp();
+  const s = t.ul.ai.pub;
+  const p = m.publication;
+  const [busy, setBusy] = useState(false);
+  const send = async () => {
+    if (!window.confirm(s.ask)) return;
+    setBusy(true);
+    try { onChange(await api(`/library/ai/materials/${m.id}/publish`, { method: "POST" })); toast(s.sent); }
+    catch { toast(t.error); } finally { setBusy(false); }
+  };
+  const withdraw = async () => {
+    if (!window.confirm(p.status === "approved" ? s.removeAsk : s.cancelAsk)) return;
+    setBusy(true);
+    try { await api(`/library/ai/materials/${m.id}/publish`, { method: "DELETE" }); onChange(null); }
+    catch { toast(t.error); } finally { setBusy(false); }
+  };
+  const live = p?.status === "approved" && p.card_id;
+  return (
+    <div className="card stack ai-pub" style={{ gap: 8 }}>
+      <div className="row" style={{ gap: 10, alignItems: "center", flexWrap: "wrap" }}>
+        <Icon n="book" s={20} />
+        <b className="grow">{s.title}</b>
+        {p && <span className={`badge ${live ? "green" : p.status === "pending" ? "orange" : "red"}`}>{s.status[live ? "approved" : p.status === "approved" ? "rejected" : p.status]}</span>}
+      </div>
+      {!p ? <p className="muted small" style={{ margin: 0 }}>{s.hint}</p>
+        : p.status === "pending" ? <p className="muted small" style={{ margin: 0 }}>{s.pending}</p>
+        : live ? <p className="muted small" style={{ margin: 0 }}>{s.live(p.viewers, p.earned)}</p>
+        : <p className="muted small" style={{ margin: 0 }}>{p.reason ? s.rejected(p.reason) : s.rejectedNo}</p>}
+      <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
+        {(!p || (p.status !== "pending" && !live)) && <button className="btn sm" disabled={busy} onClick={send}>{p ? s.again : s.send}</button>}
+        {live && <a className="btn ghost sm" href={`#/material/${p.card_id}`}>{s.open}</a>}
+        {p && (p.status === "pending" || live) && <button className="btn ghost sm" disabled={busy} onClick={withdraw}>{live ? s.remove : s.cancel}</button>}
+      </div>
     </div>
   );
 }

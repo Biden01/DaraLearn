@@ -200,7 +200,13 @@ def _material_out(m: TeachingMaterial, full: bool = True) -> dict:
     out = {"id": m.id, "kind": kind, "title": m.title, "subject": m.subject, "grade": m.grade, "topic": m.topic,
            "created_at": m.created_at.isoformat() if m.created_at else None}
     if full:
+        from app.modules.library.publish import info
+        from sqlalchemy.orm import object_session
         out["content"] = m.content
+        db = object_session(m)
+        out["publication"] = info(db, m.id) if db is not None and m.id else None
+    from app.modules.library.rating import rating_out
+    out["rating"] = rating_out(m)
     return out
 
 

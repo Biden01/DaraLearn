@@ -16,7 +16,7 @@ from app.core.security import hash_password, require_role
 from app.modules.library import access
 from app.modules.library.billing import moderator
 from app.modules.library.deps import data_dir
-from app.modules.library.models import (AiUsage, Card, CardIssue, CreditEntry, LibTest, PlatformSubscription,
+from app.modules.library.models import (AiUsage, Card, CardIssue, CreditEntry, LibTest, MaterialPublication, PlatformSubscription,
                                         Presentation, Qmj, TeachingMaterial, utcnow)
 from app.modules.decisions.models import AuditLog
 from app.modules.school.models import User
@@ -50,6 +50,7 @@ def stats(user: User = Depends(moderator), db: Session = Depends(get_db)) -> dic
             CreditEntry.created_at >= month_start)) or 0),
         "ai_calls_30d": count(AiUsage, AiUsage.created_at >= since),
         "ai_users_30d": db.scalar(select(func.count(func.distinct(AiUsage.user_id))).where(AiUsage.created_at >= since)) or 0,
+        "publications_pending": count(MaterialPublication, MaterialPublication.status == "pending"),
     }
 
 
@@ -294,9 +295,27 @@ def ai_usage(days: int = Query(30, ge=0, le=3650), q: str | None = None, skip: i
         "total": total,
         "summary": {"calls": sums[0], "users": sums[1], "input_tokens": int(sums[2]), "output_tokens": int(sums[3]),
                     "materials": db.scalar(select(func.count()).select_from(TeachingMaterial).where(
-                        *([TeachingMaterial.created_at >= since] if since else []))) or 0},
+                        *([TeachingMaterial.created_at >= since] if since else []))) or 0,
+                    **_ratings(db, since)},
         "items": [_usage_row(r, credits, mats) for r in rows],
     }
+
+
+def _ratings(db: Session, since) -> dict:
+    """Оценки учителей «Қалай шықты?»: средняя, сколько оценено, по типам материалов и частые причины."""
+    from app.modules.library.ai_tools import KINDS
+    w = [TeachingMaterial.rating.is_not(None), *([TeachingMaterial.rated_at >= since] if since else [])]
+    n, avg = db.execute(select(func.count(), func.avg(TeachingMaterial.rating)).where(*w)).one()
+    back = {v: k for k, v in KINDS.items()}
+    by_kind = [{"kind": back.get(t, t.lower()), "count": c, "avg": round(float(a), 2)} for t, c, a in db.execute(
+        select(TeachingMaterial.material_type, func.count(), func.avg(TeachingMaterial.rating)).where(*w)
+        .group_by(TeachingMaterial.material_type).order_by(func.count().desc()))]
+    issues: dict[str, int] = {}
+    for lst in db.scalars(select(TeachingMaterial.rating_issues).where(*w, TeachingMaterial.rating < 5)):
+        for i in lst or []:
+            issues[i] = issues.get(i, 0) + 1
+    return {"rated": n, "avg_rating": round(float(avg), 2) if avg is not None else None, "by_kind": by_kind,
+            "issues": sorted(([k, v] for k, v in issues.items()), key=lambda x: -x[1])}
 
 
 def _usage_row(r, credits: dict, mats: dict) -> dict:
@@ -344,7 +363,7 @@ def ai_materials(user_id: int | None = None, kind: str | None = None, q: str | N
     total = db.scalar(select(func.count()).select_from(base.subquery())) or 0
     rows = db.execute(base.order_by(TeachingMaterial.id.desc()).offset(skip).limit(limit)).all()
     return {"total": total, "items": [{**_material_out(m, full=False), "author": {"id": m.user_id, "name": name},
-                                       "model": m.ai_model} for m, name in rows]}
+                                       "model": m.ai_model, "rating": m.rating} for m, name in rows]}
 
 
 @router.get("/ai/materials/{mid}")

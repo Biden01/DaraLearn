@@ -58,6 +58,10 @@ class Settings(BaseSettings):
         "chat": 1, "slide_rewrite": 1, "homework": 3, "rubric": 3, "test": 5, "lesson_plan": 5,
         "presentation": 15, "class_assist": 5, "sor": 5, "soch": 5, "worksheet": 3, "class_hour": 3,
         "open_lesson": 5, "ktp": 5, "adapt": 2}
+    # бонус автору опубликованного ИИ-материала: кредитов за каждого нового учителя, открывшего материал
+    # (один раз на учителя), и потолок бонусов автору в месяц; 0 — бонусы выключены
+    library_author_bonus: int = 1
+    library_author_bonus_month_cap: int = 100
     whatsapp_phone: str = ""     # WhatsApp менеджера колл-центра (только цифры, 77XXXXXXXXX): подписка и кредиты — через него
     # модель OpenAI с поддержкой vision; пусто — берём llm_model
     vision_model: str = ""

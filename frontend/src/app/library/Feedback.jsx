@@ -20,7 +20,7 @@ const store = {
 const postponed = () => Date.now() - Number(store.get(localStorage, LATER_KEY) || 0) < LATER_DAYS * 864e5;
 const openFeedback = () => window.dispatchEvent(new Event("dl:feedback"));
 
-function Stars({ value, onChange, labels, size = 28 }) {
+export function Stars({ value, onChange, labels, size = 28 }) {
   const [hover, setHover] = useState(0);
   const shown = hover || value;
   return (

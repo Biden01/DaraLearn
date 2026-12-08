@@ -155,7 +155,9 @@ def _detail(db: Session, card: Card, user: User | None) -> dict:
 @router.get("/cards/{card_id}/preview")
 def card_preview(card_id: int, db: Session = Depends(get_db)) -> dict:
     """Для гостей и поисковиков: без файла и ссылки."""
-    return _detail(db, _get(db, card_id), None)
+    from app.modules.library.publish import card_extra
+    c = _get(db, card_id)
+    return {**_detail(db, c, None), **card_extra(db, c, None)}
 
 
 @router.get("/cards/{card_id}")
@@ -163,6 +165,8 @@ def card(card_id: int, user: User = Depends(teacher), db: Session = Depends(get_
     c = _get(db, card_id)
     out = _detail(db, c, user)
     out["access"] = access.open_material(db, user, "card", c.id, owner_id=c.author_id)
+    from app.modules.library.publish import card_extra
+    out.update(card_extra(db, c, user))
     return out
 
 

@@ -5,8 +5,9 @@ import { useEffect, useRef, useState } from "react";
 import { api, sendForm } from "../api.js";
 import { Box, Crumb, Icon, Loading, useApp } from "../ui.jsx";
 import { MaterialBody } from "./Ai.jsx";
+import { SUBJ } from "../i18n_library.js";
 
-const TABS = ["calls", "overview", "users", "ai", "resets", "materials", "templates"];
+const TABS = ["calls", "overview", "users", "ai", "pubs", "resets", "materials", "templates"];
 const fmtDate = (s, lang) => (s ? new Date(s).toLocaleDateString(lang === "kk" ? "kk-KZ" : "ru-RU") : "—");
 // «Зарегистрирован 12.03.2024 · 2 г. назад» — менеджеру видно, свежий это учитель или давний из Ustaz
 const daysAgo = (s) => (s ? Math.max(0, Math.floor((Date.now() - new Date(s)) / 864e5)) : null);
@@ -147,7 +148,7 @@ function Overview({ go }) {
     ["phone", "purple", c ? num(c.calls_today) : "—", s.calls, c ? s.boughtN(c.bought_today) : null, "calls"],
   ];
   const lib = [[s.teachers, d.teachers], [s.cards, d.cards], [s.broken, d.broken_cards, "materials"], [s.kmzh, d.kmzh],
-    [s.tests, d.tests], [s.pres, d.presentations], [s.aiCalls, d.ai_calls_30d, "ai"], [s.aiUsers, d.ai_users_30d, "ai"], [s.credits, d.credits_spent_month]];
+    [s.tests, d.tests], [s.pres, d.presentations], [s.aiCalls, d.ai_calls_30d, "ai"], [s.aiUsers, d.ai_users_30d, "ai"], [s.pubs, d.publications_pending, "pubs"], [s.credits, d.credits_spent_month]];
   return (
     <>
       <h2 className="adm-h">{s.sales}</h2>
@@ -165,9 +166,9 @@ function Overview({ go }) {
       <h2 className="adm-h">{s.lib}</h2>
       <div className="card adm-stats">
         {lib.map(([l, v, tab]) => (
-          <div key={l} className={tab === "materials" && v ? "warn" : ""}>
+          <div key={l} className={(tab === "materials" || tab === "pubs") && v ? "warn" : ""}>
             <b>{num(v)}</b><span>{l}</span>
-            {tab && v ? <button className="link-btn" onClick={() => go(tab)}>{tab === "ai" ? s.more : s.fix}</button> : null}
+            {tab && v ? <button className="link-btn" onClick={() => go(tab)}>{tab === "materials" ? s.fix : s.more}</button> : null}
           </div>
         ))}
       </div>
@@ -777,12 +778,13 @@ function MaterialsTable({ items, onOpen, showAuthor }) {
   return (
     <div className="card x-scroll">
       <table className="tbl adm-tbl">
-        <thead><tr><th>{s.material}</th><th>{s.kind}</th>{showAuthor && <th>{s.author}</th>}<th>{s.date}</th></tr></thead>
+        <thead><tr><th>{s.material}</th><th>{s.kind}</th>{showAuthor && <th>{s.author}</th>}<th className="ctr">{s.rating}</th><th>{s.date}</th></tr></thead>
         <tbody>{items.map((m) => (
           <tr key={m.id} className="adm-row" onClick={() => onOpen(m.id)}>
-            <td><b className="adm-name">{m.title}</b><div className="muted small">{[m.subject, m.grade].filter(Boolean).join(" · ")}</div></td>
+            <td><b className="adm-name">{m.title}</b><div className="muted small">{[t.ul.subj[m.subject] || m.subject, m.grade].filter(Boolean).join(" · ")}</div></td>
             <td><span className="badge">{t.ul.ai.kinds?.[m.kind] || m.kind}</span></td>
             {showAuthor && <td>{m.author.name}</td>}
+            <td className={`ctr tnum ${m.rating && m.rating <= 3 ? "bad" : ""}`}>{m.rating ? `${m.rating}★` : <span className="muted">—</span>}</td>
             <td className="muted small tnum">{fmtDT(m.created_at, lang)}</td>
           </tr>
         ))}</tbody>
@@ -878,8 +880,17 @@ function AiUsage() {
       </div>
       {sum && (
         <div className="card adm-stats" style={{ marginBottom: 14 }}>
-          {[[s.calls, sum.calls], [s.users, sum.users], [s.tin, sum.input_tokens], [s.tout, sum.output_tokens], [s.mats, sum.materials]].map(([l, v]) => (
-            <div key={l}><b>{num(v)}</b><span>{l}</span></div>))}
+          {[[s.calls, num(sum.calls)], [s.users, num(sum.users)], [s.tin, num(sum.input_tokens)], [s.tout, num(sum.output_tokens)], [s.mats, num(sum.materials)],
+            [s.avg(sum.rated), sum.avg_rating ? `${sum.avg_rating.toFixed(1)}★` : "—"]].map(([l, v]) => (
+            <div key={l}><b>{v}</b><span>{l}</span></div>))}
+        </div>
+      )}
+      {sum && sum.rated > 0 && (
+        <div className="card stack" style={{ marginBottom: 14, gap: 8 }}>
+          <b>{s.quality}</b>
+          <div className="crm-tags">{sum.by_kind.map((k) => <span key={k.kind}>{t.ul.ai.kinds?.[k.kind] || k.kind} · {k.avg.toFixed(1)}★ · {k.count}</span>)}</div>
+          {sum.issues.length > 0 && <><span className="muted small">{s.issuesTop}</span>
+            <div className="crm-tags">{sum.issues.map(([k, n]) => <span key={k}>{t.ul.ai.rate.issues[k] || k} · {n}</span>)}</div></>}
         </div>
       )}
       {d === null ? <Loading /> : d === false ? <p className="muted">{t.error}</p> : !d.items.length ? (
@@ -915,7 +926,129 @@ function AiUsage() {
   );
 }
 
-const VIEWS = { calls: Calls, overview: Overview, resets: Resets, users: Users, ai: AiUsage, materials: Materials, templates: Templates };
+// ---------- модерация: учителя предлагают свои ИИ-материалы в общий каталог
+const slugOf = (name) => {
+  const v = String(name || "").trim().toLowerCase();
+  return Object.keys(SUBJ.ru).find((k) => k === v || SUBJ.ru[k]?.toLowerCase() === v || SUBJ.kk[k]?.toLowerCase() === v) || "";
+};
+
+function PubPanel({ id, onClose, onDone }) {
+  const { t, lang, toast } = useApp();
+  const s = t.ul.adm.pb;
+  const [p, setP] = useState(null);
+  const [subject, setSubject] = useState("");
+  const [grade, setGrade] = useState("");
+  const [reason, setReason] = useState("");
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    setP(null);
+    api(`/library/admin/publications/${id}`).then((x) => {
+      setP(x); setSubject(slugOf(x.subject)); setGrade((String(x.grade || "").match(/\d+/) || [""])[0]); setReason(x.reason || "");
+    }).catch(() => setP(false));
+  }, [id]);
+  useEffect(() => {
+    const onKey = (e) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+  const act = async (what) => {
+    if (what === "reject" && p.status === "approved" && !window.confirm(s.unpublishAsk)) return;
+    setBusy(true);
+    try {
+      const body = what === "approve" ? { subject: subject || null, grade: grade === "" ? null : Number(grade) } : { reason: reason.trim() || null };
+      await api(`/library/admin/publications/${id}/${what}`, { method: "POST", body });
+      toast(what === "approve" ? s.approved : s.rejected); onDone();
+    } catch { toast(t.error); } finally { setBusy(false); }
+  };
+  return (
+    <>
+      <div className="drawer-bg" onClick={onClose} />
+      <aside className="drawer crm" style={{ width: "min(860px, 100vw)" }} role="dialog" aria-label={p?.title || ""}>
+        <button className="btn ghost sm crm-x" onClick={onClose} aria-label="×"><Icon n="x" s={16} /></button>
+        {p === null ? <Loading /> : p === false ? <p className="muted">{t.error}</p> : (
+          <>
+            <div className="crm-head">
+              <span className="badge">{t.ul.ai.kinds?.[p.kind] || p.kind}</span>
+              <h2 style={{ marginTop: 6 }}>{p.content?.title || p.title}</h2>
+              <div className="muted small">{t.ul.adm.ai.author}: <b>{p.author.name}</b> · {fmtDT(p.created_at, lang)}</div>
+            </div>
+            {p.status !== "rejected" && (
+              <div className="card stack" style={{ gap: 10 }}>
+                {p.status === "pending" && (
+                  <div className="grid g-2">
+                    <label className="field">{s.subject}
+                      <select value={subject} onChange={(e) => setSubject(e.target.value)}>
+                        <option value="">—</option>
+                        {Object.entries(t.ul.subj).filter(([k]) => k !== "all").map(([k, n]) => <option key={k} value={k}>{n}</option>)}
+                      </select></label>
+                    <label className="field">{s.grade}
+                      <select value={grade} onChange={(e) => setGrade(e.target.value)}>
+                        <option value="">—</option>
+                        {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((g) => <option key={g} value={g}>{g || s.preschool}</option>)}
+                      </select></label>
+                  </div>
+                )}
+                <label className="field">{s.reason}<input maxLength={1000} value={reason} onChange={(e) => setReason(e.target.value)} placeholder={s.reasonPh} /></label>
+                <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
+                  {p.status === "pending" && <button className="btn" disabled={busy} onClick={() => act("approve")}><Icon n="check" s={16} /> {s.approve}</button>}
+                  <button className="btn ghost" disabled={busy} onClick={() => act("reject")}>{p.status === "approved" ? s.unpublish : s.reject}</button>
+                  {p.card_id && <a className="btn ghost" href={`#/material/${p.card_id}`}>{s.inCatalog}</a>}
+                </div>
+              </div>
+            )}
+            {p.status === "rejected" && p.reason && <p className="muted small">{s.why}: {p.reason}</p>}
+            <MaterialBody m={p} />
+          </>
+        )}
+      </aside>
+    </>
+  );
+}
+
+function Pubs() {
+  const { t, lang } = useApp();
+  const s = t.ul.adm.pb;
+  const [state, setState] = useState("pending");
+  const [q, setQ] = useState("");
+  const dq = useDebounced(q);
+  const [d, setD] = useState(null);
+  const [open, setOpen] = useState(null);
+  const load = () => api(`/library/admin/publications?${new URLSearchParams({ state, limit: 100, ...(dq.trim() ? { q: dq.trim() } : {}) })}`)
+    .then(setD).catch(() => setD(false));
+  useEffect(() => { setD(null); load(); }, [state, dq]); // eslint-disable-line react-hooks/exhaustive-deps
+  const n = (k) => (d?.counts?.[k] ? ` · ${d.counts[k]}` : "");
+  return (
+    <>
+      <div className="adm-bar">
+        <Chips value={state} onChange={setState} options={["pending", "approved", "rejected"].map((k) => [k, s.st[k] + n(k)])} />
+        <label className="lib-search adm-search"><Icon n="search" s={18} />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t.ul.adm.ai.searchMats} aria-label={t.ul.adm.ai.search} /></label>
+      </div>
+      <p className="muted small" style={{ marginTop: 0 }}>{s.hint}</p>
+      {d === null ? <Loading /> : d === false ? <p className="muted">{t.error}</p> : !d.items.length ? (
+        <div className="card empty"><p className="muted">{s.empty}</p></div>
+      ) : (
+        <div className="card x-scroll">
+          <table className="tbl adm-tbl">
+            <thead><tr><th>{t.ul.adm.ai.material}</th><th>{t.ul.adm.ai.kind}</th><th>{t.ul.adm.ai.author}</th><th>{t.ul.adm.ai.date}</th></tr></thead>
+            <tbody>{d.items.map((p) => (
+              <tr key={p.id} className="adm-row" onClick={() => setOpen(p.id)}>
+                <td><b className="adm-name">{p.title}</b><div className="muted small">{[p.subject, p.grade].filter(Boolean).join(" · ")}</div>
+                  {p.reason && <div className="muted small">{s.why}: {p.reason}</div>}</td>
+                <td><span className="badge">{t.ul.ai.kinds?.[p.kind] || p.kind}</span></td>
+                <td>{p.author.name}</td>
+                <td className="muted small tnum">{fmtDT(state === "pending" ? p.created_at : p.reviewed_at, lang)}</td>
+              </tr>
+            ))}</tbody>
+          </table>
+        </div>
+      )}
+      {open && <PubPanel id={open} onClose={() => setOpen(null)} onDone={() => { setOpen(null); load(); }} />}
+    </>
+  );
+}
+
+const VIEWS = { calls: Calls, overview: Overview, resets: Resets, users: Users, ai: AiUsage, pubs: Pubs, materials: Materials, templates: Templates };
 
 export default function LibAdmin() {
   const { t, route, user } = useApp();

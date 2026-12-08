@@ -458,6 +458,12 @@ class TeachingMaterial(Base):
     download_count: Mapped[int | None] = mapped_column(Integer, default=0)
     created_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), default=now)
     updated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), default=now, onupdate=now)
+    # оценка учителя «Қалай шықты?» (миграция 0034): 1–5, что не понравилось (коды), свой текст
+    rating: Mapped[int | None] = mapped_column(Integer)
+    rating_issues: Mapped[list | None] = mapped_column(JSON)
+    rating_text: Mapped[str | None] = mapped_column(Text)
+    rated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    feedback_id: Mapped[int | None] = mapped_column(_fk("feedback", "SET NULL"))
 
 
 # ---------- Сброс пароля по документу (проверяет администратор)
@@ -607,3 +613,27 @@ class Feedback(Base):
     status: Mapped[str] = mapped_column(String(10), default="new", index=True)  # new | read | archived
     admin_note: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now, index=True)
+
+
+class MaterialPublication(Base):
+    """Учитель сам отправляет свой ИИ-материал в общий каталог (миграция 0034). content — снимок на момент
+    отправки: модератор одобряет именно его, и последующие правки учителя в каталог не попадают.
+    После одобрения создаётся карточка каталога (card_id) с автором и Word-файлом."""
+    __tablename__ = "material_publications"
+    __table_args__ = SCHEMA
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    material_id: Mapped[int | None] = mapped_column(_fk("teaching_materials", "SET NULL"), unique=True)
+    author_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    kind: Mapped[str] = mapped_column(String(20))  # lesson_plan | test | sor …
+    title: Mapped[str] = mapped_column(String(300))
+    subject: Mapped[str | None] = mapped_column(String(100))
+    grade: Mapped[str | None] = mapped_column(String(50))
+    topic: Mapped[str | None] = mapped_column(String(300))
+    content: Mapped[dict] = mapped_column(JSON)
+    status: Mapped[str] = mapped_column(String(10), default="pending", index=True)  # pending | approved | rejected
+    reason: Mapped[str | None] = mapped_column(Text)  # почему отклонено
+    card_id: Mapped[int | None] = mapped_column(_fk("cards", "SET NULL"), unique=True)
+    reviewed_by: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { api } from "../api.js";
 import { Crumb, Icon, Loading, useApp } from "../ui.jsx";
+import { MaterialBody } from "./Ai.jsx";
 
 const JUNK = new Set(["", "none", "null", "undefined", "-"]);
 const clean = (v) => (v && !JUNK.has(String(v).trim().toLowerCase()) ? String(v).trim() : null);
@@ -96,16 +97,18 @@ export default function Material() {
         <div style={{ minWidth: 0 }}>
           <h1 className="lib-h1">{c.name}</h1>
           <div className="lib-meta">{meta.map((m) => <span key={m} className="badge gray">{m}</span>)}</div>
+          {c.author && <p className="muted small lib-author" style={{ margin: "8px 0 0" }}><Icon n="user" s={15} /> {s.card.author}: <b>{c.author.name}</b></p>}
         </div>
         {user && <div className="row">
           <button className={`btn ghost sm ${c.favorite ? "lib-faved" : ""}`} onClick={fav} aria-pressed={c.favorite}>
             <Icon n="star" s={16} /> {c.favorite ? s.card.faved : s.card.fav}
           </button>
-          {v?.open && <a className="btn ghost sm" href={v.open} target="_blank" rel="noopener noreferrer">{s.card.open}</a>}
+          {c.ai && c.file ? <a className="btn ghost sm" href={c.file} download><Icon n="download" s={16} /> {s.card.download}</a>
+            : v?.open && <a className="btn ghost sm" href={v.open} target="_blank" rel="noopener noreferrer">{s.card.open}</a>}
           {c.can_edit && <button className="btn ghost sm" onClick={remove}><Icon n="trash" s={16} /></button>}
         </div>}
       </div>
-      {user ? <Viewer c={c} /> : (
+      {user ? (c.ai ? <MaterialBody m={c.ai} /> : <Viewer c={c} />) : (
         <div className="card lib-guest-lock">
           {c.images?.[0] && <img src={c.images[0]} alt="" loading="lazy" onError={(e) => { e.currentTarget.style.display = "none"; }} />}
           <Icon n="lock" s={28} />
