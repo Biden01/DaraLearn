@@ -1,8 +1,8 @@
-"""Знак DaraUstaz: на каждом слайде ровно один, в свободном углу, не поверх текста; повторно не ставится."""
+"""Знак DaraUstaz × ФИО: на каждом слайде ровно один, в свободном углу, не поверх текста; повторно не ставится."""
 from pptx import Presentation
 
 from app.modules.library.present_editor import normalize, plain_pptx
-from app.modules.library.watermark import NAME, add_watermark
+from app.modules.library.watermark import NAME, add_watermark, author_label
 
 DATA = normalize({"title": "T", "slides": [
     {"type": "title", "title": "Фотосинтез", "subtitle": "7-сынып"},
@@ -22,7 +22,7 @@ def test_every_slide_marked_in_free_corner():
         assert len(marks) == 1
         m = marks[0]
         assert m.text_frame.text == "DaraUstaz"
-        assert m.width < W * 0.12 and m.left + m.width <= W and m.top + m.height <= H
+        assert m.width < W * 0.13 and m.left + m.width <= W and m.top + m.height <= H
         for s in sl.shapes:
             if s.name.startswith(NAME) or not (s.has_text_frame and s.text_frame.text.strip()):
                 continue
@@ -41,3 +41,16 @@ def test_not_marked_twice():
     once = add_watermark(plain_pptx(DATA))
     twice = Presentation(add_watermark(once))
     assert all(len(m) == 1 for m in _marks(twice))
+
+
+def test_author_in_mark():
+    prs = Presentation(add_watermark(plain_pptx(DATA), "Аманова Айгүл"))
+    for marks in _marks(prs):
+        assert marks[0].text_frame.text == "DaraUstaz  ×  Аманова Айгүл"
+        assert marks[0].width <= prs.slide_width * 0.32
+
+
+def test_author_label_shortens_long_names():
+    assert author_label("  Аманова   Айгүл ") == "Аманова Айгүл"
+    assert author_label("Нұрмағанбетова Гүлжаһан Сейітқалиқызы") == "Нұрмағанбетова Г. С."
+    assert author_label(None) == ""

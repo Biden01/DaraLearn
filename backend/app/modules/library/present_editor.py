@@ -149,16 +149,17 @@ def plain_pptx(data: dict) -> BytesIO:
     return out
 
 
-def build(db: Session, tid: int | None, data: dict) -> BytesIO:
-    """Собрать .pptx (шаблон или простой дизайн) и поставить на каждый слайд знак DaraUstaz (watermark.py)."""
+def build(db: Session, tid: int | None, data: dict, author: str | None = None) -> BytesIO:
+    """Собрать .pptx (шаблон или простой дизайн) и поставить на каждый слайд знак «DaraUstaz × ФИО автора»
+    (watermark.py). author — имя учителя-владельца презентации."""
     from app.modules.library.watermark import add_watermark
     if tid:
         from app.modules.library.template_fill import fill_template
         try:
-            return add_watermark(fill_template(template_path(db, tid), data))
+            return add_watermark(fill_template(template_path(db, tid), data), author)
         except ValueError as e:
             raise HTTPException(status.HTTP_400_BAD_REQUEST, str(e))
-    return add_watermark(plain_pptx(data))
+    return add_watermark(plain_pptx(data), author)
 
 
 def write_source(pptx: BytesIO) -> str:
@@ -221,7 +222,7 @@ def generate(body: GenIn, background: BackgroundTasks, user: User = Depends(teac
                                     [{"role": "user", "content": deck_prompt(body)}]))
     if not data["slides"]:
         raise HTTPException(status.HTTP_502_BAD_GATEWAY, "ai_bad_json")
-    source = write_source(build(db, tid, data))
+    source = write_source(build(db, tid, data, user.name))
     p = Presentation(owner_id=user.id, title=str(data.get("title") or body.topic)[:300], source=slides.AI,
                      status=slides.PROCESSING, slide_image_paths=[])
     db.add(p)
@@ -278,7 +279,7 @@ def save(pid: int, body: DraftIn, background: BackgroundTasks, user: User = Depe
     data = normalize({**(d.data or {}), "slides": [s.model_dump(exclude_none=True) for s in body.slides]})
     if body.title and body.title.strip():
         p.title = data["title"] = body.title.strip()
-    source = write_source(build(db, body.template_id, data))
+    source = write_source(build(db, body.template_id, data, user.name))
     save_draft(db, p, body.template_id, data, source)
     p.status, p.error_message = slides.PROCESSING, None
     db.commit()

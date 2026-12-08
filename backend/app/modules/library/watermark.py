@@ -1,6 +1,7 @@
 """Знак DaraUstaz на слайдах презентаций, сделанных ИИ.
 
-На каждом слайде — небольшая полупрозрачная плашка «[DU] DaraUstaz» (≈9% ширины слайда). Угол выбирается
+На каждом слайде — небольшая полупрозрачная плашка «[DU] DaraUstaz × ФИО учителя» (высота ≈2% слайда,
+ширина по длине текста; длинное ФИО сокращается до «Фамилия И. О.»). Угол выбирается
 для каждого слайда свой: тот, где нет текста, картинок и таблиц слайда (правый нижний → правый верхний →
 левый нижний → левый верхний); при равенстве — где меньше декора шаблона. Знак ставится в .pptx, поэтому
 он есть и в скачанном файле, и на картинках слайдов при показе в классе. Свои загруженные PDF/PPTX учителя
@@ -22,6 +23,27 @@ NAME = "DaraUstaz watermark"
 TEXT = "DaraUstaz"
 INK = RGBColor(0x1E, 0x2A, 0x4A)
 CORNERS = ("br", "tr", "bl", "tl")
+MAX_NAME = 28  # длиннее — «Фамилия И. О.»
+
+
+def author_label(name: str | None) -> str:
+    parts = " ".join((name or "").split()).split(" ")
+    full = " ".join(p for p in parts if p)
+    if len(full) <= MAX_NAME or len(parts) < 2:
+        return full[:MAX_NAME + 4]
+    return " ".join([parts[0][:MAX_NAME]] + [p[0].upper() + "." for p in parts[1:] if p])
+
+
+def _font_pt(h: int) -> float:
+    return max(7, round(h / 12700 * 0.46))
+
+
+def _width(h: int, author: str) -> int:
+    """Ширина плашки по тексту: иконка + «DaraUstaz» (жирный) + « × имя»."""
+    pt = _font_pt(h)
+    text_pt = len(TEXT) * pt * 0.62 + (len(author) + 3) * pt * 0.55 if author else len(TEXT) * pt * 0.62
+    pad = int(h * 0.16)
+    return pad + (h - 2 * pad) + int(h * 0.18) + int(text_pt * 12700) + int(h * 0.36)
 
 
 def _alpha(color_el, pct: int) -> None:
@@ -95,7 +117,7 @@ def _place(slide, W, H, w, h, m):
     return spots[min(CORNERS, key=score)]
 
 
-def _stamp(slide, x, y, w, h) -> None:
+def _stamp(slide, x, y, w, h, author: str = "") -> None:
     pill = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, x, y, w, h)
     pill.name = NAME
     pill.adjustments[0] = 0.5
@@ -118,10 +140,18 @@ def _stamp(slide, x, y, w, h) -> None:
     r = p.add_run()
     r.text = TEXT
     f = r.font
-    f.size = Pt(max(7, round(h / 12700 * 0.46)))
+    f.size = Pt(_font_pt(h))
     f.bold = True
     f.color.rgb = INK
     _alpha(r._r.find(qn("a:rPr")).find(qn("a:solidFill")).find(qn("a:srgbClr")), 80)
+    if author:
+        r2 = p.add_run()
+        r2.text = f"  ×  {author}"
+        f2 = r2.font
+        f2.size = Pt(_font_pt(h))
+        f2.bold = False
+        f2.color.rgb = INK
+        _alpha(r2._r.find(qn("a:rPr")).find(qn("a:solidFill")).find(qn("a:srgbClr")), 70)
 
     pic = slide.shapes.add_picture(str(MARK), x + pad, y + pad, icon, icon)
     pic.name = NAME + " logo"
@@ -130,17 +160,19 @@ def _stamp(slide, x, y, w, h) -> None:
     a.set("amt", "88000")
 
 
-def add_watermark(pptx: BytesIO) -> BytesIO:
+def add_watermark(pptx: BytesIO, author: str | None = None) -> BytesIO:
+    """author — ФИО учителя, сделавшего презентацию (User.name); пусто — только «DaraUstaz»."""
     prs = Presentation(pptx)
     W, H = int(prs.slide_width), int(prs.slide_height)
-    w = int(W * 0.092)
-    h = int(w * 0.24)
+    author = author_label(author)
+    h = int(W * 0.092 * 0.24)
+    w = min(_width(h, author), int(W * 0.32))
     m = int(min(W, H) * 0.028)
     for slide in prs.slides:
         if any(s.name == NAME for s in slide.shapes):
             continue
         x, y = _place(slide, W, H, w, h, m)
-        _stamp(slide, x, y, w, h)
+        _stamp(slide, x, y, w, h, author)
     out = BytesIO()
     prs.save(out)
     out.seek(0)
