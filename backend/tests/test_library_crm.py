@@ -100,3 +100,19 @@ def test_queue_prioritizes_new_over_overdue_callback(admin, db):
 
     got = admin.ok("POST", "/api/library/admin/crm/next")
     assert got["user"]["id"] == fresh_id and got["status"] == "new"
+
+
+def test_signups_chart_counts_today(admin, db):
+    """График тіркелулер: бүгінгі күн — жаңа тіркелген мұғалімдердің саны артады."""
+    today = (datetime.now(timezone.utc) + timedelta(hours=5)).date().isoformat()  # Астана = UTC+5
+    before = admin.ok("GET", "/api/library/admin/crm/signups?days=7")
+    assert len(before) == 7
+    assert before[-1]["date"] == today  # соңғысы — бүгін
+    today_before = before[-1]["count"]
+
+    _teacher_id(admin, db)
+    _teacher_id(admin, db)
+
+    after = admin.ok("GET", "/api/library/admin/crm/signups?days=7")
+    assert after[-1]["count"] == today_before + 2
+    assert admin.get("/api/library/admin/crm/signups?days=3").status_code == 422  # ge=7

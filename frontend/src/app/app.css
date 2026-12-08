@@ -1265,6 +1265,9 @@ svg.i .d { fill: currentColor; fill-opacity: var(--ico-fill, .14); }
 .prog-test b { font-size: 18px; } .prog-test .good { color: var(--green); } .prog-test .mid { color: #d97706; } .prog-test .low { color: var(--red); }
 .prog-test .up { color: var(--green); font-weight: 600; } .prog-test .down { color: var(--red); font-weight: 600; }
 .prog-last { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.sg-chart { display: block; overflow: visible; }
+.sg-chart .sg-bar { fill: var(--accent); } .sg-chart .sg-bar.none { fill: #EEF1F5; }
+
 .spark { display: block; overflow: visible; }
 .spark .sp-bar { fill: #DCE7FE; } .spark .sp-bar.none { fill: #EEF1F5; }
 .spark .sp-line { fill: none; stroke: var(--accent); stroke-width: 1.75; stroke-linejoin: round; stroke-linecap: round; }

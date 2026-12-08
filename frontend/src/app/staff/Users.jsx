@@ -2,8 +2,10 @@ import { useEffect, useState } from "react";
 import { api } from "../api.js";
 import { Crumb, Loading, useApp } from "../ui.jsx";
 
+const fmtDT = (s, lang) => (s ? new Date(s).toLocaleString(lang === "kk" ? "kk-KZ" : "ru-RU", { dateStyle: "short", timeStyle: "short" }) : "—");
+
 export default function Users() {
-  const { t, toast, user, viewAs } = useApp();
+  const { t, lang, toast, user, viewAs } = useApp();
   const [list, setList] = useState(null);
   const [schools, setSchools] = useState([]);
   const [q, setQ] = useState("");
@@ -31,7 +33,7 @@ export default function Users() {
       </div>
       {!list ? <Loading /> : (
         <div className="card" style={{ overflowX: "auto" }}>
-          <table className="heat"><thead><tr><th>{t.settings.name}</th><th>Email / login</th><th>{a.role}</th><th>{a.school}</th><th /></tr></thead>
+          <table className="heat"><thead><tr><th>{t.settings.name}</th><th>Email / login</th><th>{a.role}</th><th>{a.school}</th><th>{a.registered}</th><th /></tr></thead>
             <tbody>{list.map((u) => (
               <tr key={u.id}>
                 <td>{u.name}</td><td className="small">{u.email || u.login}</td>
@@ -39,6 +41,7 @@ export default function Users() {
                   {Object.entries(t.roles).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></td>
                 <td><select value={u.school_id || 0} onChange={(e) => patch(u.id, { school_id: Number(e.target.value) })}>
                   <option value={0}>—</option>{schools.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select></td>
+                <td className="small muted">{fmtDT(u.created_at, lang)}</td>
                 <td className="row" style={{ gap: 12, flexWrap: "nowrap" }}>
                   <button className="link small" onClick={() => patch(u.id, { reset_password: true })}>{a.reset}</button>
                   {u.role !== "admin" && <button className="link small" onClick={() => viewAs({ user_id: u.id })}>{t.viewAs.btn}</button>}</td>

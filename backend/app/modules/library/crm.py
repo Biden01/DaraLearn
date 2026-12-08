@@ -170,6 +170,23 @@ def stats(me: User = Depends(moderator), db: Session = Depends(get_db)) -> dict:
             "bought_today": calls(CrmCall.outcome == "bought")}
 
 
+@router.get("/signups")
+def signups(days: int = Query(30, ge=7, le=180), me: User = Depends(moderator), db: Session = Depends(get_db)) -> list[dict]:
+    """Тіркелген мұғалім/куратор саны күн сайын (Астана уақыты бойынша) — обзвон тобына
+    тіркелу қарқынын көрсететін график үшін."""
+    kz = timedelta(hours=5)  # Астана = UTC+5
+    today = (datetime.now(timezone.utc) + kz).date()
+    since = datetime.now(timezone.utc) - timedelta(days=days + 1)
+    counts: dict[str, int] = {}
+    for ts in db.scalars(select(User.created_at).where(_teacher(), User.created_at >= since)):
+        # created_at приходит в часовом поясе сессии БД (может быть не UTC) — переводим в UTC явно,
+        # прежде чем сдвигать на Астану, иначе дата получается сдвинутой вдвойне.
+        d = (ts.astimezone(timezone.utc) + kz).date().isoformat()
+        counts[d] = counts.get(d, 0) + 1
+    return [{"date": (today - timedelta(days=i)).isoformat(), "count": counts.get((today - timedelta(days=i)).isoformat(), 0)}
+            for i in range(days - 1, -1, -1)]
+
+
 @router.get("/leads")
 def leads(state: str = Query("due", pattern="^(due|no_answer|callback|thinking|wa|skipped|bought|refused|wrong)$"),
           q: str | None = None, limit: int = Query(50, ge=1, le=200),

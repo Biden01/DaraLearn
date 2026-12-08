@@ -85,6 +85,45 @@ function Chips({ value, options, onChange }) {
   );
 }
 
+// Столбчатый график регистраций по дням (/library/admin/crm/signups): видно, когда и сколько
+// учителей пришло — помогает обзвону планировать нагрузку и видеть всплески/затишья.
+function SignupsChart() {
+  const { t } = useApp();
+  const s = t.ul.adm.cr;
+  const [days, setDays] = useState(30);
+  const [data, setData] = useState(null);
+  useEffect(() => { setData(null); api(`/library/admin/crm/signups?days=${days}`).then(setData).catch(() => setData(false)); }, [days]);
+  const total = data ? data.reduce((a, x) => a + x.count, 0) : 0;
+  const W = 720, H = 120, pad = 2;
+  const max = data ? Math.max(1, ...data.map((x) => x.count)) : 1;
+  const bw = data ? (W - pad * 2) / data.length : 0;
+  return (
+    <>
+      <div className="row" style={{ justifyContent: "space-between", alignItems: "baseline", flexWrap: "wrap", gap: 8 }}>
+        <h2 className="adm-h" style={{ margin: 0 }}>{s.signups}</h2>
+        <Chips value={days} onChange={setDays} options={Object.entries(s.days).map(([k, l]) => [Number(k), l])} />
+      </div>
+      <div className="card" style={{ marginBottom: 24 }}>
+        {data === null ? <Loading /> : data === false ? <p className="muted">{t.error}</p> : (
+          <>
+            <div className="muted small" style={{ marginBottom: 10 }}>{s.signupsTotal(total, days)}</div>
+            <svg width="100%" height={H} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="sg-chart" aria-hidden="true">
+              {data.map((x, i) => {
+                const h = x.count ? Math.max(3, (x.count / max) * (H - 4)) : 1.5;
+                return (
+                  <rect key={x.date} x={pad + i * bw + 1} y={H - h} width={Math.max(1, bw - (bw > 4 ? 2 : 0))} height={h} rx="1.5" className={x.count ? "sg-bar" : "sg-bar none"}>
+                    <title>{`${x.date}: ${x.count}`}</title>
+                  </rect>
+                );
+              })}
+            </svg>
+          </>
+        )}
+      </div>
+    </>
+  );
+}
+
 function Overview({ go }) {
   const { t } = useApp();
   const s = t.ul.adm.st;
@@ -118,6 +157,7 @@ function Overview({ go }) {
           </button>
         ))}
       </div>
+      <SignupsChart />
       <h2 className="adm-h">{s.lib}</h2>
       <div className="card adm-stats">
         {lib.map(([l, v, tab]) => (
