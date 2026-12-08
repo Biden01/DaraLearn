@@ -2030,3 +2030,45 @@ a.bill-pack { text-decoration: none; color: inherit; }
   .fb-filters { justify-content: flex-start; }
   .fb-filters .lib-search { max-width: none; flex-basis: 100%; }
 }
+
+/* ---------- «DaraUstaz не береді» (library/Benefits.jsx) */
+.ben { max-width: 1040px; }
+.ben-sec { margin-top: 30px; }
+.ben-h { display: flex; align-items: center; gap: 10px; font-size: 20px; margin: 0 0 4px; }
+.ben-n { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 9px; background: var(--accent-soft); color: var(--accent); font-size: 14px; font-weight: 800; }
+.ben-sub { margin: 0 0 14px; font-size: 14px; }
+.ben-big { font-size: 28px; font-weight: 800; color: var(--green); line-height: 1.1; }
+.ben-free { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.ben-free-c { padding: 18px; }
+.ben-free-c p { margin: 6px 0 0; font-size: 13.5px; color: var(--muted); line-height: 1.45; }
+.ben-pro { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 12px;
+  padding: 12px 16px; border: 1px dashed var(--line); border-radius: 12px; background: #fff; font-size: 14px; }
+.ben-time { padding: 6px 0; }
+.ben-trow { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 12px; padding: 12px 18px; border-top: 1px solid var(--line); font-size: 14.5px; align-items: center; }
+.ben-trow:first-child { border-top: 0; }
+.ben-thead { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.ben-tname { font-weight: 600; }
+.ben-was { color: var(--muted); text-decoration: line-through; text-decoration-color: rgba(238, 28, 37, .5); }
+.ben-now { color: var(--green); font-weight: 800; }
+.ben-total { display: flex; align-items: center; gap: 16px; margin-top: 12px; padding: 16px 20px; border-radius: 14px; background: #e7f6ef; border: 1px solid #c9ecdb; }
+.ben-total p { margin: 0; font-size: 14.5px; }
+.ben-total .ben-big { white-space: nowrap; }
+.ben-fine { margin: 8px 0 0; }
+.ben-feats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.ben-feat { padding: 20px; display: flex; flex-direction: column; gap: 10px; }
+.ben-feat h3 { margin: 4px 0 0; font-size: 17px; }
+.ben-feat p { margin: 0; font-size: 14px; line-height: 1.5; }
+.ben-feat ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 14px; }
+.ben-feat li { display: flex; gap: 8px; align-items: flex-start; }
+.ben-feat li .i { color: var(--green); flex: none; margin-top: 2px; }
+.ben-feat-foot { margin-top: auto; padding-top: 6px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.ben-feat-foot .btn { display: inline-flex; align-items: center; gap: 6px; }
+.ben-also { margin: 14px 0 0; font-size: 14px; display: flex; gap: 6px 12px; align-items: center; flex-wrap: wrap; }
+@media (max-width: 1000px) { .ben-free { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ben-feats { grid-template-columns: 1fr; } }
+@media (max-width: 600px) {
+  .ben-trow { grid-template-columns: 1fr 1fr; }
+  .ben-trow .ben-tname { grid-column: 1 / -1; }
+  .ben-thead { display: none; }
+  .ben-total { flex-direction: column; align-items: flex-start; gap: 6px; }
+  .ben-big { font-size: 24px; }
+}

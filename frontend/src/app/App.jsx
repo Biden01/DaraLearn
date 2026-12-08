@@ -59,6 +59,7 @@ import AiHub, { AiChat, AiMaterial, AiTool, TOOL_HOME } from "./library/Ai.jsx";
 import Presentations, { SlideEditor, Slides } from "./library/Present.jsx";
 import Kmzh, { KmzhPlan } from "./library/Kmzh.jsx";
 import LibAdmin from "./library/Admin.jsx";
+import Benefits from "./library/Benefits.jsx";
 import FeedbackPrompt, { FeedbackAdmin, FeedbackLink, useFeedbackNew } from "./library/Feedback.jsx";
 import LibTests, { LibTest, LibTestEdit } from "./library/LibTests.jsx";
 import "@fontsource-variable/onest";
@@ -73,7 +74,7 @@ const STAFF_VIEW = { class: ClassMap, student: StudentCard, assist: ClassAssist,
 // библиотека DaraUstaz внутри кабинета (учитель, куратор, админ)
 const LIB_PAGES = { library: Library, material: Material, billing: Billing, u: OldSection,
   ai: AiHub, aitool: AiTool, aimat: AiMaterial, aichat: AiChat, pres: Presentations, slides: Slides, slidedit: SlideEditor,
-  kmzh: Kmzh, kmzhp: KmzhPlan, ltests: LibTests, ltest: LibTest, ltestedit: LibTestEdit, ladmin: LibAdmin, lfeedback: FeedbackAdmin };
+  kmzh: Kmzh, kmzhp: KmzhPlan, ltests: LibTests, ltest: LibTest, ltestedit: LibTestEdit, ladmin: LibAdmin, lfeedback: FeedbackAdmin, daraustaz: Benefits };
 // меню и страницы по ролям
 const ROLES = {
   student: {
@@ -93,14 +94,14 @@ const ROLES = {
     nav: [["", "home", "home"], ["classes", "classes", "board"], ["feed", "feed", "target"], ["schedule", "schedule", "sched"], ["import", "import", "doc"],
       ["time", "time", "clock"], ["calendar", "calendar", "cal"], ["analytics", "analytics", "trend"], ["table", "table", "chart"]],
     // меню по задачам учителя: сегодня → подготовка к уроку → классы и успеваемость → данные
-    groups: [[null, ["", "schedule", "calendar"]], ["prep", ["ai", "library", "kmzh", "ltests", "pres"]],
+    groups: [[null, ["", "schedule", "calendar"]], ["prep", ["daraustaz", "ai", "library", "kmzh", "ltests", "pres"]],
       ["classes", ["classes", "feed", "analytics", "table"]], ["data", ["import", "time"]]],
     pages: { "": Profile, classes: Classes, feed: Feed, schedule: Schedule, import: ImportResults, time: TeacherTime, calendar: Calendar,
       analytics: StudentsProgress, table: StudentsTable, ...STAFF_VIEW, ...LIB_PAGES },
   },
   curator: {
     nav: [["", "cases", "target"], ["classes", "classes", "home"], ["table", "table", "board"], ["feed", "feed", "clip"], ["pilot", "pilot", "chart"]],
-    groups: [[null, ["", "classes", "table"]], ["monitor", ["feed", "pilot"]], ["prep", ["ai", "library", "kmzh", "ltests", "pres"]]],
+    groups: [[null, ["", "classes", "table"]], ["monitor", ["feed", "pilot"]], ["prep", ["daraustaz", "ai", "library", "kmzh", "ltests", "pres"]]],
     pages: { "": Cases, classes: Classes, table: StudentsTable, feed: Feed, pilot: Pilot, ...STAFF_VIEW, ...LIB_PAGES },
   },
   admin: {
@@ -119,7 +120,7 @@ const ROLES = {
 };
 // пункты DaraUstaz в меню: [страница, подпись (t.lib), иконка] — встраиваются в группы ролей
 const LIB_NAV = [["library", "catalog", "book"], ["kmzh", "plans", "doc"], ["ltests", "tests", "checkc"],
-  ["ai", "ai", "spark"], ["pres", "show", "board"], ["ladmin", "ladmin", "gear"], ["lfeedback", "lfeedback", "msg"]];
+  ["ai", "ai", "spark"], ["pres", "show", "board"], ["ladmin", "ladmin", "gear"], ["lfeedback", "lfeedback", "msg"], ["daraustaz", "benefits", "bulb"]];
 // подписка — внизу, рядом с профилем (как у Google Classroom/SchoolAI: оплата не среди рабочих разделов)
 const LIB_BOTTOM = ["billing", "billing", "star"];
 
