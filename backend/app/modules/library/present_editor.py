@@ -150,13 +150,15 @@ def plain_pptx(data: dict) -> BytesIO:
 
 
 def build(db: Session, tid: int | None, data: dict) -> BytesIO:
+    """Собрать .pptx (шаблон или простой дизайн) и поставить на каждый слайд знак DaraUstaz (watermark.py)."""
+    from app.modules.library.watermark import add_watermark
     if tid:
         from app.modules.library.template_fill import fill_template
         try:
-            return fill_template(template_path(db, tid), data)
+            return add_watermark(fill_template(template_path(db, tid), data))
         except ValueError as e:
             raise HTTPException(status.HTTP_400_BAD_REQUEST, str(e))
-    return plain_pptx(data)
+    return add_watermark(plain_pptx(data))
 
 
 def write_source(pptx: BytesIO) -> str:
