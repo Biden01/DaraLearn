@@ -38,7 +38,16 @@ export async function api(path, { method = "GET", body } = {}) {
     throw new ApiError(res.status, code, obj);
   }
   if (method !== "GET" && path.startsWith("/library/")) window.dispatchEvent(new Event("dl:credits")); // баланс мог измениться
+  used(method, path);
   return data;
+}
+
+// Учитель воспользовался функцией DaraUstaz (что-то создал/сохранил/сгенерировал или открыл материал) —
+// по этому событию через пару секунд может всплыть окошко пікір (library/Feedback.jsx).
+function used(method, path) {
+  if (!path.startsWith("/library/") || /^\/library\/(feedback|admin)\b/.test(path)) return;
+  if (method === "GET" && !/^\/library\/cards\/\d+$/.test(path)) return;
+  window.dispatchEvent(new CustomEvent("dl:used", { detail: { path } }));
 }
 
 // Форма с файлами и полями (multipart) — загрузка материалов, презентаций, документов.
@@ -55,6 +64,7 @@ export async function sendForm(path, fields, { method = "POST" } = {}) {
     throw new ApiError(res.status, code, obj);
   }
   window.dispatchEvent(new Event("dl:credits"));
+  used(method, path);
   return data;
 }
 

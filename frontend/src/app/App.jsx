@@ -59,6 +59,7 @@ import AiHub, { AiChat, AiMaterial, AiTool, TOOL_HOME } from "./library/Ai.jsx";
 import Presentations, { SlideEditor, Slides } from "./library/Present.jsx";
 import Kmzh, { KmzhPlan } from "./library/Kmzh.jsx";
 import LibAdmin from "./library/Admin.jsx";
+import FeedbackPrompt, { FeedbackAdmin, FeedbackLink, useFeedbackNew } from "./library/Feedback.jsx";
 import LibTests, { LibTest, LibTestEdit } from "./library/LibTests.jsx";
 import "@fontsource-variable/onest";
 import "@fontsource-variable/inter";
@@ -72,7 +73,7 @@ const STAFF_VIEW = { class: ClassMap, student: StudentCard, assist: ClassAssist,
 // библиотека DaraUstaz внутри кабинета (учитель, куратор, админ)
 const LIB_PAGES = { library: Library, material: Material, billing: Billing, u: OldSection,
   ai: AiHub, aitool: AiTool, aimat: AiMaterial, aichat: AiChat, pres: Presentations, slides: Slides, slidedit: SlideEditor,
-  kmzh: Kmzh, kmzhp: KmzhPlan, ltests: LibTests, ltest: LibTest, ltestedit: LibTestEdit, ladmin: LibAdmin };
+  kmzh: Kmzh, kmzhp: KmzhPlan, ltests: LibTests, ltest: LibTest, ltestedit: LibTestEdit, ladmin: LibAdmin, lfeedback: FeedbackAdmin };
 // меню и страницы по ролям
 const ROLES = {
   student: {
@@ -107,7 +108,7 @@ const ROLES = {
       ["content", "content", "book"], ["leads", "leads", "doc"], ["support", "support", "help"],
       ["audit", "audit", "clip"], ["dev", "dev", "board"], ["docs", "docs", "bulb"]],
     groups: [[null, ["", "how"]], ["manage", ["schools", "users", "classes"]], ["learn", ["content"]], ["contact", ["leads", "support"]],
-      ["system", ["audit", "dev", "docs"]], ["ustaz", ["ladmin", "library", "ai", "pres"]]],
+      ["system", ["audit", "dev", "docs"]], ["ustaz", ["ladmin", "lfeedback", "library", "ai", "pres"]]],
     pages: { "": Metrics, how: HowItWorks, schools: Schools, users: Users, classes: Classes, content: Content, edit: LessonEdit, leads: Leads,
       support: Support, audit: Audit, dev: DevBoard, docs: Docs, feed: Feed, import: ImportResults, ...STAFF_VIEW, ...LIB_PAGES },
   },
@@ -118,7 +119,7 @@ const ROLES = {
 };
 // пункты DaraUstaz в меню: [страница, подпись (t.lib), иконка] — встраиваются в группы ролей
 const LIB_NAV = [["library", "catalog", "book"], ["kmzh", "plans", "doc"], ["ltests", "tests", "checkc"],
-  ["ai", "ai", "spark"], ["pres", "show", "board"], ["ladmin", "ladmin", "gear"]];
+  ["ai", "ai", "spark"], ["pres", "show", "board"], ["ladmin", "ladmin", "gear"], ["lfeedback", "lfeedback", "msg"]];
 // подписка — внизу, рядом с профилем (как у Google Classroom/SchoolAI: оплата не среди рабочих разделов)
 const LIB_BOTTOM = ["billing", "billing", "star"];
 
@@ -354,6 +355,9 @@ export default function App() {
     });
   };
 
+  // новые пікірлер — бейдж у пункта «Пікірлер» (админ и модераторы библиотеки)
+  const fbNew = useFeedbackNew(!!user && !user.must_change_password && (user.role === "admin" || !!user.library_admin), route.page);
+
   useActivityPing(!!user && user.role === "student" && !user.must_change_password && !user.impersonator); // просмотр админом — не время ученика
 
   if (user === undefined) return <div className="loading">…</div>;
@@ -375,7 +379,7 @@ export default function App() {
     const libAdmin = user.role === "admin" || user.library_admin;
     const byKey = Object.fromEntries([...NAV, ...LIB_NAV, LIB_BOTTOM].map((x) => [x[0], x]));
     const bottom = LIBRARY_ROLES.includes(user.role) ? [NAV_BOTTOM[0], LIB_BOTTOM, ...NAV_BOTTOM.slice(1)] : NAV_BOTTOM;
-    const badges = { plan: planLeft > 0 ? t.min(planLeft) : null, gaps: alerts.length || null };
+    const badges = { plan: planLeft > 0 ? t.min(planLeft) : null, gaps: alerts.length || null, lfeedback: fbNew || null };
     const name = (label) => t.nav[label] ?? t.snav[label] ?? t.lib[label];
     const link = ([k, label, icon]) => (
       <a key={k} href={`#/${k}`} className={active === k ? "active" : ""} aria-current={active === k ? "page" : undefined}
@@ -389,15 +393,16 @@ export default function App() {
       ? role.groups.map(([g, keys]) => (
         <div className="nav-group" key={g || "top"} role="group" aria-label={g ? t.navGroups[g] : undefined}>
           {g && <div className="nav-group-title" aria-hidden="true">{t.navGroups[g]}</div>}
-          {keys.filter((k) => byKey[k] && (k !== "ladmin" || libAdmin)).map((k) => link(byKey[k]))}
+          {keys.filter((k) => byKey[k] && (!["ladmin", "lfeedback"].includes(k) || libAdmin)).map((k) => link(byKey[k]))}
         </div>
       ))
       : NAV.map(link);
     // модератор DaraUstaz без роли админа — пункт админки отдельной группой
     const library = libAdmin && user.role !== "admin" && (
-      <div className="nav-group" key="ustaz" role="group">{link(byKey.ladmin)}</div>
+      <div className="nav-group" key="ustaz" role="group">{link(byKey.ladmin)}{link(byKey.lfeedback)}</div>
     );
     const tabs = role.tabs;
+    const canFeedback = ["teacher", "curator"].includes(user.role);
     const moreActive = tabs && !tabs.includes(active);
     body = (
       <div className={`${menuOpen ? "menu-open" : ""} ${collapsed ? "nav-min" : ""} ${user.impersonator ? "viewing-as" : ""}`}>
@@ -410,6 +415,7 @@ export default function App() {
               <label className="viewas-side"><span>{t.viewAs.label}</span><ViewAsPick /></label>
             )}
             {bottom.map(link)}
+            {canFeedback && <FeedbackLink collapsed={collapsed} />}
             <InstallLink collapsed={collapsed} label={t.install} />
           </nav>
         </aside>
@@ -419,6 +425,7 @@ export default function App() {
         {user.role === "student" && <RankUp x={xp} />}
         <AvatarAsk />
         {LIBRARY_ROLES.includes(user.role) && <PaywallModal />}
+        {LIBRARY_ROLES.includes(user.role) && <FeedbackPrompt />}
         {tabs && (
           <nav className="tabbar" aria-label={t.menu}>
             {tabs.map((k) => (
@@ -446,6 +453,7 @@ export default function App() {
               })}
               <div className="nav-group sheet-bottom">
                 {bottom.map(link)}
+                {canFeedback && <FeedbackLink />}
                 <InstallLink label={t.install} />
               </div>
             </div>

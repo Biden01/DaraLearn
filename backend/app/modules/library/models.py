@@ -589,3 +589,21 @@ class CrmCall(Base):
     note: Mapped[str | None] = mapped_column(Text)
     callback_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now, index=True)
+
+
+class Feedback(Base):
+    """Пікірлер учителей о DaraUstaz: оценка 1–5 и/или текст. Оставляют из ненавязчивого окошка,
+    которое всплывает после работы с функцией, или из меню («Пікір қалдыру»). Читают в админке → «Пікірлер»."""
+    __tablename__ = "feedback"
+    __table_args__ = SCHEMA
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    rating: Mapped[int | None] = mapped_column(Integer)  # 1..5; пусто — только текст
+    text: Mapped[str | None] = mapped_column(Text)
+    page: Mapped[str | None] = mapped_column(String(200))  # где оставили: #/ai, #/pres…
+    feature: Mapped[str | None] = mapped_column(String(60))  # после какой функции всплыло окошко (ai, kmzh, pres…)
+    source: Mapped[str] = mapped_column(String(10), default="popup")  # popup | menu
+    status: Mapped[str] = mapped_column(String(10), default="new", index=True)  # new | read | archived
+    admin_note: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now, index=True)
