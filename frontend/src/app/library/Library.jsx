@@ -144,11 +144,11 @@ export default function Library() {
           <aside className="lib-filters" aria-label={s.cat.filters}>
             <Facet title={s.cat.subject} items={facets?.subjects} value={f.subject} onPick={set("subject")}
               label={(x) => s.subj[x.key] || x.key} />
+            <Facet title={s.cat.langTitle} items={facets?.langs} value={f.lang} onPick={set("lang")} label={(x) => s.cat.langs[x.key]} />
             <Facet title={s.cat.gradeTitle} items={facets?.grades} value={f.grade} onPick={set("grade")}
               label={(x) => (x.key === 0 ? s.levels.preschool : s.cat.grade(x.key))} initial={12} />
             <Facet title={s.cat.type} items={facets?.types} value={f.type_id} onPick={set("type_id")} label={(x) => x.name} />
             <Facet title={s.cat.level} items={facets?.levels} value={f.level} onPick={set("level")} label={(x) => s.levels[x.key]} />
-            <Facet title={s.cat.langTitle} items={facets?.langs} value={f.lang} onPick={set("lang")} label={(x) => s.cat.langs[x.key]} />
           </aside>
           <section className="lib-results">
             <div className="lib-bar">
