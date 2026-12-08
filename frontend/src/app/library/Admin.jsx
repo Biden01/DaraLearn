@@ -118,6 +118,9 @@ function SignupsChart() {
                 );
               })}
             </svg>
+            <div className="sg-vals">
+              {data.map((x) => <span key={x.date} title={x.date}>{x.count || ""}</span>)}
+            </div>
           </>
         )}
       </div>
