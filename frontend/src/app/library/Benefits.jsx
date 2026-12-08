@@ -6,8 +6,11 @@ import { api } from "../api.js";
 import { Box, Crumb, Icon, useApp } from "../ui.jsx";
 
 const FALLBACK = { materials: 26000, free_views: 10, welcome_credits: 30, month_credits: 300, price_month: 2990,
-  costs: { lesson_plan: 5, sor: 5, test: 5 } };
-const FEATS = [["lesson_plan", "doc", ""], ["sor", "clip", "orange"], ["test", "checkc", "green"]];
+  costs: { lesson_plan: 5, sor: 5, test: 5, presentation: 15 } };
+// [инструмент (цена в токенах), иконка, цвет, куда ведёт кнопка] — в порядке b.list
+const FEATS = [["lesson_plan", "doc", "", "#/aitool/lesson_plan"], ["sor", "clip", "orange", "#/aitool/sor"],
+  ["test", "checkc", "green", "#/aitool/test"], ["presentation", "board", "purple", "#/aitool/presentation"],
+  ["test", "trophy", "orange", "#/ltests"]];
 const tenge = (n) => `${Number(n).toLocaleString("ru-RU")} ₸`;
 const thousands = (n) => (n >= 1000 ? `${Math.floor(n / 1000).toLocaleString("ru-RU")} 000+` : String(n));
 
@@ -61,17 +64,25 @@ export default function Benefits() {
         <h2 id="ben-feats" className="ben-h"><span className="ben-n">3</span>{b.feats}</h2>
         <p className="muted ben-sub">{b.featsSub}</p>
         <div className="ben-feats">
-          {b.list.map(([title, text, points], i) => {
-            const [tool, icon, color] = FEATS[i];
+          {b.list.map((f, i) => {
+            const [tool, icon, color, href] = FEATS[i];
             return (
-              <article key={tool} className="card ben-feat">
-                <Box icon={icon} c={color} size={44} />
-                <h3>{title}</h3>
-                <p className="muted">{text}</p>
-                <ul>{points.map((x) => <li key={x}><Icon n="check" s={16} /> {x}</li>)}</ul>
+              <article key={f.title} className={`card ben-feat ${f.steps ? "wide" : ""}`}>
+                <div className="ben-feat-top">
+                  <Box icon={icon} c={color} size={44} />
+                  <div><h3>{f.title}</h3><p className="muted">{f.text}</p></div>
+                </div>
+                {f.steps && (
+                  <div className="ben-steps">
+                    <b>{b.how}</b>
+                    <ol>{f.steps.map((x) => <li key={x}>{x}</li>)}</ol>
+                  </div>
+                )}
+                <ul>{f.points.map((x) => <li key={x}><Icon n="check" s={16} /> {x}</li>)}</ul>
+                <p className="ben-saves"><Icon n="clock" s={15} /> {b.saves(f.was, f.now)}</p>
                 <div className="ben-feat-foot">
-                  <span className="badge">{b.tok(cost(tool))}</span>
-                  <a className="btn sm" href={`#/aitool/${tool}`}><Icon n="spark" s={15} /> {b.try}</a>
+                  <span className="badge">{f.free ? `${b.tok(cost(tool))} · ${f.free}` : b.tok(cost(tool))}</span>
+                  <a className="btn sm" href={href}><Icon n="spark" s={15} /> {f.free ? b.tryGame : b.try}</a>
                 </div>
               </article>
             );
