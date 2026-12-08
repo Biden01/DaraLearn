@@ -85,6 +85,34 @@ def test_generate_test_word_and_real_test(school, ai, admin):
     assert any(u["feature"] == "test" and u["model"] == "gpt-test" and u["input_tokens"] >= 100 for u in usage)
 
 
+
+def test_admin_sees_usage_and_generations(school, ai, admin):
+    t = school["teacher"]
+    tid = t.ok("GET", "/api/auth/me")["id"]
+    m = t.ok("POST", "/api/library/ai/generate/test", 201, json=BODY)
+    t.ok("POST", "/api/library/ai/generate/lesson_plan", 201, json=BODY)
+    assert t.get("/api/library/admin/ai/usage").status_code == 403
+    assert t.get(f"/api/library/admin/ai/materials/{m['id']}").status_code == 403
+
+    def row():  # в общей тестовой базе учителей много — ищем своего по всем страницам
+        skip = 0
+        while True:
+            page = admin.ok("GET", "/api/library/admin/ai/usage", params={"days": 0, "limit": 200, "skip": skip})
+            hit = [x for x in page["items"] if x["user"]["id"] == tid]
+            if hit or skip + 200 >= page["total"]:
+                return page, hit[0]
+            skip += 200
+    page, me = row()
+    assert me["calls"] == 2 and me["input_tokens"] == 220 and me["output_tokens"] == 500 and me["materials"] == 2
+    assert page["summary"]["calls"] >= 2
+    one = admin.ok("GET", f"/api/library/admin/ai/usage/{tid}")
+    assert {f["feature"] for f in one["by_feature"]} == {"test", "lesson_plan"}
+    mats = admin.ok("GET", "/api/library/admin/ai/materials", params={"user_id": tid})
+    assert mats["total"] == 2 and mats["items"][0]["author"]["id"] == tid
+    assert admin.ok("GET", "/api/library/admin/ai/materials", params={"user_id": tid, "kind": "test"})["total"] == 1
+    full = admin.ok("GET", f"/api/library/admin/ai/materials/{m['id']}")
+    assert len(full["content"]["questions"]) == 2 and full["author"]["id"] == tid
+
 def test_credits_charged_and_refunded(school, ai, monkeypatch):
     monkeypatch.setattr(settings, "library_paywall", True)
     t = school["teacher"]

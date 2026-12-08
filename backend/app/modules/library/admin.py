@@ -247,3 +247,113 @@ def recheck(card_id: int, user: User = Depends(moderator), db: Session = Depends
         db.execute(delete(CardIssue).where(CardIssue.card_id == card_id))
         db.commit()
     return {"card_id": card_id, "healthy": kind is None, "issue": kind}
+
+
+# ---------- расход ИИ по учителям и их генерации
+
+def _since(days: int) -> datetime | None:
+    return datetime.now(timezone.utc) - timedelta(days=days) if days else None
+
+
+@router.get("/ai/usage")
+def ai_usage(days: int = Query(30, ge=0, le=3650), q: str | None = None, skip: int = Query(0, ge=0),
+             limit: int = Query(50, ge=1, le=200), user: User = Depends(moderator), db: Session = Depends(get_db)) -> dict:
+    """Кто сколько потратил: вызовы ИИ, токены модели (вход/выход), списанные кредиты и число сгенерированных
+    материалов за период (days=0 — за всё время). Сортировка — по токенам модели."""
+    since = _since(days)
+    when = [AiUsage.created_at >= since] if since else []
+    tok = func.coalesce(func.sum(AiUsage.input_tokens), 0) + func.coalesce(func.sum(AiUsage.output_tokens), 0)
+    usage = (select(AiUsage.user_id.label("uid"), func.count().label("calls"),
+                    func.count().filter(AiUsage.ok.is_(False)).label("failed"),
+                    func.coalesce(func.sum(AiUsage.input_tokens), 0).label("tin"),
+                    func.coalesce(func.sum(AiUsage.output_tokens), 0).label("tout"), tok.label("tokens"),
+                    func.max(AiUsage.created_at).label("last_at"))
+             .where(AiUsage.user_id.is_not(None), *when).group_by(AiUsage.user_id).subquery())
+    cond = []
+    if q and q.strip():
+        like = f"%{q.strip()}%"
+        cond.append(or_(User.name.ilike(like), User.phone.ilike(like), User.iin.ilike(like)))
+    base = select(usage, User).join(User, User.id == usage.c.uid).where(*cond)
+    total = db.scalar(select(func.count()).select_from(base.subquery())) or 0
+    rows = db.execute(base.order_by(usage.c.tokens.desc(), usage.c.uid).offset(skip).limit(limit)).all()
+    ids = [r.uid for r in rows]
+    credits, mats = {}, {}
+    if ids:
+        cw = [CreditEntry.created_at >= since] if since else []
+        credits = dict(db.execute(select(CreditEntry.user_id, (-func.sum(CreditEntry.delta)).label("spent"))
+                                  .where(CreditEntry.user_id.in_(ids), or_(CreditEntry.reason.like("spend%"),
+                                                                           CreditEntry.reason == "refund"), *cw)
+                                  .group_by(CreditEntry.user_id)).all())
+        mw = [TeachingMaterial.created_at >= since] if since else []
+        mats = dict(db.execute(select(TeachingMaterial.user_id, func.count()).where(TeachingMaterial.user_id.in_(ids), *mw)
+                               .group_by(TeachingMaterial.user_id)).all())
+    sums = db.execute(select(func.count(), func.count(func.distinct(AiUsage.user_id)),
+                             func.coalesce(func.sum(AiUsage.input_tokens), 0),
+                             func.coalesce(func.sum(AiUsage.output_tokens), 0)).where(*when)).one()
+    return {
+        "total": total,
+        "summary": {"calls": sums[0], "users": sums[1], "input_tokens": int(sums[2]), "output_tokens": int(sums[3]),
+                    "materials": db.scalar(select(func.count()).select_from(TeachingMaterial).where(
+                        *([TeachingMaterial.created_at >= since] if since else []))) or 0},
+        "items": [_usage_row(r, credits, mats) for r in rows],
+    }
+
+
+def _usage_row(r, credits: dict, mats: dict) -> dict:
+    u = r.User
+    return {"user": {"id": u.id, "name": u.name, "phone": u.phone, "iin": u.iin}, "calls": r.calls, "failed": r.failed,
+            "input_tokens": int(r.tin), "output_tokens": int(r.tout), "tokens": int(r.tokens),
+            "credits": int(credits.get(r.uid) or 0), "materials": mats.get(r.uid, 0),
+            "last_at": r.last_at.isoformat() if r.last_at else None}
+
+
+@router.get("/ai/usage/{uid}")
+def ai_usage_user(uid: int, days: int = Query(30, ge=0, le=3650), user: User = Depends(moderator),
+                  db: Session = Depends(get_db)) -> dict:
+    """Расход одного учителя по функциям ИИ (ҚМЖ, тест, презентация, чат…) и моделям."""
+    u = db.get(User, uid)
+    if not u:
+        raise HTTPException(status.HTTP_404_NOT_FOUND)
+    since = _since(days)
+    when = [AiUsage.created_at >= since] if since else []
+    rows = db.execute(select(AiUsage.feature, AiUsage.model, func.count(), func.coalesce(func.sum(AiUsage.input_tokens), 0),
+                             func.coalesce(func.sum(AiUsage.output_tokens), 0), func.count().filter(AiUsage.ok.is_(False)))
+                      .where(AiUsage.user_id == uid, *when).group_by(AiUsage.feature, AiUsage.model)
+                      .order_by(func.count().desc())).all()
+    return {"user": {"id": u.id, "name": u.name, "phone": u.phone, "iin": u.iin},
+            "by_feature": [{"feature": f, "model": m, "calls": n, "input_tokens": int(a), "output_tokens": int(b),
+                            "failed": fl} for f, m, n, a, b, fl in rows]}
+
+
+@router.get("/ai/materials")
+def ai_materials(user_id: int | None = None, kind: str | None = None, q: str | None = None,
+                 skip: int = Query(0, ge=0), limit: int = Query(30, ge=1, le=100),
+                 user: User = Depends(moderator), db: Session = Depends(get_db)) -> dict:
+    """Что сгенерировали учителя (все или один): новые сверху, поиск по названию, теме и автору."""
+    from app.modules.library.ai_tools import KINDS, _material_out
+    cond = []
+    if user_id:
+        cond.append(TeachingMaterial.user_id == user_id)
+    if kind:
+        cond.append(TeachingMaterial.material_type == KINDS.get(kind, kind))
+    if q and q.strip():
+        like = f"%{q.strip()}%"
+        cond.append(or_(TeachingMaterial.title.ilike(like), TeachingMaterial.topic.ilike(like),
+                        TeachingMaterial.subject.ilike(like), User.name.ilike(like)))
+    base = select(TeachingMaterial, User.name).join(User, User.id == TeachingMaterial.user_id).where(*cond)
+    total = db.scalar(select(func.count()).select_from(base.subquery())) or 0
+    rows = db.execute(base.order_by(TeachingMaterial.id.desc()).offset(skip).limit(limit)).all()
+    return {"total": total, "items": [{**_material_out(m, full=False), "author": {"id": m.user_id, "name": name},
+                                       "model": m.ai_model} for m, name in rows]}
+
+
+@router.get("/ai/materials/{mid}")
+def ai_material(mid: int, user: User = Depends(moderator), db: Session = Depends(get_db)) -> dict:
+    """Просмотр чужой генерации целиком (только чтение)."""
+    from app.modules.library.ai_tools import _material_out
+    m = db.get(TeachingMaterial, mid)
+    if not m:
+        raise HTTPException(status.HTTP_404_NOT_FOUND)
+    author = db.get(User, m.user_id)
+    return {**_material_out(m), "author": {"id": m.user_id, "name": author.name if author else None},
+            "model": m.ai_model}

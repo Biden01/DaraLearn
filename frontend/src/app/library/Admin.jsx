@@ -4,8 +4,9 @@
 import { useEffect, useRef, useState } from "react";
 import { api, sendForm } from "../api.js";
 import { Box, Crumb, Icon, Loading, useApp } from "../ui.jsx";
+import { MaterialBody } from "./Ai.jsx";
 
-const TABS = ["calls", "overview", "users", "resets", "materials", "templates"];
+const TABS = ["calls", "overview", "users", "ai", "resets", "materials", "templates"];
 const fmtDate = (s, lang) => (s ? new Date(s).toLocaleDateString(lang === "kk" ? "kk-KZ" : "ru-RU") : "—");
 // «Зарегистрирован 12.03.2024 · 2 г. назад» — менеджеру видно, свежий это учитель или давний из Ustaz
 const daysAgo = (s) => (s ? Math.max(0, Math.floor((Date.now() - new Date(s)) / 864e5)) : null);
@@ -143,7 +144,7 @@ function Overview({ go }) {
     ["phone", "purple", c ? num(c.calls_today) : "—", s.calls, c ? s.boughtN(c.bought_today) : null, "calls"],
   ];
   const lib = [[s.teachers, d.teachers], [s.cards, d.cards], [s.broken, d.broken_cards, "materials"], [s.kmzh, d.kmzh],
-    [s.tests, d.tests], [s.pres, d.presentations], [s.aiCalls, d.ai_calls_30d], [s.aiUsers, d.ai_users_30d], [s.credits, d.credits_spent_month]];
+    [s.tests, d.tests], [s.pres, d.presentations], [s.aiCalls, d.ai_calls_30d, "ai"], [s.aiUsers, d.ai_users_30d, "ai"], [s.credits, d.credits_spent_month]];
   return (
     <>
       <h2 className="adm-h">{s.sales}</h2>
@@ -161,9 +162,9 @@ function Overview({ go }) {
       <h2 className="adm-h">{s.lib}</h2>
       <div className="card adm-stats">
         {lib.map(([l, v, tab]) => (
-          <div key={l} className={tab && v ? "warn" : ""}>
+          <div key={l} className={tab === "materials" && v ? "warn" : ""}>
             <b>{num(v)}</b><span>{l}</span>
-            {tab && v ? <button className="link-btn" onClick={() => go(tab)}>{s.fix}</button> : null}
+            {tab && v ? <button className="link-btn" onClick={() => go(tab)}>{tab === "ai" ? s.more : s.fix}</button> : null}
           </div>
         ))}
       </div>
@@ -732,7 +733,186 @@ function Calls() {
   );
 }
 
-const VIEWS = { calls: Calls, overview: Overview, resets: Resets, users: Users, materials: Materials, templates: Templates };
+// ---------- ИИ: кто сколько потратил и что сгенерировал (как «Usage report» в Canva / «Usage by member» в Fabric)
+const num = (v) => Number(v || 0).toLocaleString("ru-RU");
+const PERIODS = [7, 30, 90, 0];
+
+function MaterialPanel({ id, onBack, onClose, onAuthor }) {
+  const { t, lang } = useApp();
+  const s = t.ul.adm.ai;
+  const [m, setM] = useState(null);
+  useEffect(() => { setM(null); api(`/library/admin/ai/materials/${id}`).then(setM).catch(() => setM(false)); }, [id]);
+  return (
+    <>
+      <div className="drawer-bg" onClick={onClose} />
+      <aside className="drawer crm" style={{ width: "min(860px, 100vw)" }} role="dialog" aria-label={m?.title || ""}>
+        <div className="row" style={{ justifyContent: "space-between" }}>
+          {onBack ? <button className="btn ghost sm" onClick={onBack}><Icon n="left" s={15} /> {s.back}</button> : <span />}
+          <button className="btn ghost sm" onClick={onClose} aria-label="×"><Icon n="x" s={16} /></button>
+        </div>
+        {m === null ? <Loading /> : m === false ? <p className="muted">{t.error}</p> : (
+          <>
+            <div className="crm-head">
+              <span className="badge">{t.ul.ai.kinds?.[m.kind] || m.kind}</span>
+              <h2 style={{ marginTop: 6 }}>{m.content?.title || m.title}</h2>
+              <div className="muted small">{[m.subject, m.grade, m.topic].filter(Boolean).join(" · ")}</div>
+              <div className="muted small" style={{ marginTop: 4 }}>
+                {s.author}: {onAuthor ? <button className="link-btn" onClick={() => onAuthor(m.author.id)}>{m.author.name || "—"}</button> : <b>{m.author.name || "—"}</b>}
+                {" · "}{fmtDT(m.created_at, lang)}{m.model ? ` · ${m.model}` : ""}</div>
+            </div>
+            <MaterialBody m={m} />
+          </>
+        )}
+      </aside>
+    </>
+  );
+}
+
+function MaterialsTable({ items, onOpen, showAuthor }) {
+  const { t, lang } = useApp();
+  const s = t.ul.adm.ai;
+  return (
+    <div className="card x-scroll">
+      <table className="tbl adm-tbl">
+        <thead><tr><th>{s.material}</th><th>{s.kind}</th>{showAuthor && <th>{s.author}</th>}<th>{s.date}</th></tr></thead>
+        <tbody>{items.map((m) => (
+          <tr key={m.id} className="adm-row" onClick={() => onOpen(m.id)}>
+            <td><b className="adm-name">{m.title}</b><div className="muted small">{[m.subject, m.grade].filter(Boolean).join(" · ")}</div></td>
+            <td><span className="badge">{t.ul.ai.kinds?.[m.kind] || m.kind}</span></td>
+            {showAuthor && <td>{m.author.name}</td>}
+            <td className="muted small tnum">{fmtDT(m.created_at, lang)}</td>
+          </tr>
+        ))}</tbody>
+      </table>
+    </div>
+  );
+}
+
+function TeacherAi({ id, days, onClose, onMaterial }) {
+  const { t } = useApp();
+  const s = t.ul.adm.ai;
+  const [u, setU] = useState(null);
+  const [mats, setMats] = useState(null);
+  const [limit, setLimit] = useState(30);
+  useEffect(() => { setU(null); api(`/library/admin/ai/usage/${id}?days=${days}`).then(setU).catch(() => setU(false)); }, [id, days]);
+  useEffect(() => { api(`/library/admin/ai/materials?user_id=${id}&limit=${limit}`).then(setMats).catch(() => setMats(false)); }, [id, limit]);
+  useEffect(() => {
+    const onKey = (e) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+  const tot = (u?.by_feature || []).reduce((a, f) => ({ calls: a.calls + f.calls, tin: a.tin + f.input_tokens, tout: a.tout + f.output_tokens }), { calls: 0, tin: 0, tout: 0 });
+  return (
+    <>
+      <div className="drawer-bg" onClick={onClose} />
+      <aside className="drawer crm" style={{ width: "min(720px, 100vw)" }} role="dialog" aria-label={u?.user?.name || ""}>
+        <button className="btn ghost sm crm-x" onClick={onClose} aria-label="×"><Icon n="x" s={16} /></button>
+        {u === null ? <Loading /> : u === false ? <p className="muted">{t.error}</p> : (
+          <>
+            <div className="crm-head">
+              <h2>{u.user.name}</h2>
+              <div className="muted small">{[u.user.iin && `ЖСН ${u.user.iin}`, u.user.phone && fmtPhone(u.user.phone)].filter(Boolean).join(" · ")}</div>
+            </div>
+            <div className="crm-stats">
+              <div><span className="muted small">{s.calls}</span><b>{num(tot.calls)}</b></div>
+              <div><span className="muted small">{s.tin}</span><b>{num(tot.tin)}</b></div>
+              <div><span className="muted small">{s.tout}</span><b>{num(tot.tout)}</b></div>
+            </div>
+            <section className="crm-sec">
+              <h3>{s.byFeature} · {s.periods[days]}</h3>
+              {!u.by_feature.length ? <p className="muted small">{s.none}</p> : (
+                <table className="tbl adm-tbl">
+                  <thead><tr><th>{s.feature}</th><th className="num">{s.calls}</th><th className="num">{s.tin}</th><th className="num">{s.tout}</th></tr></thead>
+                  <tbody>{u.by_feature.map((f) => (
+                    <tr key={`${f.feature}-${f.model}`}>
+                      <td>{s.features[f.feature] || t.ul.ai.kinds?.[f.feature] || f.feature}<div className="muted small">{f.model}{f.failed ? ` · ${s.failed(f.failed)}` : ""}</div></td>
+                      <td className="num tnum">{num(f.calls)}</td><td className="num tnum">{num(f.input_tokens)}</td><td className="num tnum">{num(f.output_tokens)}</td>
+                    </tr>
+                  ))}</tbody>
+                </table>
+              )}
+            </section>
+            <section className="crm-sec">
+              <h3>{s.generated}{mats ? ` · ${mats.total}` : ""}</h3>
+              {mats === null ? <Loading /> : mats === false ? <p className="muted small">{t.error}</p> : !mats.items.length
+                ? <p className="muted small">{s.noMats}</p> : <MaterialsTable items={mats.items} onOpen={onMaterial} />}
+              {mats && mats.total > mats.items.length && limit < 100 && (
+                <button className="btn ghost sm" style={{ alignSelf: "flex-start" }} onClick={() => setLimit(100)}>{t.ul.adm.us.more} ({mats.items.length}/{mats.total})</button>)}
+              <p className="muted small">{s.presNote}</p>
+            </section>
+          </>
+        )}
+      </aside>
+    </>
+  );
+}
+
+function AiUsage() {
+  const { t, lang } = useApp();
+  const s = t.ul.adm.ai;
+  const [view, setView] = useState("teachers");
+  const [days, setDays] = useState(30);
+  const [q, setQ] = useState("");
+  const dq = useDebounced(q);
+  const [limit, setLimit] = useState(50);
+  const [d, setD] = useState(null);
+  const [teacher, setTeacher] = useState(null);
+  const [mat, setMat] = useState(null);  // { id, from: teacherId | null }
+  useEffect(() => {
+    setD(null);
+    const qs = new URLSearchParams({ limit, ...(dq.trim() ? { q: dq.trim() } : {}) });
+    const url = view === "teachers" ? `/library/admin/ai/usage?days=${days}&${qs}` : `/library/admin/ai/materials?${qs}`;
+    api(url).then(setD).catch(() => setD(false));
+  }, [view, days, dq, limit]);
+  const sum = d?.summary;
+  return (
+    <>
+      <div className="adm-bar">
+        <Chips value={view} onChange={(v) => { setView(v); setLimit(50); }} options={[["teachers", s.teachers], ["materials", s.allMats]]} />
+        {view === "teachers" && <Chips value={String(days)} onChange={(v) => setDays(Number(v))} options={PERIODS.map((p) => [String(p), s.periods[p]])} />}
+        <label className="lib-search adm-search"><Icon n="search" s={18} />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={view === "teachers" ? t.ul.adm.us.search : s.searchMats} aria-label={s.search} /></label>
+      </div>
+      {sum && (
+        <div className="card adm-stats" style={{ marginBottom: 14 }}>
+          {[[s.calls, sum.calls], [s.users, sum.users], [s.tin, sum.input_tokens], [s.tout, sum.output_tokens], [s.mats, sum.materials]].map(([l, v]) => (
+            <div key={l}><b>{num(v)}</b><span>{l}</span></div>))}
+        </div>
+      )}
+      {d === null ? <Loading /> : d === false ? <p className="muted">{t.error}</p> : !d.items.length ? (
+        <div className="card empty"><p className="muted">{s.none}</p></div>
+      ) : view === "teachers" ? (
+        <div className="card x-scroll">
+          <table className="tbl adm-tbl">
+            <thead><tr><th>{t.ul.adm.pay.who}</th><th className="num">{s.calls}</th><th className="num">{s.tokens}</th>
+              <th className="num">{s.credits}</th><th className="num">{s.mats}</th><th>{s.last}</th></tr></thead>
+            <tbody>{d.items.map((x) => (
+              <tr key={x.user.id} className="adm-row" onClick={() => setTeacher(x.user.id)}>
+                <td><b className="adm-name">{x.user.name}</b>{x.user.phone && <div className="muted small tnum">{fmtPhone(x.user.phone)}</div>}</td>
+                <td className="num tnum">{num(x.calls)}{x.failed ? <div className="muted small">{s.failed(x.failed)}</div> : null}</td>
+                <td className="num tnum"><b>{num(x.tokens)}</b><div className="muted small">{num(x.input_tokens)} / {num(x.output_tokens)}</div></td>
+                <td className="num tnum">{num(x.credits)}</td>
+                <td className="num tnum">{num(x.materials)}</td>
+                <td className="muted small tnum">{fmtDT(x.last_at, lang)}</td>
+              </tr>
+            ))}</tbody>
+          </table>
+        </div>
+      ) : <MaterialsTable items={d.items} onOpen={(id) => setMat({ id, from: null })} showAuthor />}
+      {d && d.total > d.items.length && (
+        <button className="btn ghost" style={{ marginTop: 12 }} onClick={() => setLimit((l) => Math.min(l + 50, view === "teachers" ? 200 : 100))}
+          disabled={limit >= (view === "teachers" ? 200 : 100)}>{t.ul.adm.us.more} ({d.items.length}/{d.total})</button>
+      )}
+      {view === "teachers" && <p className="muted small" style={{ marginTop: 10 }}>{s.hint}</p>}
+      {teacher && !mat && <TeacherAi id={teacher} days={days} onClose={() => setTeacher(null)} onMaterial={(id) => setMat({ id, from: teacher })} />}
+      {mat && <MaterialPanel id={mat.id} onClose={() => { setMat(null); setTeacher(null); }}
+        onBack={mat.from ? () => setMat(null) : null}
+        onAuthor={mat.from ? null : (uid) => { setMat(null); setTeacher(uid); }} />}
+    </>
+  );
+}
+
+const VIEWS = { calls: Calls, overview: Overview, resets: Resets, users: Users, ai: AiUsage, materials: Materials, templates: Templates };
 
 export default function LibAdmin() {
   const { t, route, user } = useApp();

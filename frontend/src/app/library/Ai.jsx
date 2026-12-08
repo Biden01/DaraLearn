@@ -396,6 +396,23 @@ function Rubric({ c, r }) {
   );
 }
 
+// Содержимое ИИ-материала (только чтение) — и для учителя, и в админке DaraUstaz
+export function MaterialBody({ m }) {
+  const { t } = useApp();
+  const r = t.ul.ai.r;
+  const c = m.content || {};
+  return (
+    <div className="card ai-result">
+      {m.kind === "lesson_plan" ? <LessonPlan c={c} r={r} m={m} t={t} /> : m.kind === "test" ? <TestView c={c} r={r} />
+        : m.kind === "homework" ? <Homework c={c} r={r} /> : m.kind === "rubric" ? <Rubric c={c} r={r} />
+        : m.kind === "sor" || m.kind === "soch" ? <Sor c={c} r={r} /> : m.kind === "worksheet" ? <Worksheet c={c} r={r} />
+        : m.kind === "class_hour" || m.kind === "open_lesson" ? <Scenario c={c} r={r} open={m.kind === "open_lesson"} />
+        : m.kind === "ktp" ? <Ktp c={c} r={r} /> : m.kind === "adapt" ? <Adapted c={c} r={r} />
+        : <pre className="small">{JSON.stringify(c, null, 2)}</pre>}
+    </div>
+  );
+}
+
 export function AiMaterial() {
   const { t, route, toast } = useApp();
   const a = t.ul.ai;
@@ -427,14 +444,7 @@ export function AiMaterial() {
           <button className="btn ghost" onClick={del} aria-label={r.del} title={r.del}><Icon n="trash" s={16} /></button>
         </div>
       </div>
-      <div className="card ai-result">
-        {m.kind === "lesson_plan" ? <LessonPlan c={c} r={r} m={m} t={t} /> : m.kind === "test" ? <TestView c={c} r={r} />
-          : m.kind === "homework" ? <Homework c={c} r={r} /> : m.kind === "rubric" ? <Rubric c={c} r={r} />
-          : m.kind === "sor" || m.kind === "soch" ? <Sor c={c} r={r} /> : m.kind === "worksheet" ? <Worksheet c={c} r={r} />
-          : m.kind === "class_hour" || m.kind === "open_lesson" ? <Scenario c={c} r={r} open={m.kind === "open_lesson"} />
-          : m.kind === "ktp" ? <Ktp c={c} r={r} /> : m.kind === "adapt" ? <Adapted c={c} r={r} />
-          : <pre className="small">{JSON.stringify(c, null, 2)}</pre>}
-      </div>
+      <MaterialBody m={m} />
       {(m.kind === "sor" || m.kind === "soch") && list(c.tasks).length > 0 && <SorOnline m={m} />}
     </div>
   );
