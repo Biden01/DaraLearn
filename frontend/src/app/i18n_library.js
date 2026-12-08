@@ -18,6 +18,7 @@ export const LIBRARY = {
     cat: {
       title: "Кітапхана", sub: (n) => `${n.toLocaleString("ru-RU")} дайын материал: ойындар, квиздер, анимация, презентациялар`,
       search: "Материалды іздеу", filters: "Сүзгілер", subject: "Пән", level: "Саты", type: "Түрі", gradeTitle: "Сынып",
+      langTitle: "Тілі", langs: { kk: "Қазақша", ru: "Орысша" },
       clear: "Барлығын тазалау", more: (n) => `Тағы ${n}`, less: "Жасыру", sortNew: "Жаңалары", sortPopular: "Танымалы",
       found: (n) => `${n.toLocaleString("ru-RU")} материал`, empty: "Сүзгі бойынша материал табылмады",
       emptySub: "Сүзгілердің бірін алып тастап көріңіз.", loadMore: "Тағы көрсету", grade: (g) => `${g}-сынып`,
@@ -71,6 +72,7 @@ export const LIBRARY = {
     cat: {
       title: "Библиотека", sub: (n) => `${n.toLocaleString("ru-RU")} готовых материалов: игры, квизы, анимации, презентации`,
       search: "Поиск материалов", filters: "Фильтры", subject: "Предмет", level: "Ступень", type: "Тип", gradeTitle: "Класс",
+      langTitle: "Язык", langs: { kk: "На казахском", ru: "На русском" },
       clear: "Сбросить всё", more: (n) => `Ещё ${n}`, less: "Свернуть", sortNew: "Новые", sortPopular: "Популярные",
       found: (n) => `${n.toLocaleString("ru-RU")} материалов`, empty: "По фильтрам ничего не нашлось",
       emptySub: "Попробуйте убрать один из фильтров.", loadMore: "Показать ещё", grade: (g) => `${g} класс`,

@@ -6,7 +6,7 @@ import { api } from "../api.js";
 import { Crumb, Icon, useApp } from "../ui.jsx";
 
 const PAGE = 24;
-const KEYS = ["subject", "level", "type_id", "grade", "q", "sort"];
+const KEYS = ["subject", "level", "type_id", "grade", "lang", "q", "sort"];
 
 function readFilters(query) {
   const f = {};
@@ -119,6 +119,7 @@ export default function Library() {
     f.level && ["level", s.levels[f.level]],
     f.type_id && ["type_id", typeName[f.type_id] || "…"],
     f.grade && ["grade", s.cat.grade(f.grade)],
+    f.lang && ["lang", s.cat.langs[f.lang]],
     f.q && ["q", `«${f.q}»`],
   ].filter(Boolean);
 
@@ -147,6 +148,7 @@ export default function Library() {
               label={(x) => (x.key === 0 ? s.levels.preschool : s.cat.grade(x.key))} initial={12} />
             <Facet title={s.cat.type} items={facets?.types} value={f.type_id} onPick={set("type_id")} label={(x) => x.name} />
             <Facet title={s.cat.level} items={facets?.levels} value={f.level} onPick={set("level")} label={(x) => s.levels[x.key]} />
+            <Facet title={s.cat.langTitle} items={facets?.langs} value={f.lang} onPick={set("lang")} label={(x) => s.cat.langs[x.key]} />
           </aside>
           <section className="lib-results">
             <div className="lib-bar">

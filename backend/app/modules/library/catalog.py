@@ -19,11 +19,25 @@ from app.modules.school.models import User
 router = APIRouter(prefix="/library", tags=["library"])
 
 Level = Literal["preschool", "primary", "basic", "senior"]
+Lang = Literal["kk", "ru"]
 LEVELS = ("preschool", "primary", "basic", "senior")
 ALL = "all"  # фасет «для всех предметов»
 
+# Материалы пришли из старого Ustaz без пометки языка. Отдельных казахских букв (ә, ғ, қ, ң, ө,
+# ұ, ү, һ, і) в русском алфавите нет — по ним и отличаем казахский текст от русского.
+_KK_LETTERS = "[ӘәҒғҚқҢңӨөҰұҮүҺһІі]"
+_CYRILLIC = "[А-Яа-яЁё]"
 
-def _conditions(subject, level, type_id, q, grade=None, skip: str | None = None) -> list:
+
+def _has_lang(lang: str):
+    has_kk = or_(Card.name.op("~")(_KK_LETTERS), Card.description.op("~")(_KK_LETTERS))
+    if lang == "kk":
+        return has_kk
+    has_cyr = or_(Card.name.op("~")(_CYRILLIC), Card.description.op("~")(_CYRILLIC))
+    return and_(~has_kk, has_cyr)
+
+
+def _conditions(subject, level, type_id, q, grade=None, lang=None, skip: str | None = None) -> list:
     """Фильтры; skip — фасет, чьи счётчики считаем (его собственный фильтр не применяем)."""
     cond = [Card.id.not_in(select(CardIssue.card_id))]
     if subject and skip != "subject":
@@ -37,6 +51,8 @@ def _conditions(subject, level, type_id, q, grade=None, skip: str | None = None)
         cond.append(Card.window_id == type_id)
     if grade is not None and skip != "grade":
         cond.append(Card.grade == grade)
+    if lang and skip != "lang":
+        cond.append(_has_lang(lang))
     if q and q.strip():
         like = f"%{q.strip()}%"
         cond.append(or_(Card.name.ilike(like), Card.description.ilike(like),
@@ -75,9 +91,10 @@ def _list(db: Session, cond, order, skip: int, limit: int) -> dict:
 @router.get("/cards")
 def cards(subject: str | None = Query(None, max_length=50), level: Level | None = None,
           type_id: int | None = None, grade: int | None = Query(None, ge=0, le=12),
-          q: str | None = Query(None, max_length=120), sort: Literal["new", "popular"] = "new",
+          lang: Lang | None = None, q: str | None = Query(None, max_length=120),
+          sort: Literal["new", "popular"] = "new",
           skip: int = Query(0, ge=0), limit: int = Query(24, ge=1, le=60), db: Session = Depends(get_db)) -> dict:
-    cond = and_(*_conditions(subject, level, type_id, q, grade))
+    cond = and_(*_conditions(subject, level, type_id, q, grade, lang))
     order = ((_fav_count().desc(), Card.id.desc()) if sort == "popular"
              else (Card.created_at.desc().nulls_last(), Card.id.desc()))
     return _list(db, cond, order, skip, limit)
@@ -86,10 +103,10 @@ def cards(subject: str | None = Query(None, max_length=50), level: Level | None 
 @router.get("/facets")
 def facets(subject: str | None = Query(None, max_length=50), level: Level | None = None,
            type_id: int | None = None, grade: int | None = Query(None, ge=0, le=12),
-           q: str | None = Query(None, max_length=120), db: Session = Depends(get_db)) -> dict:
+           lang: Lang | None = None, q: str | None = Query(None, max_length=120), db: Session = Depends(get_db)) -> dict:
     """Счётчики фильтров: каждый фасет учитывает остальные выбранные фильтры, но не себя."""
     def where(skip=None):
-        return and_(*_conditions(subject, level, type_id, q, grade, skip))
+        return and_(*_conditions(subject, level, type_id, q, grade, lang, skip))
 
     total = db.scalar(select(func.count()).select_from(Card).where(where()))
     sc = where("subject")
@@ -103,12 +120,15 @@ def facets(subject: str | None = Query(None, max_length=50), level: Level | None
                        .order_by(func.count().desc())).all()
     grades = db.execute(select(Card.grade, func.count()).where(where("grade"), Card.grade.is_not(None))
                         .group_by(Card.grade).order_by(Card.grade)).all()
+    lc = where("lang")
+    langs = {k: db.scalar(select(func.count()).select_from(Card).where(lc, _has_lang(k))) for k in ("kk", "ru")}
     return {
         "total": total,
         "subjects": [{"key": s, "count": n} for s, n in subj] + ([{"key": ALL, "count": all_n}] if all_n else []),
         "levels": [{"key": k, "count": lev[k]} for k in LEVELS if k in lev],
         "types": [{"key": i, "name": name, "count": n} for i, name, n in types],
         "grades": [{"key": g, "count": n} for g, n in grades],
+        "langs": [{"key": k, "count": n} for k, n in langs.items() if n],
     }
 
 

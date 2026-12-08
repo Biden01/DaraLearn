@@ -52,6 +52,21 @@ def test_search_and_filters(lib):
     assert g.ok("GET", "/api/library/cards", params={"subject": lib["slug"], "type_id": lib["window"]})["total"] == 1
 
 
+def test_lang_filter_splits_kazakh_and_russian(lib, db):
+    """Ustaz-тен келген карточкаларда бөлек тіл өрісі жоқ — қазақшаға тән әріптер бойынша ажыратамыз."""
+    kk = Card(name=f"Бөлшектерді қосу {uid()}", description="Ортақ бөлімге келтіру", window_id=lib["window"], grade=5)
+    db.add(kk)
+    db.commit()
+
+    g = client()
+    own = {"type_id": lib["window"]}
+    assert g.ok("GET", "/api/library/cards", params={**own, "lang": "ru"})["total"] == 1
+    assert g.ok("GET", "/api/library/cards", params={**own, "lang": "kk"})["total"] == 1
+    f = g.ok("GET", "/api/library/facets", params=own)
+    assert {"key": "kk", "count": 1} in f["langs"]
+    assert {"key": "ru", "count": 1} in f["langs"]
+
+
 def test_teacher_opens_card_and_favorites(lib, school):
     t = school["teacher"]
     c = t.ok("GET", f"/api/library/cards/{lib['card']}")
