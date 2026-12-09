@@ -10,6 +10,7 @@ const ROLES = ["teacher", "curator", "student", "parent", "admin"];
 const KIND_C = { news: "", feature: "green", update: "orange" };
 const EMPTY = { title: "", body: "", kind: "news", audience: [], image: null, image_url: null, pinned: false, published: true };
 const AUTOPLAY = 5000;
+const LIB_ROLES = ["teacher", "curator", "admin"];
 const fmt = (s, lang) => (s ? new Date(s).toLocaleDateString(lang === "kk" ? "kk-KZ" : "ru-RU", { day: "numeric", month: "long", year: "numeric" }) : "");
 export const newsSeen = () => window.dispatchEvent(new Event("dl:news"));
 
@@ -25,6 +26,11 @@ export function useNewsUnread(enabled, routeKey) {
   }, [enabled, routeKey]);
   return n;
 }
+
+// Встроенные баннеры DaraUstaz — пока админ не добавил новостей с картинкой (учитель, куратор, админ)
+const DEFAULT_BANNERS = [["guide", "play", "a-blue", "#/guide"], ["ai", "spark", "a-purple", "#/ai"],
+  ["pres", "board", "a-orange", "#/pres"], ["library", "book", "a-green", "#/library"]];
+const defaults = (s) => DEFAULT_BANNERS.map(([k, icon, art, href]) => ({ id: `d-${k}`, icon, art, href, ...s.def[k] }));
 
 // Карусель баннеров во всю ширину: новости с картинкой, сама листается раз в 5 секунд
 // (пауза под мышью, на скрытой вкладке и при «меньше движения»), стрелки, точки, свайп.
@@ -61,13 +67,17 @@ function Banner({ items, onOpen }) {
       }}>
       <div className="nb-track" style={{ transform: `translateX(-${i * 100}%)` }}>
         {items.map((x, k) => (
-          <button key={x.id} type="button" className="nb-slide" aria-hidden={k !== i} tabIndex={k === i ? 0 : -1}
-            aria-label={x.title} onClick={() => onOpen(x.id)}>
-            <img src={x.image_url} alt="" draggable="false" loading={k === 0 ? "eager" : "lazy"} />
+          <button key={x.id} type="button" className={`nb-slide ${x.art ? `nb-art ${x.art}` : ""}`} aria-hidden={k !== i} tabIndex={k === i ? 0 : -1}
+            aria-label={x.title} onClick={() => (x.href ? (window.location.hash = x.href) : onOpen(x.id))}>
+            {x.image_url ? <img src={x.image_url} alt="" draggable="false" loading={k === 0 ? "eager" : "lazy"} /> : (
+              <span className="nb-deco" aria-hidden="true"><Icon n={x.icon} s={180} /></span>
+            )}
             <span className="nb-shade" />
             <span className="nb-text">
-              <span className="nb-kind">{s.kinds[x.kind]}</span>
+              <span className="nb-kind">{x.label || s.kinds[x.kind]}</span>
               <span className="nb-title">{x.title}</span>
+              {x.sub && <span className="nb-sub">{x.sub}</span>}
+              {x.cta && <span className="nb-cta">{x.cta} <Icon n="arrow" s={16} /></span>}
             </span>
           </button>
         ))}
@@ -203,16 +213,17 @@ export default function News() {
     setKind("");
     requestAnimationFrame(() => document.getElementById(`news-${id}`)?.scrollIntoView({ behavior: "smooth", block: "start" }));
   };
-  const banners = items ? items.filter((x) => x.image_url && x.published) : [];
+  const own = items ? items.filter((x) => x.image_url && x.published) : [];
+  const banners = own.length || !LIB_ROLES.includes(user.role) ? own : defaults(s);
 
   const shown = items ? items.filter((x) => !kind || x.kind === kind) : [];
   return (
     <div className="news-page">
       <Crumb items={[[s.title]]} />
-      <Banner items={banners} onOpen={open} />
       <div className="page-head"><div><h1>{s.title}</h1><p className="subtitle">{s.sub}</p></div>
         {isAdmin && editing !== "new" && <button className="btn" onClick={() => setEditing("new")}><Icon n="plus" s={16} /> {s.add}</button>}
       </div>
+      <Banner items={banners} onOpen={open} />
       {editing === "new" && <Editor onSaved={saved} onCancel={() => setEditing(null)} />}
       {items === null ? <Loading /> : items === false ? <p className="muted">{t.error}</p> : (
         <>
