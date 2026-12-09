@@ -16,7 +16,8 @@ docker exec daralearn-db-1 pg_dump -U daralearn -Fc daralearn > "$STAGE/database
 docker exec -u 0 daralearn-backend-1 tar -C /app/storage -czf - . > "$STAGE/storage.tar.gz"
 docker exec -u 0 daralearn-backend-1 tar -C /app/library_data -czf - . > "$STAGE/library.tar.gz"
 docker inspect --format '{{.Image}}' daralearn-backend-1 > "$STAGE/backend-image.txt"
-git -C "$(cd "$(dirname "$0")/.." && pwd)" rev-parse HEAD > "$STAGE/checkout.txt"
+BACKUP_REPO="$(cd "$(dirname "$0")/.." && pwd)"
+git -c "safe.directory=$BACKUP_REPO" -C "$BACKUP_REPO" rev-parse HEAD > "$STAGE/checkout.txt"
 (cd "$STAGE" && sha256sum database.dump storage.tar.gz library.tar.gz backend-image.txt checkout.txt > SHA256SUMS)
 mv "$STAGE" "$OUT"
 # Only remove complete sets produced by this script; failed/incomplete backups stay for inspection.
