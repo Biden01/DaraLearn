@@ -83,8 +83,8 @@ function Banner({ items, onOpen }) {
       </div>
       {n > 1 && (
         <>
-          <button type="button" className="nb-arrow prev" aria-label="‹" onClick={() => go(-1)}><Icon n="chevl" s={20} /></button>
-          <button type="button" className="nb-arrow next" aria-label="›" onClick={() => go(1)}><Icon n="chev" s={20} /></button>
+          <button type="button" className="nb-arrow nb-prev" aria-label="‹" onClick={() => go(-1)}><Icon n="chevl" s={20} /></button>
+          <button type="button" className="nb-arrow nb-next" aria-label="›" onClick={() => go(1)}><Icon n="chev" s={20} /></button>
           <div className="nb-dots">
             {items.map((x, k) => (
               <button key={x.id} type="button" className={k === i ? "on" : ""} aria-label={`${k + 1} / ${n}`} aria-current={k === i}
