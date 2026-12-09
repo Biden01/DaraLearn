@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, upload } from "./api.js";
 import { Markdown } from "./markdown.jsx";
+import { BRAND_BANNERS, BrandSlide } from "./NewsBanners.jsx";
 import { Crumb, Icon, Loading, useApp } from "./ui.jsx";
 
 const KINDS = ["news", "feature", "update"];
@@ -27,10 +28,8 @@ export function useNewsUnread(enabled, routeKey) {
   return n;
 }
 
-// Встроенные баннеры DaraUstaz — пока админ не добавил новостей с картинкой (учитель, куратор, админ)
-const DEFAULT_BANNERS = [["guide", "play", "a-blue", "#/guide"], ["ai", "spark", "a-purple", "#/ai"],
-  ["pres", "board", "a-orange", "#/pres"], ["library", "book", "a-green", "#/library"]];
-const defaults = (s) => DEFAULT_BANNERS.map(([k, icon, art, href]) => ({ id: `d-${k}`, icon, art, href, ...s.def[k] }));
+// Фирменные баннеры DaraUstaz (NewsBanners.jsx) — пока админ не добавил новостей с картинкой (учитель, куратор, админ)
+const defaults = (s) => BRAND_BANNERS.map(([k, design, href]) => ({ id: `d-${k}`, design, href, title: s.brand[k].aria, c: s.brand[k] }));
 
 // Карусель баннеров во всю ширину: новости с картинкой, сама листается раз в 5 секунд
 // (пауза под мышью, на скрытой вкладке и при «меньше движения»), стрелки, точки, свайп.
@@ -67,18 +66,18 @@ function Banner({ items, onOpen }) {
       }}>
       <div className="nb-track" style={{ transform: `translateX(-${i * 100}%)` }}>
         {items.map((x, k) => (
-          <button key={x.id} type="button" className={`nb-slide ${x.art ? `nb-art ${x.art}` : ""}`} aria-hidden={k !== i} tabIndex={k === i ? 0 : -1}
+          <button key={x.id} type="button" className="nb-slide" aria-hidden={k !== i} tabIndex={k === i ? 0 : -1}
             aria-label={x.title} onClick={() => (x.href ? (window.location.hash = x.href) : onOpen(x.id))}>
-            {x.image_url ? <img src={x.image_url} alt="" draggable="false" loading={k === 0 ? "eager" : "lazy"} /> : (
-              <span className="nb-deco" aria-hidden="true"><Icon n={x.icon} s={180} /></span>
+            {x.design ? <BrandSlide design={x.design} c={x.c} /> : (
+              <>
+                <img src={x.image_url} alt="" draggable="false" loading={k === 0 ? "eager" : "lazy"} />
+                <span className="nb-shade" />
+                <span className="nb-text">
+                  <span className="nb-kind">{s.kinds[x.kind]}</span>
+                  <span className="nb-title">{x.title}</span>
+                </span>
+              </>
             )}
-            <span className="nb-shade" />
-            <span className="nb-text">
-              <span className="nb-kind">{x.label || s.kinds[x.kind]}</span>
-              <span className="nb-title">{x.title}</span>
-              {x.sub && <span className="nb-sub">{x.sub}</span>}
-              {x.cta && <span className="nb-cta">{x.cta} <Icon n="arrow" s={16} /></span>}
-            </span>
           </button>
         ))}
       </div>
