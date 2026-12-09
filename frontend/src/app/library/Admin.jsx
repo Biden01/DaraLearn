@@ -362,14 +362,20 @@ function Users() {
   const [view, setView] = useState("all");
   const [q, setQ] = useState("");
   const dq = useDebounced(q);
-  const [d, setD] = useState(null);
+  const [data, setD] = useState(null);
   const [open, setOpen] = useState(null);
   const [limit, setLimit] = useState(25);
+  // ответ помнит, для какой вкладки загружен: «Барлығы» и «Подписки» отдают записи разной формы ({name} и {user: {name}}),
+  // и после клика по вкладке первый рендер иначе брал старый список и падал на x.user.name
+  const d = data && data.view !== view ? null : data;
+  const seq = useRef(0);
   const load = () => {
     const qs = new URLSearchParams({ limit, ...(dq.trim() ? { q: dq.trim() } : {}) });
     const url = view === "all" || view === "mods" ? `/library/admin/users?${qs}${view === "mods" ? "&moderators=true" : ""}`
       : `/library/admin/subscriptions?state=${view}&${qs}`;
-    return api(url).then(setD).catch(() => setD(false));
+    const v = view;
+    const n = ++seq.current; // устаревший ответ (успели переключить вкладку или поиск) не затирает новый
+    return api(url).then((r) => n === seq.current && setD({ ...r, view: v })).catch(() => n === seq.current && setD(false));
   };
   useEffect(() => { setD(null); load(); }, [view, dq, limit]); // eslint-disable-line react-hooks/exhaustive-deps
   const toggleMod = async (u) => {
