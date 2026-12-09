@@ -42,3 +42,49 @@ def test_news_flow(school, admin):
     admin.ok("DELETE", f"/api/news/{a['id']}", 204)
     assert admin.delete(f"/api/news/{a['id']}").status_code == 404
     assert a["title"] not in titles(student)
+
+
+PNG = (b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x06\x00\x00\x00\x1f\x15\xc4\x89"
+       b"\x00\x00\x00\rIDATx\x9cc\xf8\x0f\x00\x00\x01\x01\x00\x05\x18\xd8N\x00\x00\x00\x00IEND\xaeB`\x82")
+
+
+def test_news_banner_image(school, admin):
+    t = school["teacher"]
+    files = {"file": ("b.png", PNG, "image/png")}
+    assert t.post("/api/news/image", files=files).status_code == 403
+    assert admin.post("/api/news/image", files={"file": ("x.exe", b"MZ", "application/octet-stream")}).status_code == 400
+    up = admin.ok("POST", "/api/news/image", 201, files=files)
+    assert up["path"].startswith("uploads/images/") and up["url"] == "/" + up["path"]
+
+    assert admin.post("/api/news", json={"title": "x", "image": "/etc/passwd"}).status_code == 422
+    assert admin.post("/api/news", json={"title": "x", "image": "uploads/images/../../x.png"}).status_code == 422
+    n = admin.ok("POST", "/api/news", 201, json={"title": f"Баннер {uid()}", "image": up["path"]})
+    got = next(x for x in t.ok("GET", "/api/news")["items"] if x["id"] == n["id"])
+    assert got["image_url"] == up["url"]
+    assert admin.ok("PATCH", f"/api/news/{n['id']}", json={"image": None})["image_url"] is None
+    admin.ok("DELETE", f"/api/news/{n['id']}", 204)
+
+
+def test_tutorials(school, admin):
+    t, student = school["teacher"], register()
+    word = uid()
+    assert t.post("/api/tutorials", json={"title": "x", "video_url": "https://youtu.be/abc"}).status_code == 403
+    assert student.get("/api/tutorials").status_code == 403  # ученикам — не нужно
+    assert admin.post("/api/tutorials", json={"title": "x", "video_url": "javascript:alert(1)"}).status_code == 422
+
+    a = admin.ok("POST", "/api/tutorials", 201, json={"title": f"Кіріспе {word}", "video_url": " https://youtu.be/abc ",
+                                                         "description": "ҚМЖ қалай жасау"})
+    b = admin.ok("POST", "/api/tutorials", 201, json={"title": f"Скрытый {word}", "video_url": "https://vimeo.com/1",
+                                                         "published": False})
+    assert a["video_url"] == "https://youtu.be/abc" and b["position"] > a["position"]
+    mine = [x["id"] for x in t.ok("GET", "/api/tutorials")["items"]]
+    assert a["id"] in mine and b["id"] not in mine
+    assert b["id"] in [x["id"] for x in admin.ok("GET", "/api/tutorials")["items"]]
+
+    p = admin.ok("PATCH", f"/api/tutorials/{b['id']}", json={"published": True, "position": a["position"] - 1})
+    assert p["published"]
+    order = [x["id"] for x in t.ok("GET", "/api/tutorials")["items"]]
+    assert order.index(b["id"]) < order.index(a["id"])
+    for x in (a, b):
+        admin.ok("DELETE", f"/api/tutorials/{x['id']}", 204)
+    assert admin.delete(f"/api/tutorials/{a['id']}").status_code == 404

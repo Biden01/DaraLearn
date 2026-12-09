@@ -73,6 +73,7 @@ const P = {
   send: <><path className="d" d="M20.5 3.5 3.5 10l7 3 3 7.5z" /><path d="M20.5 3.5l-10 9.5" /></>,
   msg: <><path className="d" d="M20.5 12a8.5 8.5 0 0 1-12.4 7.6L3.5 20.5l1-4.4A8.5 8.5 0 1 1 20.5 12z" /><path d="M8.5 10.5h7M8.5 14h4.5" /></>,
   lock: <><rect className="d" x="4.5" y="10.5" width="15" height="10" rx="3" /><path d="M8 10.5v-3a4 4 0 0 1 8 0v3M12 14.5v2" /></>,
+  play: <><circle className="d" cx="12" cy="12" r="9.5" /><path d="M10 8.5v7l5.5-3.5z" /></>,
   news: <><path className="d" d="M3.5 10v4a1.5 1.5 0 0 0 1.5 1.5h2l7.5 4.5V4L7 8.5H5A1.5 1.5 0 0 0 3.5 10z" /><path d="M18 9a4 4 0 0 1 0 6M8 15.5l1 4.5" /></>,
   bell: <><path className="d" d="M6 10a6 6 0 0 1 12 0c0 4.5 1.5 6 2.5 7h-17c1-1 2.5-2.5 2.5-7z" /><path d="M10 20.5a2.3 2.3 0 0 0 4 0" /></>,
   home: <><path className="d" d="M3.5 10.2a2 2 0 0 1 .7-1.5l6.5-5.4a2 2 0 0 1 2.6 0l6.5 5.4a2 2 0 0 1 .7 1.5V18a2.5 2.5 0 0 1-2.5 2.5h-12A2.5 2.5 0 0 1 3.5 18z" /><path d="M9.5 20.5v-5a2.5 2.5 0 0 1 5 0v5" /></>,

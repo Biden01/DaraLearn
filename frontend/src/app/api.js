@@ -95,7 +95,8 @@ export async function upload(path, file, { blob = false } = {}) {
     try { code = (await res.json()).detail; } catch { /* */ }
     throw new ApiError(res.status, typeof code === "string" ? code : null);
   }
-  return blob ? res.blob() : res.json();
+  if (blob) return res.blob();
+  return MEDIA ? JSON.parse(await res.text(), fixMedia) : res.json(); // адреса /uploads → ustaz.daralearn.kz, как в api()
 }
 
 export function saveBlob(blob, name) {

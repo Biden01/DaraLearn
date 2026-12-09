@@ -61,6 +61,7 @@ import Kmzh, { KmzhPlan } from "./library/Kmzh.jsx";
 import LibAdmin from "./library/Admin.jsx";
 import Benefits from "./library/Benefits.jsx";
 import News, { useNewsUnread } from "./News.jsx";
+import Guide from "./Guide.jsx";
 import FeedbackPrompt, { FeedbackAdmin, FeedbackLink, useFeedbackNew } from "./library/Feedback.jsx";
 import LibTests, { LibTest, LibTestEdit } from "./library/LibTests.jsx";
 import "@fontsource-variable/onest";
@@ -69,6 +70,8 @@ import "./app.css";
 
 // «Жаңалықтар» — самый верхний пункт меню у всех ролей (новости и новые функции, бейдж непрочитанных)
 const NEWS_NAV = ["news", "news", "news"];
+// под ним у учителя/куратора/админа — видеоуроки «Как пользоваться DaraUstaz»
+const GUIDE_NAV = ["guide", "guide", "play"];
 const NAV_BOTTOM = [["profile", "profile", "user"], ["settings", "settings", "gear"], ["help", "help", "help"]];
 const COMMON = { news: News, profile: Profile, settings: Settings, help: Help, lesson: Lesson, legal: Legal };
 // без входа открыты каталог DaraUstaz (превью материалов) и правовые документы — остальное ведёт на вход
@@ -77,7 +80,7 @@ const STAFF_VIEW = { class: ClassMap, student: StudentCard, assist: ClassAssist,
 // библиотека DaraUstaz внутри кабинета (учитель, куратор, админ)
 const LIB_PAGES = { library: Library, material: Material, billing: Billing, u: OldSection,
   ai: AiHub, aitool: AiTool, aimat: AiMaterial, aichat: AiChat, pres: Presentations, slides: Slides, slidedit: SlideEditor,
-  kmzh: Kmzh, kmzhp: KmzhPlan, ltests: LibTests, ltest: LibTest, ltestedit: LibTestEdit, ladmin: LibAdmin, lfeedback: FeedbackAdmin, daraustaz: Benefits };
+  kmzh: Kmzh, kmzhp: KmzhPlan, ltests: LibTests, ltest: LibTest, ltestedit: LibTestEdit, ladmin: LibAdmin, lfeedback: FeedbackAdmin, daraustaz: Benefits, guide: Guide };
 // меню и страницы по ролям
 const ROLES = {
   student: {
@@ -391,7 +394,7 @@ export default function App() {
     const byKey = Object.fromEntries([NEWS_NAV, ...NAV, ...LIB_NAV, LIB_BOTTOM].map((x) => [x[0], x]));
     const bottom = LIBRARY_ROLES.includes(user.role) ? [NAV_BOTTOM[0], LIB_BOTTOM, ...NAV_BOTTOM.slice(1)] : NAV_BOTTOM;
     const badges = { plan: planLeft > 0 ? t.min(planLeft) : null, gaps: alerts.length || null, lfeedback: fbNew || null, news: newsNew || null };
-    const name = (label) => t.nav[label] ?? t.snav[label] ?? t.lib[label];
+    const name = (label) => t.nav[label] ?? t.snav[label] ?? t.lib[label] ?? t[label]?.nav;
     const link = ([k, label, icon]) => (
       <a key={k} href={`#/${k}`} className={active === k ? "active" : ""} aria-current={active === k ? "page" : undefined}
         title={collapsed ? name(label) : undefined}>
@@ -400,7 +403,11 @@ export default function App() {
       </a>
     );
     // меню группами (у всех ролей); роль без groups — списком
-    const newsTop = <div className="nav-group nav-news" key="news" role="group">{link(NEWS_NAV)}</div>;
+    const newsTop = (
+      <div className="nav-group nav-news" key="news" role="group">
+        {link(NEWS_NAV)}{LIBRARY_ROLES.includes(user.role) && link(GUIDE_NAV)}
+      </div>
+    );
     const navMain = role.groups
       ? role.groups.map(([g, keys]) => (
         <div className="nav-group" key={g || "top"} role="group" aria-label={g ? t.navGroups[g] : undefined}>

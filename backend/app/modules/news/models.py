@@ -16,6 +16,7 @@ class News(Base):
     body: Mapped[str] = mapped_column(Text, default="")  # markdown
     kind: Mapped[str] = mapped_column(String(10), default="news")  # news | feature | update
     audience: Mapped[list] = mapped_column(JSON, default=list)  # роли; [] — все
+    image: Mapped[str | None] = mapped_column(String(300))  # баннер: uploads/images/… — карусель сверху «Жаңалықтар»
     pinned: Mapped[bool] = mapped_column(Boolean, default=False)
     published: Mapped[bool] = mapped_column(Boolean, default=True, index=True)
     published_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), index=True)  # от неё — «новое»
@@ -30,3 +31,17 @@ class NewsSeen(Base):
 
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
     seen_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class Tutorial(Base):
+    """Видеоуроки «Как пользоваться DaraUstaz» (пункт меню под «Жаңалықтар»): ссылка на YouTube/Vimeo или .mp4.
+    Добавляет админ, видят учителя, кураторы и админы."""
+    __tablename__ = "tutorials"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    title: Mapped[str] = mapped_column(String(200))
+    description: Mapped[str] = mapped_column(Text, default="")
+    video_url: Mapped[str] = mapped_column(String(500))
+    position: Mapped[int] = mapped_column(Integer, default=0)
+    published: Mapped[bool] = mapped_column(Boolean, default=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

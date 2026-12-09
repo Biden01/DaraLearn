@@ -7,18 +7,20 @@
   GET    /news/admin      — все, включая черновики
   POST   /news            — создать
   PATCH  /news/{id}       — изменить (опубликовать / снять, закрепить)
+  POST   /news/image      — загрузить картинку баннера → {path, url}; новости с картинкой крутятся каруселью сверху
   DELETE /news/{id}
 """
 from datetime import datetime, timezone
 from typing import Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Response, status
+from fastapi import APIRouter, Depends, File, HTTPException, Response, UploadFile, status
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.db import get_db
 from app.core.security import current_user, require_role, session_impersonator
+from app.modules.library.deps import file_url, remove_file, save_upload
 from app.modules.news.models import News, NewsSeen
 from app.modules.school.models import User
 
@@ -35,6 +37,7 @@ def _now() -> datetime:
 
 def _out(n: News) -> dict:
     return {"id": n.id, "title": n.title, "body": n.body, "kind": n.kind, "audience": n.audience or [],
+            "image": n.image, "image_url": file_url(n.image),
             "pinned": n.pinned, "published": n.published,
             "published_at": n.published_at.isoformat() if n.published_at else None,
             "created_at": n.created_at.isoformat() if n.created_at else None,
@@ -94,11 +97,21 @@ def seen(user: User = Depends(current_user), imp: int | None = Depends(session_i
 
 # ---------- админ
 
+def _check_image(v: str | None) -> str | None:
+    """Картинка — только своя загрузка через /news/image."""
+    if not v:
+        return None
+    if not v.startswith("uploads/images/") or ".." in v or len(v) > 300:
+        raise ValueError("bad_image")
+    return v
+
+
 class NewsIn(BaseModel):
     title: str = Field(min_length=1, max_length=200)
     body: str = Field(default="", max_length=20000)
     kind: Kind = "news"
     audience: list[Role] = []
+    image: str | None = None
     pinned: bool = False
     published: bool = True
 
@@ -110,14 +123,25 @@ class NewsIn(BaseModel):
             raise ValueError("empty")
         return v
 
+    @field_validator("image")
+    @classmethod
+    def _image(cls, v: str | None) -> str | None:
+        return _check_image(v)
+
 
 class NewsPatch(BaseModel):
     title: str | None = Field(None, min_length=1, max_length=200)
     body: str | None = Field(None, max_length=20000)
     kind: Kind | None = None
     audience: list[Role] | None = None
+    image: str | None = None
     pinned: bool | None = None
     published: bool | None = None
+
+    @field_validator("image")
+    @classmethod
+    def _image(cls, v: str | None) -> str | None:
+        return _check_image(v)
 
 
 def _get(db: Session, nid: int) -> News:
@@ -153,18 +177,32 @@ def patch(nid: int, body: NewsPatch, me: User = Depends(admin), db: Session = De
         data["title"] = data["title"].strip()
     if "audience" in data:
         data["audience"] = sorted(set(data["audience"] or []))
+    old_image = n.image
+    if "image" in data:
+        n.image = data.pop("image")
     for k, v in data.items():
         if v is not None:
             setattr(n, k, v)
     if n.published and not n.published_at:  # опубликовали черновик — у всех загорится как новая
         n.published_at = _now()
     db.commit()
+    if old_image and old_image != n.image:
+        remove_file(old_image)
     db.refresh(n)
     return _out(n)
 
 
 @router.delete("/{nid}", status_code=204)
 def delete(nid: int, me: User = Depends(admin), db: Session = Depends(get_db)) -> Response:
-    db.delete(_get(db, nid))
+    n = _get(db, nid)
+    image = n.image
+    db.delete(n)
     db.commit()
+    remove_file(image)
     return Response(status_code=204)
+
+
+@router.post("/image", status_code=201)
+def image(file: UploadFile = File(...), me: User = Depends(admin)) -> dict:
+    rel, _, _ = save_upload(file, "images")
+    return {"path": rel, "url": file_url(rel)}
