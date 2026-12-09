@@ -60,14 +60,17 @@ import Presentations, { SlideEditor, Slides } from "./library/Present.jsx";
 import Kmzh, { KmzhPlan } from "./library/Kmzh.jsx";
 import LibAdmin from "./library/Admin.jsx";
 import Benefits from "./library/Benefits.jsx";
+import News, { useNewsUnread } from "./News.jsx";
 import FeedbackPrompt, { FeedbackAdmin, FeedbackLink, useFeedbackNew } from "./library/Feedback.jsx";
 import LibTests, { LibTest, LibTestEdit } from "./library/LibTests.jsx";
 import "@fontsource-variable/onest";
 import "@fontsource-variable/inter";
 import "./app.css";
 
+// «Жаңалықтар» — самый верхний пункт меню у всех ролей (новости и новые функции, бейдж непрочитанных)
+const NEWS_NAV = ["news", "news", "news"];
 const NAV_BOTTOM = [["profile", "profile", "user"], ["settings", "settings", "gear"], ["help", "help", "help"]];
-const COMMON = { profile: Profile, settings: Settings, help: Help, lesson: Lesson, legal: Legal };
+const COMMON = { news: News, profile: Profile, settings: Settings, help: Help, lesson: Lesson, legal: Legal };
 // без входа открыты каталог DaraUstaz (превью материалов) и правовые документы — остальное ведёт на вход
 const GUEST = { library: Library, material: Material, legal: Legal };
 const STAFF_VIEW = { class: ClassMap, student: StudentCard, assist: ClassAssist, live: ClassLive };
@@ -363,6 +366,7 @@ export default function App() {
   };
 
   // новые пікірлер — бейдж у пункта «Пікірлер» (админ и модераторы библиотеки)
+  const newsNew = useNewsUnread(!!user && !user.must_change_password, route.page);
   const fbNew = useFeedbackNew(!!user && !user.must_change_password && (user.role === "admin" || !!user.library_admin), route.page);
 
   useActivityPing(!!user && user.role === "student" && !user.must_change_password && !user.impersonator); // просмотр админом — не время ученика
@@ -381,12 +385,12 @@ export default function App() {
     // вложенные страницы подсвечивают родительский пункт; если его нет в меню роли — главный
     const mapped = (route.page === "aitool" && TOOL_HOME[route.param]) || (ACTIVE[route.page] ?? route.page);
     // страницы библиотеки подсвечивают свой пункт в разделе «Кітапхана», а не «Главную»
-    const active = [...role.nav, ...NAV_BOTTOM].some(([k]) => k === mapped) || LIB_PAGES[mapped] ? mapped : "";
+    const active = [NEWS_NAV, ...role.nav, ...NAV_BOTTOM].some(([k]) => k === mapped) || LIB_PAGES[mapped] ? mapped : "";
     const NAV = role.nav;
     const libAdmin = user.role === "admin" || user.library_admin;
-    const byKey = Object.fromEntries([...NAV, ...LIB_NAV, LIB_BOTTOM].map((x) => [x[0], x]));
+    const byKey = Object.fromEntries([NEWS_NAV, ...NAV, ...LIB_NAV, LIB_BOTTOM].map((x) => [x[0], x]));
     const bottom = LIBRARY_ROLES.includes(user.role) ? [NAV_BOTTOM[0], LIB_BOTTOM, ...NAV_BOTTOM.slice(1)] : NAV_BOTTOM;
-    const badges = { plan: planLeft > 0 ? t.min(planLeft) : null, gaps: alerts.length || null, lfeedback: fbNew || null };
+    const badges = { plan: planLeft > 0 ? t.min(planLeft) : null, gaps: alerts.length || null, lfeedback: fbNew || null, news: newsNew || null };
     const name = (label) => t.nav[label] ?? t.snav[label] ?? t.lib[label];
     const link = ([k, label, icon]) => (
       <a key={k} href={`#/${k}`} className={active === k ? "active" : ""} aria-current={active === k ? "page" : undefined}
@@ -396,6 +400,7 @@ export default function App() {
       </a>
     );
     // меню группами (у всех ролей); роль без groups — списком
+    const newsTop = <div className="nav-group nav-news" key="news" role="group">{link(NEWS_NAV)}</div>;
     const navMain = role.groups
       ? role.groups.map(([g, keys]) => (
         <div className="nav-group" key={g || "top"} role="group" aria-label={g ? t.navGroups[g] : undefined}>
@@ -416,7 +421,7 @@ export default function App() {
         {user.impersonator && <ViewAsBar />}
         <aside className="sidebar" style={menuOpen ? { transform: "none" } : undefined}>
           <a href="#/" className="brand"><img src={LOGO} onError={logoFallback} alt="" /> <span>{BRAND}</span></a>
-          <nav className="nav" aria-label={t.menu}>{navMain}{library}</nav>
+          <nav className="nav" aria-label={t.menu}>{newsTop}{navMain}{library}</nav>
           <nav className="nav nav-bottom">
             {user.role === "admin" && (
               <label className="viewas-side"><span>{t.viewAs.label}</span><ViewAsPick /></label>
@@ -449,6 +454,7 @@ export default function App() {
         {tabs && moreOpen && (
           <div className="sheet-wrap" onClick={() => setMoreOpen(false)}>
             <div className="sheet nav" role="dialog" aria-label={t.tabs.more} onClick={(e) => e.stopPropagation()}>
+              {newsTop}
               {role.groups.map(([g, keys]) => {
                 const rest = keys.filter((k) => !tabs.includes(k));
                 return rest.length ? (

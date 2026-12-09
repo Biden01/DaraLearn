@@ -2082,3 +2082,26 @@ a.bill-pack { text-decoration: none; color: inherit; }
   .ben-total { flex-direction: column; align-items: flex-start; gap: 6px; }
   .ben-big { font-size: 24px; }
 }
+
+/* Жаңалықтар — первый пункт меню и страница #/news */
+.nav-news + .nav-group { margin-top: 10px; }
+.nav-news .nav-badge { background: var(--red); color: #fff; }
+.nav-news a.active .nav-badge { background: #fff; color: var(--red); }
+.news-page { max-width: 860px; }
+.news-list { gap: 14px; }
+.news-item { display: flex; flex-direction: column; gap: 10px; }
+.news-item.is-new { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.news-item.is-draft { opacity: .72; border-style: dashed; }
+.news-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.news-meta .badge { display: inline-flex; align-items: center; gap: 4px; }
+.news-meta time { margin-left: auto; }
+.news-title { font-size: 19px; margin: 0; line-height: 1.3; }
+.news-item .md { font-size: 15px; }
+.news-actions { gap: 8px; padding-top: 4px; }
+.news-empty { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 40px 24px; color: var(--muted); text-align: center; }
+.news-edit { display: flex; flex-direction: column; gap: 14px; margin-bottom: 14px; }
+.news-chips { margin: 0; }
+.news-body-head { justify-content: space-between; }
+.news-preview { border: 1px dashed var(--line); border-radius: 9px; padding: 12px 14px; min-height: 120px; color: #111329; }
+.news-check { font-size: 14px; color: #111329; cursor: pointer; gap: 8px; }
+.news-check input { width: 16px; height: 16px; accent-color: var(--accent); }

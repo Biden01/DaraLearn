@@ -9,12 +9,13 @@ import { TRUST } from "./i18n_trust.js";
 import { TABLE } from "./i18n_table.js";
 import { LIBRARY } from "./i18n_library.js";
 import { FEEDBACK } from "./i18n_feedback.js";
+import { NEWS } from "./i18n_news.js";
 import { BENEFITS } from "./i18n_benefits.js";
 import { abl, poss, possDat } from "./kk.js";
 import { gen, pl } from "./ru.js";
 
 const kk = {
-  nav: { dev: "Scrum", docs: "Жоспар", home: "Басты бет", subjects: "Менің пәндерім", courses: "Курстар", diagnostics: "Диагностика", gaps: "Олқылықтарым",
+  nav: { news: "Жаңалықтар", dev: "Scrum", docs: "Жоспар", home: "Басты бет", subjects: "Менің пәндерім", courses: "Курстар", diagnostics: "Диагностика", gaps: "Олқылықтарым",
     tutor: "AI Tutor", quiz: "Quiz", progress: "Прогресс", results: "Жетістіктерім", calendar: "Күнтізбе", profile: "Жеке кабинет", settings: "Баптаулар", help: "Көмек" },
   search: "Тақырыптар мен сабақтарды іздеу...", nothing: "Ештеңе табылмады", searchTry: "Мынаны іздеп көріңіз", grade: (g) => `${g}-сынып`, menu: "Мәзір",
   notif: { title: "Хабарламалар", empty: "Хабарлама жоқ", all: "Барлық олқылықтар", tabAll: "Барлығы", tabUnread: "Оқылмаған",
@@ -191,7 +192,7 @@ const kk = {
 };
 
 const ru = {
-  nav: { dev: "Scrum", docs: "План", home: "Главная", subjects: "Мои предметы", courses: "Курсы", diagnostics: "Диагностика", gaps: "Мои пробелы",
+  nav: { news: "Новости", dev: "Scrum", docs: "План", home: "Главная", subjects: "Мои предметы", courses: "Курсы", diagnostics: "Диагностика", gaps: "Мои пробелы",
     tutor: "AI Tutor", quiz: "Quiz", progress: "Прогресс", results: "Мои достижения", calendar: "Календарь", profile: "Личный кабинет", settings: "Настройки", help: "Помощь" },
   search: "Поиск по темам и урокам...", nothing: "Ничего не найдено", searchTry: "Попробуйте найти", grade: (g) => `${g} класс`, menu: "Меню",
   notif: { title: "Уведомления", empty: "Уведомлений нет", all: "Все пробелы", tabAll: "Все", tabUnread: "Непрочитанные",
@@ -368,4 +369,4 @@ const ru = {
 };
 
 const ruBall = (n) => (n % 10 === 1 && n % 100 !== 11 ? "балла" : "баллов");
-export const STRINGS = { kk: { ...kk, ...STAFF.kk, ...PLAN.kk, ...DEV.kk, ...PILOT.kk, ...TEACHER.kk, ...XP.kk, ...TRUST.kk, ...TABLE.kk, ...FEEDBACK.kk, ...BENEFITS.kk, ul: LIBRARY.kk }, ru: { ...ru, ...STAFF.ru, ...PLAN.ru, ...DEV.ru, ...PILOT.ru, ...TEACHER.ru, ...XP.ru, ...TRUST.ru, ...TABLE.ru, ...FEEDBACK.ru, ...BENEFITS.ru, ul: LIBRARY.ru } };
+export const STRINGS = { kk: { ...kk, ...STAFF.kk, ...PLAN.kk, ...DEV.kk, ...PILOT.kk, ...TEACHER.kk, ...XP.kk, ...TRUST.kk, ...TABLE.kk, ...FEEDBACK.kk, ...NEWS.kk, ...BENEFITS.kk, ul: LIBRARY.kk }, ru: { ...ru, ...STAFF.ru, ...PLAN.ru, ...DEV.ru, ...PILOT.ru, ...TEACHER.ru, ...XP.ru, ...TRUST.ru, ...TABLE.ru, ...FEEDBACK.ru, ...NEWS.ru, ...BENEFITS.ru, ul: LIBRARY.ru } };
