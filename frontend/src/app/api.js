@@ -18,7 +18,18 @@ const HOST = typeof window !== "undefined" ? window.location.hostname : "";
 const MEDIA = /(^|\.)daralearn\.kz$/.test(HOST) && !HOST.startsWith("ustaz.") ? "https://ustaz.daralearn.kz" : "";
 const fixMedia = (_, v) => (typeof v === "string" && /^\/(media|uploads)\//.test(v) ? MEDIA + v : v);
 
-export async function api(path, { method = "GET", body } = {}) {
+// ИИ-генерация идёт прямо сейчас (запрос может длиться десятки секунд) — окошко пікір в это время не всплывает
+const AI_GEN = /^\/library\/ai\/generate\//;
+let aiPending = 0;
+export const aiGenerating = () => aiPending > 0;
+
+export async function api(path, opts = {}) {
+  if (!AI_GEN.test(path)) return request(path, opts);
+  aiPending += 1;
+  try { return await request(path, opts); } finally { aiPending -= 1; }
+}
+
+async function request(path, { method = "GET", body } = {}) {
   const res = await fetch(`/api${path}`, {
     method,
     credentials: "same-origin",
@@ -47,7 +58,11 @@ export async function api(path, { method = "GET", body } = {}) {
 function used(method, path) {
   if (!path.startsWith("/library/") || /^\/library\/(feedback|admin)\b/.test(path)) return;
   // после ИИ-генерации учителя спрашивают прямо под материалом («Қалай шықты?») — общее окошко не дублирует
-  if (/^\/library\/ai\/(generate\/|materials\/\d+\/(rate|publish))/.test(path)) return;
+  // и не всплывает следом даже по таймеру (Feedback.jsx слушает «dl:ai»)
+  if (/^\/library\/ai\/(generate\/|materials\/\d+\/(rate|publish))/.test(path)) {
+    window.dispatchEvent(new Event("dl:ai"));
+    return;
+  }
   if (method === "GET" && !/^\/library\/cards\/\d+$/.test(path)) return;
   window.dispatchEvent(new CustomEvent("dl:used", { detail: { path } }));
 }

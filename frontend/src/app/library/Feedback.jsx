@@ -1,16 +1,19 @@
 // Пікірлер DaraUstaz.
 // FeedbackPrompt — ненавязчивое окошко в углу: всплывает через пару секунд после того, как учитель воспользовался
-//   функцией (api.js шлёт «dl:used»), не чаще раза за сессию, не поверх открытых окон; «Кейін» — молчит неделю,
+//   функцией (api.js шлёт «dl:used»), или само через полторы минуты в кабинете; но не сразу после ИИ-генерации
+//   (там своя оценка «Қалай шықты?», api.js шлёт «dl:ai»). Не чаще раза за сессию, не поверх открытых окон; «Кейін» — молчит неделю,
 //   после отзыва — месяц (это решает сервер: /library/feedback/state). Из меню («Пікір қалдыру») открывается всегда.
 // FeedbackLink — пункт «Пікір қалдыру» внизу бокового меню. FeedbackAdmin — раздел «Пікірлер» в админке (#/lfeedback).
 import { useCallback, useEffect, useRef, useState } from "react";
-import { api } from "../api.js";
+import { aiGenerating, api } from "../api.js";
 import { Box, Crumb, Icon, Loading, useApp } from "../ui.jsx";
 
 const LATER_KEY = "dl_fb_later";
 const SHOWN_KEY = "dl_fb_shown"; // sessionStorage: уже показывали в этой вкладке
 const LATER_DAYS = 7;
 const DELAY = 2500; // даём увидеть результат функции, потом — окошко
+const IDLE_DELAY = 90_000; // само всплывает через 1,5 минуты в кабинете, даже без действий
+const AI_QUIET = 60_000; // после ИИ-генерации минуту не мешаем — учитель смотрит результат
 const BUSY = ".pw-back, .drawer-bg, .dev-modal, .sheet-wrap, .modal-back, [aria-modal='true']";
 
 const store = {
@@ -64,8 +67,14 @@ export default function FeedbackPrompt() {
   useEffect(() => {
     if (!auto) return undefined;
     let tries = 0;
+    let aiAt = 0;
     const show = async () => {
       if (store.get(sessionStorage, SHOWN_KEY) || postponed()) return;
+      const sinceAi = Date.now() - aiAt;
+      if (aiGenerating() || sinceAi < AI_QUIET) { // ИИ генерирует или только что сгенерировал — не мешаем
+        timer.current = setTimeout(show, aiGenerating() ? 10_000 : AI_QUIET - sinceAi + 1000);
+        return;
+      }
       if (document.querySelector(BUSY)) { // открыто другое окно — подождём, не мешаем
         if (++tries < 8) timer.current = setTimeout(show, 8000);
         return;
@@ -83,8 +92,15 @@ export default function FeedbackPrompt() {
       clearTimeout(timer.current);
       timer.current = setTimeout(show, DELAY);
     };
+    const onAi = () => { aiAt = Date.now(); };
     window.addEventListener("dl:used", onUsed);
-    return () => { window.removeEventListener("dl:used", onUsed); clearTimeout(timer.current); };
+    window.addEventListener("dl:ai", onAi);
+    timer.current = setTimeout(show, IDLE_DELAY); // учитель ничего не сделал — спросим сами
+    return () => {
+      window.removeEventListener("dl:used", onUsed);
+      window.removeEventListener("dl:ai", onAi);
+      clearTimeout(timer.current);
+    };
   }, [auto]);
 
   const later = useCallback(() => {
