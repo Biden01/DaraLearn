@@ -83,8 +83,8 @@ const ROLES = {
       ["diagnostics", "diagnostics", "docchk"], ["quiz", "quiz", "checkc"], ["gaps", "gaps", "gaps"],
       ["progress", "progress", "trend"], ["results", "results", "trophy"]],
     // меню группами (заголовок группы — t.navGroups) и нижний таб-бар на телефоне
-    groups: [[null, ["", "plan", "calendar"]], ["learn", ["subjects", "courses", "tutor"]],
-      ["check", ["diagnostics", "quiz", "gaps"]], ["analyze", ["progress", "results"]]],
+    groups: [[null, ["", "plan", "calendar"]], ["learn", ["subjects", "courses", "quiz", "tutor"]],
+      ["check", ["diagnostics", "gaps"]], ["analyze", ["progress", "results"]]],
     tabs: ["", "plan", "subjects", "tutor"],
     pages: { "": Home, plan: Plan, subjects: Subjects, courses: Courses, diagnostics: Diagnostics, gaps: Gaps, tutor: Tutor,
       quiz: Quiz, result: Result, progress: Progress, results: Achievements, calendar: Calendar },
@@ -342,6 +342,12 @@ export default function App() {
           const at = new Date(e.code.slice("retake_cooldown:".length));
           const when = `${at.toLocaleDateString(lang === "kk" ? "kk-KZ" : "ru-RU", { day: "2-digit", month: "2-digit" })} ${at.toLocaleTimeString(lang === "kk" ? "kk-KZ" : "ru-RU", { hour: "2-digit", minute: "2-digit" })}`;
           toast(t.trust.cooldown(when));
+        } else if (["insufficient_questions", "insufficient_fresh_questions"].includes(e.code)) {
+          const n = e.data?.available || 0;
+          toast(lang === "kk" ? `Қазір ${n} сұрақ қолжетімді. Басқа тақырып қосыңыз немесе жаттығуды таңдаңыз.`
+            : `Сейчас доступно ${n} вопросов. Добавьте тему или выберите практику.`);
+        } else if (e.code === "independent_check_in_progress") {
+          toast(lang === "kk" ? "Алдымен басталған тексеруді аяқтаңыз." : "Сначала завершите начатую проверку.");
         } else toast(t.error);
       }
     },
@@ -630,10 +636,11 @@ function Header({ alerts, onSeen, onMenu, collapsed }) {
   const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 
   useEffect(() => {
-    api("/content/courses?subject=math").then((cs) => {
+    api("/content/subjects").then((subjects) => Promise.all(subjects.map((s) =>
+      api(`/content/courses?subject=${encodeURIComponent(s.slug)}`)))).then((groups) => {
       const items = [];
-      cs.forEach((c) => {
-        if (user.role !== "teacher") items.push({ title: c.title, href: "#/courses", hint: t.nav.courses }); // у учителя нет раздела «Курсы»
+      groups.flat().forEach((c) => {
+        if (user.role !== "teacher") items.push({ title: c.title, href: `#/courses/${encodeURIComponent(c.subject)}`, hint: t.nav.courses });
         c.lessons.forEach((l) => items.push({ title: l.title, href: `#/lesson/${l.slug}`, hint: c.title }));
       });
       setIndex(items);

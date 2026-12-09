@@ -1,0 +1,1957 @@
+{
+  "schema_version": 1,
+  "subject": {
+    "slug": "it",
+    "title": {
+      "kk": "Информатика",
+      "ru": "Информатика"
+    },
+    "sym": "</>",
+    "color": "blue",
+    "order": 1
+  },
+  "sources": [
+    {
+      "id": "297f719879bb3703c17658e8cbdb7c386997a97d64756937a1ba38ce54dd4849",
+      "name": "synthetic-test.txt",
+      "kind": "txt",
+      "storage_key": "297f719879bb3703c17658e8cbdb7c386997a97d64756937a1ba38ce54dd4849.txt",
+      "inventory": {
+        "synthetic": true
+      }
+    }
+  ],
+  "assets": [
+    {
+      "id": "ef8d79b744409a38b1f051cd600ef5880df1484f0e916a42bcf5c1df4a618251",
+      "source_id": "297f719879bb3703c17658e8cbdb7c386997a97d64756937a1ba38ce54dd4849",
+      "storage_key": "ef8d79b744409a38b1f051cd600ef5880df1484f0e916a42bcf5c1df4a618251.png",
+      "mime": "image/png",
+      "locator": {
+        "synthetic": true
+      },
+      "visibility": "question"
+    },
+    {
+      "id": "4c68148b6cb6fdc9447b9b7d99f0ccd37a56552d9368472dc94f09c2b4623a0e",
+      "source_id": "297f719879bb3703c17658e8cbdb7c386997a97d64756937a1ba38ce54dd4849",
+      "storage_key": "4c68148b6cb6fdc9447b9b7d99f0ccd37a56552d9368472dc94f09c2b4623a0e.png",
+      "mime": "image/png",
+      "locator": {
+        "synthetic": true
+      },
+      "visibility": "lesson"
+    }
+  ],
+  "courses": [
+    {
+      "slug": "it-python",
+      "title": {
+        "kk": "Python циклдері"
+      },
+      "description": {
+        "kk": "Циклдің әр қадамында не өзгеретінін анықтаймыз."
+      },
+      "sym": "Py",
+      "level": "medium",
+      "grade": null,
+      "order": 0
+    },
+    {
+      "slug": "it-sql",
+      "title": {
+        "kk": "Деректер қоры және SQL"
+      },
+      "description": {
+        "kk": "Кестемен жұмыс істейтін сұраныстарды оқып үйренеміз."
+      },
+      "sym": "SQL",
+      "level": "medium",
+      "grade": null,
+      "order": 1
+    },
+    {
+      "slug": "it-numbers",
+      "title": {
+        "kk": "Санау жүйелері"
+      },
+      "description": {
+        "kk": "Санның негізін сақтап, оны басқа санау жүйесіне ауыстырамыз."
+      },
+      "sym": "₂",
+      "level": "medium",
+      "grade": null,
+      "order": 2
+    }
+  ],
+  "lessons": [
+    {
+      "slug": "it-python-intro",
+      "course": "it-python",
+      "title": {
+        "kk": "Цикл кодын қадамдап оқу"
+      },
+      "minutes": 20,
+      "theory": {
+        "kk": [],
+        "ru": []
+      },
+      "examples": [],
+      "prereqs": [],
+      "order": 0
+    },
+    {
+      "slug": "it-sql-intro",
+      "course": "it-sql",
+      "title": {
+        "kk": "SQL сұраныстарын түсіну"
+      },
+      "minutes": 20,
+      "theory": {
+        "kk": [],
+        "ru": []
+      },
+      "examples": [],
+      "prereqs": [],
+      "order": 0
+    },
+    {
+      "slug": "it-numbers-intro",
+      "course": "it-numbers",
+      "title": {
+        "kk": "Санау жүйелеріндегі амалдар"
+      },
+      "minutes": 20,
+      "theory": {
+        "kk": [],
+        "ru": []
+      },
+      "examples": [],
+      "prereqs": [],
+      "order": 0
+    }
+  ],
+  "resources": [
+    {
+      "slug": "it-python-guide-v1",
+      "lesson": "it-python-intro",
+      "title": {
+        "kk": "Цикл қалай орындалады?"
+      },
+      "source_id": "297f719879bb3703c17658e8cbdb7c386997a97d64756937a1ba38ce54dd4849",
+      "blocks": {
+        "kk": [
+          {
+            "type": "paragraph",
+            "text": "Цикл — бір әрекетті бірнеше рет орындау тәсілі. for берілген мәндерді кезекпен алады. while шарт ақиқат болғанша қайталанады."
+          },
+          {
+            "type": "code",
+            "language": "python",
+            "text": "for i in range(1, 4):\n    print(i)"
+          },
+          {
+            "type": "paragraph",
+            "text": "range(1, 4) мәндері: 1, 2, 3. Соңғы шек — 4 — кірмейді. print циклдің ішінде тұр, сондықтан әр сан бөлек жолға шығады. Шегініс қай команданың циклге кіретінін көрсетеді."
+          },
+          {
+            "type": "code",
+            "language": "python",
+            "text": "n = 2\nwhile n > 0:\n    print(n)\n    n -= 1"
+          },
+          {
+            "type": "paragraph",
+            "text": "Алдымен n > 0 шарты тексеріледі. n -= 1 айнымалыны бірге кемітеді. n нөл болғанда цикл тоқтайды."
+          },
+          {
+            "type": "paragraph",
+            "text": "Жинақтау үшін s += i қолданылады: бұл s = s + i дегенмен бірдей. Кодты оқығанда әр қадамдағы мәндерді кестеге жазыңыз."
+          },
+          {
+            "type": "paragraph",
+            "text": "range(a, b, қадам) үшінші сан арқылы өзгеру қадамын береді. Теріс қадам санды кемітеді. break бүкіл циклді тоқтатады; continue ағымдағы қадамның қалған командаларын өткізіп, келесі қадамға өтеді."
+          },
+          {
+            "type": "paragraph",
+            "text": "Тізім бірнеше мәнді сақтайды. a.append(x) мәнді тізімнің соңына қосады; i ** 2 санның квадратын есептейді. Жолды for арқылы аралағанда оның таңбалары ретімен алынады."
+          }
+        ]
+      },
+      "provenance": {
+        "locator": "Циклдер жинағы; түсіндірме мысалдары жаңадан құрастырылған",
+        "derivation": "adapted",
+        "exposes_families": []
+      },
+      "order": 0,
+      "review": {}
+    },
+    {
+      "slug": "it-sql-guide-v1",
+      "lesson": "it-sql-intro",
+      "title": {
+        "kk": "Кесте, байланыс және SQL"
+      },
+      "source_id": "297f719879bb3703c17658e8cbdb7c386997a97d64756937a1ba38ce54dd4849",
+      "blocks": {
+        "kk": [
+          {
+            "type": "paragraph",
+            "text": "Деректер қоры ақпаратты реттеп сақтайды. Кестенің әр жолы бір жазбаны, ал бағаны сол жазбаның бір қасиетін білдіреді. SQL — кестедегі деректерді сұрауға және өзгертуге арналған тіл."
+          },
+          {
+            "type": "slide",
+            "asset_id": "4c68148b6cb6fdc9447b9b7d99f0ccd37a56552d9368472dc94f09c2b4623a0e",
+            "alt": "Student, Course және Professor нысандары және олардың қасиеттері көрсетілген ER сызба.",
+            "caption": "DBMS, 23-слайд. ER сызба нысандар мен олардың байланысын көрсетеді."
+          },
+          {
+            "type": "paragraph",
+            "text": "Student — студент, Course — курс, Professor — оқытушы. Student_ID, Course_ID және Employee_ID сәйкес жазбаларды ажырататын идентификаторлар. Assigned студенттің курсқа тіркелуін, Delivers оқытушының курсты жүргізуін көрсетеді."
+          },
+          {
+            "type": "code",
+            "language": "sql",
+            "text": "SELECT name FROM students WHERE score >= 80;"
+          },
+          {
+            "type": "paragraph",
+            "text": "SELECT қандай баған алынатынын, FROM қай кестеден алынатынын, WHERE қай жолдар таңдалатынын көрсетеді. COUNT(*) таңдалған жолдар санын есептейді."
+          },
+          {
+            "type": "paragraph",
+            "text": "INSERT INTO жаңа жол қосады. UPDATE бар жолдың мәнін өзгертеді. DELETE жолды өшіреді. WHERE болмаса, UPDATE немесе DELETE барлық жолға әсер етуі мүмкін."
+          },
+          {
+            "type": "paragraph",
+            "text": "PRIMARY KEY — жазбаны бірмәнді анықтайтын кілт: ол қайталанбайды және NULL болмайды. NULL мәннің жоқ екенін білдіреді. NOT NULL осы мәнді сақтауға тыйым салады, бірақ бос мәтінмен бірдей ұғым емес."
+          },
+          {
+            "type": "paragraph",
+            "text": "Бұл сабақтағы түрлерді тексеру мысалдары PostgreSQL ережесімен берілген. VARCHAR(5) ең көбі бес таңбалы мәтінді сақтайды. Жол мәндерін жалғыз тырнақшаға жазыңыз: 'Arman'. LIKE 'A%' латынның A әрпінен басталатын мәтінге сәйкес келеді."
+          }
+        ]
+      },
+      "provenance": {
+        "locator": "23-слайд: Student, Course және Professor байланысы",
+        "derivation": "adapted",
+        "exposes_families": [],
+        "references": [
+          {
+            "source_id": "297f719879bb3703c17658e8cbdb7c386997a97d64756937a1ba38ce54dd4849",
+            "locator": "2, 7, 9, 10, 12, 13-тапсырмалар"
+          }
+        ]
+      },
+      "order": 0,
+      "review": {}
+    },
+    {
+      "slug": "it-numbers-guide-v1",
+      "lesson": "it-numbers-intro",
+      "title": {
+        "kk": "Санның төменгі индексі нені білдіреді?"
+      },
+      "source_id": "297f719879bb3703c17658e8cbdb7c386997a97d64756937a1ba38ce54dd4849",
+      "blocks": {
+        "kk": [
+          {
+            "type": "paragraph",
+            "text": "Санның төменгі жағындағы индекс оның санау жүйесінің негізін көрсетеді. Мысалы, ₂ — екілік, ₈ — сегіздік, ₁₀ — ондық, ₁₆ — он алтылық жүйе. Индекс санның цифрына қосылмайды."
+          },
+          {
+            "type": "formula",
+            "text": "101₂ = 1·2² + 0·2¹ + 1·2⁰ = 5₁₀"
+          },
+          {
+            "type": "paragraph",
+            "text": "Әр цифрды өз орнына сәйкес негіздің дәрежесіне көбейтіп, нәтижелерді қосамыз. Оң жақтағы орын нөлінші дәреже болады. Он алтылық жүйеде A=10, B=11, C=12, D=13, E=14, F=15."
+          },
+          {
+            "type": "paragraph",
+            "text": "Әртүрлі негіздегі сандарды қосу не азайту үшін оларды алдымен ондық жүйеге ауыстырыңыз. Содан соң амалды орындап, нәтижені сұралған негізге қайта жазыңыз. Теріс нәтиже шықса, минус таңбасын сақтаңыз."
+          },
+          {
+            "type": "paragraph",
+            "text": "Оң бүтін ондық санды екілік не сегіздік жүйеге ауыстыруда оны негізге қайта-қайта бөлеміз. Қалдықтарды соңғысынан бастап оқимыз. Жауап өрісіне негіз индексін қоспай, тек нәтиженің цифрларын жазыңыз."
+          }
+        ]
+      },
+      "provenance": {
+        "locator": "1–11-тапсырмалар; түсіндірме мысалы бөлек",
+        "derivation": "adapted",
+        "exposes_families": []
+      },
+      "order": 0,
+      "review": {}
+    }
+  ],
+  "tasks": [
+    {
+      "slug": "it-python-sum-source",
+      "lesson": "it-python-intro",
+      "purpose": "practice",
+      "content": {
+        "schema_version": 1,
+        "kind": "short_answer",
+        "family": "it:python:sum-source",
+        "question": {
+          "kk": [
+            {
+              "type": "paragraph",
+              "text": "Python 3 кодын орындағанда экранға не шығады? Нәтижені дәл жазыңыз; бірнеше жол болса, әрқайсысын жаңа жолдан енгізіңіз."
+            },
+            {
+              "type": "code",
+              "text": "s=0\nfor i in range(3,9):\n    s+=i\nprint(s)",
+              "language": "python"
+            },
+            {
+              "type": "image",
+              "asset_id": "ef8d79b744409a38b1f051cd600ef5880df1484f0e916a42bcf5c1df4a618251",
+              "alt": "Түпнұсқадағы s қосындысын есептейтін Python коды және жауап нұсқалары.",
+              "caption": "12-бет, 11-сұрақ. Жауапқа нұсқаның әрпін емес, сандық нәтижені жазыңыз."
+            }
+          ]
+        },
+        "options": [],
+        "answer_spec": {
+          "option_ids": [],
+          "accepted": [
+            "33"
+          ],
+          "normalization": "exact"
+        },
+        "explanation": {
+          "kk": [
+            {
+              "type": "paragraph",
+              "text": "range(3, 9) мәндері 3-тен 8-ге дейін. Қосынды: 3+4+5+6+7+8 = 33."
+            }
+          ]
+        },
+        "provenance": [
+          {
+            "source_id": "297f719879bb3703c17658e8cbdb7c386997a97d64756937a1ba38ce54dd4849",
+            "locator": "12-бет, 11-сұрақ",
+            "derivation": "transcribed"
+          }
+        ],
+        "required_assets": [
+          "ef8d79b744409a38b1f051cd600ef5880df1484f0e916a42bcf5c1df4a618251"
+        ]
+      },
+      "review": {}
+    },
+    {
+      "slug": "it-python-while-countdown",
+      "lesson": "it-python-intro",
+      "purpose": "practice",
+      "content": {
+        "schema_version": 1,
+        "kind": "short_answer",
+        "family": "it:python:while-countdown",
+        "question": {
+          "kk": [
+            {
+              "type": "paragraph",
+              "text": "Python 3 кодын орындағанда экранға не шығады? Нәтижені дәл жазыңыз; бірнеше жол болса, әрқайсысын жаңа жолдан енгізіңіз."
+            },
+            {
+              "type": "code",
+              "text": "n = 5\nwhile n > 0:\n    print(n)\n    n -= 2",
+              "language": "python"
+            }
+          ]
+        },
+        "options": [],
+        "answer_spec": {
+          "option_ids": [],
+          "accepted": [
+            "5\n3\n1"
+          ],
+          "normalization": "exact"
+        },
+        "explanation": {
+          "kk": [
+            {
+              "type": "paragraph",
+              "text": "n мәндері 5, 3, 1 болады. Келесі мәні −1 болғанда шарт орындалмайды. print цикл ішінде болғандықтан сандар бөлек жолдарға шығады."
+            }
+          ]
+        },
+        "provenance": [
+          {
+            "source_id": "297f719879bb3703c17658e8cbdb7c386997a97d64756937a1ba38ce54dd4849",
+            "locator": "for/while тақырыбы бойынша жаңа жаттығу",
+            "derivation": "authored_example"
+          }
+        ],
+        "required_assets": []
+      },
+      "review": {}
+    },
+    {
+      "slug": "it-python-string-iteration",
+      "lesson": "it-python-intro",
+      "purpose": "practice",
+      "content": {
+        "schema_version": 1,
+        "kind": "short_answer",
+        "family": "it:python:string-iteration",
+        "question": {
+          "kk": [
+            {
+              "type": "paragraph",
+              "text": "Python 3 кодын орындағанда экранға не шығады? Нәтижені дәл жазыңыз; бірнеше жол болса, әрқайсысын жаңа жолдан енгізіңіз."
+            },
+            {
+              "type": "code",
+              "text": "for letter in 'IT':\n    print(letter)",
+              "language": "python"
+            }
+          ]
+        },
+        "options": [],
+        "answer_spec": {
+          "option_ids": [],
+          "accepted": [
+            "I\nT"
+          ],
+          "normalization": "exact"
+        },
+        "explanation": {
+          "kk": [
+            {
+              "type": "paragraph",
+              "text": "Цикл алдымен I, содан соң T таңбасын алады. Әр print жаңа жолдан шығарады."
+            }
+          ]
+        },
+        "provenance": [
+          {
+            "source_id": "297f719879bb3703c17658e8cbdb7c386997a97d64756937a1ba38ce54dd4849",
+            "locator": "for/while тақырыбы бойынша жаңа жаттығу",
+            "derivation": "authored_example"
+          }
+        ],
+        "required_assets": []
+      },
+      "review": {}
+    },
+    {
+      "slug": "it-python-list-squares",
+      "lesson": "it-python-intro",
+      "purpose": "practice",
+      "content": {
+        "schema_version": 1,
+        "kind": "short_answer",
+        "family": "it:python:list-squares",
+        "question": {
+          "kk": [
+            {
+              "type": "paragraph",
+              "text": "Python 3 кодын орындағанда экранға не шығады? Нәтижені дәл жазыңыз; бірнеше жол болса, әрқайсысын жаңа жолдан енгізіңіз."
+            },
+            {
+              "type": "code",
+              "text": "a = []\nfor i in range(3):\n    a.append(i ** 2)\nprint(a)",
+              "language": "python"
+            }
+          ]
+        },
+        "options": [],
+        "answer_spec": {
+          "option_ids": [],
+          "accepted": [
+            "[0, 1, 4]"
+          ],
+          "normalization": "exact"
+        },
+        "explanation": {
+          "kk": [
+            {
+              "type": "paragraph",
+              "text": "i мәндері 0, 1, 2. Олардың квадраттары ретімен тізімге қосылады: [0, 1, 4]."
+            }
+          ]
+        },
+        "provenance": [
+          {
+            "source_id": "297f719879bb3703c17658e8cbdb7c386997a97d64756937a1ba38ce54dd4849",
+            "locator": "for/while тақырыбы бойынша жаңа жаттығу",
+            "derivation": "authored_example"
+          }
+        ],
+        "required_assets": []
+      },
+      "review": {}
+    },
+    {
+      "slug": "it-python-skip-step",
+      "lesson": "it-python-intro",
+      "purpose": "practice",
+      "content": {
+        "schema_version": 1,
+        "kind": "short_answer",
+        "family": "it:python:skip-step",
+        "question": {
+          "kk": [
+            {
+              "type": "paragraph",
+              "text": "Python 3 кодын орындағанда экранға не шығады? Нәтижені дәл жазыңыз; бірнеше жол болса, әрқайсысын жаңа жолдан енгізіңіз."
+            },
+            {
+              "type": "code",
+              "text": "for i in range(1, 4):\n    if i == 2:\n        continue\n    print(i)",
+              "language": "python"
+            }
+          ]
+        },
+        "options": [],
+        "answer_spec": {
+          "option_ids": [],
+          "accepted": [
+            "1\n3"
+          ],
+          "normalization": "exact"
+        },
+        "explanation": {
+          "kk": [
+            {
+              "type": "paragraph",
+              "text": "i = 2 кезінде continue сол қадамның print командасын өткізіп жібереді. Сондықтан 1 және 3 шығады."
+            }
+          ]
+        },
+        "provenance": [
+          {
+            "source_id": "297f719879bb3703c17658e8cbdb7c386997a97d64756937a1ba38ce54dd4849",
+            "locator": "for/while тақырыбы бойынша жаңа жаттығу",
+            "derivation": "authored_example"
+          }
+        ],
+        "required_assets": []
+      },
+      "review": {}
+    },
+    {
+      "slug": "it-python-count-iterations",
+      "lesson": "it-python-intro",
+      "purpose": "diagnostic",
+      "content": {
+        "schema_version": 1,
+        "kind": "short_answer",
+        "family": "it:python:count-iterations",
+        "question": {
+          "kk": [
+            {
+              "type": "paragraph",
+              "text": "Python 3 кодын орындағанда экранға не шығады? Нәтижені дәл жазыңыз; бірнеше жол болса, әрқайсысын жаңа жолдан енгізіңіз."
+            },
+            {
+              "type": "code",
+              "text": "count = 0\nfor i in range(2, 6):\n    count += 1\nprint(count)",
+              "language": "python"
+            }
+          ]
+        },
+        "options": [],
+        "answer_spec": {
+          "option_ids": [],
+          "accepted": [
+            "4"
+          ],
+          "normalization": "exact"
+        },
+        "explanation": {
+          "kk": [
+            {
+              "type": "paragraph",
+              "text": "Цикл 2, 3, 4, 5 мәндері үшін төрт рет орындалады. count әр ретте бірге артады."
+            }
+          ]
+        },
+        "provenance": [
+          {
+            "source_id": "297f719879bb3703c17658e8cbdb7c386997a97d64756937a1ba38ce54dd4849",
+            "locator": "for/while тақырыбы бойынша жаңа жаттығу",
+            "derivation": "authored_example"
+          }
+        ],
+        "required_assets": []
+      },
+      "review": {}
+    },
+    {
+      "slug": "it-python-reverse-range",
+      "lesson": "it-python-intro",
+      "purpose": "verification",
+      "content": {
+        "schema_version": 1,
+        "kind": "short_answer",
+        "family": "it:python:reverse-range",
+        "question": {
+          "kk": [
+            {
+              "type": "paragraph",
+              "text": "Python 3 кодын орындағанда экранға не шығады? Нәтижені дәл жазыңыз; бірнеше жол болса, әрқайсысын жаңа жолдан енгізіңіз."
+            },
+            {
+              "type": "code",
+              "text": "for i in range(6, 0, -2):\n    print(i)",
+              "language": "python"
+            }
+          ]
+        },
+        "options": [],
+        "answer_spec": {
+          "option_ids": [],
+          "accepted": [
+            "6\n4\n2"
+          ],
+          "normalization": "exact"
+        },
+        "explanation": {
+          "kk": [
+            {
+              "type": "paragraph",
+              "text": "Қадам −2: мәндер 6, 4, 2. Соңғы шек 0 кірмейді."
+            }
+          ]
+        },
+        "provenance": [
+          {
+            "source_id": "297f719879bb3703c17658e8cbdb7c386997a97d64756937a1ba38ce54dd4849",
+            "locator": "for/while тақырыбы бойынша жаңа жаттығу",
+            "derivation": "authored_example"
+          }
+        ],
+        "required_assets": []
+      },
+      "review": {}
+    },
+    {
+      "slug": "it-python-break-position",
+      "lesson": "it-python-intro",
+      "purpose": "verification",
+      "content": {
+        "schema_version": 1,
+        "kind": "short_answer",
+        "family": "it:python:break-position",
+        "question": {
+          "kk": [
+            {
+              "type": "paragraph",
+              "text": "Python 3 кодын орындағанда экранға не шығады? Нәтижені дәл жазыңыз; бірнеше жол болса, әрқайсысын жаңа жолдан енгізіңіз."
+            },
+            {
+              "type": "code",
+              "text": "for i in range(1, 6):\n    if i == 3:\n        break\n    print(i)",
+              "language": "python"
+            }
+          ]
+        },
+        "options": [],
+        "answer_spec": {
+          "option_ids": [],
+          "accepted": [
+            "1\n2"
+          ],
+          "normalization": "exact"
+        },
+        "explanation": {
+          "kk": [
+            {
+              "type": "paragraph",
+              "text": "i = 3 болғанда break циклді print-ке жетпей тоқтатады. Бұған дейін 1 және 2 шығарылды."
+            }
+          ]
+        },
+        "provenance": [
+          {
+            "source_id": "297f719879bb3703c17658e8cbdb7c386997a97d64756937a1ba38ce54dd4849",
+            "locator": "for/while тақырыбы бойынша жаңа жаттығу",
+            "derivation": "authored_example"
+          }
+        ],
+        "required_assets": []
+      },
+      "review": {}
+    },
+    {
+      "slug": "it-python-while-double",
+      "lesson": "it-python-intro",
+      "purpose": "verification",
+      "content": {
+        "schema_version": 1,
+        "kind": "short_answer",
+        "family": "it:python:while-double",
+        "question": {
+          "kk": [
+            {
+              "type": "paragraph",
+              "text": "Python 3 кодын орындағанда экранға не шығады? Нәтижені дәл жазыңыз; бірнеше жол болса, әрқайсысын жаңа жолдан енгізіңіз."
+            },
+            {
+              "type": "code",
+              "text": "n = 1\nwhile n < 8:\n    n *= 2\nprint(n)",
+              "language": "python"
+            }
+          ]
+        },
+        "options": [],
+        "answer_spec": {
+          "option_ids": [],
+          "accepted": [
+            "8"
+          ],
+          "normalization": "exact"
+        },
+        "explanation": {
+          "kk": [
+            {
+              "type": "paragraph",
+              "text": "n: 1 → 2 → 4 → 8. n < 8 шарты бұдан әрі орындалмайды. print циклден тыс болғандықтан соңғы 8 ғана шығады."
+            }
+          ]
+        },
+        "provenance": [
+          {
+            "source_id": "297f719879bb3703c17658e8cbdb7c386997a97d64756937a1ba38ce54dd4849",
+            "locator": "for/while тақырыбы бойынша жаңа жаттығу",
+            "derivation": "authored_example"
+          }
+        ],
+        "required_assets": []
+      },
+      "review": {}
+    },
+    {
+      "slug": "it-sql-varchar-limit",
+      "lesson": "it-sql-intro",
+      "purpose": "practice",
+      "content": {
+        "schema_version": 1,
+        "kind": "single_choice",
+        "family": "it:sql:varchar-limit",
+        "question": {
+          "kk": [
+            {
+              "type": "paragraph",
+              "text": "PostgreSQL-де мына командаларды ретімен орындағанда INSERT командасының нәтижесі қандай болады?"
+            },
+            {
+              "type": "code",
+              "text": "CREATE TABLE t(name CHAR(5), surname VARCHAR(5));\nINSERT INTO t VALUES ('Arystan', 'Arystanov');",
+              "language": "sql"
+            }
+          ]
+        },
+        "options": [
+          {
+            "id": "o1",
+            "blocks": {
+              "kk": [
+                {
+                  "type": "paragraph",
+                  "text": "Arystan және Arystanov мәндерімен жаңа жол қосылады."
+                }
+              ]
+            }
+          },
+          {
+            "id": "o2",
+            "blocks": {
+              "kk": [
+                {
+                  "type": "code",
+                  "text": "INSERT INTO-дан кейін баған атауларын міндетті түрде жазу керек.",
+                  "language": "sql"
+                }
+              ]
+            }
+          },
+          {
+            "id": "o3",
+            "blocks": {
+              "kk": [
+                {
+                  "type": "paragraph",
+                  "text": "Аты мен тегін міндетті түрде қос тырнақшаға алу керек."
+                }
+              ]
+            }
+          },
+          {
+            "id": "o4",
+            "blocks": {
+              "kk": [
+                {
+                  "type": "paragraph",
+                  "text": "Командалар қатесіз орындалады."
+                }
+              ]
+            }
+          },
+          {
+            "id": "o5",
+            "blocks": {
+              "kk": [
+                {
+                  "type": "paragraph",
+                  "text": "Мәтін ұзындығы баған шегінен асып кеткендіктен жол қосылмайды."
+                }
+              ]
+            }
+          },
+          {
+            "id": "o6",
+            "blocks": {
+              "kk": [
+                {
+                  "type": "paragraph",
+                  "text": "Аты мен тегі жазылған жаңа баған пайда болады."
+                }
+              ]
+            }
+          }
+        ],
+        "answer_spec": {
+          "option_ids": [
+            "o5"
+          ],
+          "accepted": [],
+          "normalization": "trim"
+        },
+        "explanation": {
+          "kk": [
+            {
+              "type": "paragraph",
+              "text": "Arystan — 7, Arystanov — 9 таңба. Екі бағанның шегі 5 таңба болғандықтан PostgreSQL жолды қоспайды және ұзындық қатесін қайтарады."
+            }
+          ]
+        },
+        "provenance": [
+          {
+            "source_id": "297f719879bb3703c17658e8cbdb7c386997a97d64756937a1ba38ce54dd4849",
+            "locator": "2-тапсырма; диалект PostgreSQL деп нақтыланған, тырнақшалар түзетілген",
+            "derivation": "adapted"
+          }
+        ],
+        "required_assets": []
+      },
+      "review": {}
+    },
+    {
+      "slug": "it-sql-valid-inserts",
+      "lesson": "it-sql-intro",
+      "purpose": "practice",
+      "content": {
+        "schema_version": 1,
+        "kind": "multiple_choice",
+        "family": "it:sql:valid-inserts",
+        "question": {
+          "kk": [
+            {
+              "type": "paragraph",
+              "text": "PostgreSQL-де CREATE TABLE tt(nums INT); орындалды. Төмендегі сұраныстардың әрқайсысын бөлек қарастырыңыз. Қайсысы қатесіз орындалады? Барлық дұрыс нұсқаны таңдаңыз."
+            }
+          ]
+        },
+        "options": [
+          {
+            "id": "o1",
+            "blocks": {
+              "kk": [
+                {
+                  "type": "code",
+                  "text": "INSERT INTO tt(nums) VALUES(11,22,33);",
+                  "language": "sql"
+                }
+              ]
+            }
+          },
+          {
+            "id": "o2",
+            "blocks": {
+              "kk": [
+                {
+                  "type": "code",
+                  "text": "INSERT INTO tt(nums) VALUES('11');",
+                  "language": "sql"
+                }
+              ]
+            }
+          },
+          {
+            "id": "o3",
+            "blocks": {
+              "kk": [
+                {
+                  "type": "code",
+                  "text": "INSERT INTO tt(nums) VALUES(5);",
+                  "language": "sql"
+                }
+              ]
+            }
+          },
+          {
+            "id": "o4",
+            "blocks": {
+              "kk": [
+                {
+                  "type": "code",
+                  "text": "INSERT INTO tt(nums, col2) VALUES(11,22);",
+                  "language": "sql"
+                }
+              ]
+            }
+          }
+        ],
+        "answer_spec": {
+          "option_ids": [
+            "o2",
+            "o3"
+          ],
+          "accepted": [],
+          "normalization": "trim"
+        },
+        "explanation": {
+          "kk": [
+            {
+              "type": "paragraph",
+              "text": "Бір nums бағанына бір мән беріледі. PostgreSQL '11' мәтінін бүтін санға айналдыра алады; 5 — бүтін сан. Бірінші сұраныста мән саны артық, соңғысында жоқ col2 бағаны көрсетілген."
+            }
+          ]
+        },
+        "provenance": [
+          {
+            "source_id": "297f719879bb3703c17658e8cbdb7c386997a97d64756937a1ba38ce54dd4849",
+            "locator": "12-тапсырма; PostgreSQL диалекті нақтыланған",
+            "derivation": "adapted"
+          }
+        ],
+        "required_assets": []
+      },
+      "review": {}
+    },
+    {
+      "slug": "it-sql-like-prefix",
+      "lesson": "it-sql-intro",
+      "purpose": "practice",
+      "content": {
+        "schema_version": 1,
+        "kind": "single_choice",
+        "family": "it:sql:like-prefix",
+        "question": {
+          "kk": [
+            {
+              "type": "paragraph",
+              "text": "t кестесінен name мәні латынның A әрпінен басталатын жолдарды таңдайтын сұранысты көрсетіңіз."
+            }
+          ]
+        },
+        "options": [
+          {
+            "id": "o1",
+            "blocks": {
+              "kk": [
+                {
+                  "type": "code",
+                  "text": "SELECT t WHERE name LIKE 'A%';",
+                  "language": "sql"
+                }
+              ]
+            }
+          },
+          {
+            "id": "o2",
+            "blocks": {
+              "kk": [
+                {
+                  "type": "code",
+                  "text": "SELECT % FROM t WHERE name LIKE 'A%';",
+                  "language": "sql"
+                }
+              ]
+            }
+          },
+          {
+            "id": "o3",
+            "blocks": {
+              "kk": [
+                {
+                  "type": "code",
+                  "text": "SELECT * FROM t WHERE name 'A%';",
+                  "language": "sql"
+                }
+              ]
+            }
+          },
+          {
+            "id": "o4",
+            "blocks": {
+              "kk": [
+                {
+                  "type": "code",
+                  "text": "SELECT * FROM t WHERE name LIKE 'A%';",
+                  "language": "sql"
+                }
+              ]
+            }
+          }
+        ],
+        "answer_spec": {
+          "option_ids": [
+            "o4"
+          ],
+          "accepted": [],
+          "normalization": "trim"
+        },
+        "explanation": {
+          "kk": [
+            {
+              "type": "paragraph",
+              "text": "SELECT * барлық бағанды алады. FROM t кестені көрсетеді. WHERE name LIKE 'A%' шарты A-дан кейін кез келген мәтін келуіне мүмкіндік береді."
+            }
+          ]
+        },
+        "provenance": [
+          {
+            "source_id": "297f719879bb3703c17658e8cbdb7c386997a97d64756937a1ba38ce54dd4849",
+            "locator": "7-тапсырма; тырнақшалар SQL ережесіне сай түзетілген",
+            "derivation": "adapted"
+          }
+        ],
+        "required_assets": []
+      },
+      "review": {}
+    },
+    {
+      "slug": "it-sql-count-rows",
+      "lesson": "it-sql-intro",
+      "purpose": "practice",
+      "content": {
+        "schema_version": 1,
+        "kind": "short_answer",
+        "family": "it:sql:count-rows",
+        "question": {
+          "kk": [
+            {
+              "type": "paragraph",
+              "text": "students кестесі төменде берілген. Сұраныс қандай сан қайтарады?"
+            },
+            {
+              "type": "table",
+              "headers": [
+                "id",
+                "name",
+                "score"
+              ],
+              "rows": [
+                [
+                  "1",
+                  "Amina",
+                  "90"
+                ],
+                [
+                  "2",
+                  "Arman",
+                  "75"
+                ],
+                [
+                  "3",
+                  "Dana",
+                  "85"
+                ]
+              ]
+            },
+            {
+              "type": "code",
+              "text": "SELECT COUNT(*) FROM students WHERE score >= 80;",
+              "language": "sql"
+            }
+          ]
+        },
+        "options": [],
+        "answer_spec": {
+          "option_ids": [],
+          "accepted": [
+            "2"
+          ],
+          "normalization": "trim"
+        },
+        "explanation": {
+          "kk": [
+            {
+              "type": "paragraph",
+              "text": "Шартқа Amina (90) және Dana (85) сәйкес келеді. Сондықтан COUNT(*) нәтижесі 2."
+            }
+          ]
+        },
+        "provenance": [
+          {
+            "source_id": "297f719879bb3703c17658e8cbdb7c386997a97d64756937a1ba38ce54dd4849",
+            "locator": "SELECT және WHERE тақырыбы бойынша жаңа кестелі жаттығу",
+            "derivation": "authored_example"
+          }
+        ],
+        "required_assets": []
+      },
+      "review": {}
+    },
+    {
+      "slug": "it-sql-not-null",
+      "lesson": "it-sql-intro",
+      "purpose": "practice",
+      "content": {
+        "schema_version": 1,
+        "kind": "single_choice",
+        "family": "it:sql:not-null",
+        "question": {
+          "kk": [
+            {
+              "type": "paragraph",
+              "text": "SQL кестесіндегі NOT NULL шектеуі нені білдіреді?"
+            }
+          ]
+        },
+        "options": [
+          {
+            "id": "o1",
+            "blocks": {
+              "kk": [
+                {
+                  "type": "paragraph",
+                  "text": "Бұл бағанда NULL мәні сақталмайды."
+                }
+              ]
+            }
+          },
+          {
+            "id": "o2",
+            "blocks": {
+              "kk": [
+                {
+                  "type": "paragraph",
+                  "text": "Бағандағы барлық мәндер өшіріледі."
+                }
+              ]
+            }
+          },
+          {
+            "id": "o3",
+            "blocks": {
+              "kk": [
+                {
+                  "type": "paragraph",
+                  "text": "Әр мән міндетті түрде қайталанбайды."
+                }
+              ]
+            }
+          },
+          {
+            "id": "o4",
+            "blocks": {
+              "kk": [
+                {
+                  "type": "paragraph",
+                  "text": "Тек нөл санын сақтауға болады."
+                }
+              ]
+            }
+          }
+        ],
+        "answer_spec": {
+          "option_ids": [
+            "o1"
+          ],
+          "accepted": [],
+          "normalization": "trim"
+        },
+        "explanation": {
+          "kk": [
+            {
+              "type": "paragraph",
+              "text": "NOT NULL бағанда NULL мәнінің болуына тыйым салады. Ол бағанды өшірмейді және мәндердің қайталануын өздігінен тоқтатпайды."
+            }
+          ]
+        },
+        "provenance": [
+          {
+            "source_id": "297f719879bb3703c17658e8cbdb7c386997a97d64756937a1ba38ce54dd4849",
+            "locator": "9-тапсырма; NULL және бос мәтін ұғымдары ажыратылған",
+            "derivation": "adapted"
+          }
+        ],
+        "required_assets": []
+      },
+      "review": {}
+    },
+    {
+      "slug": "it-sql-insert-command",
+      "lesson": "it-sql-intro",
+      "purpose": "diagnostic",
+      "content": {
+        "schema_version": 1,
+        "kind": "single_choice",
+        "family": "it:sql:insert-command",
+        "question": {
+          "kk": [
+            {
+              "type": "paragraph",
+              "text": "Кестеге жаңа жол қосатын SQL командасын таңдаңыз."
+            }
+          ]
+        },
+        "options": [
+          {
+            "id": "o1",
+            "blocks": {
+              "kk": [
+                {
+                  "type": "paragraph",
+                  "text": "ENTER"
+                }
+              ]
+            }
+          },
+          {
+            "id": "o2",
+            "blocks": {
+              "kk": [
+                {
+                  "type": "code",
+                  "text": "INSERT INTO",
+                  "language": "sql"
+                }
+              ]
+            }
+          },
+          {
+            "id": "o3",
+            "blocks": {
+              "kk": [
+                {
+                  "type": "code",
+                  "text": "INSERT IN",
+                  "language": "sql"
+                }
+              ]
+            }
+          },
+          {
+            "id": "o4",
+            "blocks": {
+              "kk": [
+                {
+                  "type": "code",
+                  "text": "ALTER TABLE",
+                  "language": "sql"
+                }
+              ]
+            }
+          }
+        ],
+        "answer_spec": {
+          "option_ids": [
+            "o2"
+          ],
+          "accepted": [],
+          "normalization": "trim"
+        },
+        "explanation": {
+          "kk": [
+            {
+              "type": "paragraph",
+              "text": "INSERT INTO кестеге жаңа жол қосады. ALTER TABLE кестенің құрылымын өзгертеді."
+            }
+          ]
+        },
+        "provenance": [
+          {
+            "source_id": "297f719879bb3703c17658e8cbdb7c386997a97d64756937a1ba38ce54dd4849",
+            "locator": "10-тапсырма",
+            "derivation": "transcribed"
+          }
+        ],
+        "required_assets": []
+      },
+      "review": {}
+    },
+    {
+      "slug": "it-sql-update-row",
+      "lesson": "it-sql-intro",
+      "purpose": "verification",
+      "content": {
+        "schema_version": 1,
+        "kind": "single_choice",
+        "family": "it:sql:update-row",
+        "question": {
+          "kk": [
+            {
+              "type": "paragraph",
+              "text": "db кестесінде Aty мәні 'empty' болатын жолдарды 'Arman' деп өзгертетін сұранысты таңдаңыз."
+            }
+          ]
+        },
+        "options": [
+          {
+            "id": "o1",
+            "blocks": {
+              "kk": [
+                {
+                  "type": "code",
+                  "text": "UPDATE db SET Aty = 'Arman' WHERE Aty = 'empty';",
+                  "language": "sql"
+                }
+              ]
+            }
+          },
+          {
+            "id": "o2",
+            "blocks": {
+              "kk": [
+                {
+                  "type": "code",
+                  "text": "ALTER db SET Aty = 'Arman' WHERE Aty = 'empty';",
+                  "language": "sql"
+                }
+              ]
+            }
+          },
+          {
+            "id": "o3",
+            "blocks": {
+              "kk": [
+                {
+                  "type": "code",
+                  "text": "UPDATE db ADD Aty = 'Arman' WHERE Aty = 'empty';",
+                  "language": "sql"
+                }
+              ]
+            }
+          },
+          {
+            "id": "o4",
+            "blocks": {
+              "kk": [
+                {
+                  "type": "code",
+                  "text": "SELECT db SET Aty = 'Arman' IF Aty = 'empty';",
+                  "language": "sql"
+                }
+              ]
+            }
+          }
+        ],
+        "answer_spec": {
+          "option_ids": [
+            "o1"
+          ],
+          "accepted": [],
+          "normalization": "trim"
+        },
+        "explanation": {
+          "kk": [
+            {
+              "type": "paragraph",
+              "text": "UPDATE бар жолды өзгертеді, SET жаңа мәнді береді, WHERE өзгертілетін жолдарды шектейді."
+            }
+          ]
+        },
+        "provenance": [
+          {
+            "source_id": "297f719879bb3703c17658e8cbdb7c386997a97d64756937a1ba38ce54dd4849",
+            "locator": "13-тапсырма; SQL тырнақшалары түзетілген",
+            "derivation": "adapted"
+          }
+        ],
+        "required_assets": []
+      },
+      "review": {}
+    },
+    {
+      "slug": "it-sql-delete-filter",
+      "lesson": "it-sql-intro",
+      "purpose": "verification",
+      "content": {
+        "schema_version": 1,
+        "kind": "short_answer",
+        "family": "it:sql:delete-filter",
+        "question": {
+          "kk": [
+            {
+              "type": "paragraph",
+              "text": "students кестесінде id мәндері 1, 2, 3 болатын үш жол бар. Сұраныстан кейін неше жол қалады?"
+            },
+            {
+              "type": "code",
+              "text": "DELETE FROM students WHERE id = 2;",
+              "language": "sql"
+            }
+          ]
+        },
+        "options": [],
+        "answer_spec": {
+          "option_ids": [],
+          "accepted": [
+            "2"
+          ],
+          "normalization": "trim"
+        },
+        "explanation": {
+          "kk": [
+            {
+              "type": "paragraph",
+              "text": "WHERE id = 2 тек бір жолды таңдайды. Үш жолдың біреуі өшеді, екеуі қалады."
+            }
+          ]
+        },
+        "provenance": [
+          {
+            "source_id": "297f719879bb3703c17658e8cbdb7c386997a97d64756937a1ba38ce54dd4849",
+            "locator": "Кестедегі жолды өзгерту тақырыбы бойынша жаңа жаттығу",
+            "derivation": "authored_example"
+          }
+        ],
+        "required_assets": []
+      },
+      "review": {}
+    },
+    {
+      "slug": "it-sql-primary-key",
+      "lesson": "it-sql-intro",
+      "purpose": "verification",
+      "content": {
+        "schema_version": 1,
+        "kind": "multiple_choice",
+        "family": "it:sql:primary-key",
+        "question": {
+          "kk": [
+            {
+              "type": "paragraph",
+              "text": "PRIMARY KEY бағанына қойылатын екі талапты таңдаңыз."
+            }
+          ]
+        },
+        "options": [
+          {
+            "id": "o1",
+            "blocks": {
+              "kk": [
+                {
+                  "type": "paragraph",
+                  "text": "Мәндері қайталанбайды."
+                }
+              ]
+            }
+          },
+          {
+            "id": "o2",
+            "blocks": {
+              "kk": [
+                {
+                  "type": "paragraph",
+                  "text": "Барлық мәндері бірдей болады."
+                }
+              ]
+            }
+          },
+          {
+            "id": "o3",
+            "blocks": {
+              "kk": [
+                {
+                  "type": "paragraph",
+                  "text": "NULL мәні болмайды."
+                }
+              ]
+            }
+          },
+          {
+            "id": "o4",
+            "blocks": {
+              "kk": [
+                {
+                  "type": "paragraph",
+                  "text": "Тек мәтін сақтайды."
+                }
+              ]
+            }
+          },
+          {
+            "id": "o5",
+            "blocks": {
+              "kk": [
+                {
+                  "type": "paragraph",
+                  "text": "Тек теріс сан сақтайды."
+                }
+              ]
+            }
+          },
+          {
+            "id": "o6",
+            "blocks": {
+              "kk": [
+                {
+                  "type": "paragraph",
+                  "text": "Баған міндетті түрде соңында тұрады."
+                }
+              ]
+            }
+          }
+        ],
+        "answer_spec": {
+          "option_ids": [
+            "o1",
+            "o3"
+          ],
+          "accepted": [],
+          "normalization": "trim"
+        },
+        "explanation": {
+          "kk": [
+            {
+              "type": "paragraph",
+              "text": "Негізгі кілт әр жазбаны бірмәнді ажыратады. Сондықтан оның мәні қайталанбайды және NULL болмайды. Кілт міндетті түрде мәтін не теріс сан болуы шарт емес."
+            }
+          ]
+        },
+        "provenance": [
+          {
+            "source_id": "297f719879bb3703c17658e8cbdb7c386997a97d64756937a1ba38ce54dd4849",
+            "locator": "23-слайдтағы идентификаторлар бойынша жаңа жаттығу",
+            "derivation": "authored_example"
+          }
+        ],
+        "required_assets": []
+      },
+      "review": {}
+    },
+    {
+      "slug": "it-numbers-source-1",
+      "lesson": "it-numbers-intro",
+      "purpose": "practice",
+      "content": {
+        "schema_version": 1,
+        "kind": "short_answer",
+        "family": "it:numbers:binary-minus-octal",
+        "question": {
+          "kk": [
+            {
+              "type": "paragraph",
+              "text": "Амалды орындап, нәтижені сұрақ белгісінің астында көрсетілген санау жүйесінде жазыңыз. Жауап өрісіне негіз индексін қоспаңыз."
+            },
+            {
+              "type": "formula",
+              "text": "10110₂ − 705₈ = ?₁₀"
+            }
+          ]
+        },
+        "options": [],
+        "answer_spec": {
+          "option_ids": [],
+          "accepted": [
+            "-431"
+          ],
+          "normalization": "trim"
+        },
+        "explanation": {
+          "kk": [
+            {
+              "type": "paragraph",
+              "text": "10110₂ = 22₁₀; 705₈ = 7·64 + 5 = 453₁₀. 22 − 453 = −431."
+            }
+          ]
+        },
+        "provenance": [
+          {
+            "source_id": "297f719879bb3703c17658e8cbdb7c386997a97d64756937a1ba38ce54dd4849",
+            "locator": "1-тапсырма; бастапқы индекстер сақталған",
+            "derivation": "transcribed"
+          }
+        ],
+        "required_assets": []
+      },
+      "review": {}
+    },
+    {
+      "slug": "it-numbers-source-2",
+      "lesson": "it-numbers-intro",
+      "purpose": "practice",
+      "content": {
+        "schema_version": 1,
+        "kind": "short_answer",
+        "family": "it:numbers:hex-plus-binary",
+        "question": {
+          "kk": [
+            {
+              "type": "paragraph",
+              "text": "Амалды орындап, нәтижені сұрақ белгісінің астында көрсетілген санау жүйесінде жазыңыз. Жауап өрісіне негіз индексін қоспаңыз."
+            },
+            {
+              "type": "formula",
+              "text": "A2₁₆ + 101101₂ = ?₂"
+            }
+          ]
+        },
+        "options": [],
+        "answer_spec": {
+          "option_ids": [],
+          "accepted": [
+            "11001111"
+          ],
+          "normalization": "trim"
+        },
+        "explanation": {
+          "kk": [
+            {
+              "type": "paragraph",
+              "text": "A2₁₆ = 162₁₀; 101101₂ = 45₁₀. Қосынды 207₁₀ = 11001111₂."
+            }
+          ]
+        },
+        "provenance": [
+          {
+            "source_id": "297f719879bb3703c17658e8cbdb7c386997a97d64756937a1ba38ce54dd4849",
+            "locator": "2-тапсырма; бастапқы индекстер сақталған",
+            "derivation": "transcribed"
+          }
+        ],
+        "required_assets": []
+      },
+      "review": {}
+    },
+    {
+      "slug": "it-numbers-source-3",
+      "lesson": "it-numbers-intro",
+      "purpose": "practice",
+      "content": {
+        "schema_version": 1,
+        "kind": "short_answer",
+        "family": "it:numbers:hex-plus-decimal",
+        "question": {
+          "kk": [
+            {
+              "type": "paragraph",
+              "text": "Амалды орындап, нәтижені сұрақ белгісінің астында көрсетілген санау жүйесінде жазыңыз. Жауап өрісіне негіз индексін қоспаңыз."
+            },
+            {
+              "type": "formula",
+              "text": "BB₁₆ + 101₁₀ = ?₈"
+            }
+          ]
+        },
+        "options": [],
+        "answer_spec": {
+          "option_ids": [],
+          "accepted": [
+            "440"
+          ],
+          "normalization": "trim"
+        },
+        "explanation": {
+          "kk": [
+            {
+              "type": "paragraph",
+              "text": "BB₁₆ = 11·16 + 11 = 187₁₀. 187 + 101 = 288; 288₁₀ = 440₈."
+            }
+          ]
+        },
+        "provenance": [
+          {
+            "source_id": "297f719879bb3703c17658e8cbdb7c386997a97d64756937a1ba38ce54dd4849",
+            "locator": "3-тапсырма; бастапқы индекстер сақталған",
+            "derivation": "transcribed"
+          }
+        ],
+        "required_assets": []
+      },
+      "review": {}
+    },
+    {
+      "slug": "it-numbers-source-4",
+      "lesson": "it-numbers-intro",
+      "purpose": "practice",
+      "content": {
+        "schema_version": 1,
+        "kind": "short_answer",
+        "family": "it:numbers:binary-minus-octal",
+        "question": {
+          "kk": [
+            {
+              "type": "paragraph",
+              "text": "Амалды орындап, нәтижені сұрақ белгісінің астында көрсетілген санау жүйесінде жазыңыз. Жауап өрісіне негіз индексін қоспаңыз."
+            },
+            {
+              "type": "formula",
+              "text": "1101₂ − 324₈ = ?₁₀"
+            }
+          ]
+        },
+        "options": [],
+        "answer_spec": {
+          "option_ids": [],
+          "accepted": [
+            "-199"
+          ],
+          "normalization": "trim"
+        },
+        "explanation": {
+          "kk": [
+            {
+              "type": "paragraph",
+              "text": "1101₂ = 13₁₀; 324₈ = 3·64 + 2·8 + 4 = 212₁₀. 13 − 212 = −199."
+            }
+          ]
+        },
+        "provenance": [
+          {
+            "source_id": "297f719879bb3703c17658e8cbdb7c386997a97d64756937a1ba38ce54dd4849",
+            "locator": "4-тапсырма; бастапқы индекстер сақталған",
+            "derivation": "transcribed"
+          }
+        ],
+        "required_assets": []
+      },
+      "review": {}
+    },
+    {
+      "slug": "it-numbers-source-5",
+      "lesson": "it-numbers-intro",
+      "purpose": "practice",
+      "content": {
+        "schema_version": 1,
+        "kind": "short_answer",
+        "family": "it:numbers:hex-plus-binary",
+        "question": {
+          "kk": [
+            {
+              "type": "paragraph",
+              "text": "Амалды орындап, нәтижені сұрақ белгісінің астында көрсетілген санау жүйесінде жазыңыз. Жауап өрісіне негіз индексін қоспаңыз."
+            },
+            {
+              "type": "formula",
+              "text": "9A₁₆ + 100111₂ = ?₂"
+            }
+          ]
+        },
+        "options": [],
+        "answer_spec": {
+          "option_ids": [],
+          "accepted": [
+            "11000001"
+          ],
+          "normalization": "trim"
+        },
+        "explanation": {
+          "kk": [
+            {
+              "type": "paragraph",
+              "text": "9A₁₆ = 154₁₀; 100111₂ = 39₁₀. 154 + 39 = 193; 193₁₀ = 11000001₂."
+            }
+          ]
+        },
+        "provenance": [
+          {
+            "source_id": "297f719879bb3703c17658e8cbdb7c386997a97d64756937a1ba38ce54dd4849",
+            "locator": "5-тапсырма; бастапқы индекстер сақталған",
+            "derivation": "transcribed"
+          }
+        ],
+        "required_assets": []
+      },
+      "review": {}
+    },
+    {
+      "slug": "it-numbers-source-6",
+      "lesson": "it-numbers-intro",
+      "purpose": "diagnostic",
+      "content": {
+        "schema_version": 1,
+        "kind": "short_answer",
+        "family": "it:numbers:hex-plus-decimal",
+        "question": {
+          "kk": [
+            {
+              "type": "paragraph",
+              "text": "Амалды орындап, нәтижені сұрақ белгісінің астында көрсетілген санау жүйесінде жазыңыз. Жауап өрісіне негіз индексін қоспаңыз."
+            },
+            {
+              "type": "formula",
+              "text": "C7₁₆ + 85₁₀ = ?₈"
+            }
+          ]
+        },
+        "options": [],
+        "answer_spec": {
+          "option_ids": [],
+          "accepted": [
+            "434"
+          ],
+          "normalization": "trim"
+        },
+        "explanation": {
+          "kk": [
+            {
+              "type": "paragraph",
+              "text": "C7₁₆ = 12·16 + 7 = 199₁₀. 199 + 85 = 284; 284₁₀ = 434₈."
+            }
+          ]
+        },
+        "provenance": [
+          {
+            "source_id": "297f719879bb3703c17658e8cbdb7c386997a97d64756937a1ba38ce54dd4849",
+            "locator": "6-тапсырма; бастапқы индекстер сақталған",
+            "derivation": "transcribed"
+          }
+        ],
+        "required_assets": []
+      },
+      "review": {}
+    },
+    {
+      "slug": "it-numbers-source-7",
+      "lesson": "it-numbers-intro",
+      "purpose": "verification",
+      "content": {
+        "schema_version": 1,
+        "kind": "short_answer",
+        "family": "it:numbers:binary-minus-octal",
+        "question": {
+          "kk": [
+            {
+              "type": "paragraph",
+              "text": "Амалды орындап, нәтижені сұрақ белгісінің астында көрсетілген санау жүйесінде жазыңыз. Жауап өрісіне негіз индексін қоспаңыз."
+            },
+            {
+              "type": "formula",
+              "text": "111001₂ − 543₈ = ?₁₀"
+            }
+          ]
+        },
+        "options": [],
+        "answer_spec": {
+          "option_ids": [],
+          "accepted": [
+            "-298"
+          ],
+          "normalization": "trim"
+        },
+        "explanation": {
+          "kk": [
+            {
+              "type": "paragraph",
+              "text": "111001₂ = 57₁₀; 543₈ = 5·64 + 4·8 + 3 = 355₁₀. 57 − 355 = −298."
+            }
+          ]
+        },
+        "provenance": [
+          {
+            "source_id": "297f719879bb3703c17658e8cbdb7c386997a97d64756937a1ba38ce54dd4849",
+            "locator": "7-тапсырма; бастапқы индекстер сақталған",
+            "derivation": "transcribed"
+          }
+        ],
+        "required_assets": []
+      },
+      "review": {}
+    },
+    {
+      "slug": "it-numbers-source-8",
+      "lesson": "it-numbers-intro",
+      "purpose": "verification",
+      "content": {
+        "schema_version": 1,
+        "kind": "short_answer",
+        "family": "it:numbers:hex-plus-binary",
+        "question": {
+          "kk": [
+            {
+              "type": "paragraph",
+              "text": "Амалды орындап, нәтижені сұрақ белгісінің астында көрсетілген санау жүйесінде жазыңыз. Жауап өрісіне негіз индексін қоспаңыз."
+            },
+            {
+              "type": "formula",
+              "text": "1F₁₆ + 110010₂ = ?₂"
+            }
+          ]
+        },
+        "options": [],
+        "answer_spec": {
+          "option_ids": [],
+          "accepted": [
+            "1010001"
+          ],
+          "normalization": "trim"
+        },
+        "explanation": {
+          "kk": [
+            {
+              "type": "paragraph",
+              "text": "1F₁₆ = 31₁₀; 110010₂ = 50₁₀. 31 + 50 = 81; 81₁₀ = 1010001₂."
+            }
+          ]
+        },
+        "provenance": [
+          {
+            "source_id": "297f719879bb3703c17658e8cbdb7c386997a97d64756937a1ba38ce54dd4849",
+            "locator": "8-тапсырма; бастапқы индекстер сақталған",
+            "derivation": "transcribed"
+          }
+        ],
+        "required_assets": []
+      },
+      "review": {}
+    },
+    {
+      "slug": "it-numbers-source-9",
+      "lesson": "it-numbers-intro",
+      "purpose": "verification",
+      "content": {
+        "schema_version": 1,
+        "kind": "short_answer",
+        "family": "it:numbers:hex-plus-decimal",
+        "question": {
+          "kk": [
+            {
+              "type": "paragraph",
+              "text": "Амалды орындап, нәтижені сұрақ белгісінің астында көрсетілген санау жүйесінде жазыңыз. Жауап өрісіне негіз индексін қоспаңыз."
+            },
+            {
+              "type": "formula",
+              "text": "A9₁₆ + 63₁₀ = ?₈"
+            }
+          ]
+        },
+        "options": [],
+        "answer_spec": {
+          "option_ids": [],
+          "accepted": [
+            "350"
+          ],
+          "normalization": "trim"
+        },
+        "explanation": {
+          "kk": [
+            {
+              "type": "paragraph",
+              "text": "A9₁₆ = 10·16 + 9 = 169₁₀. 169 + 63 = 232; 232₁₀ = 350₈."
+            }
+          ]
+        },
+        "provenance": [
+          {
+            "source_id": "297f719879bb3703c17658e8cbdb7c386997a97d64756937a1ba38ce54dd4849",
+            "locator": "9-тапсырма; бастапқы индекстер сақталған",
+            "derivation": "transcribed"
+          }
+        ],
+        "required_assets": []
+      },
+      "review": {}
+    }
+  ]
+}

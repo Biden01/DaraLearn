@@ -2,11 +2,12 @@ import { useEffect, useRef, useState } from "react";
 import { api } from "../api.js";
 import { Bar, Icon, Loading, MathText, useApp } from "../ui.jsx";
 import { AwayNote, useAwayTracker } from "../Trust.jsx";
+import { AnswerInput, Question, toggleAnswer } from "../LearningContent.jsx";
 
 const SKIP = -1; // «Не знаю»: вопрос пройден, но ответа нет — это не ошибка, а отсутствие данных
 
 export default function TestRun({ id }) {
-  const { t, L, toast } = useApp();
+  const { t, L, lang, toast } = useApp();
   const [a, setA] = useState(null);
   const [i, setI] = useState(0);
   const [ans, setAns] = useState({});
@@ -52,7 +53,7 @@ export default function TestRun({ id }) {
   const task = a.tasks[i];
   const last = i === a.tasks.length - 1;
 
-  function choose(j) { setAns((s) => ({ ...s, [task.id]: j })); }
+  function choose(j) { setAns((s) => ({ ...s, [task.id]: j === SKIP ? SKIP : toggleAnswer(task, s[task.id], j) })); }
   function next() { if (last) submit(false); else setI(i + 1); }
 
   async function submit(timeout) {
@@ -89,15 +90,14 @@ export default function TestRun({ id }) {
         <span className={`timer ${left < 60 ? "low" : ""}`} aria-label={q.left}><Icon n="clock" s={18} />{mm}:{ss}</span>
       </div>
       <div className="focus-body">
-        <div className="question"><MathText>{L(task.question)}</MathText></div>
-        {task.options.map((o, j) => (
-          <button key={j} className={`option ${ans[task.id] === j ? "sel" : ""}`} onClick={() => choose(j)} aria-pressed={ans[task.id] === j}>
-            <span className="l">{"ABCD"[j]}</span><MathText>{L(o)}</MathText><span className="k">{j + 1}</span>
-          </button>
-        ))}
+        <div className="question"><Question task={task} /></div>
+        <AnswerInput task={task} value={ans[task.id]} onChange={(value) => setAns((s) => ({ ...s, [task.id]: value }))} disabled={sending} />
         <button className={`option ${ans[task.id] === SKIP ? "sel" : ""}`} style={{ justifyContent: "center", color: "var(--muted)" }} onClick={() => { choose(SKIP); if (!last) setI(i + 1); }}>{q.dontKnow}</button>
-        <p className="muted small" style={{ textAlign: "center", marginTop: 18 }}><Icon n="lock" s={14} /> {q.noAi}</p>
-        <AwayNote count={away.count} />
+        <p className="muted small" style={{ textAlign: "center", marginTop: 18 }}>
+          {a.kind === "practice" ? (lang === "kk" ? "Бұл — жаттығу. Аяқтаған соң жауаптары мен түсіндірмелерін көресің." : "Это практика. После завершения увидишь ответы и объяснения.")
+            : <><Icon n="lock" s={14} /> {q.noAi}</>}
+        </p>
+        {a.kind !== "practice" && <AwayNote count={away.count} />}
       </div>
       <div className="focus-foot">
         <div className="focus-foot-in">

@@ -11,6 +11,8 @@ from sqlalchemy.orm import Session
 from app.core.db import get_db
 from app.core.security import current_user, require_role
 from app.modules.content.models import Lesson, Task
+from app.modules.content.learning import (correct_answer, ensure_help_allowed, expose, family,
+                                         lesson_subject, version_payload)
 from app.modules.decisions.service import subject_lessons, sync_student
 from app.modules.events import pqs
 from app.modules.events.models import ActivityDay, LearningEvent
@@ -28,7 +30,8 @@ MAX_ROWS = 5000
 
 class PracticeIn(BaseModel):
     task_id: int
-    choice: int = Field(ge=0, le=9)
+    choice: int | None = Field(default=None, ge=0, le=19)
+    answer: dict | None = None
 
 
 @router.post("/practice")
@@ -37,16 +40,30 @@ def practice(payload: PracticeIn, user: User = Depends(current_user), db: Sessio
     task = db.get(Task, payload.task_id)
     if not task or task.purpose != "practice":
         raise HTTPException(status.HTTP_404_NOT_FOUND)
-    correct = payload.choice == task.answer
+    subject = lesson_subject(db, task.lesson_id)
+    if not subject or not subject.active:
+        raise HTTPException(404)
+    if subject.slug == "it":
+        ensure_help_allowed(db, user.id, [task.lesson_id])
+    rich = version_payload(task)
+    if rich and payload.answer is None:
+        raise HTTPException(422, "typed_answer_required")
+    if not rich and (payload.choice is None or payload.choice >= len(task.options)):
+        raise HTTPException(422, "invalid_choice")
+    correct = correct_answer(task, payload.answer if rich else payload.choice)
     db.add(LearningEvent(user_id=user.id, lesson_id=task.lesson_id, task_id=task.id, source="practice",
-                         correct=correct, choice=payload.choice))
+                         correct=correct, choice=None if rich else payload.choice,
+                         answer_payload=payload.answer if rich else None, task_version_id=task.content_version_id))
+    if rich:
+        expose(db, user.id, [family(task)], "practice")
     db.flush()
     st = compute_states(db, user.id).get(task.lesson_id)
     # верная практика по навыку с пробелом — это помощь; через 2 дня проверяем, удержалось ли
     if correct and st and st.status in ("gap", "learning"):
         schedule_check(db, user.id, task.lesson_id, "lesson")
     db.commit()
-    return {"correct": correct, "answer": task.answer, "explanation": task.explanation}
+    return {"correct": correct, "answer": rich["answer_spec"] if rich else task.answer,
+            "explanation": task.explanation, "explanation_blocks": rich["explanation"] if rich else None}
 
 
 LOCAL_TZ = timezone(timedelta(hours=5))  # Казахстан

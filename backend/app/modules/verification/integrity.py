@@ -76,6 +76,8 @@ def public(task: Task, order: dict | None) -> dict:
     """Задание без ответа, варианты — в порядке этой попытки."""
     out = task_public(task)
     out["options"] = [task.options[i] for i in _perm(order, task)]
+    if out.get("content"):
+        out["content"]["options"] = [out["content"]["options"][i] for i in _perm(order, task)]
     return out
 
 

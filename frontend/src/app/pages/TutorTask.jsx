@@ -1,6 +1,7 @@
 import { forwardRef, useEffect, useState } from "react";
 import { api } from "../api.js";
 import { Dara, Icon, MathText, Rich, useApp } from "../ui.jsx";
+import { AnswerInput, ContentBlocks, Question, TutorReply } from "../LearningContent.jsx";
 
 // Шаг 3 занятия: задача без подсказок — карточка от Dara прямо в ленте чата.
 // Помощь открывается после ошибки: лестница из 4 подсказок и кнопка «позвать учителя».
@@ -22,7 +23,7 @@ const TutorTask = forwardRef(function TutorTask({ session, setSession, onCheck, 
     if (answered || busy) return;
     setPicked(j); setBusy(true);
     try {
-      const r = await api(`/tutor/sessions/${session.id}/attempt`, { method: "POST", body: { choice: j } });
+      const r = await api(`/tutor/sessions/${session.id}/attempt`, { method: "POST", body: task.content ? { answer: j } : { choice: j } });
       setSession((s) => ({ ...s, stage: r.next_stage, first_attempt_correct: r.correct }));
     } catch { setPicked(null); toast(t.error); }
     setBusy(false);
@@ -55,16 +56,17 @@ const TutorTask = forwardRef(function TutorTask({ session, setSession, onCheck, 
           {answered && <span className={`badge ${ok ? "green" : "red"}`}>{ok ? h.rightShort : h.wrongShort}</span>}
         </div>
         {!answered && <p className="muted small" style={{ margin: "0 0 10px" }}>{h.firstHint}</p>}
-        <div className="q"><MathText>{L(task.question)}</MathText></div>
-        <div className="opts">
+        <div className="q"><Question task={task} /></div>
+        {task.content ? <><AnswerInput task={task} value={picked} onChange={setPicked} disabled={answered || busy} />
+          {!answered && <button className="btn sm" disabled={!picked || busy} onClick={() => choose(picked)}>{t.lesson.check}</button>}</> : <div className="opts">
           {task.options.map((o, j) => (
             <button key={j} disabled={answered || busy}
               className={picked === j ? (answered ? (ok ? "right" : "wrong") : "picked") : ""}
               onClick={() => choose(j)}>
-              <span className="opt-letter">{"ABCDEF"[j]}</span><MathText>{L(o)}</MathText>
+              <span className="opt-letter">{String.fromCharCode(65 + j)}</span><MathText>{L(o)}</MathText>
             </button>
           ))}
-        </div>
+        </div>}
         {ok && (
           <div className="task-card-foot"><b className="st-mastered">{h.right}</b><button className="btn sm" onClick={onCheck}>{h.toCheck}</button></div>
         )}
@@ -72,7 +74,7 @@ const TutorTask = forwardRef(function TutorTask({ session, setSession, onCheck, 
           <>
             <p className="task-card-note">{h.wrong}</p>
             {hints.map((x) => (
-              <div key={x.level} className="hint"><b><Icon n="bulb" s={14} /> {x.level}. {h.hintLevel[x.level - 1]}</b><Rich text={x.hint} />
+              <div key={x.level} className="hint"><b><Icon n="bulb" s={14} /> {x.level}. {h.hintLevel[x.level - 1]}</b>{x.blocks ? <ContentBlocks value={x.blocks} /> : <TutorReply text={x.hint} />}
                 {x.check_required && <p className="muted small" style={{ margin: "6px 0 0" }}>{h.lastHint}</p>}</div>
             ))}
             <div className="task-card-foot">

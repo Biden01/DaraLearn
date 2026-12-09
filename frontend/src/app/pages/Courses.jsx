@@ -17,7 +17,7 @@ export function Chain({ lessons, current }) {
 }
 
 export default function Courses() {
-  const { t, L, startTest, route } = useApp();
+  const { t, L, lang, startTest, route } = useApp();
   // Пән слагы URL-ден келеді (#/courses/<slug>); параметрсіз #/courses — бұрынғыша «math».
   // Жаңа пән қосылғанда бұл бетке өзгеріс керек емес: деректі backend /content/courses береді.
   const subject = route.param || "math";
@@ -34,11 +34,12 @@ export default function Courses() {
     <>
       <Crumb items={[[t.nav.subjects, "#/subjects"], [subjectTitle]]} />
       <h1>{subjectTitle}</h1>
-      <p className="subtitle">{c.sub}</p>
+      <p className="subtitle">{subject === "it" ? (lang === "kk" ? "ҰБТ-ға дайындық: сабақтар, түсіндіру материалдары және тақырыптық quiz." : "Подготовка к ЕНТ: уроки, объяснения и тематические quiz.") : c.sub}</p>
+      {subject === "it" && <a href="#/quiz?subject=it" className="btn ghost" style={{ marginBottom: 20 }}>Quiz</a>}
       {!list.length && <p className="muted">{t.subjects.soonText}</p>}
       {rec && (
         <div className="card soft" style={{ marginBottom: 28 }}>
-          <div className="muted small" style={{ marginBottom: 14 }}>{c.recommended} · {L(rec.subject_title)} · {t.grade(rec.grade)}</div>
+          <div className="muted small" style={{ marginBottom: 14 }}>{c.recommended} · {L(rec.subject_title)}{rec.grade ? ` · ${t.grade(rec.grade)}` : ""}</div>
           <div className="row rec-hero" style={{ gap: 18, alignItems: "flex-start" }}>
             <Box sym={rec.sym} size={56} />
             <div className="grow">

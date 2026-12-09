@@ -12,6 +12,7 @@ class TutorSession(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     lesson_id: Mapped[int | None] = mapped_column(ForeignKey("lessons.id"), nullable=True)
+    subject_id: Mapped[int | None] = mapped_column(ForeignKey("subjects.id"), nullable=True)
     recommendation_id: Mapped[int | None] = mapped_column(ForeignKey("recommendations.id", ondelete="SET NULL"), nullable=True)
     goal: Mapped[str] = mapped_column(String(300), default="", server_default="")
     stage: Mapped[int] = mapped_column(Integer, default=1, server_default="1")  # 1–9
@@ -32,6 +33,8 @@ class TutorSession(Base):
     check_order: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     check_started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     check_integrity: Mapped[dict | None] = mapped_column(JSON, nullable=True)  # как прошла проверка (integrity.record)
+    check_snapshots: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    first_task_snapshot: Mapped[dict | None] = mapped_column(JSON, nullable=True)
 
 
 class TutorMessage(Base):
@@ -44,4 +47,5 @@ class TutorMessage(Base):
     model: Mapped[str] = mapped_column(String(50), default="")
     input_tokens: Mapped[int] = mapped_column(Integer, default=0)
     output_tokens: Mapped[int] = mapped_column(Integer, default=0)
+    resources: Mapped[list | None] = mapped_column(JSON, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

@@ -92,6 +92,25 @@ def complete(system: str, messages: list[dict], tier: str = "main") -> tuple[str
     raise TutorUnavailable
 
 
+def complete_grounded(system: str, messages: list[dict], images: list[dict]) -> tuple[str, int, int]:
+    """Send images only to the existing vision provider; text fallback keeps reviewed captions."""
+    if not images:
+        return complete(system, messages)
+    if images and _main_ok():
+        enriched = [dict(m) for m in messages]
+        enriched[-1] = {"role": "user", "content": [
+            {"type": "text", "text": str(enriched[-1]["content"])}, *images]}
+        try:
+            return _call("main", system, enriched)
+        except TutorUnavailable:
+            log.warning("Tutor images unavailable; using reviewed textual descriptions")
+            if _fast_ok():
+                return _call("fast", system + "\nИзображения недоступны. Используй только проверенные текстовые описания; "
+                    "если их недостаточно, сообщи о недостатке данных, не додумывай рисунок.", messages)
+    return complete(system + "\nИспользуй проверенные текстовые описания изображений; "
+                    "если их недостаточно, сообщи о недостатке данных, не додумывай рисунок.", messages)
+
+
 def complete_vision(system: str, prompt: str, image_b64: str, mime: str = "image/jpeg") -> tuple[str, int, int]:
     """Как complete(), но с одной картинкой (vision): фото страницы тетради и т.п."""
     try:

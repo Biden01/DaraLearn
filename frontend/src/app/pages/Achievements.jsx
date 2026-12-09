@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { api } from "../api.js";
 import { Bar, Box, Crumb, Dara, Icon, Loading, MathText, Ring, useApp } from "../ui.jsx";
+import { AnswerValue, ContentBlocks, Question } from "../LearningContent.jsx";
 import { dateKk } from "../kk.js";
 
 // «Мои достижения»: все тесты (ПҚС/БЖБ, диагностика, проверка знаний) — динамика, где теряются баллы, разбор ошибок.
@@ -282,12 +283,12 @@ function TestDetail({ id }) {
                   <span className="ach-topic-chip">{L(m.lesson_title)}</span>
                   {m.error && <span className="ach-err">{a.errKinds[m.error]}</span>}
                 </div>
-                <p className="ach-q"><MathText>{L(m.question)}</MathText></p>
+                <div className="ach-q"><Question task={m} /></div>
                 <div className="ach-answers">
-                  <div className="ach-ans bad"><span>{a.your}</span><b>{m.choice != null ? <MathText>{L(m.options[m.choice])}</MathText> : a.noAnswer}</b></div>
-                  <div className="ach-ans good"><span>{a.right}</span><b><MathText>{L(m.options[m.answer])}</MathText></b></div>
+                  <div className="ach-ans bad"><span>{a.your}</span><div>{m.choice != null ? <AnswerValue task={m} answer={m.choice} /> : a.noAnswer}</div></div>
+                  <div className="ach-ans good"><span>{a.right}</span><AnswerValue task={m} answer={m.answer} /></div>
                 </div>
-                {m.explanation && L(m.explanation) && <p className="ach-ex"><MathText>{L(m.explanation)}</MathText></p>}
+                {m.explanation_blocks ? <ContentBlocks value={m.explanation_blocks} /> : m.explanation && L(m.explanation) && <p className="ach-ex"><MathText>{L(m.explanation)}</MathText></p>}
                 <TutorBtn lesson={m.lesson} task={m.task_id} />
               </div>
             )) : <p className="muted">{a.noMistakes}</p>}

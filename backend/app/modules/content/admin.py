@@ -8,12 +8,12 @@ from fastapi.responses import Response
 from openpyxl import Workbook, load_workbook
 from pydantic import BaseModel, Field
 from sqlalchemy import func, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, object_session
 
 from app.core.db import get_db
 from app.core.security import require_role
 from app.modules.content import generate as gen
-from app.modules.content.models import Course, Lesson, Task
+from app.modules.content.models import Course, Lesson, LessonResource, Subject, Task, TaskVersion
 from app.modules.content.service import set_theory
 from app.modules.events.models import LearningEvent
 from app.modules.school.models import User
@@ -63,9 +63,10 @@ class GenerateIn(BaseModel):
 
 
 def _task_out(t: Task, lesson_slug: str) -> dict:
+    version = object_session(t).get(TaskVersion, t.content_version_id) if t.content_version_id else None
     return {"id": t.id, "slug": t.slug, "lesson": lesson_slug, "purpose": t.purpose, "question": t.question,
             "options": t.options, "answer": t.answer, "option_errors": t.option_errors or [], "explanation": t.explanation,
-            "source": t.source}
+            "source": t.source, "versioned": bool(t.content_version_id), "content": version.payload if version else None}
 
 
 def _errors(payload: "TaskIn") -> list[str]:
@@ -93,9 +94,12 @@ def _check_prereqs(db: Session, slug: str, prereqs: list[str]) -> None:
 @router.get("/lessons")
 def lessons(user: User = Depends(require_role("admin")), db: Session = Depends(get_db)) -> list[dict]:
     counts = dict(db.execute(select(Task.lesson_id, func.count()).where(Task.purpose != "archived").group_by(Task.lesson_id)).all())
-    rows = db.execute(select(Lesson, Course).join(Course, Course.id == Lesson.course_id).order_by(Course.order, Lesson.order)).all()
+    resources = dict(db.execute(select(LessonResource.lesson_id, func.count()).where(LessonResource.published).group_by(LessonResource.lesson_id)).all())
+    rows = db.execute(select(Lesson, Course, Subject).join(Course, Course.id == Lesson.course_id)
+        .join(Subject, Subject.id == Course.subject_id).order_by(Subject.order, Course.order, Course.id, Lesson.order)).all()
     return [{"slug": l.slug, "title": l.title, "course": c.slug, "course_title": c.title, "prereqs": l.prereqs,
-             "tasks": counts.get(l.id, 0), "source": l.source} for l, c in rows]
+             "tasks": counts.get(l.id, 0), "resources": resources.get(l.id, 0), "subject": s.slug,
+             "subject_title": s.title, "source": l.source} for l, c, s in rows]
 
 
 @router.get("/lessons/{slug}")
@@ -103,7 +107,10 @@ def lesson(slug: str, user: User = Depends(require_role("admin")), db: Session =
     l = _lesson_or_404(db, slug)
     tasks = db.scalars(select(Task).where(Task.lesson_id == l.id).order_by(Task.id))
     return {"slug": l.slug, "title": l.title, "minutes": l.minutes, "theory": l.theory, "examples": l.examples,
-            "prereqs": l.prereqs, "source": l.source, "tasks": [_task_out(t, l.slug) for t in tasks]}
+            "prereqs": l.prereqs, "source": l.source, "tasks": [_task_out(t, l.slug) for t in tasks],
+            "resources": [{"id": r.id, "title": r.title, "blocks": r.blocks} for r in db.scalars(
+                select(LessonResource).where(LessonResource.lesson_id == l.id, LessonResource.published)
+                .order_by(LessonResource.order, LessonResource.id))]}
 
 
 @router.put("/lessons/{slug}")
@@ -180,6 +187,8 @@ def update_task(task_id: int, payload: TaskIn, user: User = Depends(require_role
     t = db.get(Task, task_id)
     if not t:
         raise HTTPException(status.HTTP_404_NOT_FOUND)
+    if t.content_version_id:
+        raise HTTPException(409, "versioned_content_requires_reviewed_import")
     if payload.answer >= len(payload.options):
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "bad_answer")
     l = _lesson_or_404(db, payload.lesson)
@@ -198,7 +207,7 @@ def archive_task(task_id: int, user: User = Depends(require_role("admin")), db: 
     if not t:
         raise HTTPException(status.HTTP_404_NOT_FOUND)
     used = db.scalar(select(func.count()).select_from(LearningEvent).where(LearningEvent.task_id == t.id))
-    if used:
+    if used or t.content_version_id:
         t.purpose, t.source = "archived", "admin"
     else:
         db.delete(t)
@@ -219,6 +228,8 @@ def export_tasks(user: User = Depends(require_role("admin")), db: Session = Depe
     rev = {v: k for k, v in PURPOSES.items()}
     rows = db.execute(select(Task, Lesson.slug).join(Lesson, Lesson.id == Task.lesson_id).order_by(Lesson.id, Task.id)).all()
     for t, slug in rows:
+        if t.content_version_id:
+            continue  # legacy spreadsheet cannot represent code, images, 6+ choices or typed keys
         opts = [_cell_text(o) for o in t.options] + [""] * (4 - len(t.options))
         ws.append([slug, rev[t.purpose], t.question.get("kk", ""), t.question.get("ru", ""), *opts[:4], t.answer + 1,
                    t.explanation.get("kk", ""), t.explanation.get("ru", ""), t.id])
@@ -226,6 +237,16 @@ def export_tasks(user: User = Depends(require_role("admin")), db: Session = Depe
     wb.save(buf)
     return Response(buf.getvalue(), media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                     headers={"Content-Disposition": 'attachment; filename="daralearn-tasks.xlsx"'})
+
+
+@router.get("/tasks-versioned.json")
+def export_versioned_tasks(user: User = Depends(require_role("admin")), db: Session = Depends(get_db)) -> dict:
+    """Lossless versioned content export; legacy Excel never truncates these records."""
+    rows = db.execute(select(Task, Lesson.slug, TaskVersion).join(Lesson, Lesson.id == Task.lesson_id)
+        .join(TaskVersion, TaskVersion.id == Task.content_version_id).order_by(Task.id)).all()
+    return {"schema_version": 1, "tasks": [{"id": t.id, "slug": t.slug, "lesson": slug,
+        "purpose": t.purpose, "version_id": v.id, "content_hash": v.content_hash,
+        "content": v.payload, "review": v.review, "published": v.published} for t, slug, v in rows]}
 
 
 @router.post("/tasks/import")
@@ -246,6 +267,10 @@ async def import_tasks(file: UploadFile = File(...), user: User = Depends(requir
             continue
         slug, purpose, qkk, qru, *opts = r[:8]
         ans, ekk, eru, tid = r[8], r[9], r[10], r[11]
+        existing_task = db.get(Task, int(float(tid))) if tid.replace(".", "").isdigit() else None
+        if existing_task and existing_task.content_version_id:
+            errors.append({"row": i, "field": "versioned_content_requires_reviewed_import"})
+            continue
         opts = [o for o in opts if o]
         problem = (None if slug in lessons else "lesson") or (None if purpose in PURPOSES else "purpose") \
             or (None if qkk and qru else "question") or (None if len(opts) >= 2 else "options") \

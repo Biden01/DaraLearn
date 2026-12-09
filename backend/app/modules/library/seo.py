@@ -38,7 +38,8 @@ def _abs(url: str | None) -> str | None:
 
 
 def _ld(data: dict) -> str:
-    return f'<script type="application/ld+json">{json.dumps(data, ensure_ascii=False).replace("</", "<\\/")}</script>'
+    encoded = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
+    return f'<script type="application/ld+json">{encoded}</script>'
 
 
 CSS = """

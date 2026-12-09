@@ -8,7 +8,7 @@ import { Bar, BookCard, Box, Crumb, Icon, Loading, useApp } from "../ui.jsx";
 // уже есть уроки (сейчас это то же множество, но проверка на progress.total оставлена
 // на будущее, если появятся предметы без прогресса).
 export default function Subjects() {
-  const { t, L, user } = useApp();
+  const { t, L, lang, user } = useApp();
   const [list, setList] = useState(null);
   useEffect(() => { api("/content/subjects").then(setList).catch(() => setList([])); }, []);
   if (!list) return <Loading />;
@@ -34,7 +34,7 @@ export default function Subjects() {
               <Box sym={x.sym} c={x.color} size={52} />
               <div className="grow">
                 <h2 className="subj-title">{L(x.title)}</h2>
-                <div className="muted small">{t.grade(user.grade)} · {sp.topics(x.progress.total)}</div>
+                <div className="muted small">{x.slug === "it" ? (lang === "kk" ? "ҰБТ-ға дайындық" : "Подготовка к ЕНТ") : t.grade(user.grade)} · {sp.topics(x.progress.total)}</div>
               </div>
               <b className="subj-pct">{x.progress.percent}%</b>
             </div>
@@ -53,6 +53,7 @@ export default function Subjects() {
             <div className="subj-actions">
               {x.next && <a href={`#/lesson/${x.next.slug}`} className="btn">{sp.cont} <Icon n="arrow" s={16} /></a>}
               <a href={`#/courses/${x.slug}`} className="btn ghost">{sp.go}</a>
+              <a href={`#/quiz?subject=${x.slug}`} className="btn ghost">Quiz <Icon n="check" s={16} /></a>
             </div>
           </article>
         ))}

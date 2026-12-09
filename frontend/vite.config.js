@@ -7,7 +7,7 @@ export default defineConfig({
   // с библиотекой DaraUstaz, у которой свои /assets — имена не должны пересекаться.
   build: { assetsDir: "dl-assets", rollupOptions: { input: { main: "index.html", ustaz: "ustaz.html" } } },
   server: {
-    proxy: { "/api": "http://localhost:8000" },
+    proxy: { "/api": process.env.DARALEARN_PREVIEW_API || "http://localhost:8000" },
     // страница #/docs импортирует ../docs/*.md — разрешаем dev-серверу читать корень репозитория
     fs: { allow: [".."] },
   },

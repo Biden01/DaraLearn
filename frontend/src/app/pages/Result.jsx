@@ -2,14 +2,17 @@ import { useEffect, useState } from "react";
 import { api } from "../api.js";
 import { Crumb, Loading, MathText, Ring, fox, useApp } from "../ui.jsx";
 import { actionHref } from "./actions.js";
+import { AnswerValue, ContentBlocks, Question } from "../LearningContent.jsx";
 
 export default function Result() {
   const { t, L, route, startTest } = useApp();
   const [a, setA] = useState(null);
   const [extra, setExtra] = useState(null);
   useEffect(() => {
-    api(`/verification/attempts/${route.param}`).then(setA).catch(() => setA(false));
-    api("/decisions/me").then(setExtra).catch(() => {});
+    api(`/verification/attempts/${route.param}`).then((value) => {
+      setA(value);
+      api(`/decisions/me?subject=${value.subject.slug}`).then(setExtra).catch(() => {});
+    }).catch(() => setA(false));
   }, [route.param]);
   if (a === null) return <Loading />;
   if (a === false) return <p className="muted">{t.error}</p>;
@@ -18,7 +21,8 @@ export default function Result() {
   const p = Math.round((100 * a.score) / a.total);
   const lessonIds = new Set(a.tasks.map((x) => x.lesson_id));
   const recs = (extra?.recommendations || []).filter((r) => r.priority >= 2).slice(0, 3);
-  const again = a.kind === "diagnostic" ? { kind: "diagnostic", subject: a.subject.slug }
+  const again = a.kind === "practice" ? { kind: "practice", subject: a.subject.slug, lessons: a.lesson_slugs, count: a.total }
+    : a.kind === "diagnostic" ? { kind: "diagnostic", subject: a.subject.slug }
     : a.lesson ? { kind: "verification", lesson: a.lesson.slug } : { kind: "verification", course: a.course.slug };
   return (
     <>
@@ -41,14 +45,14 @@ export default function Result() {
                 <div className="result-row" key={r.task_id}>
                   <span className={`badge ${r.choice == null ? "gray" : r.correct ? "green" : "red"}`}>{k + 1}</span>
                   <div className="grow">
-                    <div className="t-strong"><MathText>{L(task.question)}</MathText></div>
+                    <div className="t-strong"><Question task={task} /></div>
                     <div className="small" style={{ marginTop: 4 }}>
                       {r.choice == null
-                        ? <><span className="muted">{q.noAnswer}.</span> {t.lesson.correctIs} <b><MathText>{L(task.options[r.answer])}</MathText></b></>
-                        : <>{q.your}: <b className={r.correct ? "st-mastered" : "st-gap"}><MathText>{L(task.options[r.choice])}</MathText></b>
-                          {!r.correct && <> · {t.lesson.correctIs} <b><MathText>{L(task.options[r.answer])}</MathText></b></>}</>}
+                        ? <><span className="muted">{q.noAnswer}.</span> {t.lesson.correctIs} <AnswerValue task={task} answer={r.answer} /></>
+                        : <>{q.your}: <div className={r.correct ? "st-mastered" : "st-gap"}><AnswerValue task={task} answer={r.choice} /></div>
+                          {!r.correct && <>{t.lesson.correctIs} <AnswerValue task={task} answer={r.answer} /></>}</>}
                     </div>
-                    {!r.correct && <div className="ex"><MathText>{L(r.explanation)}</MathText></div>}
+                    {!r.correct && <div className="ex">{r.explanation_blocks ? <ContentBlocks value={r.explanation_blocks} /> : <MathText>{L(r.explanation)}</MathText>}</div>}
                   </div>
                 </div>
               );
@@ -75,7 +79,7 @@ export default function Result() {
           </div>
           <div className="card">
             <p className="card-title" style={{ marginBottom: 6 }}>{q.skills}</p>
-            <SkillList ids={lessonIds} />
+            <SkillList ids={lessonIds} subject={a.subject.slug} />
           </div>
         </div>
       </div>
@@ -83,10 +87,10 @@ export default function Result() {
   );
 }
 
-function SkillList({ ids }) {
+function SkillList({ ids, subject }) {
   const { t, L } = useApp();
   const [all, setAll] = useState(null);
-  useEffect(() => { api("/content/courses?subject=math").then((cs) => setAll(cs.flatMap((c) => c.lessons))).catch(() => {}); }, []);
+  useEffect(() => { api(`/content/courses?subject=${subject}`).then((cs) => setAll(cs.flatMap((c) => c.lessons))).catch(() => {}); }, [subject]);
   if (!all) return null;
   const shown = all.filter((l) => ids.has(l.id));
   return shown.map((l) => (

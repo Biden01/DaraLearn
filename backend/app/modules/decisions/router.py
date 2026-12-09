@@ -33,8 +33,8 @@ class DecisionIn(BaseModel):
     action: Literal["lesson", "tutor", "practice", "teacher", "verify", "prereq", "group"] | None = None
 
 
-def student_view(db: Session, student: User) -> dict:
-    lessons = subject_lessons(db)
+def student_view(db: Session, student: User, subject: str = "math") -> dict:
+    lessons = subject_lessons(db, subject)
     by_id = {l.id: l for l in lessons}
     recs = sync_student(db, student.id, lessons)
     db.commit()
@@ -63,8 +63,8 @@ def student_view(db: Session, student: User) -> dict:
 
 
 @router.get("/me")
-def my_decisions(user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
-    return student_view(db, user)
+def my_decisions(subject: str = "math", user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
+    return student_view(db, user, subject)
 
 
 class SeenIn(BaseModel):

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { api } from "../api.js";
 import { Bar, Box, Icon, Loading, MathText, fox, useApp } from "../ui.jsx";
 import { Chain } from "./Courses.jsx";
+import { ContentBlocks, RichPractice } from "../LearningContent.jsx";
 
 function Theory({ lines, t }) {
   return (
@@ -57,7 +58,7 @@ export default function Lesson() {
   const st = d.state;
   return (
     <>
-      <div className="crumb"><a href="#/courses">{t.nav.courses}</a> / {L(d.course.title)}</div>
+      <div className="crumb"><a href={`#/courses/${d.subject || "math"}`}>{t.nav.courses}</a> / {L(d.course.title)}</div>
       <p className="muted small" style={{ margin: "12px 0 6px" }}>{idx + 1} / {d.course.lessons.length} · {t.min(d.minutes)}</p>
       <h1>{L(d.title)}</h1>
       <p className="subtitle">{L(d.course.title)}</p>
@@ -66,7 +67,10 @@ export default function Lesson() {
           <div className="tabs" style={{ marginBottom: 22 }}>
             {Object.entries(lp.tabs).map(([k, l]) => <button key={k} className={tab === k ? "on" : ""} onClick={() => setTab(k)}>{l}</button>)}
           </div>
-          {tab === "theory" && <Theory lines={d.theory[lang] || d.theory.kk} t={t} />}
+          {tab === "theory" && <><Theory lines={d.theory[lang] || d.theory.kk || []} t={t} />
+            <div className="learning-resources">{(d.resources || []).map((r) => <section className="learning-resource" key={r.id}>
+              <h2>{L(r.title)}</h2><ContentBlocks value={r.blocks} /><small className="muted">{r.source.locator}</small>
+            </section>)}</div></>}
           {tab === "examples" && (
             <div className="stack" style={{ gap: 14 }}>
               {d.examples.map((ex, i) => (
@@ -80,13 +84,14 @@ export default function Lesson() {
           {tab === "practice" && (
             <>
               <p className="muted" style={{ marginTop: 0, lineHeight: 1.5 }}>{lp.practiceNote}</p>
-              {d.practice.map((task, i) => <PracticeTask key={task.id} task={task} i={i} />)}
+              {d.practice.map((task, i) => task.content ? <RichPractice key={task.id} task={task} i={i} /> : <PracticeTask key={task.id} task={task} i={i} />)}
             </>
           )}
           <div className="row between wrap" style={{ borderTop: "1px solid var(--line)", paddingTop: 18, marginTop: 18, gap: 12 }}>
             {d.prev ? <a className="btn ghost" href={`#/lesson/${d.prev}`}><Icon n="left" s={16} /> {lp.prev}</a> : <span />}
             <div className="row wrap">
               <a href={`#/tutor?lesson=${d.slug}`} className="btn ghost">{fox(lp.ask)}</a>
+              {d.subject === "it" && <a className="btn ghost" href={`#/quiz?subject=it&lesson=${d.slug}`}>Quiz</a>}
               <button className="btn" onClick={() => startTest({ kind: "verification", lesson: d.slug })}>{lp.check} <Icon n="check" s={16} /></button>
             </div>
           </div>

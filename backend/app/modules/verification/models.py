@@ -26,6 +26,8 @@ class Attempt(Base):
     # защита от списывания: свой порядок вариантов у каждой попытки и сигналы честности (см. integrity.py)
     option_order: Mapped[dict | None] = mapped_column(JSON, nullable=True)  # {task_id: [исходный индекс в позиции i]}
     integrity: Mapped[dict | None] = mapped_column(JSON, nullable=True)     # integrity.record: уходы, отметки, время, по заданиям
+    # Private snapshots freeze question, options, grading and explanation for the attempt.
+    task_snapshots: Mapped[dict | None] = mapped_column(JSON, nullable=True)
 
 
 class Check(Base):

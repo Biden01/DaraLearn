@@ -2,16 +2,18 @@ import { useEffect, useRef, useState } from "react";
 import { api } from "../api.js";
 import { Bar, Box, Crumb, Dara, Icon, MathText, Rich, fox, useApp } from "../ui.jsx";
 import TutorTask from "./TutorTask.jsx";
+import { AnswerInput, AnswerValue, ContentBlocks, Question, TutorReply } from "../LearningContent.jsx";
 import { AwayNote, useAwayTracker } from "../Trust.jsx";
 
 const hhmm = (iso) => new Date(iso).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
 const BotAva = () => <div className="avatar bot-ava"><Dara s={26} /></div>;
 
 export default function Tutor() {
-  const { t, L, route, toast } = useApp();
+  const { t, L, lang, route, toast } = useApp();
   const [session, setSession] = useState(null);
   const [status, setStatus] = useState(null);
   const [lessons, setLessons] = useState([]);
+  const [subjects, setSubjects] = useState([]);
   const [busy, setBusy] = useState(false);
   const [text, setText] = useState("");
   const body = useRef();
@@ -33,7 +35,11 @@ export default function Tutor() {
 
   useEffect(() => {
     api("/tutor/status").then(setStatus).catch(() => {});
-    api("/content/courses?subject=math").then((cs) => setLessons(cs.flatMap((c) => c.lessons))).catch(() => {});
+    api("/content/subjects").then((subjects) => {
+      setSubjects(subjects);
+      return Promise.all(subjects.map((s) => api(`/content/courses?subject=${s.slug}`)));
+    })
+      .then((sets) => setLessons(sets.flat().flatMap((c) => c.lessons))).catch(() => {});
     api("/tutor/sessions/current").then((s) => {
       // новая тема из ссылки — новый диалог
       if (!s || s.finished || (wanted && s.lesson?.slug !== wanted) || (wantedTask && s.task !== wantedTask)) return newSession(wanted);
@@ -66,11 +72,11 @@ export default function Tutor() {
     if (el) { el.style.height = "auto"; el.style.height = `${Math.min(el.scrollHeight, 140)}px`; }
   }, [text]);
 
-  async function newSession(lesson) {
+  async function newSession(lesson, subject = session?.subject || "math") {
     setCheck(null);
     const rec = lesson && lesson === wanted && wantedRec ? Number(wantedRec) : null;
     const task = lesson && lesson === wanted ? wantedTask : null;
-    try { setSession(await api("/tutor/sessions", { method: "POST", body: { lesson: lesson || null, recommendation_id: rec, task } })); } catch { toast(t.error); }
+    try { setSession(await api("/tutor/sessions", { method: "POST", body: { lesson: lesson || null, ...(!lesson ? { subject } : {}), recommendation_id: rec, task } })); } catch { toast(t.error); }
   }
 
   async function nextStage() {
@@ -144,10 +150,10 @@ export default function Tutor() {
       <div className={hasLesson ? "grid g-main tutor-grid" : "tutor-solo"}>
         <div className="card chat">
           <div className="chat-head">
-            <Box sym="√x" size={34} />
-            <select className="chat-topic" value={session?.lesson?.slug || ""} aria-label={tp.pick}
-              onChange={(e) => newSession(e.target.value)}>
-              <option value="">{tp.free}</option>
+            <Box sym={session?.subject === "it" ? "</>" : "√x"} size={34} />
+            <select className="chat-topic" value={session?.lesson?.slug || `free:${session?.subject || "math"}`} aria-label={tp.pick}
+              onChange={(e) => e.target.value.startsWith("free:") ? newSession(null, e.target.value.slice(5)) : newSession(e.target.value)}>
+              {subjects.map((s) => <option key={s.slug} value={`free:${s.slug}`}>{L(s.title)} · {tp.free}</option>)}
               {lessons.map((l) => <option key={l.slug} value={l.slug}>{L(l.title)}</option>)}
             </select>
             <button className="btn sm ghost" onClick={() => newSession(session?.lesson?.slug)} title={tp.newChat} aria-label={tp.newChat}>
@@ -193,21 +199,18 @@ export default function Tutor() {
                   const res = check.result?.results.find((x) => x.task_id === task.id);
                   return (
                     <div className="task" key={task.id}>
-                      <div className="q"><span className="task-no">{i + 7}</span><MathText>{L(task.question)}</MathText></div>
-                      <div className="opts">
-                        {task.options.map((o, j) => (
-                          <button key={j} disabled={!!check.result}
-                            className={res ? (j === res.answer ? "right" : j === res.choice ? "wrong" : "") : check.answers[task.id] === j ? "picked" : ""}
-                            onClick={() => { away.answered(task.id); setCheck((c) => ({ ...c, answers: { ...c.answers, [task.id]: j } })); }}><MathText>{L(o)}</MathText></button>
-                        ))}
-                      </div>
-                      {res && !res.correct && <div className="feedback"><MathText>{L(res.explanation)}</MathText></div>}
+                      <div className="q"><span className="task-no">{i + 7}</span><Question task={task} /></div>
+                      <AnswerInput task={task} value={check.answers[task.id]} disabled={!!check.result}
+                        onChange={(value) => { away.answered(task.id); setCheck((c) => ({ ...c, answers: { ...c.answers, [task.id]: value } })); }} />
+                      {res && <div className="feedback"><b className={res.correct ? "st-mastered" : "st-gap"}>{res.correct ? t.lesson.right : t.lesson.wrong}</b>
+                        {!res.correct && <><AnswerValue task={task} answer={res.answer} />{res.explanation_blocks ? <ContentBlocks value={res.explanation_blocks} /> : <MathText>{L(res.explanation)}</MathText>}</>}
+                      </div>}
                     </div>
                   );
                 })}
                 {check.result ? (
                   <div className={`check-result ${check.result.session.result === "passed" ? "ok" : "bad"}`}>
-                    <b>{check.result.session.result === "passed" ? sg.passed : sg.failed}</b>
+                    <b>{check.result.session.result === "expired" ? (lang === "kk" ? "Уақыт аяқталды. Жауаптарың жаттығу ретінде сақталды." : "Время истекло. Ответы сохранены как практика.") : check.result.session.result === "passed" ? sg.passed : sg.failed}</b>
                     <button className="btn sm" onClick={() => newSession(session.lesson?.slug)}>{sg.newSession}</button>
                   </div>
                 ) : (
@@ -238,7 +241,10 @@ export default function Tutor() {
                 {msgs.map((m) => (
                   <div key={m.id} className={`msg ${m.role === "user" ? "me" : "bot"}`}>
                     {m.role !== "user" && <BotAva />}
-                    <div><div className="bubble">{m.role === "user" ? m.content : <Rich text={m.content} />}</div>
+                    <div><div className="bubble">{m.role === "user" ? m.content : <TutorReply text={m.content} />}
+                      {(m.resources || []).map((r) => <details className="learning-resource" key={r.id}>
+                        <summary>{r.citation ? `[${r.citation}] ` : ""}{L(r.title)} · {r.locator}</summary><ContentBlocks value={r.blocks} />
+                      </details>)}</div>
                       <div className="time">{hhmm(m.at)}</div></div>
                   </div>
                 ))}

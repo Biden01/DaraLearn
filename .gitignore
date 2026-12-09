@@ -12,3 +12,17 @@ library.env
 library/data/
 library/frontend/dist/
 library/frontend/dist.new/
+
+# Original learning packages and reviewed answer keys stay in private storage/backups.
+/informatika материал.zip
+/informatics_import/source/
+/informatics_import/prepared/
+/informatics_import/extracted/
+/informatics_import/pilot/
+/informatics_import/review/
+/informatics_import/reviewed/
+/informatics_import/reports/
+/informatics_import/curation/
+/informatics_import/build_pilot.py
+/informatics_import/build_reviewed.py
+/informatics_import/review_candidates.py

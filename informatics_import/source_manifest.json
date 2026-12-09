@@ -1,0 +1,350 @@
+{
+  "schema_version": 1,
+  "received_at_utc": "2026-12-08T15:37:45.634333+00:00",
+  "archive": {
+    "path": "informatika материал.zip",
+    "bytes": 74334034,
+    "sha256": "7276bf73f782a7f8e0e23e95e7c636c160fd4bd80d371c29eb810b93c084b93e",
+    "crc_valid": true
+  },
+  "expected_files": 66,
+  "extracted_files": 66,
+  "extensions": {
+    ".docx": 25,
+    ".pdf": 37,
+    ".png": 1,
+    ".txt": 3
+  },
+  "files": [
+    {
+      "path": "source/informatika материал/35 вопрос SQL.docx",
+      "bytes": 105886,
+      "sha256": "970b92050c7e960492dcb00167860a5761bcbc076e846400d1ec0217baff4918"
+    },
+    {
+      "path": "source/informatika материал/700-800 KZ .docx",
+      "bytes": 309008,
+      "sha256": "e1799e398a8810c7dc661edeaffe75323ea79705f16c402aaf6f08c9f3daba77"
+    },
+    {
+      "path": "source/informatika материал/800-900 КЗ.docx",
+      "bytes": 139210,
+      "sha256": "cdda593f24deece7a3a0a489292d65c98672dd84eae908c787bf07c1184f712c"
+    },
+    {
+      "path": "source/informatika материал/9-1к тест.docx",
+      "bytes": 136598,
+      "sha256": "3cad1e24b837df4366dc4a4e2afdf7a092f15e79b125ffdc268e3b219dec9380"
+    },
+    {
+      "path": "source/informatika материал/CSS стильдері.pdf",
+      "bytes": 484958,
+      "sha256": "9adab512096eeca82e3a84522bf4bd0f811945674b6dcadac8ae45c2594d6bcf"
+    },
+    {
+      "path": "source/informatika материал/DBMS__1_.pptx.pdf",
+      "bytes": 534113,
+      "sha256": "291ea2c02999a6071673171321b2347a6847d7a682ade48d4949669f41314745"
+    },
+    {
+      "path": "source/informatika материал/DBMS__2_.pptx.pdf",
+      "bytes": 299687,
+      "sha256": "db0cbc66c2e0786c2d76b4c2a6f4f5d791ebefb8750f9ac42233e88011d7947d"
+    },
+    {
+      "path": "source/informatika материал/DBMS__3_.pptx.pdf",
+      "bytes": 455193,
+      "sha256": "28578ad6781f54928e91e32d1002098177578ea774ae1c3f41723456f26feb9c"
+    },
+    {
+      "path": "source/informatika материал/Excel (1).pdf",
+      "bytes": 183104,
+      "sha256": "ffc91f4cecaa9090310139aa5b5f31bacb954ca253d64edd3ce659610224e87f"
+    },
+    {
+      "path": "source/informatika материал/Excel.pdf",
+      "bytes": 137034,
+      "sha256": "75c42c02af84a2e20ec847fc455678132509f05652449f3945c1917e537284f4"
+    },
+    {
+      "path": "source/informatika материал/for және while циклдері.pdf",
+      "bytes": 1196088,
+      "sha256": "4e88b2c2f8ccb05f3df4f66536e7d3df946c2f2e61a12b242fd819945e276262"
+    },
+    {
+      "path": "source/informatika материал/HTML тегтер.pdf",
+      "bytes": 1230635,
+      "sha256": "f2b96851af1ec52a551943fc819e9736eb3ebeb1f9a01175fec2d0f674feee97"
+    },
+    {
+      "path": "source/informatika материал/HTML,CSS бақылау жұмысы.docx",
+      "bytes": 908441,
+      "sha256": "d783201d96a1ff22aa68577e85a2026bb2995fd2397759433a98c85a7353fd1e"
+    },
+    {
+      "path": "source/informatika материал/HTML,CSS қайталау тест.docx",
+      "bytes": 25051,
+      "sha256": "611d4d1c2ca8abb430aa6b86838dbf03a3d7384409f99658268228179d65cb7c"
+    },
+    {
+      "path": "source/informatika материал/iot ru.docx",
+      "bytes": 243694,
+      "sha256": "8aa6a223d3b93cff3383d27c53d7a90979485eb52fade7e1dfb5bf5077bd054a"
+    },
+    {
+      "path": "source/informatika материал/php ru.docx",
+      "bytes": 15972,
+      "sha256": "bddb9aacba243861d0ea0506e1f403dc9c24845d752d1ab1462995370b7aa6b1"
+    },
+    {
+      "path": "source/informatika материал/php.docx",
+      "bytes": 18282,
+      "sha256": "dd748dcd49f850b85f8632b95bfc4def151c19080f2d1a097018f0503a7e2f27"
+    },
+    {
+      "path": "source/informatika материал/PHP.pdf",
+      "bytes": 147007,
+      "sha256": "360aafd8ca028a7a139427918e954d826127c52a421a5305e2fb093ea6b1f0a1"
+    },
+    {
+      "path": "source/informatika материал/Python 1.1.pdf",
+      "bytes": 38397,
+      "sha256": "7255e0a4aed6d85588e8e57d91cf9e6e04b2685fc91afaafbb363637723eff30"
+    },
+    {
+      "path": "source/informatika материал/Python 1.2.pdf",
+      "bytes": 43084,
+      "sha256": "a4a7dd317e4856a812d3924e198a532aea58820698dc1bfad0893e4066f19031"
+    },
+    {
+      "path": "source/informatika материал/Python 2.1.pdf",
+      "bytes": 47040,
+      "sha256": "b1804d864ef1c3558d08c018b3497f98fce683833d212d951ad308135d94aa05"
+    },
+    {
+      "path": "source/informatika материал/Python 2.7.pdf",
+      "bytes": 42499,
+      "sha256": "218f7573c654fb84af33c4cf62dea98e6bb57a41596f1bbb5c04b960a56cbb6d"
+    },
+    {
+      "path": "source/informatika материал/Python 2.8.pdf",
+      "bytes": 43169,
+      "sha256": "6479ede9df899ef11f022fbe4f64d0508ab846888f26e1d39b7fbd12a6347346"
+    },
+    {
+      "path": "source/informatika материал/Python 3.2.pdf",
+      "bytes": 33447,
+      "sha256": "972467c6ec977874c597c97106b34a3c5c5403f8a4c3a9be03144e2adc9cd0d5"
+    },
+    {
+      "path": "source/informatika материал/Python 4.4.pdf",
+      "bytes": 30979,
+      "sha256": "4d51cb73946a8c117ff4336c631b7ead8e308855f70182d316e57ec13093eaf2"
+    },
+    {
+      "path": "source/informatika материал/Python 4.8.pdf",
+      "bytes": 45858,
+      "sha256": "ae60ac0c9cd7b7845b445296a4b5721604e7c79f181e4ab4023f8d92782f9c7e"
+    },
+    {
+      "path": "source/informatika материал/Python 4.9.pdf",
+      "bytes": 36122,
+      "sha256": "f86c974c6ec084f8fb12ae0a6d75511e4c0c24647258a2752f5cdf6a1f163c29"
+    },
+    {
+      "path": "source/informatika материал/Python 5.1.pdf",
+      "bytes": 36157,
+      "sha256": "15b480e0a1f49d68033bca07b255493b0fd266c8d49fe7740de2555f0d3fed5a"
+    },
+    {
+      "path": "source/informatika материал/Python 5.3.pdf",
+      "bytes": 74813,
+      "sha256": "be09930ffdea96436b52581b3947882964d84162e18073c46faeeb4260479aa3"
+    },
+    {
+      "path": "source/informatika материал/Python 5.4.pdf",
+      "bytes": 66078,
+      "sha256": "4db4b646a1b3ff098ae8dd4849a1c62707468032d9775b29de9b5ed1f99b9a9b"
+    },
+    {
+      "path": "source/informatika материал/Python 5.5.pdf",
+      "bytes": 52636,
+      "sha256": "ecb42a835fcf5c0b1a1d89e137c9892b114023221430a74ee8f99e87d869ef9b"
+    },
+    {
+      "path": "source/informatika материал/Python 6.0.pdf",
+      "bytes": 33065,
+      "sha256": "012d016c52e10242d59a70dbcbd5c685ce6ecfb93f010089ab6f541251770f03"
+    },
+    {
+      "path": "source/informatika материал/Python 6.10.docx.pdf",
+      "bytes": 99038,
+      "sha256": "ad523c3cee800193940f1951a35d3a29c3512b41e004fef394bd7d55e6b2b6e9"
+    },
+    {
+      "path": "source/informatika материал/Python 6.5.pdf",
+      "bytes": 44307,
+      "sha256": "abdedd8081364400c09fb01adbe6dd63ed15e1f378ff1d7efbc0295153e3e719"
+    },
+    {
+      "path": "source/informatika материал/Python 6.9.docx.pdf",
+      "bytes": 65650,
+      "sha256": "ce7fe020d8fef72afa7159466e9e596c78a07171e02c39692c9e4e155f3f0e4a"
+    },
+    {
+      "path": "source/informatika материал/PYTHON СӨЗДІК - Лист1.pdf",
+      "bytes": 63262,
+      "sha256": "5b2f2afa98f041e06a631ad6007c2f24489196d946b415841035462a25772469"
+    },
+    {
+      "path": "source/informatika материал/Python.pdf",
+      "bytes": 186327,
+      "sha256": "c234eaffcc3f3b8c76541f4041272d62a1fdafc746d68c6dc3ec3c5f6cac4f52"
+    },
+    {
+      "path": "source/informatika материал/vr ar rus.docx",
+      "bytes": 19128,
+      "sha256": "6ed0e5e0abe60b783526b58b994edfed4fde76b7d3d3821fded72c0e2910bf92"
+    },
+    {
+      "path": "source/informatika материал/Web-бетте скриптерді қолдану.pdf",
+      "bytes": 114210,
+      "sha256": "8144b58629e3c422c2dd89e763eeb514a884096a74ad03b316a7ef76f1c2c87c"
+    },
+    {
+      "path": "source/informatika материал/аксес 33 вопрос.docx",
+      "bytes": 16836,
+      "sha256": "f22c4892decb8771b837111683e9f04e29c4e70b1fb553cbc9ea0e51ef75a318"
+    },
+    {
+      "path": "source/informatika материал/Алгоритммен есеп шығару 001.docx",
+      "bytes": 4026776,
+      "sha256": "58b5536e8afdf1f734a0fc310a502a3ff722d15692034d07748e2ed3a09531d7"
+    },
+    {
+      "path": "source/informatika материал/Ақпараттың көлемі практика1.docx",
+      "bytes": 20813,
+      "sha256": "4b260286c42c318ea83e13987ab973572c548c10b8de78c011f487f9c664ab18"
+    },
+    {
+      "path": "source/informatika материал/База данных тест.docx",
+      "bytes": 15408,
+      "sha256": "b121b33082164caf554ed919497e4a3ec893b791b716d91db9d2fb2babaf7a09"
+    },
+    {
+      "path": "source/informatika материал/биг дата тест ру.docx",
+      "bytes": 15722,
+      "sha256": "16a881a3fb49bfe831811daed1f683f5d31bd8d75b64d0445022b03e9aad757d"
+    },
+    {
+      "path": "source/informatika материал/блок схемалар тест.docx",
+      "bytes": 145263,
+      "sha256": "d2af5c47083999e3b73d81f085df19421d4bfab98e637d7d8e4b8eae13cd5863"
+    },
+    {
+      "path": "source/informatika материал/блокчейн р.docx",
+      "bytes": 14730,
+      "sha256": "03709c6031547cee3c20bf89bcef11224bbae8245d869c7ccf2be3cf817ac746"
+    },
+    {
+      "path": "source/informatika материал/Виртуалды_және_кеңейтілген_шындық,3Д_панорама,виртуалды_машина.pdf",
+      "bytes": 5700619,
+      "sha256": "30e32b08a03568b6bb93daf48687e08b9301c0ce652f33a0e138bfa3bc8a207d"
+    },
+    {
+      "path": "source/informatika материал/Деректер қоры.pdf",
+      "bytes": 139610,
+      "sha256": "3c9214e569bdafee14b32231f184170cc9f998e2af6ca7fcb94d700e5ef9d2c9"
+    },
+    {
+      "path": "source/informatika материал/Есептер11.pdf",
+      "bytes": 101654,
+      "sha256": "af16a6caad529a12644c442cf72f8636acf3a8f060b749f2ad7cf3a0a5c1e501"
+    },
+    {
+      "path": "source/informatika материал/Желілік этикет + интернет зияны.pdf",
+      "bytes": 2806599,
+      "sha256": "ebc1b510592fc651fe7be18b245ab8ed9ad692ed972194c067eb84e601b936b9"
+    },
+    {
+      "path": "source/informatika материал/Задачи системы счиления.docx",
+      "bytes": 15697,
+      "sha256": "d9af56d11aa0e0990f53a7e9d97011cc7e730cad4c01ed66d134cf08c398b231"
+    },
+    {
+      "path": "source/informatika материал/Компьютер құрылғылары-3.pdf",
+      "bytes": 8404847,
+      "sha256": "40f73302f208053f8cf5ced54ac4e71a9e9837b2b3fc7219b0e25ad0806f81e5"
+    },
+    {
+      "path": "source/informatika материал/Компьютер құрылғылары.pdf",
+      "bytes": 1954612,
+      "sha256": "37e8829c3d01b5be69f80a1d6de57408ab3b81a6806c9ddad8b3ed7940e5f9af"
+    },
+    {
+      "path": "source/informatika материал/Компьютерлік қауіпсіздік.docx",
+      "bytes": 37277001,
+      "sha256": "c1c112abd02629b0ce1f6089ff47ed8ae9f8ebdfbc390c6ee7f4f9259c80ebef"
+    },
+    {
+      "path": "source/informatika материал/Көлденеңінен іздеу алгоритмі ф.txt",
+      "bytes": 648,
+      "sha256": "7dae77237102cdc5b7f2ed6e35b5f5b66e803dc606fa290c3cb765c0f610e5c5"
+    },
+    {
+      "path": "source/informatika материал/машинное обучение ИИ.docx",
+      "bytes": 17579,
+      "sha256": "d5b42316ccad0ea7aae6d1090e53d1d62d3263da9274b53cb4bb217bde47d572"
+    },
+    {
+      "path": "source/informatika материал/Минималды ішкі ағашы.txt",
+      "bytes": 825,
+      "sha256": "8ef5d260658ba554e3b0cf33d3f5036ef0659c1f1db203063c5e9c60569a6624"
+    },
+    {
+      "path": "source/informatika материал/Нейрожелі есептер.pdf",
+      "bytes": 34040,
+      "sha256": "7e8f6c4a51769d92f5953bc56b8ece695fa3c31bd70b3205ab5df897512c1e71"
+    },
+    {
+      "path": "source/informatika материал/Снимок экрана 2026-03-09 в 13.05.56.png",
+      "bytes": 13262,
+      "sha256": "7e5ec8aa52cdb814aa88210922c9458927fb4ebcba4f37f5bf3ef245737030f9"
+    },
+    {
+      "path": "source/informatika материал/Тереңнен_іздеу_алгоритмі_функц_1.txt",
+      "bytes": 805,
+      "sha256": "14ebdbfb1c812d913798eee4cc62f9adeb40c0d1d410415f14a6b359475f6ce6"
+    },
+    {
+      "path": "source/informatika материал/Трассировка 001.docx",
+      "bytes": 4824948,
+      "sha256": "dee44d4bb4779b055df70ce084cd7a5c8650db1b556b9ae3e79aa276bf2aa960"
+    },
+    {
+      "path": "source/informatika материал/Файлмен жұмыс 002.docx",
+      "bytes": 5855173,
+      "sha256": "4e633a9bbffbc784a5dbbfa80bae9a9994c202317be95c693af23f068bba45ab"
+    },
+    {
+      "path": "source/informatika материал/цифр 50 вопрос.docx",
+      "bytes": 20364,
+      "sha256": "2e34fe20edd60819e3197c2170be858e9011225d54198352e7301707489c1cf5"
+    },
+    {
+      "path": "source/informatika материал/цифр кз .docx",
+      "bytes": 23898,
+      "sha256": "bdffacdd9822289d18d98a902a0ad54243be4d698f20f00216b06750d7b34f90"
+    },
+    {
+      "path": "source/informatika материал/эцп .pdf",
+      "bytes": 82241,
+      "sha256": "ebaa8658b8155107b452cdabe4f2e3d2130b603d61addca3ae30423c8f298535"
+    },
+    {
+      "path": "source/informatika материал/Қадалатны сұрақтар 001.docx",
+      "bytes": 317448,
+      "sha256": "464f26fd27a4b4bb0d6a71f434d239f06f6aba63336dfc9d85a545e66f637adf"
+    }
+  ]
+}

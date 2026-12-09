@@ -1,9 +1,10 @@
 """Verification / Outcome Engine: диагностика и проверочные тесты без AI, результат обновляет Student State."""
 from datetime import date, datetime, timedelta, timezone
+import random
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from pydantic import BaseModel
+from pydantic import BaseModel, Field, StrictInt
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -11,6 +12,8 @@ from app.core.db import get_db
 from app.core.security import current_user, require_role
 from app.modules.content.models import Course, Lesson, Subject, Task
 from app.modules.content.service import lessons_of, subject_by_slug
+from app.modules.content.learning import (attempt_tasks, available_tasks, correct_answer, expose,
+    exposed_families, family, snapshot_task, version_payload, ensure_help_allowed)
 from app.modules.decisions.service import rec_out, sync_student
 from app.modules.events.models import LearningEvent
 from app.modules.school.access import class_students, get_class, get_student, visible_classes
@@ -30,22 +33,38 @@ SECONDS_PER_TASK = 90
 
 
 class AttemptIn(BaseModel):
-    kind: Literal["diagnostic", "verification"]
-    subject: str = "math"
+    kind: Literal["diagnostic", "verification", "practice"]
+    subject: str | None = None
     course: str | None = None
     lesson: str | None = None
     check_id: int | None = None  # проверка, назначенная после помощи
+    lessons: list[str] = Field(default_factory=list, max_length=3)
+    count: Literal[5, 10] = 5
 
 
 class SubmitIn(BaseModel):
-    answers: dict[str, int]  # {task_id: индекс варианта, как его видел ученик}
+    answers: dict[str, StrictInt | dict]  # legacy displayed index or typed answer with stable option IDs
     signals: integrity.Signals | None = None
 
 MIN_CHECK_TASKS = 3  # если новых заданий меньше — добавляем давно виденные (с отметкой repeat)
 
 
-def _tasks_for(db: Session, payload: AttemptIn, subj: Subject) -> tuple[list[Task], Course | None, Lesson | None]:
+def _tasks_for(db: Session, payload: AttemptIn, subj: Subject, user_id: int) -> tuple[list[Task], Course | None, Lesson | None]:
     course = lesson = None
+    if payload.kind == "practice":
+        slugs = list(dict.fromkeys(payload.lessons or ([payload.lesson] if payload.lesson else [])))
+        if not slugs:
+            raise HTTPException(422, "choose_practice_lessons")
+        selected = list(db.scalars(select(Lesson).join(Course).where(
+            Lesson.slug.in_(slugs), Course.subject_id == subj.id)))
+        if len(selected) != len(slugs):
+            raise HTTPException(404, "lesson_not_in_subject")
+        ensure_help_allowed(db, user_id=user_id, lesson_ids=[l.id for l in selected])
+        lesson = selected[0] if len(selected) == 1 else None
+        course = db.get(Course, lesson.course_id) if lesson else None
+        tasks = list(db.scalars(select(Task).where(Task.lesson_id.in_([l.id for l in selected]),
+                                                   Task.purpose == "practice").order_by(Task.id)))
+        return tasks, course, lesson
     if payload.kind == "diagnostic":
         # по одному диагностическому заданию на урок: картина по всему предмету
         lessons = lessons_of(db, subj.id)
@@ -56,12 +75,16 @@ def _tasks_for(db: Session, payload: AttemptIn, subj: Subject) -> tuple[list[Tas
         lesson = db.scalar(select(Lesson).where(Lesson.slug == payload.lesson))
         if not lesson:
             raise HTTPException(status.HTTP_404_NOT_FOUND)
+        if db.get(Course, lesson.course_id).subject_id != subj.id:
+            raise HTTPException(404, "lesson_not_in_subject")
         tasks = list(db.scalars(select(Task).where(Task.lesson_id == lesson.id,
                                                    Task.purpose.in_(["verification", "diagnostic"])).order_by(Task.id)))
         return tasks, db.get(Course, lesson.course_id), lesson
     course = db.scalar(select(Course).where(Course.slug == (payload.course or "")))
     if not course:
         raise HTTPException(status.HTTP_404_NOT_FOUND)
+    if course.subject_id != subj.id:
+        raise HTTPException(404, "course_not_in_subject")
     lessons = list(db.scalars(select(Lesson).where(Lesson.course_id == course.id).order_by(Lesson.order)))
     tasks = []
     for l in lessons:
@@ -70,7 +93,7 @@ def _tasks_for(db: Session, payload: AttemptIn, subj: Subject) -> tuple[list[Tas
 
 
 def _attempt_out(db: Session, a: Attempt) -> dict:
-    tasks = {t.id: t for t in db.scalars(select(Task).where(Task.id.in_(a.task_ids)))}
+    tasks = attempt_tasks(db, a)
     course = db.get(Course, a.course_id) if a.course_id else None
     lesson = db.get(Lesson, a.lesson_id) if a.lesson_id else None
     subj = db.get(Subject, a.subject_id)
@@ -79,15 +102,20 @@ def _attempt_out(db: Session, a: Attempt) -> dict:
            "subject": {"slug": subj.slug, "title": subj.title, "sym": subj.sym},
            "course": {"slug": course.slug, "title": course.title} if course else None,
            "lesson": {"slug": lesson.slug, "title": lesson.title} if lesson else None,
+           "lesson_slugs": list(db.scalars(select(Lesson.slug).where(Lesson.id.in_({t.lesson_id for t in tasks.values()})))),
            "tasks": [integrity.public(tasks[i], a.option_order) for i in a.task_ids if i in tasks]}
     if a.finished_at:
         # в базе — исходные индексы вариантов, ученику — в порядке его попытки
-        shown = {i: integrity.to_shown(a.option_order, tasks[i], a.answers.get(str(i))) for i in a.task_ids if i in tasks}
+        shown = {i: (a.answers.get(str(i)) if version_payload(tasks[i]) else
+                     integrity.to_shown(a.option_order, tasks[i], a.answers.get(str(i))))
+                 for i in a.task_ids if i in tasks}
         out["score"] = a.score
         out["answers"] = {str(i): c for i, c in shown.items() if c is not None}
-        out["results"] = [{"task_id": i, "answer": integrity.to_shown(a.option_order, tasks[i], tasks[i].answer),
+        out["results"] = [{"task_id": i, "answer": (version_payload(tasks[i])["answer_spec"] if version_payload(tasks[i])
+                           else integrity.to_shown(a.option_order, tasks[i], tasks[i].answer)),
                            "explanation": tasks[i].explanation,
-                           "choice": shown[i], "correct": a.answers.get(str(i)) == tasks[i].answer}
+                           "explanation_blocks": (version_payload(tasks[i])["explanation"] if version_payload(tasks[i]) else None),
+                           "choice": shown[i], "correct": correct_answer(tasks[i], a.answers.get(str(i)))}
                           for i in a.task_ids if i in tasks]
         out["integrity"] = a.integrity
     return out
@@ -108,33 +136,73 @@ def _check_retake(db: Session, user_id: int, course: Course | None, lesson: Less
 
 @router.post("/attempts", status_code=status.HTTP_201_CREATED)
 def start(payload: AttemptIn, user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
+    # Serialize selection/exposure for the same student across browser tabs.
+    db.scalar(select(User.id).where(User.id == user.id).with_for_update())
     check = None
     if payload.check_id:
         check = db.get(Check, payload.check_id)
         if not check or check.user_id != user.id or check.status != "pending":
             raise HTTPException(status.HTTP_404_NOT_FOUND)
         lesson = db.get(Lesson, check.lesson_id)
-        payload = AttemptIn(kind="verification", subject=payload.subject, lesson=lesson.slug)
-    subj = subject_by_slug(db, payload.subject)
+        payload = AttemptIn(kind="verification", lesson=lesson.slug)
+    # Derive context for old clients; an explicit conflicting subject is always rejected.
+    inferred = None
+    if payload.lesson or payload.lessons:
+        slug = payload.lesson or payload.lessons[0]
+        inferred = db.scalar(select(Subject).join(Course).join(Lesson).where(Lesson.slug == slug))
+    elif payload.course:
+        inferred = db.scalar(select(Subject).join(Course).where(Course.slug == payload.course))
+    if inferred and payload.subject and inferred.slug != payload.subject:
+        raise HTTPException(422, "subject_mismatch")
+    subj = inferred or subject_by_slug(db, payload.subject or "math")
     if not subj or not subj.active:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "subject_not_ready")
-    tasks, course, lesson = _tasks_for(db, payload, subj)
+    tasks, course, lesson = _tasks_for(db, payload, subj, user.id)
+    tasks = available_tasks(db, tasks)
     if not tasks:
+        if subj.slug == "it":
+            raise HTTPException(409, {"code": "insufficient_questions" if payload.kind == "practice" else "insufficient_fresh_questions", "available": 0})
         raise HTTPException(status.HTTP_404_NOT_FOUND)
-    if payload.kind == "verification":
+    previously_seen = exposed_families(db, user.id)
+    if payload.kind == "practice" or subj.slug == "it":
+        # Translations, copies and worked solutions share a family and cannot duplicate a quiz.
+        unique = {}
+        for t in tasks:
+            unique.setdefault(family(t), t)
+        tasks = list(unique.values())
+    if payload.kind == "practice":
+        if len(tasks) < payload.count:
+            raise HTTPException(409, {"code": "insufficient_questions", "available": len(tasks), "requested": payload.count})
+        random.shuffle(tasks)
+        tasks.sort(key=lambda t: family(t) in previously_seen)
+        tasks = tasks[:payload.count]
+    elif payload.kind == "verification":
         if not check:
             _check_retake(db, user.id, course, lesson)
         # сначала невиденные задания; давно виденные — только чтобы набрать минимум
-        seen = integrity.seen_task_ids(db, user.id)
-        fresh = sum(t.id not in seen for t in tasks)
-        tasks, _ = integrity.pick_tasks(db, user.id, tasks, max(fresh, min(MIN_CHECK_TASKS, len(tasks))))
+        if subj.slug == "it":
+            chosen = []
+            for lid in dict.fromkeys(t.lesson_id for t in tasks):
+                fresh = [t for t in tasks if t.lesson_id == lid and family(t) not in previously_seen]
+                if len(fresh) < MIN_CHECK_TASKS:
+                    raise HTTPException(409, {"code": "insufficient_fresh_questions", "available": len(fresh),
+                                               "required": MIN_CHECK_TASKS, "lesson_id": lid})
+                chosen.extend(random.sample(fresh, MIN_CHECK_TASKS))
+            tasks = chosen
+        else:
+            seen = integrity.seen_task_ids(db, user.id)
+            fresh = sum(t.id not in seen for t in tasks)
+            tasks, _ = integrity.pick_tasks(db, user.id, tasks, max(fresh, min(MIN_CHECK_TASKS, len(tasks))))
     a = Attempt(user_id=user.id, kind=payload.kind, subject_id=subj.id, course_id=course.id if course else None,
                 lesson_id=lesson.id if lesson else None, task_ids=[t.id for t in tasks], answers={},
-                total=len(tasks), time_limit=len(tasks) * SECONDS_PER_TASK, option_order=integrity.make_order(tasks))
+                total=len(tasks), time_limit=len(tasks) * SECONDS_PER_TASK, option_order=integrity.make_order(tasks),
+                task_snapshots={str(t.id): snapshot_task(t) for t in tasks},
+                integrity={"seen_before": [t.id for t in tasks if family(t) in previously_seen]})
     db.add(a)
     db.flush()
     if check:
         check.attempt_id = a.id
+    expose(db, user.id, [family(t) for t in tasks if t.content_version_id], payload.kind)
     db.commit()
     return _attempt_out(db, a)
 
@@ -165,35 +233,54 @@ def get_attempt(attempt_id: int, user: User = Depends(current_user), db: Session
 
 @router.post("/attempts/{attempt_id}/submit")
 def submit(attempt_id: int, payload: SubmitIn, user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
-    a = db.get(Attempt, attempt_id)
+    a = db.scalar(select(Attempt).where(Attempt.id == attempt_id).with_for_update())
     if not a or a.user_id != user.id:
         raise HTTPException(status.HTTP_404_NOT_FOUND)
     if a.finished_at:
         raise HTTPException(status.HTTP_409_CONFLICT, "already_finished")
-    tasks = {t.id: t for t in db.scalars(select(Task).where(Task.id.in_(a.task_ids)))}
+    tasks = attempt_tasks(db, a)
     # повтор считаем до записи ответов этой попытки
     seen = integrity.seen_task_ids(db, user.id)
-    repeats = {tid for tid in a.task_ids if tid in seen}
+    repeats = {tid for tid in a.task_ids if tid in seen and not version_payload(tasks[tid])}
+    repeats.update((a.integrity or {}).get("seen_before", []))
     base = integrity.flags_for(payload.signals, a.started_at, len(a.task_ids), a.time_limit)
     answers, score = {}, 0
     for tid in a.task_ids:
         if tid not in tasks:
             continue
-        choice = integrity.to_original(a.option_order, tasks[tid], payload.answers.get(str(tid)))
+        rich = version_payload(tasks[tid])
+        received = payload.answers.get(str(tid))
+        if rich and received is not None and not isinstance(received, dict):
+            if received == -1:
+                received = None
+            else:
+                raise HTTPException(422, "typed_answer_required")
+        if not rich and received is not None and type(received) is not int:
+            raise HTTPException(422, "integer_answer_required")
+        choice = received if rich else integrity.to_original(a.option_order, tasks[tid], received)
         if choice is None:
             continue  # без ответа — не событие, а отсутствие данных
-        correct = choice == tasks[tid].answer
+        correct = correct_answer(tasks[tid], choice)
         score += correct
         answers[str(tid)] = choice
         db.add(LearningEvent(user_id=user.id, lesson_id=tasks[tid].lesson_id, task_id=tid, attempt_id=a.id,
-                             source=a.kind, correct=correct, choice=choice, flags=integrity.event_flags(base, tid, repeats)))
+                             source="practice" if rich and (tid in repeats or "late" in base) else a.kind, correct=correct,
+                             choice=None if rich else choice, answer_payload=choice if rich else None,
+                             task_version_id=tasks[tid].content_version_id,
+                             flags=integrity.event_flags(base, tid, repeats)))
     rows = [{"task_id": tid, "answered": str(tid) in answers, "repeat": tid in repeats,
-             "correct": str(tid) in answers and answers[str(tid)] == tasks[tid].answer} for tid in a.task_ids if tid in tasks]
+             "correct": str(tid) in answers and correct_answer(tasks[tid], answers[str(tid)])} for tid in a.task_ids if tid in tasks]
     a.integrity = integrity.record(payload.signals, a.started_at, base, rows)
     a.answers, a.score, a.finished_at = answers, score, datetime.now(timezone.utc)
     db.commit()
 
-    outcome = complete_check(db, a)
+    # Once help is available again, late rich answers are practice, never independent evidence.
+    expired = "late" in base and any(version_payload(t) for t in tasks.values())
+    if expired:
+        pending = db.scalar(select(Check).where(Check.attempt_id == a.id, Check.status == "pending"))
+        if pending:
+            pending.attempt_id = None
+    outcome = None if expired else complete_check(db, a)
     lessons = lessons_of(db, a.subject_id)
     recs = sync_student(db, user.id, lessons)
     db.commit()

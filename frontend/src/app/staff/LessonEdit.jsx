@@ -1,13 +1,14 @@
 import { useEffect, useState } from "react";
 import { api } from "../api.js";
-import { Crumb, Loading, pick, useApp } from "../ui.jsx";
+import { Crumb, Loading, MathText, pick, useApp } from "../ui.jsx";
+import { ContentBlocks, Question, AnswerValue } from "../LearningContent.jsx";
 
 const lines = (s) => s.split("\n").map((x) => x.trimEnd()).filter((x) => x.trim());
 const optText = (o) => (typeof o === "string" ? o : `${o.kk} || ${o.ru}`);
 const optParse = (s) => (s.includes("||") ? { kk: s.split("||")[0].trim(), ru: s.split("||")[1].trim() } : s.trim());
 
 function TaskForm({ task, draft, lesson, onSaved, onDiscard }) {
-  const { t, toast } = useApp();
+  const { t, lang, toast } = useApp();
   const a = t.admin;
   const src = task || draft; // draft — ИИ-черновик: форма заполнена, но это новое задание
   const [f, setF] = useState(() => ({
@@ -32,6 +33,13 @@ function TaskForm({ task, draft, lesson, onSaved, onDiscard }) {
   async function archive() {
     try { await api(`/content/admin/tasks/${task.id}`, { method: "DELETE" }); onSaved(); } catch { toast(t.error); }
   }
+  if (task?.versioned) return <div className="task stack">
+    <p className="muted small">{lang === "kk" ? "Суреттері мен жауаптары тексерілген нұсқа. Мазмұнды өзгерту үшін жаңа нұсқасын тексеріп импорттау керек." : "Проверенная версия с изображениями и ответами. Изменения публикуются импортом новой проверенной версии."}</p>
+    <Question task={task} />
+    <b>{a.answer}</b><AnswerValue task={task} answer={task.content.answer_spec} />
+    <ContentBlocks value={task.content.explanation} />
+    {task.purpose !== "archived" && <button className="btn sm ghost" onClick={archive}>{a.archive}</button>}
+  </div>;
   return (
     <form className={`task stack ${draft ? "task-draft" : ""}`} style={{ gap: 10 }} onSubmit={save}>
       {draft && <p className="small" style={{ margin: 0, color: "var(--orange)" }}>{a.gen.check}</p>}
@@ -101,7 +109,7 @@ function TaskPreview({ f, optCount, a }) {
 }
 
 export default function LessonEdit() {
-  const { t, route, toast } = useApp();
+  const { t, L, lang, route, toast } = useApp();
   const [d, setD] = useState(null);
   const [f, setF] = useState(null);
   const [adding, setAdding] = useState(false);
@@ -136,6 +144,13 @@ export default function LessonEdit() {
     <>
       <Crumb items={[[a.content, "#/content"], [d.slug]]} />
       <h1>{a.lessonEdit}</h1>
+      {!!d.resources?.length && <div className="card stack" style={{ marginBottom: 20 }}>
+        <h2>{lang === "kk" ? "Түсіндірмелер мен презентациялар" : "Объяснения и презентации"}</h2>
+        <p className="muted">{lang === "kk" ? "Оқушыға көрсетілетін және AI Tutor түсіндіруде қолданатын материалдар." : "Материалы, доступные ученику и AI Tutor для объяснений."}</p>
+        {d.resources.map((r) => <details key={r.id}><summary>{L(r.title)}</summary>
+          <ContentBlocks value={r.blocks} />
+        </details>)}
+      </div>}
       <form className="card stack" style={{ gap: 12, marginBottom: 20 }} onSubmit={save}>
         <div className="grid g-2" style={{ gap: 12 }}>
           <label className="field">{a.titleKk}<input value={f.tkk} onChange={set("tkk")} required /></label>

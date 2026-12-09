@@ -9,6 +9,8 @@ from sqlalchemy.orm import Session
 from app.core.db import get_db
 from app.core.security import current_user
 from app.modules.content.models import ERROR_KINDS, Course, Lesson, Subject, Task
+from app.modules.content.learning import attempt_tasks, correct_answer, version_payload
+from app.modules.content.service import task_public
 from app.modules.events.models import LearningEvent
 from app.modules.school.models import User
 from app.modules.state.engine import compute_states
@@ -29,6 +31,7 @@ def _collect(db: Session, user_id: int) -> tuple[list[dict], dict[int, Lesson]]:
     subjects = {s.id: s for s in db.scalars(select(Subject))}
     tests = []
     for a in attempts:
+        tasks = attempt_tasks(db, a)
         skills: dict[int, list[int]] = defaultdict(lambda: [0, 0])
         wrong = []
         for tid in a.task_ids:
@@ -36,7 +39,7 @@ def _collect(db: Session, user_id: int) -> tuple[list[dict], dict[int, Lesson]]:
             if not t:
                 continue
             choice = a.answers.get(str(tid))
-            ok = choice == t.answer
+            ok = correct_answer(t, choice)
             skills[t.lesson_id][1] += 1
             skills[t.lesson_id][0] += ok
             if not ok:
@@ -112,9 +115,11 @@ def my_result(test_id: str, user: User = Depends(current_user), db: Session = De
     mistakes = []
     for t, choice in x["wrong"]:
         l = lessons.get(t.lesson_id)
-        err = t.option_errors[choice] if choice is not None and t.option_errors and 0 <= choice < len(t.option_errors) else ""
+        rich = version_payload(t)
+        err = t.option_errors[choice] if type(choice) is int and t.option_errors and 0 <= choice < len(t.option_errors) else ""
         mistakes.append({"task_id": t.id, "lesson": l.slug if l else None, "lesson_title": l.title if l else None,
-                         "question": t.question, "options": t.options, "choice": choice, "answer": t.answer,
+                         **task_public(t), "choice": choice, "answer": rich["answer_spec"] if rich else t.answer,
+                         "explanation_blocks": rich["explanation"] if rich else None,
                          "explanation": t.explanation, "error": err if err in ERROR_KINDS else ""})
     out["mistakes"] = mistakes
     return out
