@@ -1,6 +1,6 @@
 // «DaraUstaz-ты қалай қолдану / Как пользоваться DaraUstaz» (#/guide) — видеоуроки, пункт меню под «Жаңалықтар».
 // Ссылки на YouTube и Vimeo встраиваются плеером, .mp4/.webm — тегом video. Админ добавляет, правит, двигает и скрывает уроки.
-// Вместо ссылки админ может загрузить видеофайл с компьютера (POST /tutorials/video, до 50 МБ — лимит nginx).
+// Вместо ссылки админ может загрузить видеофайл с компьютера (POST /tutorials/video, до 100 МБ — как LIMITS и client_max_body_size nginx).
 // У урока может быть вторая ссылка — вертикальная версия 9:16: на телефоне показываем её (в вертикальном плеере), на компьютере — основную.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "./api.js";
@@ -22,7 +22,7 @@ function useMobile() {
   return m;
 }
 
-const MAX_MB = 50;
+const MAX_MB = 100;
 
 // загрузка видео с процентами (fetch прогресс отправки не показывает)
 function uploadVideo(file, onProgress) {
