@@ -103,3 +103,32 @@ def test_tutorials(school, admin):
     for x in (a, b, c, d):
         admin.ok("DELETE", f"/api/tutorials/{x['id']}", 204)
     assert admin.delete(f"/api/tutorials/{a['id']}").status_code == 404
+
+
+def test_tutorial_video_upload(school, admin):
+    """Видео можно загрузить файлом, без ссылки; заменённый и удалённый файл стирается с диска."""
+    from app.modules.library.deps import data_dir
+
+    t = school["teacher"]
+    files = {"file": ("dars.mp4", b"\x00\x00\x00\x18ftypmp42fake-video", "video/mp4")}
+    assert t.post("/api/tutorials/video", files=files).status_code == 403
+    assert admin.post("/api/tutorials/video", files={"file": ("x.exe", b"MZ", "application/octet-stream")}).status_code == 400
+    up = admin.ok("POST", "/api/tutorials/video", 201, files=files)
+    assert up["path"].startswith("uploads/videos/") and up["path"].endswith(".mp4") and up["url"] == "/" + up["path"]
+    assert (data_dir() / up["path"]).is_file()
+    assert admin.post("/api/tutorials", json={"title": "x", "video_url": "uploads/videos/../../etc/passwd"}).status_code == 422
+
+    up2 = admin.ok("POST", "/api/tutorials/video", 201, files={"file": ("tik.mp4", b"\x00vertical", "video/mp4")})
+    x = admin.ok("POST", "/api/tutorials", 201, json={"title": f"Файл {uid()}", "video_url": up["path"],
+                                                         "video_url_mobile": up2["path"]})
+    assert x["video_url"] == up["url"] and x["video_url_mobile"] == up2["url"]
+    got = next(i for i in t.ok("GET", "/api/tutorials")["items"] if i["id"] == x["id"])
+    assert got["video_url"] == up["url"]
+    # форма присылает обратно адрес «/uploads/…» — это тот же файл, он не стирается
+    assert admin.ok("PATCH", f"/api/tutorials/{x['id']}", json={"video_url": up["url"], "title": "y"})["video_url"] == up["url"]
+    assert (data_dir() / up["path"]).is_file()
+    # вертикальную версию убрали — её файл стёрт
+    admin.ok("PATCH", f"/api/tutorials/{x['id']}", json={"video_url_mobile": ""})
+    assert not (data_dir() / up2["path"]).exists()
+    admin.ok("DELETE", f"/api/tutorials/{x['id']}", 204)
+    assert not (data_dir() / up["path"]).exists()

@@ -1,7 +1,8 @@
 // «DaraUstaz-ты қалай қолдану / Как пользоваться DaraUstaz» (#/guide) — видеоуроки, пункт меню под «Жаңалықтар».
 // Ссылки на YouTube и Vimeo встраиваются плеером, .mp4/.webm — тегом video. Админ добавляет, правит, двигает и скрывает уроки.
+// Вместо ссылки админ может загрузить видеофайл с компьютера (POST /tutorials/video, до 50 МБ — лимит nginx).
 // У урока может быть вторая ссылка — вертикальная версия 9:16: на телефоне показываем её (в вертикальном плеере), на компьютере — основную.
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "./api.js";
 import { Crumb, Icon, Loading, useApp } from "./ui.jsx";
 
@@ -19,6 +20,67 @@ function useMobile() {
     return () => mq.removeEventListener?.("change", on);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return m;
+}
+
+const MAX_MB = 50;
+
+// загрузка видео с процентами (fetch прогресс отправки не показывает)
+function uploadVideo(file, onProgress) {
+  return new Promise((resolve, reject) => {
+    const x = new XMLHttpRequest();
+    x.open("POST", "/api/tutorials/video");
+    x.withCredentials = true;
+    x.upload.onprogress = (e) => e.lengthComputable && onProgress(Math.round((e.loaded / e.total) * 100));
+    x.onload = () => {
+      let d = null;
+      try { d = JSON.parse(x.responseText); } catch { /* nginx отвечает HTML */ }
+      if (x.status >= 200 && x.status < 300 && d) resolve(d);
+      else reject(Object.assign(new Error("upload"), { status: x.status, code: typeof d?.detail === "string" ? d.detail : null }));
+    };
+    x.onerror = () => reject(Object.assign(new Error("upload"), { status: 0 }));
+    const fd = new FormData();
+    fd.append("file", file);
+    x.send(fd);
+  });
+}
+
+// поле видео: ссылка или загруженный файл
+function VideoField({ label, value, onChange, hint, placeholder, required }) {
+  const { t, toast } = useApp();
+  const s = t.guide;
+  const inp = useRef(null);
+  const [pct, setPct] = useState(null);
+  const v = videoInfo(value);
+  const pick = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    if (file.size > MAX_MB * 1024 * 1024) { toast(s.tooBig); return; }
+    setPct(0);
+    try {
+      const r = await uploadVideo(file, setPct);
+      onChange(r.url);
+    } catch (err) {
+      toast(err.status === 413 ? s.tooBig : err.code === "file_type" ? s.badType : t.error);
+    } finally { setPct(null); }
+  };
+  const own = value.startsWith("/uploads/");
+  return (
+    <div className="field">
+      <span>{label}</span>
+      <div className="row guide-vf">
+        <input type="text" inputMode="url" maxLength={500} value={value} onChange={(e) => onChange(e.target.value)}
+          placeholder={placeholder} required={required} disabled={pct !== null} aria-label={label} />
+        <input ref={inp} type="file" accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov" hidden onChange={pick} />
+        <button type="button" className="btn ghost" disabled={pct !== null} onClick={() => inp.current.click()}>
+          <Icon n="download" s={16} /> {pct !== null ? s.uploading(pct) : s.upload}
+        </button>
+      </div>
+      {pct !== null && <div className="guide-progress"><i style={{ width: `${pct}%` }} /></div>}
+      {own && v.file && <video className="guide-preview" src={value} controls preload="metadata" playsInline />}
+      <span className="muted small">{value && !own && !v.embed && !v.file ? s.urlWarn : hint}</span>
+    </div>
+  );
 }
 
 // какое видео показать на этом устройстве и вертикальное ли оно
@@ -67,8 +129,7 @@ function Editor({ item, onSaved, onCancel }) {
   const [f, setF] = useState(item ? { ...EMPTY, ...item, video_url_mobile: item.video_url_mobile || "" } : EMPTY);
   const [busy, setBusy] = useState(false);
   const set = (k) => (e) => setF((x) => ({ ...x, [k]: e.target.type === "checkbox" ? e.target.checked : e.target.value }));
-  const v = videoInfo(f.video_url);
-  const vm = videoInfo(f.video_url_mobile);
+  const setV = (k) => (val) => setF((x) => ({ ...x, [k]: val }));
   const save = async (e) => {
     e.preventDefault();
     setBusy(true);
@@ -83,10 +144,8 @@ function Editor({ item, onSaved, onCancel }) {
   return (
     <form className="card guide-edit" onSubmit={save}>
       <label className="field">{s.fTitle}<input maxLength={200} value={f.title} onChange={set("title")} autoFocus required /></label>
-      <label className="field">{s.fUrl}<input type="url" maxLength={500} value={f.video_url} onChange={set("video_url")} placeholder="https://youtu.be/…" required />
-        <span className="muted small">{f.video_url && !v.embed && !v.file ? s.urlWarn : s.urlHint}</span></label>
-      <label className="field">{s.fUrlMobile}<input type="url" maxLength={500} value={f.video_url_mobile} onChange={set("video_url_mobile")} placeholder="https://youtube.com/shorts/…" />
-        <span className="muted small">{f.video_url_mobile && !vm.embed && !vm.file ? s.urlWarn : s.mobileHint}</span></label>
+      <VideoField label={s.fUrl} value={f.video_url} onChange={setV("video_url")} hint={s.urlHint} placeholder="https://youtu.be/…" required />
+      <VideoField label={s.fUrlMobile} value={f.video_url_mobile} onChange={setV("video_url_mobile")} hint={s.mobileHint} placeholder="https://youtube.com/shorts/…" />
       <label className="field">{s.fDesc}<textarea rows={3} maxLength={3000} value={f.description} onChange={set("description")} /></label>
       <label className="row news-check"><input type="checkbox" checked={f.published} onChange={set("published")} /> {s.fPublished}</label>
       <div className="row">
@@ -155,7 +214,9 @@ export default function Guide() {
               <article key={x.id} className={`guide-card ${x.published ? "" : "is-draft"}`}>
                 <button type="button" className="guide-thumb" onClick={() => (playable ? setPlaying(x) : window.open(pick.url, "_blank", "noopener"))}
                   aria-label={`${s.watch}: ${x.title}`}>
-                  {v.thumb ? <img src={v.thumb} alt="" loading="lazy" /> : <span className="guide-thumb-bg" />}
+                  {v.thumb ? <img src={v.thumb} alt="" loading="lazy" />
+                    : v.file ? <video src={`${v.file}#t=1`} muted preload="metadata" playsInline tabIndex={-1} />
+                    : <span className="guide-thumb-bg" />}
                   <span className="guide-num">{k + 1}</span>
                   <span className="guide-play"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor" /></svg></span>
                 </button>
