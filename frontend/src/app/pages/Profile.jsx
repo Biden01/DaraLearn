@@ -13,7 +13,7 @@ const ACH_ICONS = { first_step: "star", diagnostic: "doc", perfect_test: "target
 const quarterNow = (m = new Date().getMonth()) => (m >= 8 && m <= 9 ? 1 : m >= 10 ? 2 : m <= 2 ? 3 : m <= 4 ? 4 : 1);
 
 export default function Profile() {
-  const { t, user, xp, route } = useApp();
+  const { t, user, setUser, xp, route } = useApp();
   const student = user.role === "student";
   const staff = user.role === "teacher" || user.role === "curator";
   const [d, setD] = useState(null);
@@ -28,6 +28,13 @@ export default function Profile() {
     api("/auth/me/classes").then(setClasses).catch(() => {});
   }, [student]);
   const pr = t.profile;
+  const admin = user.role === "admin";
+  async function logout() {
+    if (!window.confirm(pr.logoutAsk)) return;
+    await api("/auth/logout", { method: "POST" }).catch(() => {});
+    setUser(null);
+    window.location.hash = "";
+  }
   const sub = student ? [t.grade(user.grade), ...classes.map((c) => c.name)].join(" · ") : t.roles[user.role];
 
   if (staff && route.page !== "profile") {
@@ -66,12 +73,47 @@ export default function Profile() {
           <a href="#/settings" className="btn ghost" style={{ background: "rgba(255,255,255,.16)", color: "#fff", borderColor: "rgba(255,255,255,.4)" }}>
             <Icon n="gear" s={16} /> {pr.settings}
           </a>
+          <button className="btn ghost" onClick={logout} style={{ background: "rgba(255,255,255,.16)", color: "#fff", borderColor: "rgba(255,255,255,.4)" }}>
+            <Icon n="left" s={16} /> {pr.logout}
+          </button>
         </div>
       </div>
       {staff && <TeacherPart />}
-      {!student && !staff && <p className="muted">{pr.staffSub}</p>}
+      {admin && <AdminPart />}
+      {!student && !staff && !admin && <p className="muted">{pr.staffSub}</p>}
       {student && d && <StudentPart d={d} goal={goal} classes={classes} att={att} xp={xp} />}
     </>
+  );
+}
+
+// админу — не пустая страница: данные аккаунта и быстрые переходы в главные разделы
+function AdminPart() {
+  const { t, user } = useApp();
+  const pr = t.profile;
+  const nav = t.snav || {};
+  const links = [["#/", "chart", nav.metrics], ["#/users", "user", nav.users], ["#/schools", "home", nav.schools],
+    ["#/support", "help", nav.support], ["#/ladmin", "gear", t.lib.ladmin], ["#/lfeedback", "msg", t.lib.lfeedback],
+    ["#/settings", "lock", pr.password]];
+  const rows = [[pr.role, t.roles[user.role]], [pr.login, user.login], ["Email", user.email], [pr.phone, user.phone]].filter(([, v]) => v);
+  return (
+    <div className="grid g-main">
+      <div className="card">
+        <p className="card-title" style={{ marginBottom: 12 }}>{pr.quick}</p>
+        <div className="grid g-2" style={{ gap: 10 }}>
+          {links.filter(([, , l]) => l).map(([href, icon, label]) => (
+            <a key={href} href={href} className="row" style={{ gap: 12, padding: "10px 12px", border: "1px solid var(--line, #e7eaf0)", borderRadius: 12, color: "inherit", textDecoration: "none" }}><Box icon={icon} size={36} /><span className="t-strong">{label}</span></a>
+          ))}
+        </div>
+      </div>
+      <div className="card">
+        <p className="card-title" style={{ marginBottom: 12 }}>{pr.account}</p>
+        {rows.map(([k, v]) => (
+          <div key={k} className="row" style={{ justifyContent: "space-between", padding: "8px 0", borderBottom: "1px solid var(--line, #eef0f4)" }}>
+            <span className="muted small">{k}</span><span className="t-strong" style={{ textAlign: "right", wordBreak: "break-all" }}>{v}</span>
+          </div>
+        ))}
+      </div>
+    </div>
   );
 }
 
