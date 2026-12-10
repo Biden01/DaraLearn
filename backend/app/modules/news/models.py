@@ -35,6 +35,7 @@ class NewsSeen(Base):
 
 class Tutorial(Base):
     """Видеоуроки «Как пользоваться DaraUstaz» (пункт меню под «Жаңалықтар»): ссылка на YouTube/Vimeo или .mp4.
+    video_url_mobile — необязательная вертикальная версия 9:16: её показывают на телефоне.
     Добавляет админ, видят учителя, кураторы и админы."""
     __tablename__ = "tutorials"
 
@@ -42,6 +43,7 @@ class Tutorial(Base):
     title: Mapped[str] = mapped_column(String(200))
     description: Mapped[str] = mapped_column(Text, default="")
     video_url: Mapped[str] = mapped_column(String(500))
+    video_url_mobile: Mapped[str | None] = mapped_column(String(500), nullable=True)
     position: Mapped[int] = mapped_column(Integer, default=0)
     published: Mapped[bool] = mapped_column(Boolean, default=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

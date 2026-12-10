@@ -85,6 +85,21 @@ def test_tutorials(school, admin):
     assert p["published"]
     order = [x["id"] for x in t.ok("GET", "/api/tutorials")["items"]]
     assert order.index(b["id"]) < order.index(a["id"])
-    for x in (a, b):
+
+    # вертикальная версия для телефона: необязательная, пустая строка — нет её, убирается через ""
+    assert a["video_url_mobile"] is None
+    assert admin.post("/api/tutorials", json={"title": "x", "video_url": "https://youtu.be/abc",
+                                              "video_url_mobile": "javascript:alert(1)"}).status_code == 422
+    c = admin.ok("POST", "/api/tutorials", 201, json={"title": f"Екі формат {word}", "video_url": "https://youtu.be/abc",
+                                                         "video_url_mobile": " https://youtube.com/shorts/85GU8s7r6IQ "})
+    assert c["video_url_mobile"] == "https://youtube.com/shorts/85GU8s7r6IQ"
+    got = next(x for x in t.ok("GET", "/api/tutorials")["items"] if x["id"] == c["id"])
+    assert got["video_url_mobile"] == c["video_url_mobile"]
+    assert admin.ok("PATCH", f"/api/tutorials/{c['id']}", json={"title": "y"})["video_url_mobile"] == c["video_url_mobile"]
+    assert admin.ok("PATCH", f"/api/tutorials/{c['id']}", json={"video_url_mobile": ""})["video_url_mobile"] is None
+    d = admin.ok("POST", "/api/tutorials", 201, json={"title": f"Бос {word}", "video_url": "https://youtu.be/abc",
+                                                         "video_url_mobile": "  "})
+    assert d["video_url_mobile"] is None
+    for x in (a, b, c, d):
         admin.ok("DELETE", f"/api/tutorials/{x['id']}", 204)
     assert admin.delete(f"/api/tutorials/{a['id']}").status_code == 404

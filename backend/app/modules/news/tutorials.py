@@ -3,7 +3,8 @@
   GET    /tutorials          — опубликованные уроки по порядку (учитель, куратор, админ; админу — и скрытые)
 Админ:
   POST   /tutorials          — добавить: заголовок, описание, ссылка на видео (YouTube, Vimeo или .mp4)
-  PATCH  /tutorials/{id}     — изменить, скрыть/показать, сдвинуть (position)
+                               и необязательная вертикальная версия 9:16 для телефона (video_url_mobile)
+  PATCH  /tutorials/{id}     — изменить, скрыть/показать, сдвинуть (position); video_url_mobile = "" убирает вертикальную версию
   DELETE /tutorials/{id}
 """
 from fastapi import APIRouter, Depends, HTTPException, Response, status
@@ -28,15 +29,23 @@ def _url(v: str) -> str:
     return v
 
 
+def _mobile(v: str | None) -> str | None:
+    """Пустая ссылка — вертикальной версии нет."""
+    if v is None or not v.strip():
+        return None
+    return _url(v)
+
+
 def _out(x: Tutorial) -> dict:
     return {"id": x.id, "title": x.title, "description": x.description, "video_url": x.video_url,
-            "position": x.position, "published": x.published}
+            "video_url_mobile": x.video_url_mobile, "position": x.position, "published": x.published}
 
 
 class TutorialIn(BaseModel):
     title: str = Field(min_length=1, max_length=200)
     description: str = Field(default="", max_length=3000)
     video_url: str = Field(min_length=8, max_length=500)
+    video_url_mobile: str | None = Field(None, max_length=500)
     published: bool = True
 
     @field_validator("title")
@@ -51,11 +60,17 @@ class TutorialIn(BaseModel):
     def _video(cls, v: str) -> str:
         return _url(v)
 
+    @field_validator("video_url_mobile")
+    @classmethod
+    def _video_mobile(cls, v: str | None) -> str | None:
+        return _mobile(v)
+
 
 class TutorialPatch(BaseModel):
     title: str | None = Field(None, min_length=1, max_length=200)
     description: str | None = Field(None, max_length=3000)
     video_url: str | None = Field(None, min_length=8, max_length=500)
+    video_url_mobile: str | None = Field(None, max_length=500)
     position: int | None = None
     published: bool | None = None
 
@@ -70,6 +85,11 @@ class TutorialPatch(BaseModel):
     @classmethod
     def _video(cls, v: str | None) -> str | None:
         return _url(v) if v is not None else v
+
+    @field_validator("video_url_mobile")
+    @classmethod
+    def _video_mobile(cls, v: str | None) -> str | None:
+        return "" if v is not None and not v.strip() else _mobile(v)
 
 
 def _get(db: Session, tid: int) -> Tutorial:
@@ -100,7 +120,9 @@ def create(body: TutorialIn, me: User = Depends(admin), db: Session = Depends(ge
 def patch(tid: int, body: TutorialPatch, me: User = Depends(admin), db: Session = Depends(get_db)) -> dict:
     x = _get(db, tid)
     for k, v in body.model_dump(exclude_unset=True).items():
-        if v is not None:
+        if k == "video_url_mobile":
+            x.video_url_mobile = v or None  # "" — убрать вертикальную версию
+        elif v is not None:
             setattr(x, k, v)
     db.commit()
     return _out(x)

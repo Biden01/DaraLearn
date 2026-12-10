@@ -1,10 +1,31 @@
 // «DaraUstaz-ты қалай қолдану / Как пользоваться DaraUstaz» (#/guide) — видеоуроки, пункт меню под «Жаңалықтар».
 // Ссылки на YouTube и Vimeo встраиваются плеером, .mp4/.webm — тегом video. Админ добавляет, правит, двигает и скрывает уроки.
+// У урока может быть вторая ссылка — вертикальная версия 9:16: на телефоне показываем её (в вертикальном плеере), на компьютере — основную.
 import { useCallback, useEffect, useState } from "react";
 import { api } from "./api.js";
 import { Crumb, Icon, Loading, useApp } from "./ui.jsx";
 
-const EMPTY = { title: "", description: "", video_url: "", published: true };
+const EMPTY = { title: "", description: "", video_url: "", video_url_mobile: "", published: true };
+
+// телефон: узкий экран или сенсорный экран в портретной ориентации (планшет, повёрнутый вертикально)
+const MOBILE_Q = "(max-width: 760px), (pointer: coarse) and (orientation: portrait)";
+function useMobile() {
+  const mq = typeof window !== "undefined" && window.matchMedia ? window.matchMedia(MOBILE_Q) : null;
+  const [m, setM] = useState(() => !!mq?.matches);
+  useEffect(() => {
+    if (!mq) return undefined;
+    const on = () => setM(mq.matches);
+    mq.addEventListener?.("change", on);
+    return () => mq.removeEventListener?.("change", on);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  return m;
+}
+
+// какое видео показать на этом устройстве и вертикальное ли оно
+export function pickVideo(item, mobile) {
+  const url = (mobile && item.video_url_mobile) || item.video_url;
+  return { url, vertical: url === item.video_url_mobile || /youtube\.com\/shorts\//.test(url) };
+}
 
 // ссылка → {embed, thumb, file}
 export function videoInfo(url) {
@@ -17,8 +38,9 @@ export function videoInfo(url) {
   return {};
 }
 
-function Player({ item, onClose }) {
-  const v = videoInfo(item.video_url);
+function Player({ item, mobile, onClose }) {
+  const pick = pickVideo(item, mobile);
+  const v = videoInfo(pick.url);
   useEffect(() => {
     const onKey = (e) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
@@ -26,7 +48,7 @@ function Player({ item, onClose }) {
   }, [onClose]);
   return (
     <div className="guide-back" onClick={onClose}>
-      <div className="guide-player" role="dialog" aria-modal="true" aria-label={item.title} onClick={(e) => e.stopPropagation()}>
+      <div className={`guide-player ${pick.vertical ? "vert" : ""}`} role="dialog" aria-modal="true" aria-label={item.title} onClick={(e) => e.stopPropagation()}>
         <button className="guide-close" aria-label="×" onClick={onClose}><Icon n="x" s={20} /></button>
         <div className="guide-frame">
           {v.embed ? <iframe src={v.embed} title={item.title} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen />
@@ -42,14 +64,16 @@ function Player({ item, onClose }) {
 function Editor({ item, onSaved, onCancel }) {
   const { t, toast } = useApp();
   const s = t.guide;
-  const [f, setF] = useState(item ? { ...EMPTY, ...item } : EMPTY);
+  const [f, setF] = useState(item ? { ...EMPTY, ...item, video_url_mobile: item.video_url_mobile || "" } : EMPTY);
   const [busy, setBusy] = useState(false);
   const set = (k) => (e) => setF((x) => ({ ...x, [k]: e.target.type === "checkbox" ? e.target.checked : e.target.value }));
   const v = videoInfo(f.video_url);
+  const vm = videoInfo(f.video_url_mobile);
   const save = async (e) => {
     e.preventDefault();
     setBusy(true);
-    const body = { title: f.title.trim(), description: f.description, video_url: f.video_url.trim(), published: f.published };
+    const body = { title: f.title.trim(), description: f.description, video_url: f.video_url.trim(),
+      video_url_mobile: f.video_url_mobile.trim(), published: f.published };
     try {
       await api(item ? `/tutorials/${item.id}` : "/tutorials", { method: item ? "PATCH" : "POST", body });
       toast(s.saved);
@@ -61,6 +85,8 @@ function Editor({ item, onSaved, onCancel }) {
       <label className="field">{s.fTitle}<input maxLength={200} value={f.title} onChange={set("title")} autoFocus required /></label>
       <label className="field">{s.fUrl}<input type="url" maxLength={500} value={f.video_url} onChange={set("video_url")} placeholder="https://youtu.be/…" required />
         <span className="muted small">{f.video_url && !v.embed && !v.file ? s.urlWarn : s.urlHint}</span></label>
+      <label className="field">{s.fUrlMobile}<input type="url" maxLength={500} value={f.video_url_mobile} onChange={set("video_url_mobile")} placeholder="https://youtube.com/shorts/…" />
+        <span className="muted small">{f.video_url_mobile && !vm.embed && !vm.file ? s.urlWarn : s.mobileHint}</span></label>
       <label className="field">{s.fDesc}<textarea rows={3} maxLength={3000} value={f.description} onChange={set("description")} /></label>
       <label className="row news-check"><input type="checkbox" checked={f.published} onChange={set("published")} /> {s.fPublished}</label>
       <div className="row">
@@ -78,6 +104,7 @@ export default function Guide() {
   const [items, setItems] = useState(null);
   const [editing, setEditing] = useState(null); // null | "new" | id
   const [playing, setPlaying] = useState(null);
+  const mobile = useMobile();
 
   const load = useCallback(() => api("/tutorials").then((d) => setItems(d.items)).catch(() => setItems(false)), []);
   useEffect(() => { load(); }, [load]);
@@ -121,11 +148,12 @@ export default function Guide() {
         <div className="guide-grid">
           {items.map((x, k) => {
             if (editing === x.id) return <Editor key={x.id} item={x} onSaved={saved} onCancel={() => setEditing(null)} />;
-            const v = videoInfo(x.video_url);
+            const pick = pickVideo(x, mobile);
+            const v = videoInfo(pick.url);
             const playable = v.embed || v.file;
             return (
               <article key={x.id} className={`guide-card ${x.published ? "" : "is-draft"}`}>
-                <button type="button" className="guide-thumb" onClick={() => (playable ? setPlaying(x) : window.open(x.video_url, "_blank", "noopener"))}
+                <button type="button" className="guide-thumb" onClick={() => (playable ? setPlaying(x) : window.open(pick.url, "_blank", "noopener"))}
                   aria-label={`${s.watch}: ${x.title}`}>
                   {v.thumb ? <img src={v.thumb} alt="" loading="lazy" /> : <span className="guide-thumb-bg" />}
                   <span className="guide-num">{k + 1}</span>
@@ -133,6 +161,7 @@ export default function Guide() {
                 </button>
                 <div className="guide-body">
                   {!x.published && <span className="badge gray">{s.hidden}</span>}
+                  {isAdmin && x.video_url_mobile && <span className="badge">{s.hasMobile}</span>}
                   <h3>{x.title}</h3>
                   {x.description && <p className="muted">{x.description}</p>}
                   {isAdmin && (
@@ -149,7 +178,7 @@ export default function Guide() {
           })}
         </div>
       )}
-      {playing && <Player item={playing} onClose={() => setPlaying(null)} />}
+      {playing && <Player item={playing} mobile={mobile} onClose={() => setPlaying(null)} />}
     </div>
   );
 }
