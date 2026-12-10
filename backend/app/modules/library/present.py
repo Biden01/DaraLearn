@@ -34,7 +34,7 @@ from starlette.concurrency import run_in_threadpool
 from app.core.config import settings
 from app.core.db import SessionLocal, get_db
 from app.core.security import COOKIE
-from app.modules.library import slides
+from app.modules.library import present_link, slides
 from app.modules.library.deps import data_dir, save_upload, teacher
 from app.modules.library.models import Presentation, PresentationSession
 from app.modules.library.present_rooms import CONTROLLER, SCREEN, Client, Room, registry
@@ -97,6 +97,28 @@ def upload(background: BackgroundTasks, file: UploadFile = File(...), title: str
     db.add(p)
     db.commit()
     background.add_task(slides.process, p.id, rel)
+    return _out(p)
+
+
+class LinkIn(BaseModel):
+    url: str = Field(min_length=8, max_length=2000)
+    title: str = Field("", max_length=300)
+
+
+@router.post("/presentations/link", status_code=status.HTTP_201_CREATED)
+def from_link(body: LinkIn, background: BackgroundTasks, user: User = Depends(teacher),
+              db: Session = Depends(get_db)) -> dict:
+    """Ссылка на Google Slides / Google Drive / PDF / PPTX → сервер скачивает файл в фоне → слайды
+    (как при загрузке). Ошибки скачивания — status failed и error = link_* (см. present_link)."""
+    url = body.url.strip()
+    if not url.startswith(("https://", "http://")):
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "bad_url")
+    title = body.title.strip()
+    p = Presentation(owner_id=user.id, title=(title or "Презентация")[:300], source=slides.UPLOAD,
+                     original_filename=url[:300], status=slides.PROCESSING, slide_image_paths=[])
+    db.add(p)
+    db.commit()
+    background.add_task(present_link.fetch_and_process, p.id, url, not title)
     return _out(p)
 
 

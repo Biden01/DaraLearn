@@ -1639,6 +1639,7 @@ svg.i .d { fill: currentColor; fill-opacity: var(--ico-fill, .14); }
 .pres-thumb img { width: 100%; height: 100%; object-fit: cover; }
 .pres-body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 8px; }
 .pres-live { display: flex; gap: 24px; align-items: center; justify-content: space-between; border-color: #b9e3cf; background: #f4fbf7; }
+.pres-link { max-width: 720px; margin-bottom: 18px; }
 .pres-live-main { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
 .pres-live-main p { margin: 0; }
 .pres-code { font-size: 30px; font-weight: 800; letter-spacing: .5px; color: #111329; padding: 0; }

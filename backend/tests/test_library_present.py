@@ -3,7 +3,7 @@ import pytest
 
 from app.core.config import settings
 from app.modules.library import slides
-from tests.conftest import client
+from tests.conftest import client, register
 
 
 @pytest.fixture(autouse=True)
@@ -106,3 +106,51 @@ def test_restart_ends_previous_show_and_delete(school):
     assert g.get(f"/api/library/present/sessions/{second}").status_code == 200
     t.ok("DELETE", f"/api/library/present/presentations/{p['id']}", 204)
     assert g.get(f"/api/library/present/sessions/{second}").status_code == 404
+
+
+def test_presentation_from_link(school, monkeypatch):
+    """Презентация по ссылке: сервер скачивает файл в фоне, дальше — как загрузка; ошибки — коды link_*."""
+    from app.modules.library import present_link
+
+    t = school["teacher"]
+    got = {}
+
+    def fake_download(url):
+        got["url"] = url
+        return b"%PDF-1.4 fake", ".pdf", "Бөлшектер.pdf"
+    monkeypatch.setattr(present_link, "download", fake_download)
+
+    assert t.post("/api/library/present/presentations/link", json={"url": "ftp://x/y.pdf"}).status_code == 422
+    assert register().post("/api/library/present/presentations/link",
+                                  json={"url": "https://example.com/a.pdf"}).status_code in (401, 403)
+    p = t.ok("POST", "/api/library/present/presentations/link", 201,
+             json={"url": " https://docs.google.com/presentation/d/1AbCdEfGhIjKlMnOpQrStUvWxYz/edit?usp=sharing "})
+    assert p["status"] == "processing" and got["url"].startswith("https://docs.google.com/presentation/d/")
+    p = t.ok("GET", f"/api/library/present/presentations/{p['id']}")
+    assert p["status"] == "ready" and p["slide_count"] == 3 and p["title"] == "Бөлшектер"  # имя файла, раз названия нет
+
+    named = t.ok("POST", "/api/library/present/presentations/link", 201, json={"url": "https://example.com/a.pdf", "title": "Менікі"})
+    assert t.ok("GET", f"/api/library/present/presentations/{named['id']}")["title"] == "Менікі"
+
+    def denied(url):
+        raise present_link.LinkError("link_access")
+    monkeypatch.setattr(present_link, "download", denied)
+    bad = t.ok("POST", "/api/library/present/presentations/link", 201, json={"url": "https://example.com/private"})
+    bad = t.ok("GET", f"/api/library/present/presentations/{bad['id']}")
+    assert bad["status"] == "failed" and bad["error"] == "link_access"
+
+
+def test_link_normalize_and_private_hosts():
+    from app.modules.library import present_link as pl
+
+    gid = "1AbCdEfGhIjKlMnOpQrStUvWxYz"
+    assert pl.normalize(f"https://docs.google.com/presentation/d/{gid}/edit#slide=id.p") == \
+        f"https://docs.google.com/presentation/d/{gid}/export/pptx"
+    for u in (f"https://drive.google.com/file/d/{gid}/view?usp=sharing", f"https://drive.google.com/open?id={gid}"):
+        assert pl.normalize(u) == f"https://drive.usercontent.google.com/download?id={gid}&export=download&confirm=t"
+    assert pl.normalize("https://example.com/x.pptx") == "https://example.com/x.pptx"
+    for u in ("http://127.0.0.1:8000/api/health", "http://10.0.0.5/x.pdf", "http://192.168.1.1/x", "http://169.254.169.254/latest",
+              "http://[::1]/x", "file:///etc/passwd", "gopher://example.com/"):
+        with pytest.raises(pl.LinkError) as e:
+            pl.check_host(u)
+        assert e.value.code == "link_bad", u

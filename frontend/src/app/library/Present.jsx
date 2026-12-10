@@ -1,4 +1,5 @@
 // Презентации учителя: список (загрузка PDF/PPTX, создание с ИИ), карточка с запуском показа на уроке и редактор слайдов.
+// Ссылка (Google Slides, Google Drive, PDF/PPTX в интернете) → сервер сам скачивает файл (POST /presentations/link).
 // Показ: код показа → экран в классе (/present/show/<код>) → телефон по QR становится пультом (/present/control/...).
 import { useEffect, useRef, useState } from "react";
 import qrcode from "qrcode-generator";
@@ -23,11 +24,43 @@ function usePolling(load, active) {
   }, [active]); // eslint-disable-line react-hooks/exhaustive-deps
 }
 
+// понятный текст ошибки: коды link_* из present_link.py, иначе текст сервера или общий
+export const presError = (p, err) => (err && p.linkErr[err]) || p.failed;
+
+function LinkForm({ onClose }) {
+  const { t, toast } = useApp();
+  const p = t.ul.pres;
+  const [busy, setBusy] = useState(false);
+  const submit = async (e) => {
+    e.preventDefault();
+    const f = Object.fromEntries(new FormData(e.target));
+    setBusy(true);
+    try {
+      const d = await api("/library/present/presentations/link", { method: "POST", body: { url: String(f.url).trim(), title: String(f.title || "").trim() } });
+      window.location.hash = `#/slides/${d.id}`;
+    } catch (ex) { toast(ex.status === 422 ? p.linkErr.link_bad : t.error); }
+    finally { setBusy(false); }
+  };
+  return (
+    <form className="card stack pres-link" onSubmit={submit}>
+      <b>{p.linkTitle}</b>
+      <label className="field">{p.linkUrl}<input name="url" type="url" required maxLength={2000} autoFocus placeholder="https://docs.google.com/presentation/d/…" /></label>
+      <p className="muted small" style={{ margin: 0 }}>{p.linkHint}</p>
+      <label className="field">{p.linkName}<input name="title" maxLength={300} placeholder={p.linkNamePh} /></label>
+      <div className="row" style={{ flexWrap: "wrap" }}>
+        <button className="btn" disabled={busy}><Icon n="link" s={16} /> {busy ? p.uploading : p.linkGo}</button>
+        <button type="button" className="btn ghost" onClick={onClose}>{p.linkCancel}</button>
+      </div>
+    </form>
+  );
+}
+
 export default function Presentations() {
   const { t, toast } = useApp();
   const p = t.ul.pres;
   const [list, setList] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [linkOpen, setLinkOpen] = useState(false);
   const file = useRef(null);
   const load = () => api("/library/present/presentations").then(setList).catch(() => setList(false));
   useEffect(() => { load(); }, []);
@@ -51,9 +84,11 @@ export default function Presentations() {
         <div className="row" style={{ flexWrap: "wrap" }}>
           <input ref={file} type="file" accept=".pdf,.pptx" hidden onChange={upload} />
           <button className="btn ghost" disabled={busy} onClick={() => file.current.click()}><Icon n="download" s={16} /> {busy ? p.uploading : p.upload}</button>
+          <button className="btn ghost" onClick={() => setLinkOpen((v) => !v)} aria-expanded={linkOpen}><Icon n="link" s={16} /> {p.byLink}</button>
           <a className="btn" href="#/aitool/presentation"><Icon n="spark" s={16} /> {p.create}</a>
         </div>
       </div>
+      {linkOpen && <LinkForm onClose={() => setLinkOpen(false)} />}
       {list === null ? <Loading /> : list === false ? <p className="muted">{t.error}</p> : !list.length ? (
         <div className="card empty"><span className="ai-tool-ico lg" style={{ margin: "0 auto 12px" }}><Icon n="board" s={24} /></span><p className="muted">{p.empty}</p></div>
       ) : (
@@ -147,7 +182,7 @@ export function Slides() {
         </div>
       )}
 
-      {x.status === "failed" && <div className="card soft"><Icon n="info" s={18} /> {x.error || p.failed}</div>}
+      {x.status === "failed" && <div className="card soft"><Icon n="info" s={18} /> {presError(p, x.error)}</div>}
       {x.status === "processing" && <div className="card soft"><span className="typing"><i /><i /><i /></span> {p.status.processing}</div>}
       {x.slides.length > 0 && (
         <div className="pres-view">
