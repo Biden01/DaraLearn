@@ -638,8 +638,35 @@ h2 { letter-spacing: -.3px; }
   padding: 8vh 16px 16px; overflow-y: auto; }
 .dev-dialog { width: min(560px, 100%); gap: 14px; }
 .dev-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.dev-tabs { margin-bottom: 16px; max-width: 100%; overflow-x: auto; }
+.dev-charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.dev-chart { width: 100%; height: auto; display: block; overflow: visible; }
+.dev-chart text { font-size: 14px; fill: var(--muted); }
+.dev-chart text.val { fill: #111329; font-weight: 600; }
+@media (max-width: 600px) { .dev-chart text { font-size: 20px; } }
+.dev-chart .grid { stroke: var(--line); }
+.dev-chart .ideal { stroke: var(--muted); stroke-dasharray: 5 5; stroke-width: 1.5; }
+.dev-chart .actual { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linejoin: round; }
+.dev-chart .dot { fill: var(--accent); }
+.dev-chart .vbar { fill: var(--accent); }
+.dev-chart .avg { stroke: var(--orange); stroke-width: 2; stroke-dasharray: 6 4; }
+.dev-legend { flex-wrap: wrap; gap: 14px; font-size: 13px; margin-top: 8px; }
+.dev-legend .sw { display: inline-block; width: 14px; height: 3px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
+.dev-legend .sw.actual, .dev-legend .sw.vbar { background: var(--accent); height: 8px; }
+.dev-legend .sw.ideal { background: var(--muted); }
+.dev-legend .sw.avg { background: var(--orange); }
+.dev-behind { color: var(--red); font-weight: 600; }
+.dev-ahead { color: var(--green); font-weight: 600; }
+.dev-standups { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+.dev-standup p { margin: 0 0 10px; white-space: pre-wrap; word-break: break-word; font-size: 14px; }
+.dev-standup.empty { opacity: .6; }
+.dev-blocker { background: var(--red-soft); border-radius: 8px; padding: 8px 10px; }
+.dev-blockers { border-color: var(--red-soft); background: #fff6f6; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+.dev-retro { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.dev-retro textarea { width: 100%; resize: vertical; }
 @media (max-width: 900px) {
   .dev-col { flex-basis: 82vw; max-height: none; }
+  .dev-charts, .dev-retro { grid-template-columns: 1fr; }
   .dev-grid { grid-template-columns: 1fr; }
 }
 

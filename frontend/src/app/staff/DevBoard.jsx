@@ -1,12 +1,16 @@
 import { useEffect, useRef, useState } from "react";
 import { api } from "../api.js";
 import { Crumb, Icon, Loading, useApp } from "../ui.jsx";
+import { DevCharts, DevRetro, DevStandup } from "./DevScrum.jsx";
 
 const LABELS = ["", "feature", "bug", "design", "content", "infra"];
 const POINTS = [0, 1, 2, 3, 5, 8, 13];
 const byPos = (a, b) => a.position - b.position || a.id - b.id;
 const DRAG_THRESHOLD = 6; // px до начала переноса — отличает перенос от тапа/клика
 const LIVE_MS = 2000; // как часто спрашивать сервер, не поменялась ли доска
+const TABS = ["board", "charts", "standup", "retro"];
+const TAB_KEY = "dl:dev-tab";
+const savedTab = () => { try { const v = localStorage.getItem(TAB_KEY); return TABS.includes(v) ? v : "board"; } catch { return "board"; } };
 
 const CardBody = ({ x, d }) => (
   <>
@@ -35,6 +39,9 @@ export default function DevBoard() {
   const [edit, setEdit] = useState(null);
   const [adding, setAdding] = useState(null);
   const [sprints, setSprints] = useState([]);
+  const [tab, setTabState] = useState(savedTab);
+  const [retroFor, setRetroFor] = useState(null); // после закрытия спринта сразу открываем его ретро
+  const setTab = (v) => { setTabState(v); try { localStorage.setItem(TAB_KEY, v); } catch { /* приватный режим */ } };
   // перенос через Pointer Events — одна логика для мыши, тача и пера
   const pointerRef = useRef(null); // {id, column, pointerId, startX, startY, dragging}
   const justDraggedRef = useRef(false); // гасит click сразу после переноса
@@ -172,6 +179,7 @@ export default function DevBoard() {
       const r = await mutate(() => api("/dev/sprint/close", { method: "POST" }));
       toast(d.closed(r.sprint, r.closed, r.points));
       load();
+      if (r.closed) { setRetroFor(r.sprint); setTab("retro"); }
     } catch { toast(t.error); }
   };
 
@@ -201,6 +209,17 @@ export default function DevBoard() {
       </div>
       {allPts > 0 && <div className="bar" style={{ marginBottom: 16 }}><span style={{ width: `${(donePts / allPts) * 100}%` }} /></div>}
 
+      <div className="tabs dev-tabs" role="tablist" aria-label={d.title}>
+        {TABS.map((k) => (
+          <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? "on" : ""} onClick={() => setTab(k)}>{d.tabs[k]}</button>
+        ))}
+      </div>
+
+      {tab === "charts" && <DevCharts sprints={sprints} />}
+      {tab === "standup" && <DevStandup />}
+      {tab === "retro" && <DevRetro sprints={sprints} initial={retroFor} onSaved={() => api("/dev/sprints").then(setSprints).catch(() => {})} />}
+
+      {tab === "board" && <>
       <div className="dev-board">
         {board.columns.map((c) => {
           const list = inCol(c);
@@ -248,6 +267,7 @@ export default function DevBoard() {
           </div>
         </div>
       )}
+      </>}
 
       {edit && <EditCard task={edit} team={board.team} columns={board.columns} onClose={() => setEdit(null)}
         onSave={(patch) => { save(edit.id, patch); setEdit(null); }} onDelete={() => remove(edit.id)} />}

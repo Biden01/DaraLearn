@@ -29,3 +29,65 @@ def test_board_stamp_changes(admin):
     assert s2 != s1
     admin.ok("DELETE", f"/api/dev/tasks/{t['id']}", 204)
     assert admin.ok("GET", "/api/dev/board/stamp")["stamp"] not in (s1, s2)
+
+
+def team_member(login: str = "gala"):
+    """Админ с логином из команды доски (как создаёт scripts/create_dev_admins.py)."""
+    from sqlalchemy import select
+
+    from app.core.db import SessionLocal
+    from app.core.security import hash_password
+    from app.modules.school.models import User
+    from tests.conftest import client
+    with SessionLocal() as s:
+        if not s.scalar(select(User).where(User.login == login)):
+            s.add(User(login=login, name=login.capitalize(), role="admin", password_hash=hash_password("secret123"), lang="ru"))
+            s.commit()
+    c = client()
+    c.ok("POST", "/api/auth/login", json={"login": login, "password": "secret123"})
+    return c
+
+
+def test_burndown_counts_done_points(admin):
+    before = admin.ok("GET", "/api/dev/burndown")
+    a = admin.ok("POST", "/api/dev/tasks", 201, json={"title": "Бёрн A", "points": 5, "column": "todo"})
+    b = admin.ok("POST", "/api/dev/tasks", 201, json={"title": "Бёрн B", "points": 3, "column": "doing"})
+    admin.ok("POST", "/api/dev/tasks", 201, json={"title": "В бэклоге", "points": 8})  # не входит в объём спринта
+    bd = admin.ok("GET", "/api/dev/burndown")
+    assert bd["scope"] == before["scope"] + 8 and bd["days"][-1]["remaining"] == before["days"][-1]["remaining"] + 8
+    admin.ok("PATCH", f"/api/dev/tasks/{a['id']}", json={"column": "done"})
+    assert admin.ok("GET", "/api/dev/burndown")["days"][-1]["remaining"] == before["days"][-1]["remaining"] + 3
+    admin.ok("PATCH", f"/api/dev/tasks/{a['id']}", json={"column": "review"})  # вернули из «Готово» — снова не сгорело
+    assert admin.ok("GET", "/api/dev/burndown")["days"][-1]["remaining"] == before["days"][-1]["remaining"] + 8
+    assert bd["length"] >= 1 and bd["days"][0]["day"] == bd["start"]
+    for t in (a, b):
+        admin.ok("DELETE", f"/api/dev/tasks/{t['id']}", 204)
+
+
+def test_sprint_close_velocity_and_retro(admin):
+    t = admin.ok("POST", "/api/dev/tasks", 201, json={"title": "Велосити", "points": 8, "column": "done"})
+    closed = admin.ok("POST", "/api/dev/sprint/close")
+    sp = admin.ok("GET", "/api/dev/sprints")[0]
+    assert sp["sprint"] == closed["sprint"] and sp["points"] >= 8 and sp["closed_at"] and not sp["has_retro"]
+    n = closed["sprint"]
+    assert admin.ok("GET", f"/api/dev/sprints/{n}/retro")["good"] == ""
+    admin.ok("PUT", f"/api/dev/sprints/{n}/retro", json={"good": " Быстро ", "improve": "Тесты", "actions": "CI"})
+    r = admin.ok("GET", f"/api/dev/sprints/{n}/retro")
+    assert (r["good"], r["improve"], r["actions"]) == ("Быстро", "Тесты", "CI")
+    assert admin.ok("GET", "/api/dev/sprints")[0]["has_retro"]
+    assert admin.put(f"/api/dev/sprints/{n + 1}/retro", json={"good": "x"}).status_code == 404  # текущий ещё не закрыт
+    # новый спринт начинается с закрытия прошлого: на доске больше нет закрытой карточки
+    assert all(x["id"] != t["id"] for x in admin.ok("GET", "/api/dev/board")["tasks"])
+
+
+def test_standup_own_entry_today(admin):
+    assert admin.put("/api/dev/standup", json={"today": "x"}).status_code == 403  # admin@test.kz не в команде
+    g = team_member("gala")
+    day = g.ok("GET", "/api/dev/standup")
+    assert day["me"] == "gala" and day["day"] == day["today"]
+    g.ok("PUT", "/api/dev/standup", json={"yesterday": "Доска", "today": " Burndown ", "blockers": ""})
+    g.ok("PUT", "/api/dev/standup", json={"yesterday": "Доска", "today": "Burndown и ретро", "blockers": "Нет макета"})
+    entries = [e for e in admin.ok("GET", "/api/dev/standup")["entries"] if e["member"] == "gala"]
+    assert len(entries) == 1 and entries[0]["today"] == "Burndown и ретро" and entries[0]["blockers"] == "Нет макета"
+    assert admin.ok("GET", "/api/dev/standup?day=2020-01-01")["entries"] == []
+    assert admin.get("/api/dev/standup?day=не-дата").status_code == 422

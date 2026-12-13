@@ -1,6 +1,6 @@
-from datetime import datetime
+from datetime import date, datetime
 
-from sqlalchemy import DateTime, Float, Integer, String, Text, func
+from sqlalchemy import Date, DateTime, Float, Integer, String, Text, UniqueConstraint, func
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.db import Base
@@ -19,5 +19,33 @@ class DevTask(Base):
     points: Mapped[int] = mapped_column(Integer, default=0)
     label: Mapped[str] = mapped_column(String(20), default="")
     sprint: Mapped[int | None] = mapped_column(Integer, nullable=True)  # номер закрытого спринта — карточка в архиве
+    done_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))  # когда попала в «Готово» (burndown)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+
+
+class DevSprint(Base):
+    """Закрытый спринт: сроки и ретроспектива. Текущий спринт строки не имеет — он начинается с закрытия прошлого."""
+    __tablename__ = "dev_sprints"
+
+    number: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=False)
+    started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    closed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    retro_good: Mapped[str] = mapped_column(Text, default="", server_default="")
+    retro_improve: Mapped[str] = mapped_column(Text, default="", server_default="")
+    retro_actions: Mapped[str] = mapped_column(Text, default="", server_default="")
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+
+
+class DevStandup(Base):
+    """Daily stand-up: одна запись на участника в день."""
+    __tablename__ = "dev_standups"
+    __table_args__ = (UniqueConstraint("day", "member", name="uq_dev_standups_day_member"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    day: Mapped[date] = mapped_column(Date, index=True)
+    member: Mapped[str] = mapped_column(String(20))
+    yesterday: Mapped[str] = mapped_column(Text, default="", server_default="")
+    today: Mapped[str] = mapped_column(Text, default="", server_default="")
+    blockers: Mapped[str] = mapped_column(Text, default="", server_default="")
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
