@@ -1,0 +1,68 @@
+/* Живые иллюстрации (UstazMotion.jsx + plotter.jsx). Классы um- и lnh- (из plotter.jsx), всё внутри .um-steps / .um-desk. */
+.um-steps, .um-desk { --um-line: #0a0a0f; --um-card: #fff; --um-blue: #0038ff; --um-lime: #ccff00; }
+
+/* общий язык линий */
+.um-art { fill: none; stroke: var(--um-line); stroke-width: 2.2px; stroke-linecap: round; stroke-linejoin: round; }
+.um-art .um-thin { stroke-width: 1.4px; opacity: .55; }
+.um-f-card { fill: var(--um-card); }
+.um-f-lime { fill: var(--um-lime); }
+.um-f-blue { fill: var(--um-blue); }
+.um-ink { stroke: #1f3fd1; stroke-width: 2px; }
+.um-tube-o { fill: none; stroke: var(--um-line); }
+.um-tube-f { fill: none; stroke: var(--um-card); }
+
+/* три шага */
+.um-steps { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(20px, 4vw, 56px); }
+.um-path { position: absolute; left: 0; top: 0; width: 100%; height: 220px; overflow: visible; pointer-events: none; z-index: 0; }
+.um-dash { fill: none; stroke: var(--um-blue); stroke-width: 2px; stroke-dasharray: 7 9; stroke-linecap: round; }
+.um-step { position: relative; z-index: 1; }
+.um-step-art { display: block; width: 100%; max-width: 300px; height: auto; aspect-ratio: 240 / 170; overflow: visible; margin-bottom: 18px; }
+.um-step h3 { margin: 12px 0 6px; }
+.um-step p { margin: 0; color: var(--ink-soft); max-width: 34ch; }
+.um-caret { animation: um-blink 1s steps(1) infinite; }
+.um-bob { animation: um-bob 1.6s ease-in-out infinite; transform-box: fill-box; transform-origin: 100% 0; }
+.um-scribble { stroke-dasharray: 1 1; animation: um-scribble 3.2s linear infinite; }
+.um-bar { transform-box: fill-box; transform-origin: bottom; animation: um-bar 2.4s ease-in-out infinite alternate; }
+.um-phone { animation: um-hop 1.8s ease-in-out infinite; }
+@keyframes um-blink { 50% { opacity: 0; } }
+@keyframes um-bob { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-7deg); } }
+@keyframes um-scribble { 0% { stroke-dashoffset: 1; } 60%, 100% { stroke-dashoffset: 0; } }
+@keyframes um-bar { from { transform: scaleY(.3); } to { transform: scaleY(1); } }
+@keyframes um-hop { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-8px); } }
+
+/* стол с пишущей рукой */
+.um-desk { margin-top: 28px; max-width: 520px; }
+.um-desk svg { display: block; width: 100%; height: auto; overflow: visible; }
+.um-sheet { fill: #fff; filter: drop-shadow(0 30px 40px rgba(0, 0, 0, .45)); }
+.um-rule { stroke: #dfe5f5; stroke-width: 1.2px; }
+.um-margin { stroke: #ff8a8a; stroke-width: 1.2px; opacity: .7; }
+.um-grade { opacity: 0; transition: opacity .35s ease; }
+.um-grade.on { opacity: 1; animation: um-stamp .45s cubic-bezier(.2, .7, .2, 1.3); }
+.um-grade circle { fill: none; stroke: #e5484d; stroke-width: 3px; }
+.um-grade text { fill: #e5484d; font: 800 30px "Onest Variable", system-ui, sans-serif; }
+@keyframes um-stamp { from { transform: scale(1.6); opacity: 0; } }
+.um-desk .lnh-stroke { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.um-desk .lnh-written .lnh-stroke { stroke-dasharray: 1 1; visibility: hidden; }
+.um-desk .lnh-written { transition: opacity .45s ease; }
+.um-desk .lnh-written.lnh-fade { opacity: 0; }
+.um-desk .lnh-arm { stroke-linecap: round; stroke-linejoin: round; }
+.um-desk .lnh-a-body { fill: var(--um-card); stroke: var(--um-line); }
+.um-desk .lnh-a-acc { fill: var(--um-lime); }
+.um-desk .lnh-a-sec { fill: var(--um-blue); }
+.um-desk .lnh-a-line { fill: none; stroke: var(--um-line); }
+.um-desk .lnh-a-ink { fill: var(--um-line); }
+.um-desk .lnh-a-thin { stroke-width: 1.2px; opacity: .55; }
+.um-desk .lnh-tube-o { fill: none; stroke: #fff; stroke-linecap: butt; }
+.um-desk .lnh-tube-f { fill: none; stroke: #2a2a33; stroke-linecap: butt; }
+.um-desk .lnh-tube-r { fill: none; stroke: #fff; stroke-linecap: butt; opacity: .5; }
+
+@media (max-width: 980px) {
+  .um-steps { grid-template-columns: 1fr; }
+  .um-path { display: none; }
+  .um-step-art { max-width: 240px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .um-caret, .um-bob, .um-scribble, .um-bar, .um-phone, .um-grade.on { animation: none; }
+  .um-scribble { stroke-dashoffset: 0; }
+  .um-bar { transform: none; }
+}

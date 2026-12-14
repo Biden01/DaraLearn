@@ -4,6 +4,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { TEXT_USTAZ } from "./text_ustaz.js";
 import UstazHero from "./UstazHero.jsx";
+import { HowSteps, WritingDesk } from "./UstazMotion.jsx";
 import S from "./samples.json";
 import "@fontsource-variable/onest";
 import "./landing.css";
@@ -274,9 +275,7 @@ export default function UstazLanding() {
         <section className="ul-sec">
           <div className="wrap">
             <Head kicker={t.how.kicker} title={t.how.title} />
-            <ol className="ul-steps">
-              {t.how.steps.map(([h, d], i) => <li key={h} className="card"><span className="ul-n">0{i + 1}</span><h3>{h}</h3><p>{d}</p></li>)}
-            </ol>
+            <HowSteps steps={t.how.steps} />
           </div>
         </section>
 
@@ -286,6 +285,7 @@ export default function UstazLanding() {
               <p className="kicker">{t.why.kicker}</p>
               <h2>{t.why.title}</h2>
               <p className="lead">{t.why.lead}</p>
+              <WritingDesk label={t.how.steps[1][1]} />
             </div>
             <div className="ul-why-list">
               {t.why.rows.map(([a, b]) => (
