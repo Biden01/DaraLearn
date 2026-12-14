@@ -3,6 +3,7 @@
 // с ценой в токенах → 3 шага → «вместо нескольких сервисов» → тарифы (покупка — в WhatsApp менеджеру) → FAQ → призыв.
 import { useEffect, useMemo, useState } from "react";
 import { TEXT_USTAZ } from "./text_ustaz.js";
+import UstazHero from "./UstazHero.jsx";
 import S from "./samples.json";
 import "@fontsource-variable/onest";
 import "./landing.css";
@@ -199,7 +200,6 @@ export default function UstazLanding() {
   const [p, setP] = useState(DEFAULT);
   const [tab, setTab] = useState("kmzh");
   const [months, setMonths] = useState(1);
-  const [scrolled, setScrolled] = useState(false);
   const t = TEXT_USTAZ[lang];
 
   useEffect(() => {
@@ -210,10 +210,6 @@ export default function UstazLanding() {
     // вошедшего учителя сразу ведём в кабинет — лендинг только для гостей
     fetch("/api/auth/me", { credentials: "include" }).then((r) => { if (r.ok) window.location.replace("/app/"); }).catch(() => {});
     fetch("/api/library/billing/plans").then((r) => (r.ok ? r.json() : null)).then((d) => d && setP({ ...DEFAULT, ...d })).catch(() => {});
-    const onScroll = () => setScrolled(window.scrollY > 8);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   const sub = p.subscription.find((x) => x.months === months) || p.subscription[0];
@@ -224,47 +220,10 @@ export default function UstazLanding() {
 
   return (
     <>
-      <header className={scrolled ? "top scrolled" : "top"}>
-        <div className="wrap top-in">
-          <a href="/" className="brand"><img src="/du-logo.png" alt="" width="34" height="34" />DaraUstaz</a>
-          <nav className="top-nav" aria-label={t.nav.aria}>
-            <a href="#try">{t.nav.try}</a><a href="#tools">{t.nav.tools}</a><a href="#plans">{t.nav.plans}</a><a href="#faq">{t.nav.faq}</a>
-          </nav>
-          <div className="top-act">
-            <div className="lang" role="group" aria-label="Тіл / Язык">
-              {["kk", "ru"].map((l) => <button key={l} type="button" aria-pressed={lang === l} onClick={() => setLang(l)}>{l === "kk" ? "ҚАЗ" : "РУС"}</button>)}
-            </div>
-            <a href="/app" className="btn ghost sm">{t.nav.login}</a>
-            <a href={REGISTER} className="btn sm ul-hide-m">{t.nav.start}</a>
-          </div>
-        </div>
-      </header>
+      <UstazHero t={t} lang={lang} setLang={setLang} p={p} register={REGISTER} Ico={Ico} toolIcon={TOOL_ICON} />
 
       <main className="ul">
-        <section className="ul-hero">
-          <div className="wrap ul-hero-in">
-            <div className="ul-hero-text">
-              <p className="ul-kicker">{t.hero.kicker}</p>
-              <h1>{t.hero.title[0]} <span>{t.hero.title[1]}</span></h1>
-              <p className="ul-lead">{t.hero.lead}</p>
-              <div className="ul-cta">
-                <a href={REGISTER} className="btn lg yellow">{t.hero.start(p.welcome_credits)} →</a>
-                <a href="#try" className="btn lg ul-ghost">{t.hero.look}</a>
-              </div>
-              <p className="ul-note">{t.hero.note}</p>
-            </div>
-            <div className="ul-hero-art" aria-hidden="true">
-              <div className="ul-paper">
-                <p className="ul-doc-t">Қысқа мерзімді (сабақ) жоспары</p>
-                <div className="ul-lines"><i /><i /><i style={{ width: "60%" }} /></div>
-                <div className="ul-mini">{["Кезең", "Педагог", "Оқушы", "Бағалау", "Ресурс"].map((x) => <span key={x}>{x}</span>)}
-                  {Array.from({ length: 15 }, (_, i) => <i key={i} />)}</div>
-                <span className="ul-word">W · Word</span>
-              </div>
-              <div className="ul-phone"><b>3/8 + 2/8</b>{["A", "B", "C", "D"].map((x, j) => <span key={x} className={`c${j}`}>{x}</span>)}</div>
-              <div className="ul-badge"><Ico n="ok" s={16} /> Word</div>
-            </div>
-          </div>
+        <section className="ul-facts-band" aria-label={t.hero.kicker}>
           <div className="wrap">
             <ul className="ul-facts">{facts.map(([b, s]) => <li key={s}><b>{b}</b><span>{s}</span></li>)}</ul>
           </div>
