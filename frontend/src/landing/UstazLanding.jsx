@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { TEXT_USTAZ } from "./text_ustaz.js";
 import UstazHero from "./UstazHero.jsx";
 import { HowSteps, WritingDesk } from "./UstazMotion.jsx";
+import PricingSection from "../components/ui/pricing-section.jsx";
 import S from "./samples.json";
 import "@fontsource-variable/onest";
 import "./landing.css";
@@ -215,6 +216,7 @@ export default function UstazLanding() {
 
   const sub = p.subscription.find((x) => x.months === months) || p.subscription[0];
   const perDay = Math.round(sub.price / (months * 30));
+  const planTitle = t.plans.title.split(/(?<=\.)\s+/); // «Алдымен тегін.» + выделенное «Ұнаса — жазылым.»
   const facts = useMemo(() => t.hero.facts(p), [t, p]);
   const tabs = Object.entries(t.tryit.tabs);
   const file = { kmzh: "/landing/samples/kmzh-130.docx", sor: "/landing/samples/bzhb.docx" }[tab];
@@ -296,38 +298,24 @@ export default function UstazLanding() {
           </div>
         </section>
 
-        <section id="plans" className="ul-sec band">
-          <div className="wrap">
-            <Head kicker={t.plans.kicker} title={t.plans.title} lead={t.plans.lead} />
-            <div className="ul-period" role="group">
-              {p.subscription.map((x) => (
-                <button key={x.months} aria-pressed={months === x.months} className={months === x.months ? "on" : ""} onClick={() => setMonths(x.months)}>
-                  {t.plans.months(x.months)}{x.discount > 0 && <em>{t.plans.save(x.discount)}</em>}
-                </button>
-              ))}
-            </div>
-            <div className="ul-plans">
-              <div className="ul-plan card">
-                <h3>{t.plans.free.name}</h3>
-                <p className="ul-price">{t.plans.free.price}<span>{t.plans.free.per}</span></p>
-                <a href={REGISTER} className="btn ghost">{t.plans.free.cta}</a>
-                <ul className="ul-ticks">{t.plans.free.items(p).map((x) => <li key={x}><Ico n="ok" s={18} />{x}</li>)}</ul>
-              </div>
-              <div className="ul-plan card pro">
-                <span className="ul-pop">{t.plans.pro.badge}</span>
-                <h3>{t.plans.pro.name}</h3>
-                <p className="ul-price">{money(sub.price)}<span>{t.plans.pro.per(months)}</span></p>
-                <p className="ul-day">{t.plans.pro.day(perDay)}</p>
-                <a href={wa(p.whatsapp, t.plans.pro.msg(months))} target="_blank" rel="noopener" className="btn yellow"><Ico n="wa" s={18} /> {t.plans.pro.cta}</a>
-                <ul className="ul-ticks">{t.plans.pro.items(p).map((x) => <li key={x}><Ico n="ok" s={18} />{x}</li>)}</ul>
-              </div>
-              <div className="ul-plan card">
-                <h3>{t.plans.school.name}</h3>
-                <p className="ul-price sm">{t.plans.school.price}</p>
-                <a href={wa(p.whatsapp, t.plans.school.msg)} target="_blank" rel="noopener" className="btn ghost"><Ico n="wa" s={18} /> {t.plans.school.cta}</a>
-                <ul className="ul-ticks">{t.plans.school.items.map((x) => <li key={x}><Ico n="ok" s={18} />{x}</li>)}</ul>
-              </div>
-            </div>
+        <PricingSection
+          id="plans"
+          kicker={t.plans.kicker}
+          title={planTitle[0]}
+          accent={planTitle[1]}
+          lead={t.plans.lead}
+          periods={p.subscription.map((x) => ({ value: x.months, label: t.plans.months(x.months), badge: x.discount > 0 ? t.plans.save(x.discount) : null }))}
+          period={months}
+          onPeriod={setMonths}
+          plans={[
+            { name: t.plans.free.name, price: 0, currency: "₸", per: t.plans.free.per,
+              cta: { label: t.plans.free.cta, href: REGISTER }, items: t.plans.free.items(p) },
+            { name: t.plans.pro.name, badge: t.plans.pro.badge, popular: true, price: sub.price, currency: "₸", per: t.plans.pro.per(months), note: t.plans.pro.day(perDay),
+              cta: { label: t.plans.pro.cta, href: wa(p.whatsapp, t.plans.pro.msg(months)), target: "_blank", icon: <Ico n="wa" s={18} /> }, items: t.plans.pro.items(p) },
+            { name: t.plans.school.name, priceText: t.plans.school.price,
+              cta: { label: t.plans.school.cta, href: wa(p.whatsapp, t.plans.school.msg), target: "_blank", icon: <Ico n="wa" s={18} /> }, items: t.plans.school.items },
+          ]}
+        >
             <div className="ul-extra">
               <div className="card">
                 <h3>{t.plans.packs.title}</h3>
@@ -343,8 +331,7 @@ export default function UstazLanding() {
                 {t.plans.costs.items.map(([k, name]) => <div key={k} className="ul-pack"><span>{name}</span><b>{t.tools.cr(p.costs[k])}</b></div>)}
               </div>
             </div>
-          </div>
-        </section>
+        </PricingSection>
 
         <section id="faq" className="ul-sec">
           <div className="wrap faq">

@@ -1,0 +1,68 @@
+/* PricingSection (pricing-section.jsx). Все классы с префиксом ps-. */
+.ps { position: relative; isolation: isolate; overflow: hidden; background: #f5f5f5; padding: 88px 16px 72px; }
+.ps-glow { position: absolute; z-index: -1; top: 0; left: 10%; width: 80%; height: 100%; pointer-events: none;
+  background: radial-gradient(ellipse closest-side, #206ce8 0%, transparent 100%); opacity: .6; mix-blend-mode: multiply; }
+.ps-in { max-width: 1240px; margin: 0 auto; }
+
+.ps-head { max-width: 820px; margin: 0 auto 24px; text-align: center; }
+.ps-head .kicker { margin-bottom: 14px; }
+.ps-title { margin: 0 0 16px; color: #111827; font-size: clamp(1.9rem, 4.6vw, 3.6rem); line-height: 1.12; font-weight: 600; letter-spacing: -.03em; }
+.ps-accent { display: inline-block; padding: 2px 12px 6px; border: 1.5px dashed #3b82f6; border-radius: 14px; background: #dbeafe; color: #0038ff; }
+.ps-lead { margin: 0 auto; max-width: 62ch; color: #4b5563; font-size: clamp(.95rem, 1.4vw, 1.05rem); line-height: 1.55; }
+
+/* переключатель периода */
+.ps-switch-wrap { display: flex; justify-content: center; }
+.ps-switch { position: relative; z-index: 2; display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; padding: 4px; border: 1px solid #e5e7eb; border-radius: 999px; background: #fafafa; }
+.ps-switch button { position: relative; height: 48px; padding: 0 22px; border: 0; border-radius: 999px; background: none; font: inherit; font-weight: 600; color: #6b7280; cursor: pointer; transition: color .2s; }
+.ps-switch button:hover { color: #000; }
+.ps-switch button.on { color: #fff; }
+.ps-pill { position: absolute; inset: 0; border-radius: 999px; border: 4px solid #2563eb; background: linear-gradient(to top, #3b82f6, #60a5fa 50%, #2563eb); box-shadow: 0 1px 4px #2563eb; }
+.ps-switch-t { position: relative; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.ps-switch em { font-style: normal; font-size: .74rem; font-weight: 700; color: #000; background: #ccff00; border-radius: 999px; padding: 2px 8px; }
+
+/* карточки */
+.ps-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; padding: 24px 0; }
+.ps-cell { display: flex; }
+.ps-card { flex: 1; display: flex; flex-direction: column; padding: 26px 24px 24px; border: 1px solid #e5e5e5; border-radius: 16px; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .05); }
+.ps-card.popular { background: #eff6ff; box-shadow: 0 0 0 2px #3b82f6, 0 30px 60px -30px rgba(0, 56, 255, .45); border-color: transparent; }
+.ps-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.ps-card h3 { margin: 0 0 8px; color: #111827; font-size: 1.75rem; font-weight: 700; letter-spacing: -.02em; }
+.ps-badge { flex-shrink: 0; background: #3b82f6; color: #fff; border-radius: 999px; padding: 4px 12px; font-size: .82rem; font-weight: 600; white-space: nowrap; }
+.ps-desc { margin: 0 0 14px; color: #4b5563; font-size: .9rem; }
+.ps-price { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 6px; min-height: 48px; }
+.ps-price b { display: inline-flex; align-items: baseline; color: #111827; font-size: 2.4rem; font-weight: 700; letter-spacing: -.03em; line-height: 1.15; }
+.ps-price b.ps-price-t { font-size: 1.7rem; }
+.ps-price > span { color: #4b5563; }
+.ps-cur { margin-left: 6px; font-size: .8em; }
+.ps-note { margin: 2px 0 18px; min-height: 1.4em; color: #2563eb; font-size: .9rem; font-weight: 600; }
+
+/* число с прокруткой цифр */
+.ps-roll { display: inline-flex; font-variant-numeric: tabular-nums; }
+.ps-roll-sep { display: inline-block; width: .28em; }
+.ps-roll-d { display: inline-block; height: 1.15em; overflow: hidden; }
+.ps-roll-d > span { display: flex; flex-direction: column; transition: transform .6s cubic-bezier(.2, .8, .2, 1); }
+.ps-roll-d i { font-style: normal; height: 1.15em; line-height: 1.15em; }
+
+/* кнопки */
+.ps-btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-bottom: 22px; padding: 15px 16px; border-radius: 12px; font-size: 1.05rem; font-weight: 600; text-decoration: none; text-align: center; color: #fff;
+  background: linear-gradient(to top, #171717, #525252); border: 1px solid #404040; box-shadow: 0 10px 18px -8px #171717; transition: transform .15s, filter .2s; }
+.ps-btn.popular { background: linear-gradient(to top, #0038ff, #3b82f6); border-color: #60a5fa; box-shadow: 0 10px 22px -8px #3b82f6; }
+.ps-btn:hover { filter: brightness(1.12); }
+.ps-btn:active { transform: scale(.98); }
+
+.ps-list { list-style: none; margin: 0; padding: 18px 0 0; border-top: 1px solid #e5e5e5; display: grid; gap: 10px; }
+.ps-list li { display: flex; align-items: flex-start; gap: 10px; color: #4b5563; font-size: .92rem; font-weight: 500; }
+.ps-ok { flex-shrink: 0; width: 24px; height: 24px; display: grid; place-items: center; border: 1px solid #3b82f6; border-radius: 50%; background: #f0fdf4; color: #3b82f6; }
+
+@media (max-width: 900px) {
+  .ps-grid { grid-template-columns: 1fr; max-width: 520px; margin: 0 auto; }
+  .ps-cell.pop-first { order: -1; }
+}
+@media (max-width: 560px) {
+  .ps { padding: 64px 12px 56px; }
+  .ps-switch button { height: 40px; padding: 0 12px; font-size: .92rem; }
+  .ps-switch em { padding: 1px 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ps-roll-d > span { transition: none; }
+}
