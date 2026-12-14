@@ -59,7 +59,8 @@
 @media (max-width: 980px) {
   .um-steps { grid-template-columns: 1fr; }
   .um-path { display: none; }
-  .um-step-art { max-width: 240px; }
+  .um-step-art { max-width: 280px; }
+  .um-desk { max-width: none; margin: 20px -12px 8px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .um-caret, .um-bob, .um-scribble, .um-bar, .um-phone, .um-grade.on { animation: none; }

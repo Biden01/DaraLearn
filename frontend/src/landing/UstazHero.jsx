@@ -134,7 +134,7 @@ export default function UstazHero({ t, lang, setLang, p, register, Ico, toolIcon
           <div className="uh-mobile">
             <a href="#tools" onClick={close}>{t.nav.tools}</a>
             {links.map(([href, name]) => <a key={href} href={href} onClick={close}>{name}</a>)}
-            <button type="button" onClick={() => { setSearch(true); close(); }}>{t.tryit.lib.search}</button>
+            <button type="button" onClick={() => { setSearch(true); close(); }}>{t.tryit.lib.search.split(":")[0]}</button>
             <a href="/app" onClick={close}>{t.nav.login}</a>
             <a href={register} className="uh-cta">{t.nav.start}<Arrow /></a>
           </div>
