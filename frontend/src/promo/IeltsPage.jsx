@@ -1,194 +1,194 @@
-// Лендинг DaraIELTS: центрированный первый экран с крупным «9.0» в лавровых ветвях, бегущая строка стран,
-// тур по платформе во вкладках (окно браузера с боковым меню), калькулятор overall, функции,
-// карточка раннего доступа с формой, вопросы и подвал с колонками.
-// Продукт не запущен: вместо отзывов и сертификатов — примеры интерфейса с подписью «пример».
-import { useEffect, useState } from "react";
+// Лендинг DaraIELTS в стиле «лайм + засечки»: анонс, плавающая шапка, лаймовый первый экран с карточками-примерами,
+// страны, «проблема», цикл подготовки (шаги переключают экраны), тёмно-голубой ИИ-сплит, функции в «таблетках»,
+// огромное «9.0» на бордовом и калькулятор, строка фактов, лаймовая карточка с формой, вопросы, голубой подвал.
+// Продукт не запущен: вместо отзывов, логотипов клиентов и метрик — примеры интерфейса с подписью «пример».
+import { useEffect, useRef, useState } from "react";
 import { FAMILY, LANGS, WaitlistForm, Wordmark, useLang } from "./Promo.jsx";
 import { IeltsMock, ARTS } from "./art.jsx";
 import { BandCalc } from "./widgets.jsx";
+import { DIAG, MODS, DiagScreen, PlanScreen, ProgressScreen, SpeakingScreen } from "./IeltsScreens.jsx";
 import "./ielts-page.css";
 
-const MODS = ["Listening", "Reading", "Writing", "Speaking"];
-const DIAG = [6.5, 6.0, 5.5, 6.0];
+const LOGO = "/ielts-logo.svg?v=2";
+const STEP_MS = 7000;
 
-// Ветка лавра: листья вдоль дуги, через один — наружу и внутрь. Правая ветка — зеркальная копия.
-function Laurel({ side }) {
-  // Дуга окружности (центр 150,128, радиус 120) от низа (100°) вверх-влево (232°); лист смотрит по касательной.
-  const pt = (deg) => [150 + 120 * Math.cos((deg * Math.PI) / 180), 128 + 120 * Math.sin((deg * Math.PI) / 180)];
-  const leaves = [];
-  for (let i = 0; i < 11; i += 1) {
-    const deg = 104 + i * 12;
-    const [x, y] = pt(deg);
-    const s = 1 - i * 0.035;
-    leaves.push({ x, y, a: deg + 90 - 34, s }, { x, y, a: deg + 90 + 34, s });
-  }
-  const [x0, y0] = pt(100);
-  const [x1, y1] = pt(236);
-  return (
-    <svg className={`il-laurel il-laurel-${side}`} viewBox="-24 0 184 262" aria-hidden="true">
-      <defs>
-        <linearGradient id={`il-gold-${side}`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#FFC94D" /><stop offset="1" stopColor="#E89A12" />
-        </linearGradient>
-      </defs>
-      <path d={`M${x0.toFixed(1)} ${y0.toFixed(1)} A120 120 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`} fill="none" stroke="#E89A12" strokeWidth="4" strokeLinecap="round" />
-      {leaves.map((l, i) => (
-        <ellipse key={i} cx="0" cy="0" rx={22 * l.s} ry={8 * l.s} fill={`url(#il-gold-${side})`}
-          transform={`translate(${l.x} ${l.y}) rotate(${l.a}) translate(${18 * l.s} 0)`} />
-      ))}
-    </svg>
-  );
+function Arrow() {
+  return <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 }
 
-function Cta({ children, className = "" }) {
-  return <a className={`il-btn il-btn-solid ${className}`} href="#join">{children}<span aria-hidden="true">→</span></a>;
+function Chevron() {
+  return <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 }
 
-// Два «листа» под первым экраном: отчёт диагностики и план недели (пример интерфейса)
-function HeroCards({ t }) {
-  const r = t.report;
+const reduced = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// Первый экран: отчёт диагностики в центре, вокруг — плавающие карточки, как подсказки внутри продукта
+function HeroStage({ t, top }) {
+  const f = t.float;
   return (
-    <figure className="il-cards">
-      <figcaption>{t.cardsLabel}</figcaption>
-      <div className="il-cards-row">
-        <div className="il-sheet il-sheet-l">
-          <div className="il-sheet-head"><img src="/ielts-logo.svg?v=2" alt="" width="22" height="22" /><b>{r.title}</b><span>Academic</span></div>
-          <div className="il-sheet-bands">
-            {MODS.map((m, i) => (
-              <div key={m} className={DIAG[i] === 5.5 ? "is-weak" : ""}><span lang="en">{m}</span><b>{DIAG[i].toFixed(1)}</b></div>
-            ))}
-          </div>
-          <div className="il-sheet-total">
-            <div><span>{r.overall}</span><b>6.0</b></div>
-            <i aria-hidden="true">→</i>
-            <div className="is-target"><span>{r.target}</span><b>7.0</b></div>
-          </div>
-          <p className="il-sheet-foot">{r.weeks} · {r.start}</p>
+    <figure className="wg-stage" aria-label={top.cardsLabel}>
+      <div className="wg-report">
+        <div className="wg-report-head"><img src={LOGO} alt="" width="24" height="24" /><b>{top.report.title}</b><span>Academic</span></div>
+        <div className="wg-report-bands">
+          {MODS.map((m, i) => (
+            <div key={m} className={DIAG[i] === 5.5 ? "is-weak" : ""}><span lang="en">{m}</span><b>{DIAG[i].toFixed(1)}</b></div>
+          ))}
         </div>
-        <div className="il-sheet il-sheet-r">
-          <div className="il-sheet-head"><img src="/ielts-logo.svg?v=2" alt="" width="22" height="22" /><b>{t.plan.title}</b></div>
-          <ul className="il-week">
-            {t.plan.days.map((d, i) => (
-              <li key={d} className={i < 2 ? "is-done" : i === 2 ? "is-today" : ""}><span>{d}</span><p lang={i === 4 ? undefined : "en"}>{t.plan.tasks[i]}</p></li>
-            ))}
-          </ul>
+        <div className="wg-report-total">
+          <div><span>{top.report.overall}</span><b>6.0</b></div>
+          <Arrow />
+          <div className="is-target"><span>{top.report.target}</span><b>7.0</b></div>
         </div>
+        <p>{top.report.weeks}</p>
       </div>
+      <div className="wg-float wg-f-pink" aria-hidden="true">
+        <span lang="en">{f.weak}</span>
+        <b>5.5</b>
+        <i>↑</i>
+      </div>
+      <div className="wg-float wg-f-obs" aria-hidden="true">
+        <p className="wg-f-title">{f.obs}</p>
+        <p>{f.obsText[0]} <mark>{f.obsText[1]}</mark>{f.obsText[2].startsWith(" ") || f.obsText[2].startsWith(".") ? "" : " "}{f.obsText[2]}</p>
+        <span className="wg-f-link">{f.obsLink} <Arrow /></span>
+      </div>
+      <div className="wg-float wg-f-chip" aria-hidden="true"><i>✦</i>{f.plan}</div>
+      <div className="wg-float wg-f-blue" aria-hidden="true"><i>♪</i>{f.speaking}</div>
+      <div className="wg-float wg-f-target" aria-hidden="true">
+        <span>{f.target}</span>
+        <div className="wg-f-bars">{[38, 52, 60, 74, 88].map((h, i) => <i key={i} style={{ height: `${h}%` }} />)}</div>
+      </div>
+      <figcaption>{top.cardsLabel}</figcaption>
     </figure>
   );
 }
 
-// ---------- Экраны тура ----------
-function DiagScreen({ m }) {
+function LoopScreen({ k, t, top, mock }) {
+  if (k === "diag") return <DiagScreen m={t.tour.diag} />;
+  if (k === "plan") return <PlanScreen m={t.tour.planT} days={top.plan.days} tasks={top.plan.tasks} />;
+  if (k === "writing") return <div className="ts ts-writing" style={{ "--p": 1 }}><IeltsMock m={mock} /></div>;
+  return <ProgressScreen m={t.tour.progress} />;
+}
+
+// Цикл подготовки: четыре шага под панелью; активный шаг сам сменяется, полоса над ним показывает время
+function Loop({ t, top }) {
+  const steps = t.loop.steps;
+  const [i, setI] = useState(0);
+  const [auto, setAuto] = useState(true);
+  const ref = useRef(null);
+  const [seen, setSeen] = useState(false);
+  useEffect(() => {
+    const io = new IntersectionObserver(([en]) => setSeen(en.isIntersecting), { threshold: 0.3 });
+    io.observe(ref.current);
+    return () => io.disconnect();
+  }, []);
+  useEffect(() => {
+    if (!auto || !seen || reduced()) return undefined;
+    const id = setTimeout(() => setI((x) => (x + 1) % steps.length), STEP_MS);
+    return () => clearTimeout(id);
+  }, [i, auto, seen, steps.length]);
+  const pick = (n) => { setAuto(false); setI(n); };
+  const k = steps[i][0];
   return (
-    <div className="ts">
-      <h4>{m.title}</h4><p className="ts-lead">{m.lead}</p>
-      <div className="ts-bars">
-        {MODS.map((x, i) => (
-          <div key={x} className={`ts-bar ${i === 2 ? "is-weak" : ""}`} style={{ "--v": DIAG[i] / 9 }}>
-            <span lang="en">{x}</span><i /><b>{DIAG[i].toFixed(1)}</b>{i === 2 && <em>{m.weak}</em>}
+    <section className="wg-sec wg-loop" id="tour" ref={ref}>
+      <div className="wg-container">
+        <div className="wg-center">
+          <h2>{t.loop.title}</h2>
+          <p className="wg-lead">{t.loop.lead}</p>
+        </div>
+        <div className="wg-loop-panel">
+          <div className="wg-browser">
+            <div className="wg-browser-bar" aria-hidden="true"><i /><i /><i /><span>ielts.daralearn.kz</span></div>
+            <div className="wg-app">
+              <nav className="wg-app-side" aria-hidden="true">
+                <div className="wg-app-brand"><img src={LOGO} alt="" width="24" height="24" /><b>DaraIELTS</b></div>
+                {t.tour.side.map((s, n) => <span key={s} className={n === { diag: 2, plan: 1, writing: 3, progress: 5 }[k] ? "is-on" : ""}>{s}</span>)}
+              </nav>
+              <div className="wg-app-main" role="tabpanel" id="wg-loop-panel" aria-labelledby={`wg-step-${k}`} key={k}>
+                <LoopScreen k={k} t={t} top={top} mock={t.mock} />
+              </div>
+            </div>
           </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function PlanScreen({ m, days, tasks }) {
-  return (
-    <div className="ts">
-      <h4>{m.title}</h4><p className="ts-lead">{m.lead}</p>
-      <div className="ts-weeks" aria-hidden="true">
-        {Array.from({ length: 12 }, (_, i) => <i key={i} className={i < 3 ? "is-done" : i === 3 ? "is-now" : ""}>{i + 1}</i>)}
-      </div>
-      <ul className="ts-tasks">
-        {days.map((d, i) => (
-          <li key={d} className={i < 2 ? "is-done" : i === 2 ? "is-today" : ""}>
-            <span className="ts-day">{d}</span><span>{tasks[i]}</span>
-            <small>{i < 2 ? m.done : i === 2 ? m.today : ""}</small>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
-function SpeakingScreen({ m }) {
-  const bars = [8, 14, 22, 30, 18, 26, 34, 20, 12, 28, 36, 24, 16, 30, 22, 10, 18, 26, 32, 20, 14, 24, 30, 16, 8, 20, 28, 18, 12, 22];
-  return (
-    <div className="ts ts-split">
-      <div>
-        <p className="ts-tag" lang="en">{m.part}</p>
-        <p className="ts-q" lang="en">{m.q}</p>
-        <div className="ts-wave" aria-hidden="true">{bars.map((h, i) => <i key={i} style={{ "--h": `${h}px`, "--d": `${i * 0.05}s` }} />)}</div>
-        <p className="ts-note">{m.note}</p>
-      </div>
-      <aside className="ts-crit">
-        <div className="ts-overall"><span>Speaking</span><b>6.5</b></div>
-        {m.crit.map(([c, v]) => (
-          <div key={c} className="ts-c" style={{ "--v": v / 9 }}><span lang="en">{c}</span><b>{v.toFixed(1)}</b><i /></div>
-        ))}
-      </aside>
-    </div>
-  );
-}
-
-function ProgressScreen({ m }) {
-  const pts = [5.5, 5.5, 6.0, 6.0, 6.5, 6.5];
-  const X = (i) => 30 + i * 100;
-  const Y = (v) => 190 - (v - 5) * 70;
-  return (
-    <div className="ts">
-      <h4>{m.title}</h4><p className="ts-lead">{m.lead}</p>
-      <svg className="ts-chart" viewBox="0 0 560 220" role="img" aria-label={`${m.title}: ${pts.join(", ")}`}>
-        {[5, 6, 7].map((v) => (
-          <g key={v}><line x1="20" x2="550" y1={Y(v)} y2={Y(v)} /><text x="0" y={Y(v) + 4}>{v.toFixed(1)}</text></g>
-        ))}
-        <line className="ts-target" x1="20" x2="550" y1={Y(7)} y2={Y(7)} />
-        <text className="ts-target-t" x="550" y={Y(7) - 8} textAnchor="end">{m.target} 7.0</text>
-        <polyline points={pts.map((v, i) => `${X(i)},${Y(v)}`).join(" ")} pathLength="1" />
-        {pts.map((v, i) => <circle key={i} cx={X(i)} cy={Y(v)} r="6" />)}
-      </svg>
-    </div>
-  );
-}
-
-function Tour({ t, top, mockText }) {
-  const [tab, setTab] = useState("diag");
-  const sideFor = { diag: 2, plan: 1, writing: 3, speaking: 4, progress: 5 };
-  return (
-    <section className="il-sec il-tour" id="tour">
-      <h2>{t.title}</h2>
-      <div className="il-tabs" role="tablist" aria-label={t.title}>
-        {t.tabs.map(([k, l]) => (
-          <button key={k} type="button" role="tab" id={`il-tab-${k}`} aria-selected={tab === k} aria-controls="il-tabpanel" onClick={() => setTab(k)}>{l}</button>
-        ))}
-      </div>
-      <div className="il-browser">
-        <div className="il-browser-bar" aria-hidden="true"><i /><i /><i /><span>ielts.daralearn.kz</span></div>
-        <div className="il-app">
-          <nav className="il-app-side" aria-hidden="true">
-            <div className="il-app-brand"><img src="/ielts-logo.svg?v=2" alt="" width="26" height="26" /><b>DaraIELTS</b></div>
-            {t.side.map((s, i) => <span key={s} className={i === sideFor[tab] ? "is-on" : ""}>{s}</span>)}
-          </nav>
-          <div className="il-app-main" role="tabpanel" id="il-tabpanel" aria-labelledby={`il-tab-${tab}`} key={tab}>
-            {tab === "diag" && <DiagScreen m={t.diag} />}
-            {tab === "plan" && <PlanScreen m={t.planT} days={top.plan.days} tasks={top.plan.tasks} />}
-            {tab === "writing" && <div className="ts ts-writing" style={{ "--p": 1 }}><IeltsMock m={mockText} /></div>}
-            {tab === "speaking" && <SpeakingScreen m={t.speaking} />}
-            {tab === "progress" && <ProgressScreen m={t.progress} />}
-          </div>
+          <p className="wg-caption">{t.tour.caption}</p>
+        </div>
+        <div className="wg-steps" role="tablist" aria-label={t.loop.title}>
+          {steps.map(([key, name, title, text], n) => (
+            <button key={key} type="button" role="tab" id={`wg-step-${key}`} aria-selected={n === i} aria-controls="wg-loop-panel"
+              className={`wg-step ${n === i ? "is-on" : ""} ${n === i && auto && seen ? "is-running" : ""}`} onClick={() => pick(n)}
+              style={{ "--ms": `${STEP_MS}ms` }}>
+              <span className="wg-step-bar" aria-hidden="true"><i key={`${i}-${auto}`} /></span>
+              <span className="wg-step-name">{name}</span>
+              <span className="wg-step-title">{title}</span>
+              <span className="wg-step-text">{text}</span>
+            </button>
+          ))}
         </div>
       </div>
-      <p className="il-caption">{t.caption}</p>
-      <Cta>{top.cta}</Cta>
+    </section>
+  );
+}
+
+// Функции: «таблетки» сверху, под ними большая розовая карточка выбранной функции
+function Offer({ t }) {
+  const [i, setI] = useState(0);
+  const items = t.features.items;
+  const Art = ARTS.ielts[i];
+  return (
+    <section className="wg-sec wg-offer">
+      <div className="wg-container">
+        <div className="wg-center">
+          <p className="wg-eyebrow">{t.offer.eyebrow}</p>
+          <h2>{t.offer.title}</h2>
+          <p className="wg-lead">{t.offer.lead}</p>
+          <div className="wg-pills" role="tablist" aria-label={t.offer.title}>
+            {items.map(([title], n) => (
+              <button key={title} type="button" role="tab" aria-selected={n === i} aria-controls="wg-offer-card" onClick={() => setI(n)}>{title}</button>
+            ))}
+          </div>
+        </div>
+        <div className="wg-offer-card" id="wg-offer-card" role="tabpanel" key={i}>
+          <div className="wg-offer-text">
+            <span className="wg-tag">DaraIELTS · {String(i + 1).padStart(2, "0")}</span>
+            <h3>{items[i][0]}</h3>
+            <p>{items[i][1]}</p>
+            <a className="wg-link" href="#join">{t.top.cta} <Arrow /></a>
+          </div>
+          <div className="wg-offer-art"><Art /></div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Faq({ t }) {
+  const [open, setOpen] = useState(-1);
+  const items = [...t.faq.items, ...t.faqMore];
+  return (
+    <section className="wg-sec wg-faq" id="faq">
+      <div className="wg-container wg-faq-layout">
+        <div className="wg-faq-intro">
+          <h2>{t.faqTitle}</h2>
+          <p>{t.faqLead}</p>
+        </div>
+        <div className="wg-faq-list">
+          {items.map(([q, a], n) => (
+            <div key={q} className={`wg-faq-card ${open === n ? "is-open" : ""}`}>
+              <h3>
+                <button type="button" aria-expanded={open === n} aria-controls={`wg-faq-${n}`} onClick={() => setOpen(open === n ? -1 : n)}>
+                  <span>{q}</span><span className="wg-chev"><Chevron /></span>
+                </button>
+              </h3>
+              <div className="wg-faq-a" id={`wg-faq-${n}`} role="region" hidden={open !== n}><p>{a}</p></div>
+            </div>
+          ))}
+        </div>
+      </div>
     </section>
   );
 }
 
 function useReveal() {
   useEffect(() => {
-    const els = document.querySelectorAll(".il-reveal");
+    const els = document.querySelectorAll(".wg-reveal");
     const io = new IntersectionObserver((list) => list.forEach((en) => {
       if (en.isIntersecting) { en.target.classList.add("is-in"); io.unobserve(en.target); }
     }), { rootMargin: "0px 0px -8% 0px" });
@@ -197,122 +197,148 @@ function useReveal() {
   }, []);
 }
 
-export default function IeltsPage({ text, name = "DaraIELTS", logo = "/ielts-logo.svg?v=2", fields = [] }) {
+export default function IeltsPage({ text, name = "DaraIELTS", fields = [] }) {
   const [t, lang, setLang] = useLang(text);
+  const [bar, setBar] = useState(true);
   const [scrolled, setScrolled] = useState(false);
   useReveal();
   useEffect(() => {
-    const on = () => setScrolled(window.scrollY > 8);
+    const on = () => setScrolled(window.scrollY > 40);
     on();
     window.addEventListener("scroll", on, { passive: true });
     return () => window.removeEventListener("scroll", on);
   }, []);
   const top = t.top;
-  const arts = ARTS.ielts;
   const langSwitch = (cls) => (
     <div className={cls} role="group" aria-label={t.nav.lang}>
       {LANGS.map(([k, l]) => <button key={k} type="button" aria-pressed={lang === k} onClick={() => setLang(k)} lang={k}>{l}</button>)}
     </div>
   );
   return (
-    <div className="pr pr-ielts il">
-      <a className="il-skip" href="#join">{t.nav.join}</a>
-      <header className={`il-head ${scrolled ? "is-scrolled" : ""}`}>
-        <div className="il-wrap il-head-in">
-          <a className="il-brand" href="/" aria-label={name}>
-            <img src={logo} alt="" width="34" height="34" />
-            <span><b><Wordmark name={name} /></b><small>{t.family}</small></span>
-          </a>
-          <nav className="il-nav" aria-label={name}>
+    <div className="pr pr-ielts wg">
+      <a className="wg-skip" href="#join">{t.nav.join}</a>
+      {bar && (
+        <div className="wg-announce">
+          <p>{t.announce[0]} <a href="#join">{t.announce[1]}</a></p>
+          <button type="button" onClick={() => setBar(false)} aria-label="×">×</button>
+        </div>
+      )}
+      <header className={`wg-head ${scrolled ? "is-scrolled" : ""}`}>
+        <div className="wg-head-in">
+          <nav className="wg-nav" aria-label={name}>
             {t.nav.links.map(([href, l]) => <a key={href} href={href}>{l}</a>)}
           </nav>
-          {langSwitch("il-langs")}
-          <a className="il-btn il-btn-solid il-btn-sm" href="#join">{t.nav.join}<span aria-hidden="true">→</span></a>
+          <a className="wg-brand" href="/" aria-label={name}>
+            <img src={LOGO} alt="" width="30" height="30" /><b><Wordmark name={name} /></b>
+          </a>
+          <div className="wg-head-right">
+            {langSwitch("wg-langs")}
+            <a className="wg-btn wg-btn-dark" href="#join">{t.nav.join}</a>
+          </div>
         </div>
       </header>
 
       <main>
-        <section className="il-hero">
-          <p className="il-status"><span aria-hidden="true" />{top.status}</p>
-          <div className="il-score" aria-hidden="true">
-            <Laurel side="l" />
-            <b>9.0</b>
-            <Laurel side="r" />
+        <section className="wg-hero">
+          <div className="wg-container wg-center">
+            <img className="wg-hero-mark" src={LOGO} alt="" width="64" height="64" />
+            <p className="wg-hero-eyebrow">{t.eyebrow}</p>
+            <h1 key={lang}>{t.title}</h1>
+            <p className="wg-hero-lead">{top.lead}</p>
+            <p className="wg-hero-tag">{t.tagline}</p>
+            <div className="wg-actions">
+              <a className="wg-btn wg-btn-dark" href="#join">{top.cta}</a>
+              <a className="wg-btn wg-btn-line" href="#tour">{top.cta2}</a>
+            </div>
           </div>
-          <h1 key={lang}>{top.title}</h1>
-          <p className="il-lead">{top.lead}</p>
-          <div className="il-actions">
-            <Cta>{top.cta}</Cta>
-            <a className="il-btn il-btn-ghost" href="#tour">{top.cta2}</a>
-          </div>
-          <ul className="il-chips">{top.chips.map((c) => <li key={c}>{c}</li>)}</ul>
-          <HeroCards t={top} />
+          <HeroStage t={t} top={top} />
         </section>
 
-        <section className="il-countries" aria-label={t.countries.title}>
-          <p className="il-eyebrow">{t.countries.title}</p>
-          <div className="il-marquee">
+        <section className="wg-countries" aria-label={t.countries.title}>
+          <p className="wg-eyebrow">{t.countries.title}</p>
+          <div className="wg-marquee">
             <ul>{t.countries.items.map((c) => <li key={c}>{c}</li>)}</ul>
             <ul aria-hidden="true">{t.countries.items.map((c) => <li key={c}>{c}</li>)}</ul>
           </div>
         </section>
 
-        <Tour t={t.tour} top={top} mockText={t.mock} />
-
-        <section className="il-sec il-calc il-reveal" id="calc">
-          <h2>{t.calc.title}</h2>
-          <BandCalc t={t.widget} lang={lang} />
-        </section>
-
-        <section className="il-sec il-features il-reveal">
-          <h2>{t.features.title}</h2>
-          <div className="il-feat-grid">
-            {t.features.items.map(([title, d], i) => {
-              const Art = arts[i];
-              return (
-                <article key={title} className="il-feat">
-                  <div className="il-feat-art"><Art /></div>
-                  <h3>{title}</h3>
-                  <p>{d}</p>
-                </article>
-              );
-            })}
-          </div>
-          <Cta>{top.cta}</Cta>
-        </section>
-
-        <section className="il-sec il-reveal" id="join">
-          <div className="il-early">
-            <div className="il-early-text">
-              <div className="il-seal" aria-hidden="true">
-                <svg viewBox="0 0 120 120">
-                  <path d="M60 4l9 9 12-4 4 12 12 3-2 12 9 9-8 9 4 12-12 4-2 12-12-1-8 9-9-8-12 4-4-12-12-3 2-12-9-9 8-9-4-12 12-4 2-12 12 1z" />
-                  <circle cx="60" cy="60" r="38" />
-                </svg>
-                <span>{t.early.badge[0]}<br />{t.early.badge[1]}</span>
-              </div>
-              <h2>{t.early.title}</h2>
-              <p className="il-early-lead">{t.early.lead}</p>
-              <ul className="il-perks">{t.early.perks.map((p) => <li key={p}>{p}</li>)}</ul>
+        <section className="wg-sec wg-problem wg-reveal">
+          <div className="wg-container wg-problem-grid">
+            <div>
+              <p className="wg-eyebrow">{t.problem.eyebrow}</p>
+              <h2>{t.problem.title}</h2>
             </div>
-            <WaitlistForm key={lang} t={t} source="ielts" fields={fields} />
+            <div className="wg-problem-text">
+              <p>{t.problem.text}</p>
+              <blockquote>{t.problem.quote}</blockquote>
+            </div>
           </div>
         </section>
 
-        <section className="il-sec il-faq il-reveal" id="faq">
-          <h2>{t.faq.title}</h2>
-          <div className="il-faq-list">
-            {[...t.faq.items, ...t.faqMore].map(([q, a]) => (
-              <details key={q}><summary>{q}</summary><p>{a}</p></details>
-            ))}
+        <Loop t={t} top={top} />
+
+        <section className="wg-split">
+          <div className="wg-split-dark">
+            <div className="wg-split-in">
+              <p className="wg-eyebrow">{t.ai.eyebrow}</p>
+              <h2>{t.ai.title}</h2>
+              <p>{t.ai.p1}</p>
+              <p>{t.ai.p2}</p>
+              <a className="wg-btn wg-btn-lime" href="#join">{t.ai.cta}</a>
+            </div>
+          </div>
+          <div className="wg-split-blue" aria-hidden="true">
+            <div className="wg-ai-scene">
+              <img src={LOGO} alt="" width="72" height="72" className="wg-ai-mark" />
+              {t.ai.labels.map((l, n) => <span key={l} className={`wg-ai-label wg-ai-l${n}`}>{l}</span>)}
+              <div className="wg-ai-card"><SpeakingScreen m={t.tour.speaking} /></div>
+            </div>
           </div>
         </section>
+
+        <Offer t={t} />
+
+        <section className="wg-big">
+          <p className="wg-big-label">{t.big.label}</p>
+          <div className="wg-big-num" aria-label="9.0"><sup aria-hidden="true">{t.big.pre}</sup><span aria-hidden="true">9.0</span></div>
+        </section>
+        <section className="wg-calc" id="calc">
+          <div className="wg-container wg-calc-grid">
+            <div>
+              <p className="wg-eyebrow">IELTS overall</p>
+              <h2>{t.big.title}</h2>
+              <p className="wg-lead">{t.big.text}</p>
+            </div>
+            <BandCalc t={t.widget} lang={lang} />
+          </div>
+        </section>
+
+        <section className="wg-stats wg-reveal">
+          <ul className="wg-container">
+            {t.stats.map(([v, l]) => <li key={l}><b>{v}</b><span>{l}</span></li>)}
+          </ul>
+        </section>
+
+        <section className="wg-sec wg-cta" id="join">
+          <div className="wg-container">
+            <div className="wg-cta-card">
+              <div className="wg-cta-text">
+                <h2>{t.cta.title[0]}<br />{t.cta.title[1]}</h2>
+                <p>{t.early.lead}</p>
+                <ul className="wg-perks">{t.early.perks.map((p) => <li key={p}>{p}</li>)}</ul>
+              </div>
+              <WaitlistForm key={lang} t={t} source="ielts" fields={fields} />
+            </div>
+          </div>
+        </section>
+
+        <Faq t={t} />
       </main>
 
-      <footer className="il-foot">
-        <div className="il-wrap il-foot-cols">
-          <div className="il-foot-brand">
-            <a className="il-brand" href="/"><img src={logo} alt="" width="34" height="34" /><span><b><Wordmark name={name} /></b></span></a>
+      <footer className="wg-foot">
+        <div className="wg-container wg-foot-grid">
+          <div className="wg-foot-brand">
+            <p className="wg-foot-word"><Wordmark name={name} /></p>
             <p>{t.footCols.about}</p>
           </div>
           <div>
@@ -324,13 +350,17 @@ export default function IeltsPage({ text, name = "DaraIELTS", logo = "/ielts-log
             </ul>
           </div>
           <div>
-            <h3>{t.footCols.lang}</h3>
-            {langSwitch("il-foot-langs")}
+            <h3>{t.nav.lang}</h3>
+            {langSwitch("wg-foot-langs")}
+          </div>
+          <div>
+            <h3>DaraIELTS</h3>
+            <ul>{t.nav.links.map(([href, l]) => <li key={href}><a href={href}>{l}</a></li>)}<li><a href="#join">{t.nav.join}</a></li></ul>
           </div>
         </div>
-        <div className="il-wrap il-foot-legal">
-          <p>{t.legal}</p>
+        <div className="wg-container wg-foot-legal">
           <p>© {new Date().getFullYear()} DaraLearn · {t.footer}</p>
+          <p>{t.legal}</p>
         </div>
       </footer>
     </div>
