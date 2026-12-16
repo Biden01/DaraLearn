@@ -6,6 +6,13 @@ import { ARTS, MOCKS } from "./art.jsx";
 
 const LANGS = [["ru", "Рус"], ["kk", "Қаз"], ["en", "Eng"]];
 
+// «DaraIELTS» показывается как «Dara·IELTS»: точка рисуется, а читалка экрана слышит имя целиком.
+function Wordmark({ name }) {
+  const rest = name.startsWith("Dara") ? name.slice(4) : "";
+  if (!rest) return name;
+  return <span className="pr-wm" aria-label={name}><span aria-hidden="true">Dara<i className="pr-wm-dot" />{rest}</span></span>;
+}
+
 const FAMILY = [
   ["DaraLearn", "https://daralearn.kz/", "main"],
   ["DaraUstaz", "https://ustaz.daralearn.kz/", "ustaz"],
@@ -171,7 +178,7 @@ export default function Promo({ text, product, name, logo, Hero, Try, heroBg = f
       <header className={`pr-head ${scrolled ? "is-scrolled" : ""}`}>
         <a className="pr-brand" href="/" aria-label={name}>
           <img src={logo} alt="" width="36" height="36" />
-          <span><b>{name}</b><small>{t.family}</small></span>
+          <span><b><Wordmark name={name} /></b><small>{t.family}</small></span>
         </a>
         <nav className="pr-langs" aria-label={t.nav.lang}>
           {LANGS.map(([k, l]) => (
@@ -256,7 +263,7 @@ export default function Promo({ text, product, name, logo, Hero, Try, heroBg = f
         <p>{t.footer}</p>
         <ul>
           {FAMILY.map(([n, href, k]) => (
-            <li key={k}>{k === product ? <span aria-current="page">{n}</span> : <a href={href}>{n}</a>}</li>
+            <li key={k}>{k === product ? <span aria-current="page"><Wordmark name={n} /></span> : <a href={href}><Wordmark name={n} /></a>}</li>
           ))}
         </ul>
         <p className="pr-copy">© {new Date().getFullYear()} DaraLearn</p>

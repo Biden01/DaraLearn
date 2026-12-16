@@ -34,6 +34,8 @@ body { margin: 0; }
 .pr-brand span { display: flex; flex-direction: column; line-height: 1.1; }
 .pr-brand b { font-family: var(--display); font-size: 1.1rem; }
 .pr-brand small { color: var(--muted); font-size: 0.78rem; }
+.pr-brand .pr-wm, .pr-brand .pr-wm span { display: inline; }
+.pr-wm-dot { display: inline-block; width: 0.22em; height: 0.22em; margin: 0 0.12em; border-radius: 50%; background: currentColor; vertical-align: 0.22em; }
 .pr-langs { display: flex; padding: 3px; background: color-mix(in srgb, var(--ink) 7%, transparent); border-radius: 999px; }
 .pr-langs button {
   border: 0; background: none; font: inherit; font-size: 0.85rem; padding: 6px 11px; border-radius: 999px; cursor: pointer; color: var(--muted);
