@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { FAMILY, LANGS, WaitlistForm, Wordmark, useLang } from "./Promo.jsx";
 import { IeltsMock, ARTS } from "./art.jsx";
 import { BandCalc, Scene } from "./widgets.jsx";
+import PricingSection from "../components/ui/pricing-section.jsx";
 import { DIAG, MODS, DiagScreen, PlanScreen, ProgressScreen, SpeakingScreen } from "./IeltsScreens.jsx";
 import "./ielts-page.css";
 
@@ -303,6 +304,39 @@ function useReveal() {
   }, []);
 }
 
+// Тарифы вместо формы (дизайн — общий PricingSection, как у DaraUstaz). Кнопка тарифа раскрывает под карточками
+// форму заявки с уже выбранным тарифом: заявка уходит в тот же /api/leads, тариф — в поле «Тариф».
+function Plans({ t, fields }) {
+  const P = t.plans;
+  const [plan, setPlan] = useState(null);
+  const box = useRef(null);
+  useEffect(() => { if (plan) box.current?.scrollIntoView({ behavior: reduced() ? "auto" : "smooth", block: "center" }); }, [plan]);
+  const names = P.items.map((x) => x.name);
+  const formText = { ...t, form: { ...t.form, fields: { ...t.form.fields, plan: { label: P.field, options: names } } } };
+  return (
+    <div className="wg-plans">
+      <PricingSection id="join" kicker={P.kicker} title={P.title[0]} accent={P.title[1]} lead={P.lead}
+        plans={P.items.map((x) => ({
+          name: x.name, badge: x.badge, popular: x.popular, priceText: x.price, per: x.per, note: x.note, items: x.items,
+          cta: { label: x.cta, href: "#join-form", onClick: (e) => { e.preventDefault(); setPlan(x.name); } },
+        }))}>
+        <div id="join-form" ref={box} className={`wg-plan-form ${plan ? "is-open" : ""}`} hidden={!plan}>
+          {plan && (
+            <>
+              <div className="wg-plan-form-t">
+                <h3>{P.form(plan)}</h3>
+                <p>{P.formLead}</p>
+                <ul className="wg-perks">{t.early.perks.map((p) => <li key={p}>{p}</li>)}</ul>
+              </div>
+              <WaitlistForm key={plan} t={formText} source="ielts" fields={[{ name: "plan", value: plan }, ...fields]} />
+            </>
+          )}
+        </div>
+      </PricingSection>
+    </div>
+  );
+}
+
 export default function IeltsPage({ text, name = "DaraIELTS", fields = [] }) {
   const [t, lang, setLang] = useLang(text);
   const [bar, setBar] = useState(true);
@@ -423,18 +457,7 @@ export default function IeltsPage({ text, name = "DaraIELTS", fields = [] }) {
           </ul>
         </section>
 
-        <section className="wg-sec wg-cta" id="join">
-          <div className="wg-container">
-            <div className="wg-cta-card">
-              <div className="wg-cta-text">
-                <h2>{t.cta.title[0]}<br />{t.cta.title[1]}</h2>
-                <p>{t.early.lead}</p>
-                <ul className="wg-perks">{t.early.perks.map((p) => <li key={p}>{p}</li>)}</ul>
-              </div>
-              <WaitlistForm key={lang} t={t} source="ielts" fields={fields} />
-            </div>
-          </div>
-        </section>
+        <Plans key={lang} t={t} fields={fields} />
 
         <Faq t={t} />
       </main>

@@ -88,7 +88,7 @@ export default function PricingSection({ id, kicker, title, accent, lead, period
                   {plan.per && <span>{plan.per}</span>}
                 </div>
                 <p className="ps-note">{plan.note || " "}</p>
-                <a className={`ps-btn ${plan.popular ? "popular" : ""}`} href={plan.cta.href} target={plan.cta.target} rel={plan.cta.target ? "noopener" : undefined}>
+                <a className={`ps-btn ${plan.popular ? "popular" : ""}`} href={plan.cta.href} onClick={plan.cta.onClick} target={plan.cta.target} rel={plan.cta.target ? "noopener" : undefined}>
                   {plan.cta.icon}{plan.cta.label}
                 </a>
                 <ul className="ps-list">

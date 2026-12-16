@@ -2,6 +2,19 @@
 // Дополняют TEXT и PAGE. Продукт не запущен: только факты о формате и «что будет», без отзывов и обещаний балла.
 export const WG = {
   ru: {
+    plans: {
+      kicker: "Тарифы", title: ["Сначала бесплатно.", "Дальше — по плану."],
+      lead: "Выберите тариф и оставьте контакты: откроем доступ первыми и пришлём цены до запуска.",
+      items: [
+        { name: "Бесплатно", price: "0 ₸", per: "без срока", cta: "Начать бесплатно",
+          items: ["Диагностика уровня по четырём модулям", "Калькулятор overall", "Пример плана подготовки", "Объяснения на русском и казахском"] },
+        { name: "Подписка", badge: "Выбор студентов", popular: true, price: "Скоро", note: "Цену объявим перед запуском", cta: "Записаться",
+          items: ["Персональный план до даты экзамена", "Проверка Writing по критериям экзамена", "Speaking с оценкой ИИ", "Пробные экзамены в формате IELTS", "Прогресс по каждому модулю"] },
+        { name: "Для учебных центров", price: "По договору", cta: "Оставить заявку",
+          items: ["Доступ для всех учеников", "Отчёты для преподавателя", "Пилот перед подключением", "Помощь с запуском"] },
+      ],
+      form: (x) => `Тариф «${x}»: оставьте контакты`, formLead: "Напишем, когда откроем доступ, и пришлём цены раньше всех.", field: "Тариф",
+    },
     stickers: {
       title: "Английский, который хочется учить",
       lead: "Короткие уроки, понятная цель и разбор сразу — подготовка, к которой хочется возвращаться каждый день.",
@@ -44,6 +57,19 @@ export const WG = {
     faqTitle: "Остались вопросы?",
   },
   kk: {
+    plans: {
+      kicker: "Тарифтер", title: ["Алдымен тегін.", "Әрі қарай — жоспар бойынша."],
+      lead: "Тарифті таңдап, байланыс қалдырыңыз: қолжетімділікті бірінші ашамыз және бағаларды іске қосудан бұрын жібереміз.",
+      items: [
+        { name: "Тегін", price: "0 ₸", per: "мерзімсіз", cta: "Тегін бастау",
+          items: ["Төрт модуль бойынша деңгей диагностикасы", "Overall калькуляторы", "Дайындық жоспарының үлгісі", "Орыс және қазақ тілінде түсіндірме"] },
+        { name: "Жазылым", badge: "Студенттер таңдауы", popular: true, price: "Жақында", note: "Бағаны іске қосар алдында жариялаймыз", cta: "Жазылу",
+          items: ["Емтихан күніне дейінгі жеке жоспар", "Writing емтихан критерийлері бойынша тексеріледі", "Speaking — ЖИ бағасымен", "IELTS форматындағы сынақ емтихандар", "Әр модуль бойынша прогресс"] },
+        { name: "Оқу орталықтарына", price: "Келісім бойынша", cta: "Өтінім қалдыру",
+          items: ["Барлық оқушыға қолжетімділік", "Оқытушыға арналған есептер", "Қосылар алдында пилот", "Іске қосуға көмек"] },
+      ],
+      form: (x) => `«${x}» тарифі: байланыс қалдырыңыз`, formLead: "Қолжетімділікті ашқанда жазамыз, бағаларды бәрінен бұрын жібереміз.", field: "Тариф",
+    },
     stickers: {
       title: "Үйренгің келетін ағылшын",
       lead: "Қысқа сабақтар, түсінікті мақсат және бірден талдау — күн сайын қайта оралғың келетін дайындық.",
@@ -86,6 +112,19 @@ export const WG = {
     faqTitle: "Сұрақтар қалды ма?",
   },
   en: {
+    plans: {
+      kicker: "Plans", title: ["Start for free.", "Then follow the plan."],
+      lead: "Pick a plan and leave your contacts: we will open access to you first and send prices before launch.",
+      items: [
+        { name: "Free", price: "0 ₸", per: "no time limit", cta: "Start for free",
+          items: ["Level check across all four modules", "Overall band calculator", "Sample study plan", "Explanations in Russian and Kazakh"] },
+        { name: "Subscription", badge: "Students' choice", popular: true, price: "Soon", note: "Price announced before launch", cta: "Sign up",
+          items: ["Personal plan up to your exam date", "Writing checked against exam criteria", "Speaking scored by AI", "Mock exams in IELTS format", "Progress for every module"] },
+        { name: "For learning centres", price: "By agreement", cta: "Send a request",
+          items: ["Access for every student", "Reports for the teacher", "Pilot before you commit", "Help with the rollout"] },
+      ],
+      form: (x) => `“${x}” plan: leave your contacts`, formLead: "We will write when access opens and send prices before anyone else.", field: "Plan",
+    },
     stickers: {
       title: "English you actually want to learn",
       lead: "Short lessons, a clear target and instant feedback: preparation you want to come back to every day.",

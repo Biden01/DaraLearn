@@ -116,7 +116,7 @@ export function WaitlistForm({ t, source, fields }) {
         if (c.options) {
           return (
             <label key={fl.name}>{c.label}
-              <select name={fl.name} defaultValue="">
+              <select name={fl.name} defaultValue={fl.value || ""}>
                 <option value="">—</option>
                 {c.options.map((o) => <option key={o} value={o}>{o}</option>)}
               </select>
