@@ -148,9 +148,36 @@ function useReveal() {
 }
 
 // Заголовок первого экрана: слова поднимаются по очереди
-function Words({ text }) {
+function Words({ text, offset = 0 }) {
   // пробел вне span: у inline-block хвостовой пробел внутри схлопывается
-  return text.split(" ").map((w, i) => <span key={i}><span className="pr-w" style={{ "--i": i }}>{w}</span>{" "}</span>);
+  return text.split(" ").map((w, i) => <span key={i}><span className="pr-w" style={{ "--i": i + offset }}>{w}</span>{" "}</span>);
+}
+
+// Счётчик от нуля до значения при первом показе; «9.0» сохраняет знаки после точки.
+function CountUp({ value }) {
+  const [shown, setShown] = useState(value);
+  const ref = useRef(null);
+  useEffect(() => {
+    const target = parseFloat(value);
+    if (Number.isNaN(target) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
+    const digits = (value.split(".")[1] || "").length;
+    let raf = 0;
+    const io = new IntersectionObserver(([en]) => {
+      if (!en.isIntersecting) return;
+      io.disconnect();
+      const start = performance.now();
+      const tick = (now) => {
+        const k = Math.min(1, (now - start) / 1100);
+        setShown((target * (1 - Math.pow(1 - k, 3))).toFixed(digits));
+        if (k < 1) raf = requestAnimationFrame(tick);
+      };
+      raf = requestAnimationFrame(tick);
+    });
+    setShown((0).toFixed(digits));
+    io.observe(ref.current);
+    return () => { io.disconnect(); cancelAnimationFrame(raf); };
+  }, [value]);
+  return <b ref={ref} aria-label={value}><span aria-hidden="true">{shown}</span></b>;
 }
 
 export default function Promo({ text, product, name, logo, Hero, Try, heroBg = false, fields = [] }) {
@@ -192,10 +219,19 @@ export default function Promo({ text, product, name, logo, Hero, Try, heroBg = f
         <section className={`pr-hero ${heroBg ? "pr-hero-center" : ""}`}>
           <div className="pr-hero-text">
             <p className="pr-status"><span aria-hidden="true" />{t.hero.status}</p>
-            <h1 key={lang}><Words text={t.hero.title} /></h1>
+            <h1 key={lang}><Words text={t.hero.title} />{t.hero.titleAccent && (
+              <span className="pr-h1-accent"><Words text={t.hero.titleAccent} offset={t.hero.title.split(" ").length} />
+                <svg className="pr-underline" viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M4 11 C 70 3, 150 3, 296 9" /></svg>
+              </span>
+            )}</h1>
             <Typed key={`ty-${lang}`} prefix={t.hero.typedPrefix} words={t.hero.typed} />
             <p className="pr-lead">{t.hero.lead}</p>
             <Magnetic><a className="pr-btn pr-btn-solid" href="#join">{t.hero.cta}</a></Magnetic>
+            {t.hero.stats && (
+              <ul className="pr-stats">
+                {t.hero.stats.map(([v, l]) => <li key={l}><CountUp value={v} /><span className="pr-stat-label">{l}</span></li>)}
+              </ul>
+            )}
           </div>
           <div className={heroBg ? "pr-hero-bg" : "pr-hero-widget"}><Hero t={t.widget} lang={lang} /></div>
         </section>

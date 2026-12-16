@@ -3,6 +3,7 @@
 // Каждая mount-функция возвращает { update(params), dispose() }.
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { SVGLoader } from "three/examples/jsm/loaders/SVGLoader.js";
 import LAND from "./land-dots.json"; // точки суши [lat*10, lon*10, …], генерирует scripts/land-dots.mjs
 
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -611,5 +612,143 @@ export function floaters(el, { colors }) {
   return {
     update() {},
     dispose() { window.removeEventListener("pointermove", onMove); ro.disconnect(); env.dispose(); pmrem.dispose(); st.dispose(); },
+  };
+}
+
+// ---------- IELTS v3: объёмный знак DI и флаги стран, куда едут учиться с IELTS ----------
+// Контур книги и буквы — те же кривые, что в public/ielts-logo.svg (viewBox 512).
+const DI_BOOK = "M39 63H150C204 63 244 98 256 155C268 98 308 63 362 63H473Q483 63 483 73V383Q483 393 473 393H370L327 446Q320 454 313 446L254 393H39Q29 393 29 383V73Q29 63 39 63Z";
+const DI_LETTERS = "M 195.4 344.0 L 114.4 344.0 L 114.4 157.0 L 195.4 157.0 Q 227.5 157.0 249.2 167.1 Q 271.0 177.1 282.2 197.8 Q 293.5 218.4 293.5 250.5 L 293.5 250.5 Q 293.5 282.3 282.2 303.1 Q 271.0 323.9 249.2 333.9 Q 227.5 344.0 195.4 344.0 L 195.4 344.0 Z M 174.5 201.8 L 174.5 299.2 L 194.3 299.2 Q 204.1 299.2 211.3 296.4 Q 218.5 293.7 223.1 288.6 Q 227.7 283.4 229.9 275.8 Q 232.1 268.2 232.1 258.7 L 232.1 258.7 L 232.1 242.3 Q 232.1 232.8 229.9 225.2 Q 227.7 217.6 223.1 212.4 Q 218.5 207.3 211.3 204.6 Q 204.1 201.8 194.3 201.8 L 194.3 201.8 L 174.5 201.8 Z M 397.6 344.0 L 337.5 344.0 L 337.5 157.0 L 397.6 157.0 L 397.6 344.0 Z";
+
+// Флаги рисуются на холсте: круглая монета, текстура на лицевой грани.
+function flagTexture(kind) {
+  const c = document.createElement("canvas");
+  c.width = c.height = 256;
+  const g = c.getContext("2d");
+  const union = (x, y, w, h) => {
+    g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
+    g.fillStyle = "#012169"; g.fillRect(x, y, w, h);
+    const diag = (col, lw) => { g.strokeStyle = col; g.lineWidth = lw; g.beginPath(); g.moveTo(x, y); g.lineTo(x + w, y + h); g.moveTo(x + w, y); g.lineTo(x, y + h); g.stroke(); };
+    diag("#fff", h * 0.2); diag("#C8102E", h * 0.07);
+    g.fillStyle = "#fff"; g.fillRect(x + w / 2 - h * 0.17, y, h * 0.34, h); g.fillRect(x, y + h * 0.33, w, h * 0.34);
+    g.fillStyle = "#C8102E"; g.fillRect(x + w / 2 - h * 0.1, y, h * 0.2, h); g.fillRect(x, y + h * 0.4, w, h * 0.2);
+    g.restore();
+  };
+  const star = (cx, cy, r, n = 5) => {
+    g.beginPath();
+    for (let i = 0; i < n * 2; i++) {
+      const a = -Math.PI / 2 + (i * Math.PI) / n, rr = i % 2 ? r * 0.45 : r;
+      g.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr);
+    }
+    g.closePath(); g.fill();
+  };
+  if (kind === "uk") union(-64, 0, 384, 256);
+  if (kind === "us") {
+    for (let i = 0; i < 13; i++) { g.fillStyle = i % 2 ? "#fff" : "#B22234"; g.fillRect(0, (i * 256) / 13, 256, 256 / 13 + 1); }
+    g.fillStyle = "#3C3B6E"; g.fillRect(0, 0, 124, 138);
+    g.fillStyle = "#fff";
+    for (let r = 0; r < 5; r++) for (let k = 0; k < 5; k++) star(14 + k * 24 + (r % 2) * 10, 16 + r * 26, 6);
+  }
+  if (kind === "ca") {
+    g.fillStyle = "#fff"; g.fillRect(0, 0, 256, 256);
+    g.fillStyle = "#D80621"; g.fillRect(0, 0, 64, 256); g.fillRect(192, 0, 64, 256);
+    const leaf = [[0, -70], [12, -46], [30, -54], [24, -14], [52, -40], [58, -26], [82, -32], [72, -4], [84, 2], [44, 32], [50, 50], [6, 44], [6, 78], [-6, 78], [-6, 44], [-50, 50], [-44, 32], [-84, 2], [-72, -4], [-82, -32], [-58, -26], [-52, -40], [-24, -14], [-30, -54], [-12, -46]];
+    g.beginPath(); leaf.forEach(([x, y]) => g.lineTo(128 + x * 0.78, 124 + y * 0.78)); g.closePath(); g.fill();
+  }
+  if (kind === "au") {
+    g.fillStyle = "#012169"; g.fillRect(0, 0, 256, 256);
+    union(34, 52, 112, 76);
+    g.fillStyle = "#fff";
+    star(90, 196, 22, 7); star(196, 70, 11, 7); star(222, 132, 11, 7); star(196, 206, 12, 7); star(166, 120, 10, 7); star(206, 156, 6);
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 4;
+  return t;
+}
+
+export function ieltsFlags(el, { colors }) {
+  const st = stage(el, { fov: 30, camPos: [0, 0, 11], onFrame: frame, drag: false });
+  const { scene, rig, renderer } = st;
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const env = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environment = env;
+  scene.environmentIntensity = 0.6;
+  renderer.toneMapping = THREE.NeutralToneMapping;
+  const key = new THREE.DirectionalLight(0xfff6ea, 1.6);
+  key.position.set(-3, 5, 6);
+  scene.add(key);
+  const mat = (color, rough = 0.5, cc = 0.3) => new THREE.MeshPhysicalMaterial({ color, roughness: rough, clearcoat: cc, clearcoatRoughness: 0.35 });
+
+  // Знак: книга-реплика с выпуклыми буквами DI
+  const loader = new SVGLoader();
+  const shapes = (d) => loader.parse(`<svg xmlns="http://www.w3.org/2000/svg"><path d="${d}"/></svg>`).paths.flatMap((p) => SVGLoader.createShapes(p));
+  const logo = new THREE.Group();
+  const art = new THREE.Group();
+  art.scale.set(1, -1, 1);
+  art.add(new THREE.Mesh(new THREE.ExtrudeGeometry(shapes(DI_BOOK), { depth: 44, bevelEnabled: true, bevelThickness: 10, bevelSize: 8, bevelSegments: 8, curveSegments: 40 }), mat(colors.brand, 0.55, 0.25)));
+  const letters = new THREE.Mesh(new THREE.ExtrudeGeometry(shapes(DI_LETTERS), { depth: 14, bevelEnabled: true, bevelThickness: 4, bevelSize: 3, bevelSegments: 6, curveSegments: 24 }), mat(colors.paper, 0.45, 0.4));
+  letters.position.z = 56;
+  art.add(letters);
+  art.position.set(-256, 262, -30);
+  logo.add(art);
+  logo.scale.setScalar(2.6 / 512);
+  rig.add(logo);
+
+  // Флаги-монеты вокруг знака
+  const FLAGS = [
+    ["uk", [-2.05, 1.5, 0.5], 0.6],
+    ["us", [2.05, 1.7, -0.3], 0.52],
+    ["ca", [2.15, -1.3, 0.6], 0.56],
+    ["au", [-2.0, -1.6, -0.1], 0.5],
+  ];
+  const edge = mat(colors.paper, 0.6, 0.1);
+  const coins = FLAGS.map(([kind, pos, r], i) => {
+    const face = new THREE.MeshStandardMaterial({ map: flagTexture(kind), roughness: 0.55, envMapIntensity: 0.35 });
+    const coin = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.16, 64), [edge, face, face]);
+    coin.rotation.x = Math.PI / 2;
+    const holder = new THREE.Group();
+    holder.position.set(...pos);
+    holder.add(coin);
+    holder.scale.setScalar(0.001);
+    rig.add(holder);
+    return { holder, coin, base: pos, phase: i * 1.7, delay: 0.25 + i * 0.12 };
+  });
+
+  // Наклон за курсором (мягко), без перехвата прокрутки
+  const tilt = { x: 0, y: 0, tx: 0, ty: 0 };
+  const onMove = (e) => {
+    const r = el.getBoundingClientRect();
+    tilt.ty = ((e.clientX - r.left) / r.width - 0.5) * 0.5;
+    tilt.tx = ((e.clientY - r.top) / r.height - 0.5) * 0.35;
+  };
+  window.addEventListener("pointermove", onMove, { passive: true });
+  const still = reducedMotion();
+  const ease = (x) => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
+  const back = (x) => { const c1 = 1.7, c3 = c1 + 1; const k = Math.min(1, Math.max(0, x)); return 1 + c3 * Math.pow(k - 1, 3) + c1 * Math.pow(k - 1, 2); };
+
+  function frame(t, dt, spin, sp) {
+    tilt.x += (tilt.tx - tilt.x) * 0.06;
+    tilt.y += (tilt.ty - tilt.y) * 0.06;
+    const m = still ? 0 : 1;
+    logo.rotation.set(-0.12 + tilt.x, -0.35 + tilt.y + Math.sin(t * 0.6) * 0.12 * m, Math.sin(t * 0.5) * 0.03 * m);
+    logo.position.y = Math.sin(t * 1.1) * 0.08 * m - sp * 0.6;
+    logo.scale.setScalar((2.6 / 512) * (still ? 1 : ease(t / 0.9)));
+    coins.forEach((c) => {
+      const k = still ? 1 : back((t - c.delay) / 0.7);
+      c.holder.scale.setScalar(Math.max(0.001, k));
+      const spread = 1 + Math.max(0, sp) * 0.35;
+      c.holder.position.set(c.base[0] * spread, c.base[1] * spread + Math.sin(t * 1.3 + c.phase) * 0.14 * m, c.base[2]);
+      c.coin.rotation.z = Math.sin(t * 0.8 + c.phase) * 0.35 * m + tilt.y;
+      c.coin.rotation.x = Math.PI / 2 + Math.sin(t * 0.7 + c.phase) * 0.18 * m - tilt.x;
+    });
+  }
+  return {
+    update() {},
+    dispose() {
+      window.removeEventListener("pointermove", onMove);
+      coins.forEach((c) => c.coin.material[1].map.dispose());
+      env.dispose(); pmrem.dispose(); st.dispose();
+    },
   };
 }

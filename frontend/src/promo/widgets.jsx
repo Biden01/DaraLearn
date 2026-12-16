@@ -30,18 +30,20 @@ export function Scene({ kind, params, label, className = "" }) {
 }
 
 // ---------- IELTS ----------
-const IELTS_COLORS = { land: "#9fbcff", sea: "#14305f", glow: "#6f95ff", grid: "#9fb6e8", home: "#f5c84b", red: "#e0474c", blue: "#5b8cff" };
+const IELTS_COLORS = { brand: "#0059F4", paper: "#FBFAF7" };
 
+// Первый экран: объёмный знак DI и флаги, за ними рисованная линия, точки и плюсы (как в макете Canva).
 export function IeltsHero({ t }) {
-  const [city, setCity] = useState("");
-  const [params] = useState(() => ({ colors: IELTS_COLORS, onCity: setCity }));
+  const [params] = useState(() => ({ colors: IELTS_COLORS }));
   return (
-    <figure className="pr-visual">
-      <Scene kind="globe" params={params} label={t.globeLabel} />
-      <figcaption aria-live="off">
-        <span>{t.from}</span>
-        <b key={city}>{city || "London"}</b>
-      </figcaption>
+    <figure className="pr-visual pr-ielts-stage">
+      <span className="pr-blob" aria-hidden="true" />
+      <svg className="pr-squiggle" viewBox="0 0 600 600" aria-hidden="true">
+        <path pathLength="1" d="M-20 430 C 60 330, 150 520, 230 420 S 330 190, 260 160 S 150 250, 250 300 S 470 330, 520 210 S 600 80, 640 120" />
+      </svg>
+      <span className="pr-dots" aria-hidden="true" />
+      <span className="pr-plus" aria-hidden="true" />
+      <Scene kind="ieltsFlags" params={params} label={t.globeLabel} />
     </figure>
   );
 }
