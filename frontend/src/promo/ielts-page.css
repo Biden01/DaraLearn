@@ -1,9 +1,10 @@
-/* DaraIELTS: сине-белая версия раскладки «плавающая шапка + крупные секции».
-   Заголовки — Geologica, текст — Onest. Синий DaraLearn #0059F4, тёмно-синий #0B1F4D, светло-голубые подложки, белый фон. */
+/* DaraIELTS: красно-сине-белая версия (как британский флаг) раскладки «плавающая шапка + крупные секции».
+   Заголовки — Geologica, текст — Onest. Синий DaraLearn #0059F4 — основной, красный #E0262D — акцент (кнопки, слабый модуль, лавр), белый фон. */
 .wg {
   --ink: #0F1B33; --muted: #5A6880; --bg: #FFFFFF; --sand: #F3F7FD; --sand-2: #E2EAF6; --line: #E3E9F2; --surface: #fff;
   --lime: #DCE8FF; --sky: #EAF2FF; --wine: #0B1F4D; --rose: #EEF4FF; --navy: #0B1F4D;
-  --accent: #0059F4; --accent-2: #0047D1; --gold: #0059F4; --pink: #0059F4; --ok: #0059F4;
+  --accent: #0059F4; --accent-2: #0047D1; --red: #E0262D; --red-2: #C21C23; --red-soft: #FFECEC;
+  --gold: #0059F4; --pink: var(--red); --ok: #0059F4;
   --serif: "Geologica Variable", "Onest Variable", system-ui, sans-serif;
   --display: var(--serif);
   font-family: "Onest Variable", system-ui, sans-serif; font-size: 16px; line-height: 1.5; color: var(--ink); background: var(--bg);
@@ -26,18 +27,18 @@
 /* Кнопки-«таблетки» */
 .wg-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 20px; border-radius: 999px; font: inherit; font-size: 0.95rem; font-weight: 500; text-decoration: none; cursor: pointer; border: 1px solid transparent; transition: background 0.2s, color 0.2s, transform 0.15s; white-space: nowrap; }
 .wg-btn:active { transform: translateY(1px); }
-.wg .wg-btn-dark { background: var(--accent); color: #fff; box-shadow: 0 10px 22px -12px var(--accent); }
-.wg .wg-btn-dark:hover { background: var(--accent-2); }
+.wg .wg-btn-dark { background: var(--red); color: #fff; box-shadow: 0 10px 22px -12px var(--red); }
+.wg .wg-btn-dark:hover { background: var(--red-2); }
 .wg .wg-btn-line { border-color: color-mix(in srgb, var(--accent) 35%, transparent); color: var(--accent-2); background: #fff; }
 .wg .wg-btn-line:hover { border-color: var(--accent); }
-.wg .wg-btn-lime { background: #fff; color: var(--accent-2); }
-.wg .wg-btn-lime:hover { background: var(--lime); }
+.wg .wg-btn-lime { background: var(--red); color: #fff; }
+.wg .wg-btn-lime:hover { background: var(--red-2); }
 .wg-link { display: inline-flex; align-items: center; gap: 6px; color: var(--ink); font-weight: 500; text-underline-offset: 4px; }
 .wg-link:hover svg { transform: translateX(3px); }
 .wg-link svg { transition: transform 0.2s; }
 
 /* Анонс и шапка */
-.wg-announce { position: relative; background: var(--navy); color: #fff; font-size: 0.9rem; text-align: center; padding: 9px 48px; }
+.wg-announce { position: relative; background: var(--red); color: #fff; font-size: 0.9rem; text-align: center; padding: 9px 48px; }
 .wg-announce a { color: #fff; font-weight: 500; text-underline-offset: 3px; margin-left: 6px; }
 .wg-announce button { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: none; border: 0; color: #fff; font-size: 1.4rem; line-height: 1; cursor: pointer; padding: 4px 8px; }
 .wg-head { position: sticky; top: 0; z-index: 40; padding: 16px 20px 0; background: transparent; transition: padding 0.25s; margin-bottom: -88px; }
@@ -59,7 +60,7 @@
 .wg-hero-eyebrow { display: inline-flex; padding: 6px 14px; border-radius: 999px; background: #fff; box-shadow: 0 0 0 1px var(--line); color: var(--accent-2); font-weight: 600; font-size: 0.9rem; margin-bottom: 8px !important; animation: wg-rise 0.7s 0.05s both; }
 .wg-hero h1 { font-size: clamp(2.4rem, 5.4vw, 4.4rem); font-weight: 800; letter-spacing: -0.035em; line-height: 1.04; max-width: 16ch; margin-top: 4px; animation: wg-rise 0.8s 0.1s both; }
 .wg-hero-lead { font-size: 1.15rem; max-width: 40em; margin-top: 24px !important; animation: wg-rise 0.8s 0.18s both; }
-.wg-hero-tag { font-family: var(--serif); font-weight: 600; color: var(--accent-2); font-size: 1.2rem; letter-spacing: -0.01em; margin-top: 16px !important; animation: wg-rise 0.8s 0.22s both; }
+.wg-hero-tag { font-family: var(--serif); font-weight: 600; color: var(--red); font-size: 1.2rem; letter-spacing: -0.01em; margin-top: 16px !important; animation: wg-rise 0.8s 0.22s both; }
 .wg-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 28px; animation: wg-rise 0.8s 0.26s both; }
 @keyframes wg-rise { from { opacity: 0; transform: translateY(16px); } }
 .wg-score { display: flex; align-items: center; justify-content: center; margin: 4px 0 8px; }
@@ -79,7 +80,7 @@
 .wg-report-bands div { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 4px; display: flex; flex-direction: column; align-items: center; }
 .wg-report-bands span { font-size: 0.7rem; color: var(--muted); }
 .wg-report-bands b { font-family: var(--serif); font-size: 1.3rem; font-weight: 700; }
-.wg-report-bands .is-weak { background: var(--lime); border-color: var(--accent); }
+.wg-report-bands .is-weak { background: var(--red-soft); border-color: var(--red); color: var(--red-2); }
 .wg-report-total { display: flex; align-items: center; justify-content: center; gap: 22px; margin: 20px 0 12px; }
 .wg-report-total div { display: flex; flex-direction: column; align-items: center; }
 .wg-report-total span { font-size: 0.75rem; color: var(--muted); }
@@ -89,7 +90,7 @@
 .wg-float { position: absolute; border-radius: 10px; box-shadow: 0 24px 48px -24px rgba(33, 35, 38, 0.4); font-size: 0.85rem; animation: wg-pop 0.7s cubic-bezier(0.2, 0.8, 0.2, 1.2) both, wg-bob 6s ease-in-out infinite; }
 @keyframes wg-pop { from { opacity: 0; scale: 0.85; } }
 @keyframes wg-bob { 50% { translate: 0 -8px; } }
-.wg-f-pink { right: 4%; top: 10px; width: 168px; height: 168px; background: var(--accent); color: #fff; padding: 14px; display: flex; flex-direction: column; justify-content: space-between; animation-delay: 0.6s, 0.6s; }
+.wg-f-pink { right: 4%; top: 10px; width: 168px; height: 168px; background: var(--red); color: #fff; padding: 14px; display: flex; flex-direction: column; justify-content: space-between; animation-delay: 0.6s, 0.6s; }
 .wg-f-pink span { font-weight: 600; }
 .wg-f-pink b { font-family: var(--serif); font-size: 3.4rem; font-weight: 800; line-height: 1; letter-spacing: -0.04em; }
 .wg-f-pink i { position: absolute; right: 16px; bottom: 14px; font-style: normal; font-size: 2rem; font-weight: 700; }
@@ -116,7 +117,7 @@
 .wg-problem-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 48px 80px; align-items: start; }
 .wg-problem h2 { font-size: clamp(2rem, 3.2vw, 2.9rem); }
 .wg-problem-text { display: flex; flex-direction: column; gap: 28px; font-size: 1.15rem; padding-top: 38px; }
-.wg-problem blockquote { margin: 0; padding-left: 20px; border-left: 3px solid var(--accent); font-family: var(--serif); font-weight: 600; font-size: 1.25rem; letter-spacing: -0.01em; line-height: 1.35; }
+.wg-problem blockquote { margin: 0; padding-left: 20px; border-left: 3px solid var(--red); font-family: var(--serif); font-weight: 600; font-size: 1.25rem; letter-spacing: -0.01em; line-height: 1.35; }
 
 /* Цикл подготовки */
 .wg-loop-panel { margin-top: 56px; background: var(--sand); padding: 56px 40px 24px; display: flex; flex-direction: column; align-items: center; gap: 16px; }
@@ -138,7 +139,7 @@
 .wg-step:hover { color: var(--ink); }
 .wg-step.is-on { color: var(--ink); }
 .wg-step-bar { height: 2px; background: var(--sand-2); position: relative; overflow: hidden; margin-bottom: 8px; }
-.wg-step-bar i { position: absolute; inset: 0; background: var(--accent); transform-origin: 0 50%; transform: scaleX(0); }
+.wg-step-bar i { position: absolute; inset: 0; background: var(--red); transform-origin: 0 50%; transform: scaleX(0); }
 .wg-step.is-on .wg-step-bar i { transform: scaleX(1); }
 .wg-step.is-running .wg-step-bar i { animation: wg-progress var(--ms) linear both; }
 @keyframes wg-progress { from { transform: scaleX(0); } }
@@ -192,7 +193,7 @@
 .wg .pr-band-total span { color: #DCE8FF; }
 .wg .pr-band-num { font-family: var(--serif); font-weight: 800; color: #fff; }
 .wg .pr-band-mod { border-color: var(--line); background: #fff; }
-.wg .pr-band-mod.is-weak { border-color: var(--accent); background: var(--lime); }
+.wg .pr-band-mod.is-weak { border-color: var(--red); background: var(--red-soft); }
 .wg .pr-stepper button { background: var(--sand); }
 .wg .pr-stepper output { font-family: var(--serif); font-weight: 700; }
 
@@ -201,7 +202,7 @@
 .wg-stats ul { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); }
 .wg-stats li { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 16px; text-align: center; }
 .wg-stats li + li { border-left: 1px solid var(--sand-2); }
-.wg-stats b { font-family: var(--serif); font-weight: 800; font-size: clamp(2.6rem, 4.6vw, 4rem); line-height: 1; letter-spacing: -0.03em; color: var(--accent); }
+.wg-stats b { font-family: var(--serif); font-weight: 800; font-size: clamp(2.6rem, 4.6vw, 4rem); line-height: 1; letter-spacing: -0.03em; color: var(--red); }
 .wg-stats span { font-size: 0.92rem; }
 
 /* Лаймовая карточка с формой */
@@ -214,7 +215,7 @@
 .wg-perks li::before { content: ""; flex: none; width: 18px; height: 18px; border-radius: 4px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='%230059F4' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 14px no-repeat; }
 .wg .pr-form { background: #fff; color: var(--ink); border: 0; border-radius: 12px; box-shadow: 0 30px 60px -30px rgba(0, 20, 70, 0.6); }
 .wg .pr-form input:not([type="checkbox"]), .wg .pr-form select { background: var(--sand); border-color: var(--line); border-radius: 8px; }
-.wg .pr-form .pr-btn-solid { background: var(--accent); color: #fff; box-shadow: none; text-transform: none; letter-spacing: 0; font-weight: 500; }
+.wg .pr-form .pr-btn-solid { background: var(--red); color: #fff; box-shadow: none; text-transform: none; letter-spacing: 0; font-weight: 500; }
 .wg .pr-done { background: #fff; color: var(--ink); }
 .wg .pr-done-t { font-family: var(--serif); font-weight: 700; }
 
@@ -233,7 +234,8 @@
 .wg-faq-a p { padding-top: 12px; font-size: 1.02rem; line-height: 1.5; color: var(--muted); max-width: 52em; }
 
 /* Подвал */
-.wg-foot { background: var(--accent); color: #fff; padding: 72px 0 32px; }
+.wg-foot { position: relative; background: var(--accent); color: #fff; padding: 72px 0 32px; }
+.wg-foot::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 10px; background: linear-gradient(180deg, var(--red) 0 40%, #fff 40% 60%, var(--navy) 60%); }
 .wg-foot-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 32px; }
 .wg-foot-word { font-family: var(--serif); font-weight: 800; font-size: clamp(2.6rem, 5vw, 4.2rem); letter-spacing: -0.05em; line-height: 1; margin-bottom: 16px !important; }
 .wg-foot-word .pr-wm, .wg-foot-word .pr-wm span { display: inline; }
@@ -268,8 +270,8 @@
 .wg-stick-dots { position: absolute; right: 9%; top: 46%; width: 54px; height: 40px; background: radial-gradient(circle, rgba(255, 255, 255, 0.85) 1.6px, transparent 2px) 0 0 / 11px 11px; }
 .wg-stick-wave { position: absolute; left: 8%; top: 9%; width: 30%; height: 8px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='8'%3E%3Cpath d='M0 4 Q6 0 12 4 T24 4' fill='none' stroke='white' stroke-opacity='.7' stroke-width='1.2'/%3E%3C/svg%3E") 0 0 / 24px 8px repeat-x; }
 .wg-stick figcaption { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 15% 10% 0; line-height: 1; }
-.wg-stick figcaption b { font-family: var(--serif); font-weight: 900; font-size: clamp(1.6rem, 2.4vw, 2.3rem); letter-spacing: -0.03em; text-shadow: 0 3px 0 rgba(0, 25, 90, 0.35); }
-.wg-stick figcaption span { font-family: var(--serif); font-weight: 800; font-size: clamp(1.05rem, 1.6vw, 1.45rem); letter-spacing: -0.02em; margin-top: 6px; text-shadow: 0 2px 0 rgba(0, 25, 90, 0.3); }
+.wg-stick figcaption b { font-family: var(--serif); font-weight: 900; font-size: clamp(1.6rem, 2.4vw, 2.3rem); letter-spacing: -0.03em; text-shadow: 0 3px 0 rgba(0, 0, 40, 0.3); }
+.wg-stick figcaption span { font-family: var(--serif); font-weight: 800; font-size: clamp(1.05rem, 1.6vw, 1.45rem); letter-spacing: -0.02em; margin-top: 6px; text-shadow: 0 2px 0 rgba(0, 0, 40, 0.25); }
 .wg-stick-3d.pr-scene { position: relative; z-index: 1; flex: 1; width: 100%; aspect-ratio: auto; min-height: 0; margin-top: -4%; }
 /* формы */
 .wg-stick-arch { border-radius: 50% 50% 14px 14px / 34% 34% 14px 14px; }
@@ -280,8 +282,9 @@
 .wg-stick-bubble figcaption { padding-top: 17%; }
 .wg-stick-bubble .wg-stick-3d.pr-scene { margin-top: -4%; }
 .wg-stick-square { border-radius: 18px; }
+/* красные через одну, как в шаблоне: 1 и 3 — красные, 2 и 4 — синие */
+.wg-stick-arch, .wg-stick-bubble { --c1: #E0262D; --c2: #F2474C; --c3: #B8141B; filter: drop-shadow(0 22px 30px rgba(170, 20, 30, 0.28)); }
 .wg-stick-talk { --c1: #0B5BFF; --c2: #3D7DFF; --c3: #0A47C8; }
-.wg-stick-bubble { --c1: #0047D1; --c2: #1A6BFF; --c3: #0B3BA8; }
 @media (max-width: 1023px) {
   .wg-stick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 56px 28px; }
 }
@@ -367,7 +370,7 @@
 .ts-bar span { font-weight: 600; font-size: 0.92rem; }
 .ts-bar i { height: 14px; border-radius: 8px; background: var(--bg); position: relative; overflow: hidden; }
 .ts-bar i::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--accent); transform-origin: 0 50%; transform: scaleX(var(--v)); animation: il-grow 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
-.ts-bar.is-weak i::after { background: repeating-linear-gradient(135deg, #8DB4FF 0 6px, #B9D1FF 6px 12px); }
+.ts-bar.is-weak i::after { background: var(--red); }
 .ts-bar b { font-family: var(--display); font-size: 1.2rem; text-align: right; }
 .ts-bar em { position: absolute; left: 114px; top: -18px; font-style: normal; font-size: 0.72rem; font-weight: 700; color: var(--pink); text-transform: uppercase; letter-spacing: 0.08em; }
 @keyframes il-grow { from { transform: scaleX(0); } }

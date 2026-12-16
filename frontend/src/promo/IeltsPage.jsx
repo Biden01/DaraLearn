@@ -1,4 +1,4 @@
-// Лендинг DaraIELTS (сине-белый): анонс, плавающая шапка, первый экран с «9.0» в лавре и карточками-примерами,
+// Лендинг DaraIELTS (красно-сине-белый): анонс, плавающая шапка, первый экран с «9.0» в лавре и карточками-примерами,
 // страны, «проблема», цикл подготовки (шаги переключают экраны), «наклейки» с 3D-предметами, тёмно-синий ИИ-сплит, функции в «таблетках»,
 // калькулятор, строка фактов, синяя карточка с формой, вопросы, синий подвал.
 // Продукт не запущен: вместо отзывов, логотипов клиентов и метрик — примеры интерфейса с подписью «пример».
@@ -63,10 +63,10 @@ function Laurel({ side }) {
     <svg className={`wg-laurel wg-laurel-${side}`} viewBox="-24 0 184 262" aria-hidden="true">
       <defs>
         <linearGradient id={`wg-leaf-${side}`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#5B9BFF" /><stop offset="1" stopColor="#0047D1" />
+          <stop offset="0" stopColor="#FF5A5F" /><stop offset="1" stopColor="#C21C23" />
         </linearGradient>
       </defs>
-      <path d={`M${x0.toFixed(1)} ${y0.toFixed(1)} A120 120 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`} fill="none" stroke="#0047D1" strokeWidth="4" strokeLinecap="round" />
+      <path d={`M${x0.toFixed(1)} ${y0.toFixed(1)} A120 120 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`} fill="none" stroke="#C21C23" strokeWidth="4" strokeLinecap="round" />
       {leaves.map((l, i) => (
         <ellipse key={i} cx="0" cy="0" rx={22 * l.s} ry={8 * l.s} fill={`url(#wg-leaf-${side})`}
           transform={`translate(${l.x} ${l.y}) rotate(${l.a}) translate(${18 * l.s} 0)`} />
