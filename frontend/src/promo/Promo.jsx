@@ -4,16 +4,16 @@ import { useEffect, useRef, useState } from "react";
 import { DeviceMock, Magnetic, Marquee, ScrollWords, Tilt, Typed } from "./fx.jsx";
 import { ARTS, MOCKS } from "./art.jsx";
 
-const LANGS = [["ru", "Рус"], ["kk", "Қаз"], ["en", "Eng"]];
+export const LANGS = [["ru", "Рус"], ["kk", "Қаз"], ["en", "Eng"]];
 
 // «DaraIELTS» показывается как «Dara·IELTS»: точка рисуется, а читалка экрана слышит имя целиком.
-function Wordmark({ name }) {
+export function Wordmark({ name }) {
   const rest = name.startsWith("Dara") ? name.slice(4) : "";
   if (!rest) return name;
   return <span className="pr-wm" aria-label={name}><span aria-hidden="true">Dara<i className="pr-wm-dot" />{rest}</span></span>;
 }
 
-const FAMILY = [
+export const FAMILY = [
   ["DaraLearn", "https://daralearn.kz/", "main"],
   ["DaraUstaz", "https://ustaz.daralearn.kz/", "ustaz"],
   ["DaraIELTS", "https://ielts.daralearn.kz/", "ielts"],
@@ -45,7 +45,7 @@ export function useLang(text) {
   return [t, lang, setLang];
 }
 
-function WaitlistForm({ t, source, fields }) {
+export function WaitlistForm({ t, source, fields }) {
   const [state, setState] = useState("idle");
   const [error, setError] = useState("");
 
