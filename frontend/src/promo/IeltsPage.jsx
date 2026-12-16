@@ -1,6 +1,6 @@
-// Лендинг DaraIELTS в стиле «лайм + засечки»: анонс, плавающая шапка, лаймовый первый экран с карточками-примерами,
-// страны, «проблема», цикл подготовки (шаги переключают экраны), тёмно-голубой ИИ-сплит, функции в «таблетках»,
-// огромное «9.0» на бордовом и калькулятор, строка фактов, лаймовая карточка с формой, вопросы, голубой подвал.
+// Лендинг DaraIELTS (сине-белый): анонс, плавающая шапка, первый экран с «9.0» в лавре и карточками-примерами,
+// страны, «проблема», цикл подготовки (шаги переключают экраны), тёмно-синий ИИ-сплит, функции в «таблетках»,
+// калькулятор, строка фактов, синяя карточка с формой, вопросы, синий подвал.
 // Продукт не запущен: вместо отзывов, логотипов клиентов и метрик — примеры интерфейса с подписью «пример».
 import { useEffect, useRef, useState } from "react";
 import { FAMILY, LANGS, WaitlistForm, Wordmark, useLang } from "./Promo.jsx";
@@ -18,6 +18,35 @@ function Arrow() {
 
 function Chevron() {
   return <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>;
+}
+
+// Ветка лавра: листья вдоль дуги, через один — наружу и внутрь. Правая ветка — зеркальная копия.
+function Laurel({ side }) {
+  // Дуга окружности (центр 150,128, радиус 120) от низа (100°) вверх-влево (232°); лист смотрит по касательной.
+  const pt = (deg) => [150 + 120 * Math.cos((deg * Math.PI) / 180), 128 + 120 * Math.sin((deg * Math.PI) / 180)];
+  const leaves = [];
+  for (let i = 0; i < 11; i += 1) {
+    const deg = 104 + i * 12;
+    const [x, y] = pt(deg);
+    const s = 1 - i * 0.035;
+    leaves.push({ x, y, a: deg + 90 - 34, s }, { x, y, a: deg + 90 + 34, s });
+  }
+  const [x0, y0] = pt(100);
+  const [x1, y1] = pt(236);
+  return (
+    <svg className={`wg-laurel wg-laurel-${side}`} viewBox="-24 0 184 262" aria-hidden="true">
+      <defs>
+        <linearGradient id={`wg-leaf-${side}`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#5B9BFF" /><stop offset="1" stopColor="#0047D1" />
+        </linearGradient>
+      </defs>
+      <path d={`M${x0.toFixed(1)} ${y0.toFixed(1)} A120 120 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`} fill="none" stroke="#0047D1" strokeWidth="4" strokeLinecap="round" />
+      {leaves.map((l, i) => (
+        <ellipse key={i} cx="0" cy="0" rx={22 * l.s} ry={8 * l.s} fill={`url(#wg-leaf-${side})`}
+          transform={`translate(${l.x} ${l.y}) rotate(${l.a}) translate(${18 * l.s} 0)`} />
+      ))}
+    </svg>
+  );
 }
 
 const reduced = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -241,8 +270,12 @@ export default function IeltsPage({ text, name = "DaraIELTS", fields = [] }) {
       <main>
         <section className="wg-hero">
           <div className="wg-container wg-center">
-            <img className="wg-hero-mark" src={LOGO} alt="" width="64" height="64" />
             <p className="wg-hero-eyebrow">{t.eyebrow}</p>
+            <div className="wg-score" aria-hidden="true">
+              <Laurel side="l" />
+              <b>9.0</b>
+              <Laurel side="r" />
+            </div>
             <h1 key={lang}>{t.title}</h1>
             <p className="wg-hero-lead">{top.lead}</p>
             <p className="wg-hero-tag">{t.tagline}</p>
@@ -298,10 +331,6 @@ export default function IeltsPage({ text, name = "DaraIELTS", fields = [] }) {
 
         <Offer t={t} />
 
-        <section className="wg-big">
-          <p className="wg-big-label">{t.big.label}</p>
-          <div className="wg-big-num" aria-label="9.0"><sup aria-hidden="true">{t.big.pre}</sup><span aria-hidden="true">9.0</span></div>
-        </section>
         <section className="wg-calc" id="calc">
           <div className="wg-container wg-calc-grid">
             <div>

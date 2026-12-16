@@ -3,7 +3,6 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import "@fontsource-variable/onest";
 import "@fontsource-variable/geologica";
-import "@fontsource-variable/literata/opsz.css";
 import { WG } from "./text_ielts_wg.js";
 import "./promo.css";
 import IeltsPage from "./IeltsPage.jsx";
