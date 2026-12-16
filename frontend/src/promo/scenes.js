@@ -752,3 +752,141 @@ export function ieltsFlags(el, { colors }) {
     },
   };
 }
+
+// ---------- SAT v3: доска с параболой мелом, объёмный знак DS и жёлтый блок (по мотивам шаблона Canva) ----------
+const DS_LETTERS = "M 139.6 344.0 L 58.6 344.0 L 58.6 157.0 L 139.6 157.0 Q 171.6 157.0 193.4 167.1 Q 215.1 177.1 226.4 197.8 Q 237.7 218.4 237.7 250.5 L 237.7 250.5 Q 237.7 282.3 226.4 303.1 Q 215.1 323.9 193.4 333.9 Q 171.6 344.0 139.6 344.0 L 139.6 344.0 Z M 118.6 201.8 L 118.6 299.2 L 138.5 299.2 Q 148.2 299.2 155.5 296.4 Q 162.7 293.7 167.3 288.6 Q 171.9 283.4 174.1 275.8 Q 176.2 268.2 176.2 258.7 L 176.2 258.7 L 176.2 242.3 Q 176.2 232.8 174.1 225.2 Q 171.9 217.6 167.3 212.4 Q 162.7 207.3 155.5 204.6 Q 148.2 201.8 138.5 201.8 L 138.5 201.8 L 118.6 201.8 Z M 372.5 347.2 L 372.5 347.2 Q 353.5 347.2 337.1 344.4 Q 320.7 341.6 308.3 334.8 Q 295.8 328.0 288.8 315.8 Q 281.7 303.7 281.7 285.2 L 281.7 285.2 Q 281.7 284.7 281.7 283.8 Q 281.7 282.8 281.9 281.8 L 281.9 281.8 L 337.8 281.8 Q 337.5 282.8 337.5 283.8 Q 337.5 284.7 337.5 285.5 L 337.5 285.5 Q 337.5 293.5 341.2 297.8 Q 345.0 302.1 351.8 303.5 Q 358.6 305.0 367.2 305.0 L 367.2 305.0 Q 370.4 305.0 374.0 304.9 Q 377.6 304.7 380.9 304.1 Q 384.3 303.4 387.1 302.1 Q 389.9 300.7 391.5 298.5 Q 393.1 296.2 393.1 292.7 L 393.1 292.7 Q 393.1 287.6 388.5 284.7 Q 384.0 281.8 376.2 279.6 Q 368.5 277.5 358.9 275.6 Q 349.3 273.7 338.8 271.2 Q 328.4 268.7 318.8 264.7 Q 309.2 260.7 301.4 254.4 Q 293.7 248.1 289.2 238.6 Q 284.6 229.1 284.6 215.8 L 284.6 215.8 Q 284.6 199.7 291.3 188.5 Q 298.0 177.3 309.6 170.4 Q 321.2 163.4 336.0 160.2 Q 350.9 157.0 367.2 157.0 L 367.2 157.0 Q 383.7 157.0 398.3 160.3 Q 412.8 163.7 424.1 170.6 Q 435.3 177.6 441.7 188.3 Q 448.1 198.9 448.4 213.6 L 448.4 213.6 L 448.4 216.8 L 393.1 216.8 L 393.1 215.8 Q 393.1 211.0 390.7 206.7 Q 388.3 202.4 383.1 199.7 Q 377.8 197.1 369.3 197.1 L 369.3 197.1 Q 361.3 197.1 355.8 198.7 Q 350.3 200.3 347.7 203.1 Q 345.0 205.9 345.0 209.1 L 345.0 209.1 Q 345.0 214.2 349.5 217.4 Q 354.1 220.6 361.8 222.7 Q 369.6 224.9 379.2 226.7 Q 388.8 228.6 399.2 230.9 Q 409.6 233.1 419.3 236.9 Q 428.9 240.6 436.6 246.6 Q 444.4 252.6 448.9 261.5 Q 453.4 270.3 453.4 283.1 L 453.4 283.1 Q 453.4 305.8 442.9 320.0 Q 432.3 334.1 414.0 340.7 Q 395.7 347.2 372.5 347.2 Z";
+
+function roundedRect(w, h, r) {
+  const s = new THREE.Shape();
+  const x = -w / 2, y = -h / 2;
+  s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r);
+  s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r);
+  s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y);
+  return s;
+}
+
+export function satBoard(el, { colors }) {
+  const st = stage(el, { fov: 30, camPos: [0, 0, 9.4], onFrame: frame, drag: false });
+  const { scene, rig, renderer } = st;
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const env = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environment = env;
+  scene.environmentIntensity = 0.55;
+  renderer.toneMapping = THREE.NeutralToneMapping;
+  const key = new THREE.DirectionalLight(0xfff6ea, 1.5);
+  key.position.set(-3, 5, 6);
+  scene.add(key);
+  const mat = (color, rough = 0.55, cc = 0.25) => new THREE.MeshPhysicalMaterial({ color, roughness: rough, clearcoat: cc, clearcoatRoughness: 0.4 });
+
+  // Доска: холст с мелом, парабола дорисовывается кадр за кадром
+  const W = 3.5, H = 2.7;
+  const cv = document.createElement("canvas");
+  cv.width = 1024; cv.height = Math.round(1024 * H / W);
+  const g = cv.getContext("2d");
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  tex.repeat.set(1 / W, 1 / H);
+  tex.offset.set(0.5, 0.5);
+  const CW = cv.width, CH = cv.height;
+  const ox = CW * 0.38, oy = CH * 0.6, unit = CW * 0.055; // начало координат и шаг сетки
+  const P = (x, y) => [ox + x * unit, oy - y * unit * 0.42];
+  const chalk = "rgba(244, 244, 236, 0.9)";
+  const DUST = Array.from({ length: 900 }, () => [Math.random() * CW, Math.random() * CH, 2 + Math.random() * 3, 1 + Math.random() * 2, Math.random() * 0.035]);
+  function paint(k) { // k: 0..1 — доля нарисованного
+    g.fillStyle = colors.board; g.fillRect(0, 0, CW, CH);
+    DUST.forEach(([x, y, w, h, a]) => { g.fillStyle = `rgba(255,255,255,${a})`; g.fillRect(x, y, w, h); }); // меловая пыль
+    g.strokeStyle = chalk; g.fillStyle = chalk; g.lineCap = "round"; g.lineJoin = "round";
+    const axes = Math.min(1, k * 3);
+    g.lineWidth = 4;
+    g.beginPath(); g.moveTo(CW * 0.08, oy); g.lineTo(CW * 0.08 + (CW * 0.62) * axes, oy);
+    g.moveTo(ox, CH * 0.93); g.lineTo(ox, CH * 0.93 - CH * 0.86 * axes); g.stroke();
+    for (let i = -5; i <= 5; i++) if (i) { const [x] = P(i, 0); g.beginPath(); g.moveTo(x, oy - 7); g.lineTo(x, oy + 7); g.stroke(); }
+    const curve = Math.max(0, Math.min(1, (k - 0.25) / 0.5));
+    if (curve > 0) {
+      g.lineWidth = 7; g.strokeStyle = colors.chalkHi;
+      g.beginPath();
+      const x0 = -3.1, x1 = 3.1;
+      for (let i = 0; i <= 120 * curve; i++) {
+        const x = x0 + (x1 - x0) * (i / 120);
+        const [px, py] = P(x, 2 * x * x - 8);
+        if (i) g.lineTo(px, py); else g.moveTo(px, py);
+      }
+      g.stroke();
+    }
+    const labels = Math.max(0, Math.min(1, (k - 0.7) / 0.3));
+    if (labels > 0) {
+      g.globalAlpha = labels;
+      g.font = "italic 600 52px Georgia, serif"; g.fillStyle = chalk;
+      g.fillText("f(x) = 2x² − 8", CW * 0.6, CH * 0.2);
+      g.font = "italic 40px Georgia, serif";
+      g.fillText("x = ±2", CW * 0.72, CH * 0.36);
+      [[-2, 0], [2, 0], [0, -8]].forEach(([x, y]) => { const [px, py] = P(x, y); g.beginPath(); g.arc(px, py, 9, 0, Math.PI * 2); g.fillStyle = colors.dot; g.fill(); });
+      g.fillStyle = chalk; g.font = "34px Georgia, serif";
+      g.fillText("(0, −8)", ox + 18, P(0, -8)[1] + 8);
+      g.globalAlpha = 1;
+    }
+    tex.needsUpdate = true;
+  }
+  const board = new THREE.Mesh(
+    new THREE.ExtrudeGeometry(roundedRect(W, H, 0.22), { depth: 0.12, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.03, bevelSegments: 4, curveSegments: 16 }),
+    [new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9 }), mat(colors.boardEdge, 0.7, 0)],
+  );
+  board.position.set(0.35, 0.25, 0);
+  const slab = new THREE.Mesh(new THREE.ExtrudeGeometry(roundedRect(0.9, 1.7, 0.12), { depth: 0.2, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.03, bevelSegments: 4 }), mat(colors.yellow, 0.6, 0.1));
+  slab.position.set(0.35 + W / 2 + 0.1, -0.15, -0.35);
+
+  // Знак DS
+  const loader = new SVGLoader();
+  const shapes = (d) => loader.parse(`<svg xmlns="http://www.w3.org/2000/svg"><path d="${d}"/></svg>`).paths.flatMap((p) => SVGLoader.createShapes(p));
+  const logo = new THREE.Group();
+  const art = new THREE.Group();
+  art.scale.set(1, -1, 1);
+  art.add(new THREE.Mesh(new THREE.ExtrudeGeometry(shapes(DI_BOOK), { depth: 44, bevelEnabled: true, bevelThickness: 10, bevelSize: 8, bevelSegments: 8, curveSegments: 40 }), mat(colors.brand, 0.5, 0.3)));
+  const letters = new THREE.Mesh(new THREE.ExtrudeGeometry(shapes(DS_LETTERS), { depth: 14, bevelEnabled: true, bevelThickness: 4, bevelSize: 3, bevelSegments: 6, curveSegments: 24 }), mat(colors.paper, 0.45, 0.4));
+  letters.position.z = 56;
+  art.add(letters);
+  art.position.set(-256, 262, -30);
+  logo.add(art);
+  const LOGO = 1.55 / 512;
+  logo.position.set(-1.45, -1.2, 0.7);
+
+  const group = new THREE.Group();
+  group.add(board, slab, logo);
+  rig.add(group);
+
+  const tilt = { x: 0, y: 0, tx: 0, ty: 0 };
+  const onMove = (e) => {
+    const r = el.getBoundingClientRect();
+    tilt.ty = ((e.clientX - r.left) / r.width - 0.5) * 0.4;
+    tilt.tx = ((e.clientY - r.top) / r.height - 0.5) * 0.25;
+  };
+  window.addEventListener("pointermove", onMove, { passive: true });
+  const still = reducedMotion();
+  const back = (x) => { const k = Math.min(1, Math.max(0, x)); return 1 + 2.7 * Math.pow(k - 1, 3) + 1.7 * Math.pow(k - 1, 2); };
+  let drawn = -1;
+  paint(still ? 1 : 0);
+
+  function frame(t, dt, spin, sp) {
+    tilt.x += (tilt.tx - tilt.x) * 0.06;
+    tilt.y += (tilt.ty - tilt.y) * 0.06;
+    const m = still ? 0 : 1;
+    group.rotation.set(0.05 + tilt.x, -0.22 + tilt.y, 0);
+    group.position.y = -sp * 0.5;
+    board.position.y = 0.25 + Math.sin(t * 0.8) * 0.04 * m;
+    slab.position.y = -0.15 + Math.sin(t * 0.8 + 1) * 0.07 * m;
+    logo.scale.setScalar(LOGO * (still ? 1 : Math.max(0.001, back((t - 0.5) / 0.8))));
+    logo.rotation.set(Math.sin(t * 0.9) * 0.05 * m, 0.25 + Math.sin(t * 0.6) * 0.15 * m, Math.sin(t * 0.7) * 0.04 * m);
+    logo.position.y = -1.2 + Math.sin(t * 1.2) * 0.08 * m;
+    if (!still) {
+      const k = Math.min(1, Math.max(0, (t - 0.3) / 2.6));
+      const q = Math.round(k * 60);
+      if (q !== drawn) { drawn = q; paint(k); }
+    }
+  }
+  return {
+    update() {},
+    dispose() { window.removeEventListener("pointermove", onMove); tex.dispose(); env.dispose(); pmrem.dispose(); st.dispose(); },
+  };
+}

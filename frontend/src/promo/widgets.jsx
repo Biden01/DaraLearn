@@ -94,15 +94,28 @@ export function BandCalc({ t }) {
 }
 
 // ---------- SAT ----------
-const SAT_COLORS = { low: "#ef8a9a", high: "#f6c623", ink: "#18213b", accent: "#2b59ff" };
+const SAT_COLORS = { board: "#2D4A3E", boardEdge: "#1D3028", chalkHi: "#FFE07A", dot: "#F2545B", yellow: "#F4B400", brand: "#0059F4", paper: "#FBFAF7" };
 
+// Первый экран: доска с параболой, объёмный знак DS и жёлтый блок, вокруг звёздочки-искры (как в шаблоне Canva).
 export function SatHero({ t }) {
   const [params] = useState(() => ({ colors: SAT_COLORS }));
   return (
-    <figure className="pr-visual">
-      <Scene kind="surface" params={params} label={t.surfaceLabel} />
-      <figcaption><span>{t.dragHint}</span></figcaption>
+    <figure className="pr-visual pr-sat-stage">
+      <Sparkle className="pr-spark pr-spark-a" />
+      <Sparkle className="pr-spark pr-spark-b" />
+      <Scene kind="satBoard" params={params} label={t.surfaceLabel} />
     </figure>
+  );
+}
+
+// Рисованная искра: большая четырёхлучевая звезда и две маленькие
+export function Sparkle({ className = "" }) {
+  return (
+    <svg className={className} viewBox="0 0 64 64" aria-hidden="true">
+      <path d="M30 6 C31 20 34 25 46 27 C34 29 31 34 30 48 C29 34 26 29 14 27 C26 25 29 20 30 6 Z" />
+      <path d="M50 38 C50.5 44 52 45.5 57 46 C52 46.5 50.5 48 50 54 C49.5 48 48 46.5 43 46 C48 45.5 49.5 44 50 38 Z" />
+      <circle cx="14" cy="50" r="2.4" />
+    </svg>
   );
 }
 

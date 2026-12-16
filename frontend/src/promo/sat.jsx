@@ -2,7 +2,7 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import "@fontsource-variable/onest";
-import "@fontsource-variable/unbounded";
+import "@fontsource-variable/geologica";
 import "./promo.css";
 import Promo from "./Promo.jsx";
 import { SatHero, SatQuestion } from "./widgets.jsx";
