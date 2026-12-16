@@ -3,7 +3,7 @@
 
 // ---------- Макеты ----------
 export function IeltsMock({ m }) {
-  const crit = [["Task Response", 6.5], ["Coherence & Cohesion", 7.0], ["Lexical Resource", 6.0], ["Grammatical Range & Accuracy", 6.0]];
+  const crit = [["Task Response", 6.5], ["Coherence and Cohesion", 7.0], ["Lexical Resource", 6.0], ["Grammatical Range and Accuracy", 6.0]];
   return (
     <div className="mk mk-ielts">
       <div className="mk-main">
