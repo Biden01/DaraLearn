@@ -63,11 +63,29 @@
 .wg-hero-tag { font-family: var(--serif); font-weight: 600; color: var(--red); font-size: 1.2rem; letter-spacing: -0.01em; margin-top: 16px !important; animation: wg-rise 0.8s 0.22s both; }
 .wg-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 28px; animation: wg-rise 0.8s 0.26s both; }
 @keyframes wg-rise { from { opacity: 0; transform: translateY(16px); } }
-.wg-score { display: flex; align-items: center; justify-content: center; margin: 4px 0 8px; }
-.wg-score b { font-family: var(--serif); font-weight: 900; font-size: clamp(6.5rem, 17vw, 13rem); line-height: 0.95; letter-spacing: -0.045em; color: var(--ink); font-variant-numeric: tabular-nums; animation: wg-rise 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
-.wg-laurel { width: clamp(64px, 11vw, 136px); height: auto; flex: none; margin: 0 -0.15em; animation: wg-leaf 0.9s 0.2s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
-.wg-laurel-r { transform: scaleX(-1); }
-@keyframes wg-leaf { from { opacity: 0; translate: 0 18px; } }
+/* «9.0»: цифры-барабаны прокручиваются до 9 и 0, лавр растёт по листику и покачивается, по цифрам идёт блик,
+   всё вместе наклоняется за курсором (--rx/--ry из JS), лавр на заднем плане — параллакс */
+.wg-score { --rx: 0deg; --ry: 0deg; display: flex; align-items: center; justify-content: center; margin: 4px 0 8px; perspective: 900px; }
+.wg-score > * { transition: transform 0.2s ease-out; }
+.wg-odo { position: relative; display: inline-flex; align-items: flex-end; font-family: var(--serif); font-weight: 900; font-size: clamp(6.5rem, 17vw, 13rem); line-height: 1; letter-spacing: -0.045em; color: var(--ink); font-variant-numeric: tabular-nums; transform: rotateX(var(--rx)) rotateY(var(--ry)) translateZ(30px); animation: wg-odo-pop 0.5s 1.95s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
+@keyframes wg-odo-pop { 0% { scale: 1; } 40% { scale: 1.07; } 100% { scale: 1; } }
+.wg-roll { display: inline-block; height: 1em; overflow: hidden; clip-path: inset(0 -0.1em); }
+.wg-roll-strip { display: flex; flex-direction: column; transform: translateY(0); transition: transform 1.7s cubic-bezier(0.3, 0, 0.1, 1); }
+.wg-roll-strip.is-go { transform: translateY(calc(var(--n) * -1em)); }
+.wg-roll-strip > span { display: block; height: 1em; text-align: center; }
+.wg-odo-dot { display: inline-block; height: 1em; }
+/* блик: светлая полоса проходит по цифрам; screen не меняет светлый фон, только тёмные цифры */
+.wg-odo::after { content: ""; position: absolute; inset: 0 -10%; pointer-events: none; mix-blend-mode: screen; background: linear-gradient(105deg, transparent 38%, rgba(120, 165, 255, 0.95) 48%, rgba(255, 255, 255, 0.9) 50%, rgba(120, 165, 255, 0.95) 52%, transparent 62%) no-repeat; background-size: 250% 100%; background-position: 150% 0; animation: wg-shine 5s 2.4s ease-in-out infinite; }
+@keyframes wg-shine { 0% { background-position: 150% 0; } 35%, 100% { background-position: -60% 0; } }
+.wg-laurel { width: clamp(64px, 11vw, 136px); height: auto; flex: none; margin: 0 -0.15em; overflow: visible; transform: rotateX(var(--rx)) rotateY(var(--ry)) translateZ(-20px); }
+.wg-laurel-r { transform: rotateX(var(--rx)) rotateY(var(--ry)) translateZ(-20px) scaleX(-1); }
+.wg-laurel svg, .wg-laurel { transform-origin: 50% 100%; }
+.wg-laurel { animation: wg-sway 5s 2.2s ease-in-out infinite; }
+@keyframes wg-sway { 0%, 100% { rotate: 0deg; } 50% { rotate: -4deg; } }
+.wg-stem { stroke-dasharray: 1; stroke-dashoffset: 1; animation: wg-draw 0.9s 0.15s cubic-bezier(0.5, 0, 0.2, 1) forwards; }
+@keyframes wg-draw { to { stroke-dashoffset: 0; } }
+.wg-laurel ellipse { animation: wg-leaf 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes wg-leaf { from { opacity: 0; } }
 
 /* Сцена с карточками */
 .wg-stage { position: relative; max-width: 980px; height: 520px; margin: 48px auto 0; padding: 0 20px; }
@@ -322,6 +340,7 @@
   .wg-head-right .wg-btn { display: none; }
   .wg-hero { padding-top: 112px; }
   .wg-laurel { margin: 0 -0.3em; }
+  .wg-odo::after { animation-duration: 6s; }
   .wg-hero-lead { font-size: 1rem; }
   .wg-actions { flex-direction: column; width: 100%; }
   .wg-stage { height: auto; display: flex; flex-direction: column; gap: 12px; padding: 0 20px 28px; margin-top: 40px; }
@@ -360,6 +379,8 @@
   .wg *, .wg *::before, .wg *::after { animation: none !important; transition: none !important; }
   .wg-reveal { opacity: 1; transform: none; }
   .wg-marquee ul { animation: none !important; }
+  .wg-stem { stroke-dashoffset: 0; }
+  .wg-odo::after { display: none; }
 }
 
 /* ---------- Экраны тура (общие с прошлой версией) ---------- */

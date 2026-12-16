@@ -17,11 +17,18 @@ export function Scene({ kind, params, label, className = "" }) {
   useEffect(() => {
     if (!hasWebGL()) { setFailed(true); return undefined; }
     let alive = true;
-    import("./scenes.js").then((m) => {
-      if (!alive || !ref.current) return;
-      handle.current = m[kind](ref.current, params);
-    }).catch(() => setFailed(true));
-    return () => { alive = false; handle.current?.dispose(); handle.current = null; };
+    // Сцена создаётся, только когда подходит к экрану: сборка каждой (освещение, шейдеры) занимает
+    // основной поток, и шесть сцен разом при загрузке замораживали страницу на слабых устройствах.
+    const io = new IntersectionObserver(([en]) => {
+      if (!en.isIntersecting) return;
+      io.disconnect();
+      import("./scenes.js").then((m) => {
+        if (!alive || !ref.current) return;
+        handle.current = m[kind](ref.current, params);
+      }).catch(() => setFailed(true));
+    }, { rootMargin: "300px 0px" });
+    io.observe(ref.current);
+    return () => { alive = false; io.disconnect(); handle.current?.dispose(); handle.current = null; };
   }, [kind]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { handle.current?.update(params); }, [params]);
   return (

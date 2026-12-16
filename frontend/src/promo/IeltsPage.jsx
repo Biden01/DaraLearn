@@ -66,16 +66,67 @@ function Laurel({ side }) {
           <stop offset="0" stopColor="#FF5A5F" /><stop offset="1" stopColor="#C21C23" />
         </linearGradient>
       </defs>
-      <path d={`M${x0.toFixed(1)} ${y0.toFixed(1)} A120 120 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`} fill="none" stroke="#C21C23" strokeWidth="4" strokeLinecap="round" />
+      <path d={`M${x0.toFixed(1)} ${y0.toFixed(1)} A120 120 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`} fill="none" stroke="#C21C23" strokeWidth="4" strokeLinecap="round" pathLength="1" className="wg-stem" />
       {leaves.map((l, i) => (
         <ellipse key={i} cx="0" cy="0" rx={22 * l.s} ry={8 * l.s} fill={`url(#wg-leaf-${side})`}
-          transform={`translate(${l.x} ${l.y}) rotate(${l.a}) translate(${18 * l.s} 0)`} />
+          transform={`translate(${l.x} ${l.y}) rotate(${l.a}) translate(${18 * l.s} 0)`}
+          style={{ animationDelay: `${0.35 + Math.floor(i / 2) * 0.08}s` }} />
       ))}
     </svg>
   );
 }
 
 const reduced = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// Одна цифра-барабан: лента 0…9 (spins полных оборотов) прокручивается до to
+function Roll({ to, spins = 0, delay = 0 }) {
+  const strip = [];
+  for (let k = 0; k < spins; k += 1) for (let d = 0; d <= 9; d += 1) strip.push(d);
+  for (let d = 0; d <= to; d += 1) strip.push(d);
+  const [go, setGo] = useState(false);
+  useEffect(() => { const id = requestAnimationFrame(() => requestAnimationFrame(() => setGo(true))); return () => cancelAnimationFrame(id); }, []);
+  return (
+    <span className="wg-roll">
+      <span className={`wg-roll-strip ${go ? "is-go" : ""}`} style={{ "--n": strip.length - 1, transitionDelay: `${delay}s` }}>
+        {strip.map((d, k) => <span key={k}>{d}</span>)}
+      </span>
+    </span>
+  );
+}
+
+// «9.0» первого экрана: цифры-барабаны, лавр растёт по листику, блик, наклон за курсором
+function Score() {
+  const ref = useRef(null);
+  useEffect(() => {
+    if (reduced()) return undefined;
+    const el = ref.current;
+    let raf = 0, tx = 0, ty = 0, x = 0, y = 0;
+    const tick = () => {
+      x += (tx - x) * 0.08; y += (ty - y) * 0.08;
+      el.style.setProperty("--rx", `${(-y * 10).toFixed(2)}deg`);
+      el.style.setProperty("--ry", `${(x * 14).toFixed(2)}deg`);
+      raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.001 ? requestAnimationFrame(tick) : 0;
+    };
+    const onMove = (e) => {
+      tx = Math.max(-1, Math.min(1, (e.clientX / window.innerWidth - 0.5) * 2));
+      ty = Math.max(-1, Math.min(1, (e.clientY / window.innerHeight - 0.5) * 2));
+      if (!raf) raf = requestAnimationFrame(tick);
+    };
+    window.addEventListener("pointermove", onMove, { passive: true });
+    return () => { window.removeEventListener("pointermove", onMove); cancelAnimationFrame(raf); };
+  }, []);
+  return (
+    <div className="wg-score" ref={ref} aria-hidden="true">
+      <Laurel side="l" />
+      <b className="wg-odo">
+        <Roll to={9} delay={0.15} />
+        <span className="wg-odo-dot">.</span>
+        <Roll to={0} spins={1} delay={0.3} />
+      </b>
+      <Laurel side="r" />
+    </div>
+  );
+}
 
 // Первый экран: отчёт диагностики в центре, вокруг — плавающие карточки, как подсказки внутри продукта
 function HeroStage({ t, top }) {
@@ -297,11 +348,7 @@ export default function IeltsPage({ text, name = "DaraIELTS", fields = [] }) {
         <section className="wg-hero">
           <div className="wg-container wg-center">
             <p className="wg-hero-eyebrow">{t.eyebrow}</p>
-            <div className="wg-score" aria-hidden="true">
-              <Laurel side="l" />
-              <b>9.0</b>
-              <Laurel side="r" />
-            </div>
+            <Score />
             <h1 key={lang}>{t.title}</h1>
             <p className="wg-hero-lead">{top.lead}</p>
             <p className="wg-hero-tag">{t.tagline}</p>
