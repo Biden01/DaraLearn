@@ -9,6 +9,8 @@ export const TEXT = {
       title: "Лабораторная, которая есть в каждом классе",
       lead: "DaraLabs — опыты по физике, химии и биологии в браузере. Ученик сам меняет условия, видит результат и записывает данные. Учитель выдаёт работу и видит, кто что получил. На казахском и русском.",
       cta: "Оставить заявку от школы",
+      typedPrefix: "Сегодня на уроке:",
+      typed: ["маятник", "закон Ома", "скорость реакции", "фотосинтез", "линзы"],
     },
     widget: {
       sceneLabel: "Трёхмерный маятник на штативе",
@@ -25,6 +27,9 @@ export const TEXT = {
       tryTitle: "Попробуйте сами",
       tryLead: "Удлините нить и посмотрите, как меняется период. Потом перенесите опыт на Луну. Так будет выглядеть каждая работа в DaraLabs.",
     },
+    marquee: ["Механика", "Электричество", "Оптика", "Кислоты и основания", "Растворы", "Скорость реакции", "Клетка", "Фотосинтез", "Генетика", "Экосистемы"],
+    statement: "Бывает, что лабораторная проходит на бумаге: оборудования не хватает, реактивы закончились, опыт показывают на видео. DaraLabs даёт каждому ученику провести опыт самому.",
+    mock: {"title": "Так учитель увидит результаты", "lead": "Измерения каждого ученика, статус работы и общий график класса.", "caption": "Пример интерфейса. Имена и данные условные, продукт в разработке.", "cls": "8 «Б»", "lab": "Маятник: период колебаний", "summary": "Сдали 18 из 26", "cols": ["Ученик", "Статус"], "m": "м", "s": "с", "status": {"done": "Сдано", "check": "Проверить", "work": "В работе"}, "rows": [["Айгерим С.", "0,50", "1,42", "done"], ["Нұрлан Т.", "1,00", "2,01", "done"], ["Дана К.", "1,50", "2,47", "check"], ["Әлихан М.", "2,00", "2,84", "done"], ["Мадина Ж.", "0,75", "—", "work"]]},
     features: {
       title: "Что будет внутри",
       items: [
@@ -78,6 +83,8 @@ export const TEXT = {
       title: "Әр сыныпта бар зертхана",
       lead: "DaraLabs — браузердегі физика, химия және биология тәжірибелері. Оқушы шарттарды өзі өзгертеді, нәтижені көреді және деректерді жазады. Мұғалім жұмысты береді және кім не алғанын көреді. Қазақ және орыс тілінде.",
       cta: "Мектептен өтінім қалдыру",
+      typedPrefix: "Бүгін сабақта:",
+      typed: ["маятник", "Ом заңы", "реакция жылдамдығы", "фотосинтез", "линзалар"],
     },
     widget: {
       sceneLabel: "Штативтегі үш өлшемді маятник",
@@ -94,6 +101,9 @@ export const TEXT = {
       tryTitle: "Өзіңіз байқап көріңіз",
       tryLead: "Жіпті ұзартып, период қалай өзгеретінін қараңыз. Сосын тәжірибені Айға апарыңыз. DaraLabs-тағы әр жұмыс осылай көрінеді.",
     },
+    marquee: ["Механика", "Электр", "Оптика", "Қышқылдар мен негіздер", "Ерітінділер", "Реакция жылдамдығы", "Жасуша", "Фотосинтез", "Генетика", "Экожүйелер"],
+    statement: "Кейде зертханалық жұмыс қағаз жүзінде өтеді: жабдық жетпейді, реактив таусылған, тәжірибені видеодан көрсетеді. DaraLabs әр оқушыға тәжірибені өзі жасауға мүмкіндік береді.",
+    mock: {"title": "Мұғалім нәтижені осылай көреді", "lead": "Әр оқушының өлшемдері, жұмыс күйі және сыныптың ортақ графигі.", "caption": "Интерфейс мысалы. Аттар мен деректер шартты, өнім әзірленуде.", "cls": "8 «Б»", "lab": "Маятник: тербеліс периоды", "summary": "26-ның 18-і тапсырды", "cols": ["Оқушы", "Күйі"], "m": "м", "s": "с", "status": {"done": "Тапсырды", "check": "Тексеру", "work": "Орындауда"}, "rows": [["Айгерим С.", "0,50", "1,42", "done"], ["Нұрлан Т.", "1,00", "2,01", "done"], ["Дана К.", "1,50", "2,47", "check"], ["Әлихан М.", "2,00", "2,84", "done"], ["Мадина Ж.", "0,75", "—", "work"]]},
     features: {
       title: "Ішінде не болады",
       items: [
@@ -147,6 +157,8 @@ export const TEXT = {
       title: "A science lab in every classroom",
       lead: "DaraLabs puts physics, chemistry and biology experiments in the browser. Students change the conditions, see what happens and record their data. Teachers set the work and see each student's results. In Kazakh and Russian.",
       cta: "Apply for your school",
+      typedPrefix: "Today's lesson:",
+      typed: ["a pendulum", "Ohm's law", "reaction rates", "photosynthesis", "lenses"],
     },
     widget: {
       sceneLabel: "A 3D pendulum on a lab stand",
@@ -163,6 +175,9 @@ export const TEXT = {
       tryTitle: "Try it yourself",
       tryLead: "Lengthen the string and watch the period change. Then take the experiment to the Moon. Every DaraLabs lab will work like this.",
     },
+    marquee: ["Mechanics", "Electricity", "Optics", "Acids and bases", "Solutions", "Reaction rates", "The cell", "Photosynthesis", "Genetics", "Ecosystems"],
+    statement: "Sometimes a lab happens only on paper: there isn't enough equipment, the reagents ran out, or the experiment is shown on video. DaraLabs lets every student run the experiment themselves.",
+    mock: {"title": "How teachers will see results", "lead": "Each student's measurements, the status of their work and a graph for the whole class.", "caption": "Interface preview. Names and data are made up; the product is in development.", "cls": "Grade 8B", "lab": "Pendulum: period of oscillation", "summary": "18 of 26 handed in", "cols": ["Student", "Status"], "m": "m", "s": "s", "status": {"done": "Handed in", "check": "To check", "work": "In progress"}, "rows": [["Aigerim S.", "0.50", "1.42", "done"], ["Nurlan T.", "1.00", "2.01", "done"], ["Dana K.", "1.50", "2.47", "check"], ["Alikhan M.", "2.00", "2.84", "done"], ["Madina Zh.", "0.75", "—", "work"]]},
     features: {
       title: "What's inside",
       items: [

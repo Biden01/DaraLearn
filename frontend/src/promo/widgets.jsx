@@ -30,7 +30,7 @@ export function Scene({ kind, params, label, className = "" }) {
 }
 
 // ---------- IELTS ----------
-const IELTS_COLORS = { sea: "#1d3d74", glow: "#6f95ff", grid: "#9fb6e8", home: "#f5c84b", red: "#e0474c", blue: "#5b8cff" };
+const IELTS_COLORS = { land: "#9fbcff", sea: "#14305f", glow: "#6f95ff", grid: "#9fb6e8", home: "#f5c84b", red: "#e0474c", blue: "#5b8cff" };
 
 export function IeltsHero({ t }) {
   const [city, setCity] = useState("");
@@ -188,7 +188,7 @@ export function LabHero({ t }) {
 }
 
 const FLOAT_COLORS = {
-  liquid: "#ff7a2f", liquid2: "#8b6cff", nucleus: "#ff5d73", orbit: "#7fd8c4", electron: "#ffd23f",
+  liquid: "#ff7a2f", liquid2: "#8b6cff", dnaA: "#4c7dff", dnaB: "#ff7a2f", nucleus: "#ff5d73", orbit: "#7fd8c4", electron: "#ffd23f",
   magnet: "#e8eef0", tipN: "#ff5d5d", tipS: "#4c7dff", oxygen: "#ff5d73", hydrogen: "#ffffff", bond: "#c9d6d2",
 };
 

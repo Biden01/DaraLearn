@@ -9,6 +9,8 @@ export const TEXT = {
       title: "Digital SAT без хаоса в подготовке",
       lead: "Готовим DaraSAT: диагностика в формате экзамена, практика по Math и Reading and Writing, разбор каждой ошибки и план до даты теста. Объяснения на русском и казахском.",
       cta: "Записаться в лист ожидания",
+      typedPrefix: "Тема дня:",
+      typed: ["Linear equations", "Words in context", "Systems of equations", "Command of evidence", "Circles"],
     },
     widget: {
       surfaceLabel: "Трёхмерный график функции, его можно вращать",
@@ -24,6 +26,9 @@ export const TEXT = {
       ],
       next: "Следующий вопрос",
     },
+    marquee: ["Math", "Reading and Writing", "Module 1", "Module 2", "Algebra", "Advanced Math", "Problem-Solving and Data Analysis", "Geometry and Trigonometry", "Craft and Structure", "Expression of Ideas", "Standard English Conventions"],
+    statement: "SAT проверяет не только знания, но и скорость. Важно понимать не только правильный ответ, но и почему твой вариант не подошёл. В DaraSAT каждая ошибка становится темой на завтра.",
+    mock: {"title": "Так будет выглядеть практика", "lead": "Таймер, модули как на экзамене и разбор сразу после ответа.", "caption": "Пример интерфейса. Продукт в разработке, детали могут измениться.", "q": "Вопрос 14 из 22", "note": "Верно: 2x² = 8, x² = 4, x = 2. Парабола пересекает ось x в точке 2."},
     features: {
       title: "Что будет внутри",
       items: [
@@ -76,6 +81,8 @@ export const TEXT = {
       title: "Digital SAT-қа ретімен дайындал",
       lead: "DaraSAT-ты дайындап жатырмыз: емтихан форматындағы диагностика, Math пен Reading and Writing бойынша жаттығу, әр қатені талдау және тест күніне дейінгі жоспар. Түсіндірмелер қазақ және орыс тілінде.",
       cta: "Күту тізіміне жазылу",
+      typedPrefix: "Күн тақырыбы:",
+      typed: ["Linear equations", "Words in context", "Systems of equations", "Command of evidence", "Circles"],
     },
     widget: {
       surfaceLabel: "Функцияның үш өлшемді графигі, оны айналдыруға болады",
@@ -91,6 +98,9 @@ export const TEXT = {
       ],
       next: "Келесі сұрақ",
     },
+    marquee: ["Math", "Reading and Writing", "Module 1", "Module 2", "Algebra", "Advanced Math", "Problem-Solving and Data Analysis", "Geometry and Trigonometry", "Craft and Structure", "Expression of Ideas", "Standard English Conventions"],
+    statement: "SAT тек білімді емес, жылдамдықты да тексереді. Дұрыс жауапты ғана емес, сенің нұсқаң неге келмегенін түсіну маңызды. DaraSAT-та әр қате ертеңгі тақырыпқа айналады.",
+    mock: {"title": "Жаттығу осылай көрінеді", "lead": "Таймер, емтихандағыдай модульдер және жауаптан кейін бірден талдау.", "caption": "Интерфейс мысалы. Өнім әзірленуде, бөлшектері өзгеруі мүмкін.", "q": "22 сұрақтың 14-і", "note": "Дұрыс: 2x² = 8, x² = 4, x = 2. Парабола x осін 2 нүктесінде қияды."},
     features: {
       title: "Ішінде не болады",
       items: [
@@ -143,6 +153,8 @@ export const TEXT = {
       title: "Digital SAT prep with a clear plan",
       lead: "We are building DaraSAT: an exam-format diagnostic, Math and Reading and Writing practice, a breakdown of every mistake and a plan to your test date. Explanations in Kazakh, Russian or English.",
       cta: "Join the waitlist",
+      typedPrefix: "Topic of the day:",
+      typed: ["Linear equations", "Words in context", "Systems of equations", "Command of evidence", "Circles"],
     },
     widget: {
       surfaceLabel: "A 3D graph of a function that you can rotate",
@@ -158,6 +170,9 @@ export const TEXT = {
       ],
       next: "Next question",
     },
+    marquee: ["Math", "Reading and Writing", "Module 1", "Module 2", "Algebra", "Advanced Math", "Problem-Solving and Data Analysis", "Geometry and Trigonometry", "Craft and Structure", "Expression of Ideas", "Standard English Conventions"],
+    statement: "The SAT tests speed as well as knowledge. What matters is not only the right answer but why yours didn't work. In DaraSAT every mistake becomes tomorrow's topic.",
+    mock: {"title": "How practice will look", "lead": "A timer, modules like the real exam and an explanation right after you answer.", "caption": "Interface preview. The product is in development and details may change.", "q": "Question 14 of 22", "note": "Correct: 2x² = 8, x² = 4, x = 2. The parabola crosses the x-axis at 2."},
     features: {
       title: "What's inside",
       items: [

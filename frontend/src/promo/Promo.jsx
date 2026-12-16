@@ -1,6 +1,8 @@
 // Общий каркас лендингов-«скоро запуск» (ielts / sat / labs.daralearn.kz):
 // шапка с языками, первый экран со своим интерактивным блоком, «что будет», шаги, лист ожидания, вопросы, подвал.
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { DeviceMock, Magnetic, Marquee, ScrollWords, Tilt, Typed } from "./fx.jsx";
+import { ARTS, MOCKS } from "./art.jsx";
 
 const LANGS = [["ru", "Рус"], ["kk", "Қаз"], ["en", "Eng"]];
 
@@ -138,13 +140,35 @@ function useReveal() {
   }, []);
 }
 
+// Заголовок первого экрана: слова поднимаются по очереди
+function Words({ text }) {
+  // пробел вне span: у inline-block хвостовой пробел внутри схлопывается
+  return text.split(" ").map((w, i) => <span key={i}><span className="pr-w" style={{ "--i": i }}>{w}</span>{" "}</span>);
+}
+
 export default function Promo({ text, product, name, logo, Hero, Try, heroBg = false, fields = [] }) {
   const [t, lang, setLang] = useLang(text);
+  const page = useRef(null);
+  const [scrolled, setScrolled] = useState(false);
   useReveal();
+  useEffect(() => {
+    // --sp: доля прочитанной страницы, для полосы прогресса сверху
+    const on = () => {
+      setScrolled(window.scrollY > 24);
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      page.current?.style.setProperty("--sp", max > 0 ? (window.scrollY / max).toFixed(4) : "0");
+    };
+    on();
+    window.addEventListener("scroll", on, { passive: true });
+    return () => window.removeEventListener("scroll", on);
+  }, []);
+  const Mock = MOCKS[product];
+  const arts = ARTS[product];
   return (
-    <div className={`pr pr-${product}`}>
+    <div className={`pr pr-${product}`} ref={page}>
+      <div className="pr-progress" aria-hidden="true" />
       <a className="pr-skip" href="#join">{t.nav.join}</a>
-      <header className="pr-head">
+      <header className={`pr-head ${scrolled ? "is-scrolled" : ""}`}>
         <a className="pr-brand" href="/" aria-label={name}>
           <img src={logo} alt="" width="36" height="36" />
           <span><b>{name}</b><small>{t.family}</small></span>
@@ -161,11 +185,20 @@ export default function Promo({ text, product, name, logo, Hero, Try, heroBg = f
         <section className={`pr-hero ${heroBg ? "pr-hero-center" : ""}`}>
           <div className="pr-hero-text">
             <p className="pr-status"><span aria-hidden="true" />{t.hero.status}</p>
-            <h1>{t.hero.title}</h1>
+            <h1 key={lang}><Words text={t.hero.title} /></h1>
+            <Typed key={`ty-${lang}`} prefix={t.hero.typedPrefix} words={t.hero.typed} />
             <p className="pr-lead">{t.hero.lead}</p>
-            <a className="pr-btn pr-btn-solid" href="#join">{t.hero.cta}</a>
+            <Magnetic><a className="pr-btn pr-btn-solid" href="#join">{t.hero.cta}</a></Magnetic>
           </div>
           <div className={heroBg ? "pr-hero-bg" : "pr-hero-widget"}><Hero t={t.widget} lang={lang} /></div>
+        </section>
+
+        <Marquee items={t.marquee} />
+
+        <section className="pr-sec pr-mock-sec">
+          <DeviceMock title={t.mock.title} lead={t.mock.lead} caption={t.mock.caption}>
+            <Mock m={t.mock} />
+          </DeviceMock>
         </section>
 
         {Try && (
@@ -174,13 +207,24 @@ export default function Promo({ text, product, name, logo, Hero, Try, heroBg = f
           </section>
         )}
 
-        <section className="pr-sec pr-features pr-reveal">
+        <section className="pr-sec pr-statement">
+          <ScrollWords key={lang} text={t.statement} />
+        </section>
+
+        <section className="pr-sec pr-bento pr-reveal">
           <h2>{t.features.title}</h2>
-          <ul>
-            {t.features.items.map(([title, d]) => (
-              <li key={title}><h3>{title}</h3><p>{d}</p></li>
-            ))}
-          </ul>
+          <div className="pr-bento-grid">
+            {t.features.items.map(([title, d], i) => {
+              const Art = arts[i];
+              return (
+                <Tilt key={title} className={`pr-cell pr-cell-${i}`}>
+                  <div className="pr-cell-art"><Art /></div>
+                  <h3>{title}</h3>
+                  <p>{d}</p>
+                </Tilt>
+              );
+            })}
+          </div>
         </section>
 
         <section className="pr-sec pr-steps pr-reveal">

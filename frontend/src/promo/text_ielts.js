@@ -10,6 +10,8 @@ export const TEXT = {
       title: "IELTS для тех, кто едет учиться за рубеж",
       lead: "Готовим DaraIELTS: диагностика по четырём модулям, план до даты экзамена и ежедневная практика. Writing и Speaking проверяет ИИ по критериям экзамена. Объяснения на русском и казахском.",
       cta: "Записаться в лист ожидания",
+      typedPrefix: "Сегодня:",
+      typed: ["Writing Task 2", "Speaking Part 2", "Listening Section 3", "Reading: True / False / Not Given"],
     },
     widget: {
       globeLabel: "Глобус: перелёты из Астаны в города с университетами",
@@ -21,6 +23,9 @@ export const TEXT = {
       weakHint: "Ниже всего — {m}. В DaraIELTS план начнётся с этого модуля.",
       rule: "Overall — среднее четырёх модулей, округлённое до 0.5 по правилам IELTS: 6.25 становится 6.5, а 6.75 — 7.0. Требования к баллу смотрите на сайте своей программы.",
     },
+    marquee: ["Listening", "Reading", "Writing Task 1", "Writing Task 2", "Speaking Part 1", "Speaking Part 2", "Speaking Part 3", "Academic", "Band 6.5", "Band 7.0", "Mock test"],
+    statement: "Обычно к IELTS готовятся по разрозненным PDF и видео. Непонятно, какой у тебя уровень, что учить сегодня и успеешь ли к экзамену. DaraIELTS собирает всё это в один план.",
+    mock: {"title": "Так будет выглядеть проверка Writing", "lead": "Эссе, оценка по четырём критериям и правки прямо в тексте.", "caption": "Пример интерфейса. Продукт в разработке, детали могут измениться.", "score": "Оценка", "note": "Добавьте пример во втором абзаце: это поднимет Task Response."},
     features: {
       title: "Что будет внутри",
       items: [
@@ -73,6 +78,8 @@ export const TEXT = {
       title: "Шетелде оқығысы келетіндерге арналған IELTS",
       lead: "DaraIELTS-ті дайындап жатырмыз: төрт модуль бойынша диагностика, емтихан күніне дейінгі жоспар және күнделікті жаттығу. Writing пен Speaking-ті ЖИ емтихан критерийлері бойынша тексереді. Түсіндірмелер қазақ және орыс тілінде.",
       cta: "Күту тізіміне жазылу",
+      typedPrefix: "Бүгін:",
+      typed: ["Writing Task 2", "Speaking Part 2", "Listening Section 3", "Reading: True / False / Not Given"],
     },
     widget: {
       globeLabel: "Глобус: Астанадан университет қалаларына ұшу бағыттары",
@@ -84,6 +91,9 @@ export const TEXT = {
       weakHint: "Ең төмені — {m}. DaraIELTS жоспары осы модульден басталады.",
       rule: "Overall — төрт модульдің орташасы, IELTS ережесі бойынша 0.5-ке дейін дөңгелектенеді: 6.25 — 6.5, ал 6.75 — 7.0 болады. Қажетті балды өз бағдарламаңыздың сайтынан қараңыз.",
     },
+    marquee: ["Listening", "Reading", "Writing Task 1", "Writing Task 2", "Speaking Part 1", "Speaking Part 2", "Speaking Part 3", "Academic", "Band 6.5", "Band 7.0", "Mock test"],
+    statement: "Әдетте IELTS-ке бытыраңқы PDF пен видеолар арқылы дайындалады. Деңгейің қандай, бүгін не оқу керек, емтиханға үлгересің бе — белгісіз. DaraIELTS мұның бәрін бір жоспарға жинайды.",
+    mock: {"title": "Writing тексеруі осылай көрінеді", "lead": "Эссе, төрт критерий бойынша баға және мәтіннің ішіндегі түзетулер.", "caption": "Интерфейс мысалы. Өнім әзірленуде, бөлшектері өзгеруі мүмкін.", "score": "Баға", "note": "Екінші абзацқа мысал қосыңыз: бұл Task Response балын көтереді."},
     features: {
       title: "Ішінде не болады",
       items: [
@@ -136,6 +146,8 @@ export const TEXT = {
       title: "IELTS for students heading abroad",
       lead: "We are building DaraIELTS: a diagnostic across all four modules, a plan that runs to your exam date, and daily practice. AI checks your Writing and Speaking against the exam criteria. Explanations in Kazakh, Russian or English.",
       cta: "Join the waitlist",
+      typedPrefix: "Today:",
+      typed: ["Writing Task 2", "Speaking Part 2", "Listening Section 3", "Reading: True / False / Not Given"],
     },
     widget: {
       globeLabel: "Globe with flight paths from Astana to university cities",
@@ -147,6 +159,9 @@ export const TEXT = {
       weakHint: "{m} is your lowest module. Your DaraIELTS plan would start there.",
       rule: "Overall is the mean of the four modules, rounded to the nearest 0.5 under IELTS rules: 6.25 becomes 6.5 and 6.75 becomes 7.0. Check your programme's website for the score it requires.",
     },
+    marquee: ["Listening", "Reading", "Writing Task 1", "Writing Task 2", "Speaking Part 1", "Speaking Part 2", "Speaking Part 3", "Academic", "Band 6.5", "Band 7.0", "Mock test"],
+    statement: "Most students prepare for IELTS with scattered PDFs and videos. It is hard to tell your level, what to study today and whether you will be ready in time. DaraIELTS turns all of that into one plan.",
+    mock: {"title": "How Writing feedback will look", "lead": "Your essay, a score on each of the four criteria and edits right in the text.", "caption": "Interface preview. The product is in development and details may change.", "score": "Score", "note": "Add an example to the second paragraph: it will lift your Task Response."},
     features: {
       title: "What's inside",
       items: [

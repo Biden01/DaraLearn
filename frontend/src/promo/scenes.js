@@ -3,6 +3,7 @@
 // Каждая mount-функция возвращает { update(params), dispose() }.
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import LAND from "./land-dots.json"; // точки суши [lat*10, lon*10, …], генерирует scripts/land-dots.mjs
 
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -49,6 +50,14 @@ function stage(el, { fov = 35, camPos = [0, 0, 6], onFrame, drag = true }) {
   ro.observe(el);
   resize();
 
+  // Прокрутка: 0 — сцена в центре экрана, >0 — уже уезжает вверх. Сцены привязывают к ней вращение и парение.
+  let scrollP = 0;
+  const readScroll = () => {
+    const r = el.getBoundingClientRect();
+    const target = (window.innerHeight / 2 - (r.top + r.height / 2)) / window.innerHeight;
+    scrollP += (target - scrollP) * 0.12;
+    return scrollP;
+  };
   let visible = true, raf = 0, last = performance.now(), time = 0;
   const io = new IntersectionObserver(([en]) => { visible = en.isIntersecting; });
   io.observe(el);
@@ -61,7 +70,7 @@ function stage(el, { fov = 35, camPos = [0, 0, 6], onFrame, drag = true }) {
     if (!spin.dragging) { spin.vy *= 0.94; spin.vx *= 0.9; spin.y += spin.vy; }
     rig.rotation.x = spin.x;
     rig.rotation.y = spin.y;
-    onFrame(time, dt, spin);
+    onFrame(time, dt, spin, readScroll());
     renderer.render(scene, camera);
   };
   raf = requestAnimationFrame(loop);
@@ -76,6 +85,32 @@ function stage(el, { fov = 35, camPos = [0, 0, 6], onFrame, drag = true }) {
     canvas.remove();
   };
   return { scene, camera, rig, renderer, spin, dispose };
+}
+
+// Глянцевый «пластилин» и стекло: карта окружения для бликов (как у игрушечных 3D-объектов)
+function glossy(scene, renderer) {
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const env = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environment = env;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  const clay = (color) => new THREE.MeshPhysicalMaterial({ color, roughness: 0.35, clearcoat: 1, clearcoatRoughness: 0.15 });
+  return { clay, dispose() { env.dispose(); pmrem.dispose(); } };
+}
+
+// Круглая мягкая точка для THREE.Points
+function dotTexture() {
+  const c = document.createElement("canvas");
+  c.width = c.height = 64;
+  const g = c.getContext("2d");
+  const grd = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  grd.addColorStop(0, "rgba(255,255,255,1)");
+  grd.addColorStop(0.55, "rgba(255,255,255,0.95)");
+  grd.addColorStop(1, "rgba(255,255,255,0)");
+  g.fillStyle = grd;
+  g.fillRect(0, 0, 64, 64);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
 }
 
 // ---------- IELTS: глобус «авиапочты» с перелётами из Казахстана ----------
@@ -114,7 +149,20 @@ export function globe(el, { colors, onCity }) {
   rig.add(glow);
 
   // Сетка параллелей и меридианов
-  const gridMat = new THREE.LineBasicMaterial({ color: colors.grid, transparent: true, opacity: 0.35 });
+  const gridMat = new THREE.LineBasicMaterial({ color: colors.grid, transparent: true, opacity: 0.12 });
+
+  // Материки из точек
+  const landPos = new Float32Array(LAND.length / 2 * 3);
+  for (let i = 0; i < LAND.length; i += 2) {
+    const v = latLon(LAND[i] / 10, LAND[i + 1] / 10, 1.004);
+    landPos.set([v.x, v.y, v.z], (i / 2) * 3);
+  }
+  const landGeo = new THREE.BufferGeometry();
+  landGeo.setAttribute("position", new THREE.BufferAttribute(landPos, 3));
+  const dotTex = dotTexture();
+  earth.add(new THREE.Points(landGeo, new THREE.PointsMaterial({
+    color: colors.land, size: 0.032, map: dotTex, transparent: true, alphaTest: 0.3, depthWrite: false,
+  })));
   for (let lat = -60; lat <= 60; lat += 30) {
     const pts = [];
     for (let lon = -180; lon <= 180; lon += 4) pts.push(latLon(lat, lon, 1.002));
@@ -167,7 +215,9 @@ export function globe(el, { colors, onCity }) {
 
   const FLIGHT = 2.6; // секунд на перелёт
   let current = -1;
-  function frame(t) {
+  function frame(t, dt, spin, sp) {
+    earth.rotation.y = sp * 1.4; // прокрутка страницы поворачивает Землю
+    earth.position.y = -sp * 0.4;
     ring.scale.setScalar(1 + 0.35 * Math.sin(t * 3));
     ring.material.opacity = 0.6 - 0.3 * Math.sin(t * 3);
     if (still) return;
@@ -190,7 +240,7 @@ export function globe(el, { colors, onCity }) {
       }
     });
   }
-  return { update() {}, dispose: st.dispose };
+  return { update() {}, dispose() { dotTex.dispose(); st.dispose(); } };
 }
 
 // ---------- SAT: живая поверхность z = f(x, y) с координатными осями ----------
@@ -227,6 +277,45 @@ export function surface(el, { colors }) {
   axis(new THREE.Vector3(0, 1, 0), colors.ink);
   axis(new THREE.Vector3(0, 0, 1), colors.ink);
 
+  // Глянцевые фигуры вокруг графика: карандаш №2, икосаэдр, тор, октаэдр
+  const gl = glossy(scene, st.renderer);
+  st.renderer.toneMapping = THREE.NoToneMapping; // цвета поверхности без «киношного» приглушения
+  const solids = new THREE.Group();
+  scene.add(solids);
+  const pencil = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 1.3, 6), gl.clay(colors.high));
+  pencil.add(body);
+  const wood = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.26, 6), gl.clay("#f3d6a4"));
+  wood.position.y = 0.78;
+  pencil.add(wood);
+  const lead = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.08, 12), gl.clay(colors.ink));
+  lead.position.y = 0.9;
+  pencil.add(lead);
+  const band = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.115, 0.1, 24), gl.clay("#c8ccd6"));
+  band.position.y = -0.7;
+  pencil.add(band);
+  const eraser = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.16, 24), gl.clay(colors.low));
+  eraser.position.y = -0.83;
+  pencil.add(eraser);
+  const shapes = [
+    [pencil, [-1.3, 1.2, 0.8], [0.3, 0, -0.9], 1],
+    [new THREE.Mesh(new THREE.IcosahedronGeometry(0.34, 0), gl.clay(colors.accent)), [1.4, 1.3, 0.3], [0.3, 0.4, 0], 1],
+    [new THREE.Mesh(new THREE.TorusGeometry(0.26, 0.1, 24, 64), gl.clay(colors.low)), [1.25, -0.7, 1.7], [0.8, 0.2, 0], 1],
+    [new THREE.Mesh(new THREE.OctahedronGeometry(0.26, 0), gl.clay(colors.high)), [-1.25, -0.6, 1.9], [0.2, 0.6, 0], 1],
+  ];
+  shapes.forEach(([m, p, r]) => {
+    m.position.set(...p); m.rotation.set(...r);
+    m.userData = { base: new THREE.Vector3(...p), rot: new THREE.Euler(...r), seed: Math.random() * 6 };
+    solids.add(m);
+  });
+  const fitSolids = () => {
+    const k = el.clientWidth < 520 ? 0.72 : 1;
+    shapes.forEach(([m]) => { m.userData.k = k; m.scale.setScalar(k); });
+  };
+  fitSolids();
+  const solidRO = new ResizeObserver(fitSolids);
+  solidRO.observe(el);
+
   // Точка, которая катится по поверхности (как ответ, найденный на графике)
   const ball = new THREE.Mesh(new THREE.SphereGeometry(0.07, 20, 16),
     new THREE.MeshStandardMaterial({ color: colors.accent, roughness: 0.3 }));
@@ -254,12 +343,19 @@ export function surface(el, { colors }) {
     ball.position.set(bx, f(bx, bz, t) + 0.07, bz);
   }
   shape(0.8);
-  function frame(t) {
+  function frame(t, dt, spin, sp) {
+    shapes.forEach(([m]) => {
+      const { base: b, rot, seed, k } = m.userData;
+      const bob = still ? 0 : Math.sin(t * 0.9 + seed) * 0.12;
+      m.position.set(b.x * k, b.y + bob + sp * (1.2 + b.z * 0.4), b.z);
+      m.rotation.set(rot.x + (still ? 0 : t * 0.3), rot.y + (still ? 0 : t * 0.45), rot.z);
+    });
+    rig.position.y = sp * 0.5;
     if (still) return;
     if (!st.spin.dragging) st.spin.y += 0.0015;
     shape(0.8 + t * 0.6);
   }
-  return { update() {}, dispose: st.dispose };
+  return { update() {}, dispose() { solidRO.disconnect(); gl.dispose(); st.dispose(); } };
 }
 
 // ---------- Labs: маятник на штативе, честная физика θ(t) = θ0·cos(√(g/L)·t) ----------
@@ -424,6 +520,35 @@ export function floaters(el, { colors }) {
     mol.add(bond);
   });
 
+  // Спираль ДНК: две нити шариков и перекладины
+  const dna = new THREE.Group();
+  const strandA = clay(colors.dnaA), strandB = clay(colors.dnaB), rung = clay(colors.bond);
+  for (let i = 0; i < 16; i++) {
+    const a = i * 0.45, y = (i - 7.5) * 0.17;
+    const pa = new THREE.Vector3(Math.cos(a) * 0.42, y, Math.sin(a) * 0.42);
+    const pb = pa.clone().multiply(new THREE.Vector3(-1, 1, -1));
+    [[pa, strandA], [pb, strandB]].forEach(([p, m]) => {
+      const b = new THREE.Mesh(new THREE.SphereGeometry(0.09, 16, 12), m);
+      b.position.copy(p);
+      dna.add(b);
+    });
+    const r = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.84, 8), rung);
+    r.position.set(0, y, 0);
+    r.rotation.z = Math.PI / 2;
+    r.rotation.y = -a;
+    dna.add(r);
+  }
+
+  // Пузырьки в колбе
+  const bubbles = [];
+  const bubbleMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0, transmission: 0.9, thickness: 0.1, clearcoat: 1, transparent: true, opacity: 0.85 });
+  for (let i = 0; i < 9; i++) {
+    const b = new THREE.Mesh(new THREE.SphereGeometry(0.05 + (i % 3) * 0.025, 12, 10), bubbleMat);
+    b.userData = { x: (Math.random() - 0.5) * 0.9, z: (Math.random() - 0.5) * 0.5, off: i / 9 };
+    flask.add(b);
+    bubbles.push(b);
+  }
+
   // Расстановка: по краям, чтобы центр с текстом оставался свободным
   const items = [
     [flask, [-3.9, 1.3, 0], 0.9, [0.2, 0, -0.25]],
@@ -431,6 +556,7 @@ export function floaters(el, { colors }) {
     [tube, [-3.5, -2.1, 0.5], 0.8, [0, 0, 0.6]],
     [magnet, [3.6, -2.0, 0], 0.85, [0.3, -0.4, 0.4]],
     [mol, [1.6, -3.3, -2.5], 0.75, [0, 0.4, 0]],
+    [dna, [-1.7, -3.2, -2], 0.85, [0.3, 0, 0.5]],
   ];
   items.forEach(([obj, p, s, r], i) => {
     obj.position.set(...p);
@@ -441,7 +567,7 @@ export function floaters(el, { colors }) {
   });
 
   // На узких экранах текст занимает середину: предметы уходят в углы сверху и снизу и становятся мельче
-  const NARROW = [[-1.35, 2.9], [1.4, 2.75], [-1.45, -2.95], [1.45, -2.85], [0, -3.3]];
+  const NARROW = [[-1.35, 2.9], [1.4, 2.75], [-1.45, -2.95], [1.45, -2.85], [0.1, -3.35], [-0.2, 3.4]];
   const fit = () => {
     const narrow = el.clientWidth < 720;
     items.forEach(([obj, , s], i) => {
@@ -459,7 +585,7 @@ export function floaters(el, { colors }) {
   window.addEventListener("pointermove", onMove, { passive: true });
   const still = reducedMotion();
 
-  function frame(t) {
+  function frame(t, dt, spin, sp) {
     mouse.x += (mouse.tx - mouse.x) * 0.05;
     mouse.y += (mouse.ty - mouse.y) * 0.05;
     const k = still ? 0 : 1;
@@ -467,10 +593,15 @@ export function floaters(el, { colors }) {
       const { cur, rot, seed } = obj.userData;
       obj.position.set(
         cur.x + mouse.x * 0.8 * (1 + cur.z * 0.2),
-        cur.y + k * Math.sin(t * 0.9 + seed) * 0.18 - mouse.y * 0.6,
+        cur.y + k * Math.sin(t * 0.9 + seed) * 0.18 - mouse.y * 0.6 + sp * (3 + cur.z * 0.8),
         cur.z,
       );
       obj.rotation.set(rot.x + k * Math.sin(t * 0.5 + seed) * 0.15, rot.y + k * t * 0.25, rot.z);
+    });
+    bubbles.forEach((b) => {
+      const p = ((t * 0.35 * (k || 0.0001)) + b.userData.off) % 1; // от поверхности жидкости до горлышка
+      b.position.set(b.userData.x * (1 - p * 0.75), -0.3 + p * 1.35, b.userData.z * (1 - p));
+      b.visible = k > 0;
     });
     electrons.forEach(([e, off]) => {
       const a = t * 2.2 * k + off;
