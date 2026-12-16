@@ -180,7 +180,7 @@ function CountUp({ value }) {
   return <b ref={ref} aria-label={value}><span aria-hidden="true">{shown}</span></b>;
 }
 
-export default function Promo({ text, product, name, logo, Hero, Try, heroBg = false, fields = [] }) {
+export default function Promo({ text, product, name, logo, Hero, Try, Extra, heroBg = false, fields = [] }) {
   const [t, lang, setLang] = useLang(text);
   const page = useRef(null);
   const [scrolled, setScrolled] = useState(false);
@@ -247,6 +247,12 @@ export default function Promo({ text, product, name, logo, Hero, Try, heroBg = f
         {Try && (
           <section className="pr-sec pr-try pr-reveal">
             <Try t={t.widget} lang={lang} />
+          </section>
+        )}
+
+        {Extra && (
+          <section className="pr-sec pr-extra pr-reveal">
+            <Extra t={t} lang={lang} />
           </section>
         )}
 

@@ -890,3 +890,203 @@ export function satBoard(el, { colors }) {
     dispose() { window.removeEventListener("pointermove", onMove); tex.dispose(); env.dispose(); pmrem.dispose(); st.dispose(); },
   };
 }
+
+// ---------- SAT: «Решите в 3D» — график функции, цилиндр, диагональ коробки ----------
+// params: { task: "fn" | "cyl" | "box", a, b, c, value, step, solved, colors }. Модель можно вращать мышью или пальцем.
+function textSprite(text, color) {
+  const c = document.createElement("canvas");
+  c.width = 256; c.height = 128;
+  const g = c.getContext("2d");
+  g.font = "600 64px Geologica, system-ui, sans-serif";
+  g.textAlign = "center"; g.textBaseline = "middle";
+  g.lineWidth = 10; g.strokeStyle = "rgba(255,255,255,0.95)"; g.strokeText(text, 128, 64);
+  g.fillStyle = color; g.fillText(text, 128, 64);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false, transparent: true }));
+  s.scale.set(0.62, 0.31, 1);
+  s.renderOrder = 10;
+  return s;
+}
+
+export function mathLab(el, params) {
+  const C = params.colors;
+  const st = stage(el, { fov: 35, camPos: [0, 0.9, 7.2], onFrame: frame, drag: true });
+  const { scene, rig, renderer, spin } = st;
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const env = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environment = env;
+  scene.environmentIntensity = 0.6;
+  renderer.toneMapping = THREE.NeutralToneMapping;
+  const key = new THREE.DirectionalLight(0xffffff, 1.3);
+  key.position.set(-3, 5, 5);
+  scene.add(key);
+  const mat = (color, o = {}) => new THREE.MeshPhysicalMaterial({ color, roughness: 0.5, clearcoat: 0.3, ...o });
+  const glass = new THREE.MeshStandardMaterial({ color: 0xdfe8fb, roughness: 0.15, metalness: 0, transparent: true, opacity: 0.28, depthWrite: false, side: THREE.DoubleSide });
+  const rod = (a, b, r, m) => { // цилиндр-«палочка» между двумя точками
+    const d = new THREE.Vector3().subVectors(b, a);
+    const mesh = new THREE.Mesh(new THREE.CylinderGeometry(r, r, d.length(), 12), m);
+    mesh.position.copy(a).addScaledVector(d, 0.5);
+    mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize());
+    return mesh;
+  };
+  const V = (x, y, z) => new THREE.Vector3(x, y, z);
+
+  // 1. Цилиндр радиуса 3: вода поднимается до выбранной высоты
+  const cyl = new THREE.Group();
+  const U = 0.24; // мировая длина одной единицы высоты
+  const HMAX = 12;
+  const R = 1.05;
+  const shell = new THREE.Mesh(new THREE.CylinderGeometry(R, R, HMAX * U, 64, 1, true), glass);
+  cyl.add(shell);
+  const floor = new THREE.Mesh(new THREE.CylinderGeometry(R, R, 0.06, 64), mat(C.navy));
+  floor.position.y = -(HMAX * U) / 2 - 0.03;
+  cyl.add(floor);
+  const water = new THREE.Mesh(new THREE.CylinderGeometry(R * 0.97, R * 0.97, 1, 64), mat(C.accent, { transparent: true, opacity: 0.82, roughness: 0.2 }));
+  cyl.add(water);
+  const top = new THREE.Mesh(new THREE.CircleGeometry(R * 0.97, 64), mat(C.yellow, { transparent: true, opacity: 0.9 }));
+  top.rotation.x = -Math.PI / 2;
+  cyl.add(top);
+  for (let i = 0; i <= HMAX; i++) { // линейка с делениями
+    const tick = new THREE.Mesh(new THREE.BoxGeometry(i % 2 ? 0.12 : 0.22, 0.02, 0.02), mat(C.navy));
+    tick.position.set(R + 0.2 + (i % 2 ? 0 : 0.05), -(HMAX * U) / 2 + i * U, 0);
+    cyl.add(tick);
+  }
+  cyl.add(rod(V(R + 0.14, -(HMAX * U) / 2, 0), V(R + 0.14, (HMAX * U) / 2, 0), 0.015, mat(C.navy)));
+  const rLabel = textSprite("r = 3", C.navy);
+  rLabel.position.set(0, -(HMAX * U) / 2 - 0.35, R * 0.6);
+  cyl.add(rLabel);
+  const hLabel = textSprite("h", C.coral);
+  cyl.add(hLabel);
+  let waterH = 1;
+
+  // 3. Коробка 3 × 4 × 12: диагональ основания 5, затем пространственная 13
+  const box = new THREE.Group();
+  const BS = 0.26;
+  const [bx, by, bz] = [4 * BS, 3 * BS, 12 * BS];
+  const boxGeo = new THREE.BoxGeometry(bx, by, bz);
+  box.add(new THREE.Mesh(boxGeo, mat(C.accent, { transparent: true, opacity: 0.12, depthWrite: false })));
+  box.add(new THREE.LineSegments(new THREE.EdgesGeometry(boxGeo), new THREE.LineBasicMaterial({ color: C.navy })));
+  const A = V(-bx / 2, -by / 2, bz / 2), Cb = V(bx / 2, -by / 2, -bz / 2), G = V(bx / 2, by / 2, -bz / 2);
+  const diag1 = rod(A, Cb, 0.03, mat(C.yellow));
+  const diag2 = rod(A, G, 0.035, mat(C.coral));
+  box.add(diag1, diag2);
+  const lab = (t, p, c) => { const s = textSprite(t, c); s.position.copy(p); box.add(s); return s; };
+  lab("4", V(0, -by / 2 - 0.2, bz / 2 + 0.1), C.navy);
+  lab("3", V(-bx / 2 - 0.25, 0, bz / 2), C.navy);
+  lab("12", V(bx / 2 + 0.3, -by / 2, 0), C.navy);
+  const l5 = lab("5", V(-0.15, -by / 2 + 0.05, 0.2), C.ink);
+  const l13 = lab("13", V(0.15, 0.15, -0.3), C.coral);
+  box.rotation.set(0.3, -0.75, 0);
+  box.position.y = 0.1;
+  let d1 = 0, d2 = 0;
+
+
+  // 4. Функция f(x) = ax² + bx + c: график рисуется трубкой слева направо, корни и вершина отмечены
+  const fnG = new THREE.Group();
+  const FX = 0.48, FY = 0.2, XR = 5, YR = 9;
+  fnG.add(rod(V(-XR * FX, 0, 0), V(XR * FX, 0, 0), 0.016, mat(C.navy)));
+  fnG.add(rod(V(0, -YR * FY, 0), V(0, YR * FY, 0), 0.016, mat(C.navy)));
+  for (let i = -XR; i <= XR; i++) if (i) {
+    const tk = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.12, 0.018), mat(C.navy));
+    tk.position.set(i * FX, 0, 0); fnG.add(tk);
+    if (i % 2 === 0) { const l = textSprite(String(i), C.navy); l.scale.multiplyScalar(0.5); l.position.set(i * FX, -0.2, 0); fnG.add(l); }
+  }
+  for (let j = -8; j <= 8; j += 4) if (j) { const l = textSprite(String(j), C.navy); l.scale.multiplyScalar(0.5); l.position.set(-0.28, j * FY, 0); fnG.add(l); }
+  const fgrid = new THREE.GridHelper(XR * 2 * FX, 20, C.gridA, C.gridB);
+  fgrid.rotation.x = Math.PI / 2; fgrid.position.z = -0.25; fgrid.scale.y = (YR * FY) / (XR * FX);
+  fgrid.material.transparent = true; fgrid.material.opacity = 0.3;
+  fnG.add(fgrid);
+  const curveHolder = new THREE.Group();
+  fnG.add(curveHolder);
+  const marks = new THREE.Group();
+  fnG.add(marks);
+  const curveMat = mat(C.accent, { clearcoat: 0.8 });
+  let tubes = [], fnKey = "", fnDraw = 1;
+  function buildFn({ a, b, c }) {
+    curveHolder.children.forEach((m) => m.geometry.dispose());
+    curveHolder.clear();
+    marks.children.forEach((m) => { if (m.geometry) m.geometry.dispose(); });
+    marks.clear();
+    const f = (x) => a * x * x + b * x + c;
+    const runs = []; let cur = [];
+    for (let i = 0; i <= 400; i++) {
+      const x = -XR + (2 * XR * i) / 400, y = f(x);
+      if (Math.abs(y) <= YR) cur.push(V(x * FX, y * FY, 0));
+      else if (cur.length) { runs.push(cur); cur = []; }
+    }
+    if (cur.length) runs.push(cur);
+    tubes = runs.filter((r) => r.length > 1).map((r) => {
+      const segs = Math.max(8, r.length * 2);
+      const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(r), segs, 0.05, 10), curveMat);
+      m.userData.full = m.geometry.index.count;
+      curveHolder.add(m);
+      return m;
+    });
+    const dotAt = (x, y, color) => { if (Math.abs(x) > XR || Math.abs(y) > YR) return; const d = new THREE.Mesh(new THREE.SphereGeometry(0.11, 24, 18), mat(color, { clearcoat: 1 })); d.position.set(x * FX, y * FY, 0.02); d.scale.setScalar(0.001); marks.add(d); };
+    if (a !== 0) {
+      const disc = b * b - 4 * a * c;
+      if (disc >= 0) [(-b - Math.sqrt(disc)) / (2 * a), (-b + Math.sqrt(disc)) / (2 * a)].forEach((x) => dotAt(x, 0, C.coral));
+      const vx = -b / (2 * a); dotAt(vx, f(vx), C.yellow);
+    } else if (b !== 0) dotAt(-c / b, 0, C.coral);
+    dotAt(0, c, C.green);
+    fnDraw = still ? 1 : 0;
+  }
+  const groups = { cyl, box, fn: fnG };
+  Object.values(groups).forEach((g0) => rig.add(g0));
+  let p = { ...params };
+  const still = reducedMotion();
+  let swap = 1; // 0..1 — появление модели при смене задачи
+
+  // Камера отъезжает так, чтобы модель целиком помещалась при любом соотношении сторон
+  const FIT = { fn: [5.4, 4.2], cyl: [3.6, 3.8], box: [4.8, 4.6] };
+  const camDir = new THREE.Vector3(0, 0.9, 7.2).normalize();
+  function frame(t, dt) {
+    const [fw, fh] = FIT[p.task];
+    const tan = Math.tan(THREE.MathUtils.degToRad(st.camera.fov / 2));
+    const dist = Math.max(fh / (2 * tan), fw / (2 * tan * st.camera.aspect)) * 1.08;
+    st.camera.position.copy(camDir).multiplyScalar(dist);
+    st.camera.lookAt(0, 0, 0);
+    swap = still ? 1 : Math.min(1, swap + dt * 3.2);
+    const k = 1 - Math.pow(1 - swap, 3);
+    Object.entries(groups).forEach(([name, g0]) => {
+      g0.visible = name === p.task;
+      if (g0.visible) g0.scale.setScalar(0.94 + 0.06 * k);
+    });
+    const ease = still ? 1 : Math.min(1, dt * 7);
+    if (p.task === "cyl") {
+      waterH += (p.value - waterH) * ease;
+      const h = Math.max(0.02, waterH * U);
+      water.scale.y = h;
+      water.position.y = -(HMAX * U) / 2 + h / 2;
+      top.position.y = -(HMAX * U) / 2 + h + 0.002;
+      top.material.color.set(p.solved ? C.green : C.yellow);
+      hLabel.position.set(R + 0.6, -(HMAX * U) / 2 + h, 0);
+    }
+    if (p.task === "fn") {
+      const k2 = `${p.a},${p.b},${p.c}`;
+      if (k2 !== fnKey) { fnKey = k2; buildFn(p); }
+      fnDraw = still ? 1 : Math.min(1, fnDraw + dt / 0.9);
+      const total = tubes.reduce((n, m) => n + m.userData.full, 0);
+      let left = Math.floor((1 - Math.pow(1 - fnDraw, 2)) * total);
+      tubes.forEach((m) => { const n = Math.min(m.userData.full, Math.max(0, left)); m.geometry.setDrawRange(0, n - (n % 3)); left -= m.userData.full; });
+      marks.children.forEach((d, i) => d.scale.setScalar(Math.max(0.001, Math.min(1, (fnDraw - 0.6 - i * 0.08) * 4))));
+    }
+    if (p.task === "box") {
+      d1 += ((p.step >= 1 ? 1 : 0) - d1) * ease;
+      d2 += ((p.step >= 2 ? 1 : 0) - d2) * ease;
+      diag1.scale.set(1, Math.max(0.001, d1), 1);
+      diag1.position.copy(A).addScaledVector(new THREE.Vector3().subVectors(Cb, A), d1 / 2);
+      diag2.scale.set(1, Math.max(0.001, d2), 1);
+      diag2.position.copy(A).addScaledVector(new THREE.Vector3().subVectors(G, A), d2 / 2);
+      l5.visible = d1 > 0.95; l13.visible = d2 > 0.95;
+    }
+  }
+  return {
+    update(next) {
+      if (next.task !== p.task) { swap = 0; spin.y = 0; spin.x = 0; }
+      p = { ...next };
+    },
+    dispose() { env.dispose(); pmrem.dispose(); st.dispose(); },
+  };
+}

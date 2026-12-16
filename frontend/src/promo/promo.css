@@ -552,3 +552,41 @@ body { margin: 0; }
   .pr-mock-frame { transform: none; }
   .pr-magnet { transition: none; }
 }
+
+/* DaraSAT: «Решите в 3D» — пример сверху, модель и ползунки снизу */
+.pr-mlab { max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
+.pr-mlab-head { display: flex; flex-direction: column; gap: 8px; max-width: 40em; }
+.pr-mlab-head p { color: var(--muted); }
+.pr-mlab-tabs { display: inline-flex; align-self: flex-start; gap: 4px; padding: 4px; border-radius: 999px; background: #E6ECF8; }
+.pr-mlab-tabs button { font: inherit; font-weight: 600; font-size: 0.95rem; border: 0; background: none; color: var(--ink); padding: 10px 18px; min-height: 44px; border-radius: 999px; cursor: pointer; transition: background-color 0.18s ease, color 0.18s ease; }
+.pr-mlab-tabs button.is-on { background: var(--navy, var(--ink)); color: #fff; }
+.pr-mlab-tabs button:focus-visible, .pr-mlab-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.pr-mlab-task { background: var(--surface, #fff); border: 1px solid var(--line); border-radius: 20px; padding: 24px 28px; display: flex; flex-direction: column; gap: 14px; }
+.pr-mlab-q { font-size: 1.15rem; line-height: 1.5; color: var(--ink); max-width: 52em; }
+.pr-mlab-steps { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.pr-mlab-steps ol { margin: 0; padding-left: 1.4em; display: flex; flex-direction: column; gap: 6px; }
+.pr-mlab-steps ol:empty { display: none; }
+.pr-mlab-steps li { animation: pr-rise 0.32s cubic-bezier(0.23, 1, 0.32, 1) both; }
+.pr-mlab-steps li::marker { color: var(--coral, var(--accent)); font-weight: 700; }
+.pr-mlab-done { color: #12804a; font-weight: 600; }
+.pr-mlab-note { color: var(--muted); }
+.pr-mlab-link { font: inherit; font-size: 0.92rem; background: none; border: 0; padding: 6px 0; min-height: 44px; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; align-self: flex-start; }
+.pr-mlab-stage { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+.pr-mlab-view { position: relative; height: 480px; border-radius: 24px; background: #F2F5FC; border: 1px solid var(--line); overflow: hidden; }
+.pr-mlab-view .pr-scene { position: absolute; inset: 0; width: auto; aspect-ratio: auto; }
+.pr-mlab-hint { position: absolute; left: 16px; top: 12px; font-size: 0.82rem; color: var(--muted); pointer-events: none; }
+.pr-mlab-panel { background: var(--surface, #fff); border: 1px solid var(--line); border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+.pr-mlab-formula { font-family: Georgia, "Times New Roman", serif; font-style: italic; font-size: 1.35rem; color: var(--navy, var(--ink)); padding: 10px 14px; border-radius: 12px; background: #FFF6D6; }
+.pr-mlab-slider { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; font-size: 0.92rem; color: var(--muted); }
+.pr-mlab-slider span { grid-area: 1 / 1; }
+.pr-mlab-slider output { grid-area: 1 / 2; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+.pr-mlab-slider input { grid-area: 2 / 1 / 3 / 3; width: 100%; height: 32px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.pr-mlab-facts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; font-size: 0.95rem; }
+.pr-mlab-facts li { padding-left: 14px; border-left: 3px solid var(--yellow, var(--accent)); }
+.pr-mlab-facts li:first-child { border-color: var(--coral, var(--accent)); }
+@media (max-width: 860px) {
+  .pr-mlab-stage { grid-template-columns: 1fr; }
+  .pr-mlab-view { height: 360px; }
+  .pr-mlab-task, .pr-mlab-panel { padding: 20px; }
+}
+@media (prefers-reduced-motion: reduce) { .pr-mlab-steps li { animation: none; } }

@@ -1,6 +1,6 @@
 // Интерактивные блоки лендингов: 3D-сцены (лениво, отдельным чанком three.js),
 // калькулятор балла IELTS, вопрос в формате SAT, лабораторная с маятником.
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 function hasWebGL() {
   try {
@@ -222,6 +222,138 @@ export function LabTry({ t }) {
         <p>{t.tryLead}</p>
       </div>
       <LabHero t={t} />
+    </div>
+  );
+}
+
+// ---------- SAT: «Решите в 3D» ----------
+const MATH_COLORS = { navy: 0x13306e, ink: 0x14244f, accent: 0x0059f4, yellow: 0xf4b400, coral: 0xf2545b, green: 0x1a9e5c, gridA: 0x9fb0d8, gridB: 0xdce3f2 };
+const EXAMPLE = { a: 1, b: -2, c: -3 };
+// Условия на английском, как на экзамене
+const LAB_QUESTIONS = {
+  fn: "The function f is defined by f(x) = x² − 2x − 3. For what values of x does f(x) = 0?",
+  cyl: "A right circular cylinder has a radius of 3 and a volume of 72π. What is the height of the cylinder?",
+  box: "A rectangular box measures 3 by 4 by 12. What is the length of the longest diagonal of the box?",
+};
+
+
+function num(n, lang) {
+  const r = Math.round(n * 100) / 100;
+  const s = String(Math.abs(r));
+  return (r < 0 ? "−" : "") + (lang === "en" ? s : s.replace(".", ","));
+}
+function formula({ a, b, c }, lang) {
+  const parts = [];
+  const term = (k, x) => {
+    if (!k) return;
+    const sign = k < 0 ? "−" : "+";
+    const abs = Math.abs(k);
+    const body = x && abs === 1 ? x : num(abs, lang) + x;
+    parts.push(parts.length ? ` ${sign} ${body}` : (k < 0 ? "−" : "") + body);
+  };
+  term(a, "x²"); term(b, "x"); term(c, "");
+  return "f(x) = " + (parts.join("") || "0");
+}
+const fill = (s, o) => s.replace(/\{(\w)\}/g, (_, k) => o[k]);
+
+function Slider({ label, value, min, max, step, onChange, lang }) {
+  return (
+    <label className="pr-mlab-slider">
+      <span>{label}</span>
+      <input type="range" min={min} max={max} step={step} value={value} onChange={(e) => onChange(Number(e.target.value))} />
+      <output>{num(value, lang)}</output>
+    </label>
+  );
+}
+
+export function SatLab({ t: all, lang }) {
+  const t = all.lab;
+  const [task, setTask] = useState("fn");
+  const [k, setK] = useState(EXAMPLE);
+  const [shown, setShown] = useState(0); // сколько шагов решения открыто
+  const [h, setH] = useState(3);
+  const [step, setStep] = useState(0);
+  const isExample = k.a === EXAMPLE.a && k.b === EXAMPLE.b && k.c === EXAMPLE.c;
+  const params = useMemo(() => ({ task, ...k, value: h, step, solved: task === "cyl" && h === 8, colors: MATH_COLORS }), [task, k, h, step]);
+
+  let facts = [];
+  if (task === "fn") {
+    const { a, b, c } = k;
+    if (a === 0) facts = [t.fn.line, b ? fill(t.fn.roots, { r: "x = " + num(-c / b, lang) }) : "", fill(t.fn.yint, { c: num(c, lang) })];
+    else {
+      const d = b * b - 4 * a * c;
+      const vx = -b / (2 * a);
+      const rs = d < 0 ? [] : [...new Set([(-b - Math.sqrt(d)) / (2 * a), (-b + Math.sqrt(d)) / (2 * a)].map((x) => Math.round(x * 100) / 100))].sort((p, q) => p - q);
+      facts = [
+        rs.length ? fill(t.fn.roots, { r: rs.map((x) => "x = " + num(x, lang)).join(lang === "en" ? " and " : lang === "kk" ? " және " : " и ") }) : t.fn.noRoots,
+        fill(t.fn.vertex, { x: num(vx, lang), y: num(a * vx * vx + b * vx + c, lang) }),
+        fill(t.fn.yint, { c: num(c, lang) }),
+      ];
+    }
+  }
+
+  return (
+    <div className="pr-mlab">
+      <div className="pr-mlab-head">
+        <h2>{t.title}</h2>
+        <p>{t.lead}</p>
+      </div>
+      <div className="pr-mlab-tabs" role="tablist" aria-label={t.title}>
+        {Object.entries(t.tabs).map(([id, name]) => (
+          <button key={id} type="button" role="tab" aria-selected={task === id} className={task === id ? "is-on" : ""} onClick={() => setTask(id)}>{name}</button>
+        ))}
+      </div>
+
+      <div className="pr-mlab-task">
+        <p className="pr-mlab-q" lang="en">{LAB_QUESTIONS[task]}</p>
+        {task === "fn" && (
+          <div className="pr-mlab-steps">
+            <ol>
+              {t.fn.steps.slice(0, shown).map((s) => <li key={s}>{s}</li>)}
+            </ol>
+            {shown < t.fn.steps.length
+              ? <button type="button" className="pr-btn pr-btn-ghost" onClick={() => { setShown(shown + 1); setK(EXAMPLE); }}>{t.fn.next}</button>
+              : <p className="pr-mlab-done" role="status">✓</p>}
+          </div>
+        )}
+        {task === "box" && (
+          <div className="pr-mlab-steps">
+            <ol>{t.box.read.slice(0, step).map((s) => <li key={s}>{s}</li>)}</ol>
+            {step < 2
+              ? <button type="button" className="pr-btn pr-btn-ghost" onClick={() => setStep(step + 1)}>{t.box.steps[step]}</button>
+              : <p className="pr-mlab-done" role="status">{t.box.solved}</p>}
+            {step > 0 && <button type="button" className="pr-mlab-link" onClick={() => setStep(0)}>{t.again}</button>}
+          </div>
+        )}
+      </div>
+
+      <div className="pr-mlab-stage">
+        <div className="pr-mlab-view">
+          <Scene kind="mathLab" params={params} label={t.sceneLabel} />
+          <span className="pr-mlab-hint">{t.dragHint}</span>
+        </div>
+        <div className="pr-mlab-panel">
+          {task === "fn" && (
+            <>
+              <h3>{t.fn.draw}</h3>
+              <p className="pr-mlab-formula">{formula(k, lang)}</p>
+              <Slider label={t.fn.coef + " a"} value={k.a} min={-2} max={2} step={0.5} lang={lang} onChange={(a) => setK({ ...k, a })} />
+              <Slider label={t.fn.coef + " b"} value={k.b} min={-6} max={6} step={1} lang={lang} onChange={(b) => setK({ ...k, b })} />
+              <Slider label={t.fn.coef + " c"} value={k.c} min={-8} max={8} step={1} lang={lang} onChange={(c) => setK({ ...k, c })} />
+              <ul className="pr-mlab-facts" aria-live="polite">{facts.filter(Boolean).map((f) => <li key={f}>{f}</li>)}</ul>
+              {!isExample && <button type="button" className="pr-mlab-link" onClick={() => setK(EXAMPLE)}>{t.fn.example}</button>}
+            </>
+          )}
+          {task === "cyl" && (
+            <>
+              <Slider label={t.cyl.slider} value={h} min={1} max={12} step={1} lang={lang} onChange={setH} />
+              <p className="pr-mlab-formula">{fill(t.cyl.read, { v: 9 * h })}</p>
+              <p className={h === 8 ? "pr-mlab-done" : "pr-mlab-note"} role="status">{h === 8 ? t.cyl.solved : t.cyl.hint}</p>
+            </>
+          )}
+          {task === "box" && <p className="pr-mlab-note">{t.box.hint}</p>}
+        </div>
+      </div>
     </div>
   );
 }
