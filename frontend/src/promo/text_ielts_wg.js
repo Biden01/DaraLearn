@@ -2,6 +2,11 @@
 // Дополняют TEXT и PAGE. Продукт не запущен: только факты о формате и «что будет», без отзывов и обещаний балла.
 export const WG = {
   ru: {
+    stickers: {
+      title: "Английский, который хочется учить",
+      lead: "Короткие уроки, понятная цель и разбор сразу — подготовка, к которой хочется возвращаться каждый день.",
+      items: [["Reading", "без страха"], ["Учитесь", "сейчас!"], ["IELTS", "для учёбы за рубежом"], ["Урок", "каждый день"]],
+    },
     announce: ["DaraIELTS готовится к запуску — места в первом потоке ограничены.", "Записаться в лист ожидания"],
     eyebrow: "Платформа подготовки к IELTS с ИИ",
     title: "Готовьтесь к IELTS по плану, а не наугад.",
@@ -39,6 +44,11 @@ export const WG = {
     faqTitle: "Остались вопросы?",
   },
   kk: {
+    stickers: {
+      title: "Үйренгің келетін ағылшын",
+      lead: "Қысқа сабақтар, түсінікті мақсат және бірден талдау — күн сайын қайта оралғың келетін дайындық.",
+      items: [["Reading", "қорқынышсыз"], ["Қазір", "оқыңыз!"], ["IELTS", "шетелде оқу үшін"], ["Сабақ", "күн сайын"]],
+    },
     announce: ["DaraIELTS іске қосылуға дайындалуда — бірінші ағындағы орындар шектеулі.", "Күту тізіміне жазылу"],
     eyebrow: "ЖИ-мен IELTS-ке дайындық платформасы",
     title: "IELTS-ке кездейсоқ емес, жоспармен дайындалыңыз.",
@@ -76,6 +86,11 @@ export const WG = {
     faqTitle: "Сұрақтар қалды ма?",
   },
   en: {
+    stickers: {
+      title: "English you actually want to learn",
+      lead: "Short lessons, a clear target and instant feedback: preparation you want to come back to every day.",
+      items: [["Reading", "without fear"], ["Learn", "now!"], ["IELTS", "for studying abroad"], ["A lesson", "every day"]],
+    },
     announce: ["DaraIELTS is getting ready to launch, and the first cohort has limited places.", "Join the waitlist"],
     eyebrow: "The AI platform for IELTS preparation",
     title: "Prepare for IELTS by plan, not by chance.",

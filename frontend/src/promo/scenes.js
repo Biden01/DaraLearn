@@ -1,9 +1,10 @@
 // 3D-сцены первых экранов (three.js, отдельный чанк): глобус с перелётами (IELTS),
-// поверхность функции (SAT), маятник на штативе (Labs).
+// поверхность функции (SAT), маятник на штативе (Labs), «наклейки» IELTS с книгой, шапкой, флагами и яблоком.
 // Каждая mount-функция возвращает { update(params), dispose() }.
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { SVGLoader } from "three/examples/jsm/loaders/SVGLoader.js";
+import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import LAND from "./land-dots.json"; // точки суши [lat*10, lon*10, …], генерирует scripts/land-dots.mjs
 
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -64,7 +65,8 @@ function stage(el, { fov = 35, camPos = [0, 0, 6], onFrame, drag = true }) {
   io.observe(el);
   const loop = (now) => {
     raf = requestAnimationFrame(loop);
-    const dt = Math.min(0.05, (now - last) / 1000);
+    // отметка кадра бывает раньше last (тормозящий кадр) — без нижней границы время шло бы назад
+    const dt = Math.max(0, Math.min(0.05, (now - last) / 1000));
     last = now;
     if (!visible || document.hidden) return;
     time += dt;
@@ -1089,4 +1091,302 @@ export function mathLab(el, params) {
     },
     dispose() { env.dispose(); pmrem.dispose(); st.dispose(); },
   };
+}
+
+// ---------- DaraIELTS: «наклейки» с игрушечными 3D-предметами (книга, шапка на книгах, флаги, яблоко) ----------
+// Общая обвязка: свет и блики как у ieltsFlags, мягкий наклон за курсором, появление «с пружиной».
+function toy(el, { camZ = 7, fov = 30 }, frame) {
+  const tilt = { x: 0, y: 0, tx: 0, ty: 0 };
+  const still = reducedMotion();
+  const st = stage(el, {
+    fov, camPos: [0, 0, camZ], drag: false,
+    onFrame: (t, dt, spin, sp) => {
+      tilt.x += (tilt.tx - tilt.x) * 0.06;
+      tilt.y += (tilt.ty - tilt.y) * 0.06;
+      frame(still ? 2.5 : t, dt, sp);
+    },
+  });
+  const { scene, renderer } = st;
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const env = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environment = env;
+  scene.environmentIntensity = 0.75;
+  renderer.toneMapping = THREE.NeutralToneMapping;
+  const key = new THREE.DirectionalLight(0xffffff, 1.5);
+  key.position.set(-3, 5, 6);
+  scene.add(key);
+  const onMove = (e) => {
+    const r = el.getBoundingClientRect();
+    tilt.ty = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width - 0.5) * 2)) * 0.3;
+    tilt.tx = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height - 0.5) * 2)) * 0.2;
+  };
+  window.addEventListener("pointermove", onMove, { passive: true });
+  const mat = (color, rough = 0.5, cc = 0.3, extra = {}) => new THREE.MeshPhysicalMaterial({ color, roughness: rough, clearcoat: cc, clearcoatRoughness: 0.35, ...extra });
+  const textures = [];
+  return {
+    st, rig: st.rig, mat, tilt, still, textures,
+    // 0 → 1 с перелётом: появление предмета
+    pop: (x) => { const c1 = 1.7, c3 = c1 + 1, k = Math.min(1, Math.max(0, x)); return 1 + c3 * Math.pow(k - 1, 3) + c1 * Math.pow(k - 1, 2); },
+    ease: (x) => { const k = Math.min(1, Math.max(0, x)); return k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; },
+    handle: {
+      update() {},
+      dispose() {
+        window.removeEventListener("pointermove", onMove);
+        textures.forEach((x) => x.dispose());
+        env.dispose(); pmrem.dispose(); st.dispose();
+      },
+    },
+  };
+}
+
+// Британский флаг целиком (2:1) — для разворота книги и полотнищ
+function ukCanvasTexture(w = 512, h = 256) {
+  const c = document.createElement("canvas");
+  c.width = w; c.height = h;
+  const g = c.getContext("2d");
+  g.fillStyle = "#012169"; g.fillRect(0, 0, w, h);
+  const diag = (col, lw) => { g.strokeStyle = col; g.lineWidth = lw; g.beginPath(); g.moveTo(0, 0); g.lineTo(w, h); g.moveTo(w, 0); g.lineTo(0, h); g.stroke(); };
+  diag("#fff", h * 0.2); diag("#C8102E", h * 0.067);
+  g.fillStyle = "#fff"; g.fillRect(w / 2 - h * 0.167, 0, h * 0.333, h); g.fillRect(0, h * 0.333, w, h * 0.333);
+  g.fillStyle = "#C8102E"; g.fillRect(w / 2 - h * 0.1, 0, h * 0.2, h); g.fillRect(0, h * 0.4, w, h * 0.2);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 4;
+  return t;
+}
+
+const TOY = { blue: 0x0059f4, blue2: 0x8db4ff, navy: 0x13214a, paper: 0xf7f9fc, tassel: 0x5b9bff, red: 0xe23b3b, stem: 0x6b4a2b, pole: 0xdfe6f2 };
+
+// Академическая шапка: «шапочка», квадратная доска, пуговица и кисточка на шарнире
+function makeCap(T, size = 1) {
+  const cap = new THREE.Group();
+  const navy = T.mat(TOY.navy, 0.55, 0.4);
+  const skull = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.68, 0.42, 48), navy);
+  skull.position.y = 0.21;
+  const board = new THREE.Mesh(new RoundedBoxGeometry(1.9, 0.08, 1.9, 3, 0.03), navy);
+  board.position.y = 0.46;
+  board.rotation.y = Math.PI / 4;
+  const button = new THREE.Mesh(new THREE.SphereGeometry(0.07, 20, 12), T.mat(TOY.tassel, 0.4, 0.6));
+  button.position.y = 0.52;
+  const tasselMat = T.mat(TOY.tassel, 0.45, 0.3);
+  const corner = new THREE.Vector3(1.9 * Math.SQRT1_2, 0.5, 0); // угол доски после поворота на 45°
+  const cord = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(0, 0.53, 0), new THREE.Vector3(0.7, 0.53, 0), corner.clone()]), 20, 0.018, 8), tasselMat);
+  const pivot = new THREE.Group();
+  pivot.position.copy(corner);
+  const hang = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.5, 8), tasselMat);
+  hang.position.y = -0.25;
+  const knot = new THREE.Mesh(new THREE.SphereGeometry(0.05, 14, 10), tasselMat);
+  knot.position.y = -0.5;
+  const tuft = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.32, 16), tasselMat);
+  tuft.position.y = -0.66;
+  pivot.add(hang, knot, tuft);
+  cap.add(skull, board, button, cord, pivot);
+  cap.scale.setScalar(size);
+  return { cap, pivot };
+}
+
+// 1. Открытая книга с британским флагом на развороте; страница перелистывается
+export function ukBook(el) {
+  const T = toy(el, { camZ: 7 }, frame);
+  const book = new THREE.Group();
+  T.rig.add(book);
+  const tex = ukCanvasTexture();
+  T.textures.push(tex);
+  const W = 1.45, H = 1.95, OPEN = 0.28;
+  const curve = (d) => 0.2 * Math.sin(Math.min(1, d / W) * Math.PI * 0.85);
+  // Страница: изгиб от корешка, u — своя половина флага
+  const pageGeo = (side) => {
+    const g = new THREE.PlaneGeometry(W, H, 28, 1);
+    const pos = g.attributes.position, uv = g.attributes.uv;
+    for (let i = 0; i < pos.count; i++) {
+      const d = side > 0 ? pos.getX(i) + W / 2 : W / 2 - pos.getX(i);
+      pos.setX(i, side * d);
+      pos.setZ(i, curve(d));
+      uv.setX(i, side > 0 ? 0.5 + 0.5 * (d / W) : 0.5 - 0.5 * (d / W));
+    }
+    g.computeVertexNormals();
+    return g;
+  };
+  const flagMat = new THREE.MeshPhysicalMaterial({ map: tex, roughness: 0.5, clearcoat: 0.25, side: THREE.DoubleSide });
+  const block = T.mat(TOY.paper, 0.8, 0);
+  const cover = T.mat(TOY.blue, 0.45, 0.5);
+  [-1, 1].forEach((side) => {
+    const half = new THREE.Group();
+    half.rotation.y = -side * OPEN;
+    half.add(new THREE.Mesh(pageGeo(side), flagMat));
+    const pages = new THREE.Mesh(new RoundedBoxGeometry(W - 0.04, H - 0.04, 0.16, 2, 0.03), block);
+    pages.position.set(side * (W / 2), 0, -0.07);
+    const back = new THREE.Mesh(new RoundedBoxGeometry(W + 0.06, H + 0.1, 0.06, 2, 0.025), cover);
+    back.position.set(side * (W / 2 + 0.02), 0, -0.18);
+    half.add(pages, back);
+    book.add(half);
+  });
+  const spine = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, H + 0.1, 28, 1, false, Math.PI / 2, Math.PI), cover);
+  spine.position.z = -0.12;
+  spine.rotation.y = Math.PI;
+  book.add(spine);
+  // Перелистываемая страница: белая, крутится вокруг корешка справа налево, проходя «к зрителю»
+  const leaf = new THREE.Group();
+  const leafGeo = new THREE.PlaneGeometry(W - 0.06, H - 0.08, 20, 1);
+  leafGeo.translate((W - 0.06) / 2, 0, 0);
+  const leafMesh = new THREE.Mesh(leafGeo, new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.6, side: THREE.DoubleSide }));
+  leaf.add(leafMesh);
+  leaf.position.z = 0.03;
+  book.add(leaf);
+  const lines = new THREE.Group(); // строчки текста на летящей странице
+  for (let i = 0; i < 7; i++) {
+    const l = new THREE.Mesh(new THREE.PlaneGeometry(0.9 - (i % 3) * 0.15, 0.05), new THREE.MeshBasicMaterial({ color: 0xc9d6ee, side: THREE.DoubleSide }));
+    l.position.set(0.25 + (0.9 - (i % 3) * 0.15) / 2, 0.6 - i * 0.2, 0.002);
+    lines.add(l);
+  }
+  leaf.add(lines);
+  book.scale.setScalar(0.001);
+  const PERIOD = 3.4;
+  function frame(t, dt, sp) {
+    const m = T.still ? 0 : 1;
+    book.scale.setScalar(Math.max(0.001, T.still ? 1 : T.pop(t / 0.8)));
+    book.rotation.set(-0.38 + T.tilt.x + Math.sin(t * 0.8) * 0.04 * m, T.tilt.y + Math.sin(t * 0.55) * 0.2 * m, Math.sin(t * 0.6) * 0.03 * m);
+    book.position.y = -0.15 + Math.sin(t * 1.2) * 0.07 * m - sp * 0.4;
+    const k = T.still ? 0.35 : T.ease(((t - 1) % PERIOD) / 1.3);
+    leaf.rotation.y = -OPEN - k * (Math.PI - 2 * OPEN);
+    leaf.position.z = 0.03 + Math.sin(k * Math.PI) * 0.25;
+    leaf.visible = t > 1 || T.still;
+  }
+  return T.handle;
+}
+
+// 2. Стопка из двух книг и шапка выпускника; шапка подпрыгивает с разворотом, кисточка качается
+export function gradCap(el) {
+  const T = toy(el, { camZ: 7.4 }, frame);
+  const all = new THREE.Group();
+  T.rig.add(all);
+  const book = (w, h, d, color, y, ry) => {
+    const g = new THREE.Group();
+    const c = new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 3, 0.05), T.mat(color, 0.45, 0.5));
+    const pages = new THREE.Mesh(new RoundedBoxGeometry(w - 0.12, h - 0.1, d - 0.05, 2, 0.02), T.mat(TOY.paper, 0.85, 0));
+    pages.position.x = 0.07;
+    g.add(c, pages);
+    g.position.y = y;
+    g.rotation.y = ry;
+    all.add(g);
+    return g;
+  };
+  book(2.7, 0.34, 1.75, TOY.blue, -0.75, 0.08);
+  book(2.3, 0.3, 1.55, TOY.blue2, -0.43, -0.18);
+  const { cap, pivot } = makeCap(T, 0.9);
+  const capHolder = new THREE.Group();
+  capHolder.position.y = -0.28;
+  capHolder.add(cap);
+  all.add(capHolder);
+  const PERIOD = 4.2;
+  function frame(t, dt, sp) {
+    const m = T.still ? 0 : 1;
+    all.scale.setScalar(Math.max(0.001, T.still ? 1 : T.pop(t / 0.8)));
+    all.rotation.set(0.42 + T.tilt.x, -0.5 + t * 0.25 * m + T.tilt.y, 0);
+    all.position.y = -0.05 + Math.sin(t * 1.1) * 0.06 * m - sp * 0.4;
+    // прыжок: вверх по параболе и полный оборот, затем лёгкое покачивание при приземлении
+    const p = T.still ? 1 : ((t - 0.8) % PERIOD) / 1.1;
+    const jump = p < 1 && t > 0.8 ? Math.sin(p * Math.PI) : 0;
+    cap.position.y = jump * 1.1;
+    cap.rotation.y = p < 1 && t > 0.8 ? T.ease(p) * Math.PI * 2 : 0;
+    cap.rotation.z = p < 1 ? Math.sin(p * Math.PI * 2) * 0.12 * m : Math.sin(t * 3) * 0.02 * m;
+    pivot.rotation.z = Math.sin(t * 2.4) * 0.3 * m + jump * 0.6;
+    pivot.rotation.x = Math.cos(t * 1.9) * 0.2 * m;
+  }
+  return T.handle;
+}
+
+// 3. Два скрещённых британских флага; полотнища развеваются (волна по вершинам)
+export function ukFlags(el) {
+  const T = toy(el, { camZ: 6.2 }, frame);
+  const tex = ukCanvasTexture();
+  T.textures.push(tex);
+  const all = new THREE.Group();
+  T.rig.add(all);
+  const L = 1.9, Hc = 1.05, POLE = 3.3;
+  const flags = [-1, 1].map((side) => {
+    const g = new THREE.Group();
+    g.position.set(-side * 0.6, -1.75, 0); // древки скрещиваются буквой X
+    g.rotation.z = -side * 0.4;
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, POLE, 12), T.mat(TOY.pole, 0.35, 0.6, { metalness: 0.4 }));
+    pole.position.y = POLE / 2;
+    const tip = new THREE.Mesh(new THREE.SphereGeometry(0.08, 16, 10), T.mat(TOY.tassel, 0.3, 0.8));
+    tip.position.y = POLE + 0.04;
+    const geo = new THREE.PlaneGeometry(L, Hc, 36, 12);
+    geo.translate(L / 2, 0, 0);
+    const uv = geo.attributes.uv;
+    if (side < 0) for (let i = 0; i < uv.count; i++) uv.setX(i, 1 - uv.getX(i));
+    const cloth = new THREE.Mesh(geo, new THREE.MeshPhysicalMaterial({ map: tex, roughness: 0.6, sheen: 0.6, side: THREE.DoubleSide }));
+    cloth.position.set(0.03 * side, POLE - Hc / 2 - 0.08, 0);
+    cloth.scale.x = side;
+    g.add(pole, tip, cloth);
+    all.add(g);
+    return { g, cloth, base: Float32Array.from(geo.attributes.position.array), phase: side > 0 ? 0 : 1.3 };
+  });
+  function frame(t, dt, sp) {
+    const m = T.still ? 0 : 1;
+    all.scale.setScalar(Math.max(0.001, T.still ? 1 : T.pop(t / 0.8)));
+    all.rotation.set(T.tilt.x * 0.6, Math.sin(t * 0.5) * 0.25 * m + T.tilt.y, 0);
+    all.position.y = -0.35 + Math.sin(t * 1.1) * 0.05 * m - sp * 0.4;
+    flags.forEach((f) => {
+      const pos = f.cloth.geometry.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        const x = f.base[i * 3], y = f.base[i * 3 + 1];
+        const d = x / L; // 0 у древка → 1 у свободного края
+        const w = Math.sin(x * 3.2 - t * 5 + f.phase + y * 0.8) * 0.16 + Math.sin(x * 5.3 - t * 7.3 + f.phase) * 0.05;
+        pos.setZ(i, w * d * (0.4 + 0.6 * m));
+        pos.setY(i, y - d * d * 0.12 + Math.sin(x * 2 - t * 4 + f.phase) * 0.03 * d * m);
+      }
+      pos.needsUpdate = true;
+      f.cloth.geometry.computeVertexNormals();
+    });
+  }
+  return T.handle;
+}
+
+// 4. Яблоко в шапке выпускника; пружинит, как резиновое
+export function appleCap(el) {
+  const T = toy(el, { camZ: 7.2 }, frame);
+  const all = new THREE.Group();
+  T.rig.add(all);
+  const profile = new THREE.CatmullRomCurve3([
+    [0.001, -0.92], [0.4, -0.98], [0.78, -0.78], [0.98, -0.36], [1.02, 0.08], [0.95, 0.48], [0.74, 0.8], [0.46, 0.9], [0.2, 0.8], [0.001, 0.66],
+  ].map(([x, y]) => new THREE.Vector3(x, y, 0))).getPoints(48).map((p) => new THREE.Vector2(Math.max(0.001, p.x), p.y));
+  const apple = new THREE.Mesh(new THREE.LatheGeometry(profile, 64), T.mat(TOY.red, 0.32, 1));
+  const stem = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(0, 0.62, 0), new THREE.Vector3(0.03, 0.9, 0), new THREE.Vector3(0.14, 1.12, 0)]), 12, 0.04, 8), T.mat(TOY.stem, 0.8, 0));
+  const leafShape = new THREE.Shape();
+  leafShape.moveTo(0, 0); leafShape.quadraticCurveTo(0.25, 0.2, 0.55, 0); leafShape.quadraticCurveTo(0.25, -0.2, 0, 0);
+  const leaf = new THREE.Mesh(new THREE.ExtrudeGeometry(leafShape, { depth: 0.02, bevelEnabled: false }), T.mat(0x3fae5a, 0.5, 0.3));
+  leaf.position.set(0.06, 0.98, 0);
+  leaf.rotation.set(0.3, 0.4, 0.35);
+  const fruit = new THREE.Group();
+  fruit.add(apple, stem, leaf);
+  all.add(fruit);
+  const { cap, pivot } = makeCap(T, 0.62);
+  cap.position.set(-0.32, 0.72, 0.05);
+  cap.rotation.z = 0.32;
+  fruit.add(cap);
+  const shadow = new THREE.Mesh(new THREE.CircleGeometry(1, 40), new THREE.MeshBasicMaterial({ color: 0x0b1f4d, transparent: true, opacity: 0.12 }));
+  shadow.rotation.x = -Math.PI / 2;
+  shadow.position.y = -1.05;
+  all.add(shadow);
+  const PERIOD = 3;
+  function frame(t, dt, sp) {
+    const m = T.still ? 0 : 1;
+    all.scale.setScalar(Math.max(0.001, T.still ? 1 : T.pop(t / 0.8)));
+    all.rotation.set(0.12 + T.tilt.x, -0.4 + Math.sin(t * 0.5) * 0.5 * m + T.tilt.y, 0);
+    all.position.y = -0.05 - sp * 0.4;
+    // прыжок и сплющивание при приземлении
+    const p = ((t - 0.6) % PERIOD) / PERIOD;
+    const air = T.still || t < 0.6 ? 0 : Math.max(0, Math.sin(Math.min(1, p / 0.45) * Math.PI));
+    const squash = T.still || t < 0.6 ? 0 : (p > 0.45 && p < 0.65 ? Math.sin(((p - 0.45) / 0.2) * Math.PI) : 0);
+    fruit.position.y = air * 0.55;
+    fruit.scale.set(1 + squash * 0.12, 1 - squash * 0.14 + air * 0.04, 1 + squash * 0.12);
+    fruit.rotation.z = Math.sin(p * Math.PI * 2) * 0.08 * m;
+    shadow.scale.setScalar(0.85 - air * 0.3);
+    shadow.material.opacity = 0.14 - air * 0.07;
+    pivot.rotation.z = Math.sin(t * 2.6) * 0.3 * m + air * 0.5;
+    pivot.rotation.x = Math.cos(t * 2) * 0.18 * m;
+  }
+  return T.handle;
 }

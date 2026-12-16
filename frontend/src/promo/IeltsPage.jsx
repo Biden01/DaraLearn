@@ -1,16 +1,42 @@
 // Лендинг DaraIELTS (сине-белый): анонс, плавающая шапка, первый экран с «9.0» в лавре и карточками-примерами,
-// страны, «проблема», цикл подготовки (шаги переключают экраны), тёмно-синий ИИ-сплит, функции в «таблетках»,
+// страны, «проблема», цикл подготовки (шаги переключают экраны), «наклейки» с 3D-предметами, тёмно-синий ИИ-сплит, функции в «таблетках»,
 // калькулятор, строка фактов, синяя карточка с формой, вопросы, синий подвал.
 // Продукт не запущен: вместо отзывов, логотипов клиентов и метрик — примеры интерфейса с подписью «пример».
 import { useEffect, useRef, useState } from "react";
 import { FAMILY, LANGS, WaitlistForm, Wordmark, useLang } from "./Promo.jsx";
 import { IeltsMock, ARTS } from "./art.jsx";
-import { BandCalc } from "./widgets.jsx";
+import { BandCalc, Scene } from "./widgets.jsx";
 import { DIAG, MODS, DiagScreen, PlanScreen, ProgressScreen, SpeakingScreen } from "./IeltsScreens.jsx";
 import "./ielts-page.css";
 
 const LOGO = "/ielts-logo.svg?v=2";
 const STEP_MS = 7000;
+const NO_PARAMS = {};
+const FLAG_PARAMS = { colors: { brand: "#0059F4", paper: "#FBFAF7" } };
+// Наклейки: форма (как в шаблоне «English lessons») и 3D-сцена из scenes.js
+const STICKERS = [["arch", "ukBook"], ["talk", "gradCap"], ["bubble", "ukFlags"], ["square", "appleCap"]];
+
+function Stickers({ t }) {
+  return (
+    <section className="wg-sec wg-stickers">
+      <div className="wg-container">
+        <div className="wg-center">
+          <h2>{t.stickers.title}</h2>
+          <p className="wg-lead">{t.stickers.lead}</p>
+        </div>
+        <div className="wg-stick-grid">
+          {STICKERS.map(([shape, kind], i) => (
+            <figure key={kind} className={`wg-stick wg-stick-${shape}`}>
+              <div className="wg-stick-bg" aria-hidden="true"><i /><i /><span className="wg-stick-dots" /><span className="wg-stick-wave" /></div>
+              <figcaption><b>{t.stickers.items[i][0]}</b><span>{t.stickers.items[i][1]}</span></figcaption>
+              <Scene kind={kind} params={NO_PARAMS} label={t.stickers.items[i].join(" ")} className="wg-stick-3d" />
+            </figure>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
 
 function Arrow() {
   return <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>;
@@ -310,6 +336,8 @@ export default function IeltsPage({ text, name = "DaraIELTS", fields = [] }) {
 
         <Loop t={t} top={top} />
 
+        <Stickers t={t} />
+
         <section className="wg-split">
           <div className="wg-split-dark">
             <div className="wg-split-in">
@@ -322,7 +350,7 @@ export default function IeltsPage({ text, name = "DaraIELTS", fields = [] }) {
           </div>
           <div className="wg-split-blue" aria-hidden="true">
             <div className="wg-ai-scene">
-              <img src={LOGO} alt="" width="72" height="72" className="wg-ai-mark" />
+              <Scene kind="ieltsFlags" params={FLAG_PARAMS} label="" className="wg-ai-3d" />
               {t.ai.labels.map((l, n) => <span key={l} className={`wg-ai-label wg-ai-l${n}`}>{l}</span>)}
               <div className="wg-ai-card"><SpeakingScreen m={t.tour.speaking} /></div>
             </div>
