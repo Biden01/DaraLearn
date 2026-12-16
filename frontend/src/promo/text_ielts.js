@@ -1,0 +1,193 @@
+// DaraIELTS — тексты на русском, казахском и английском.
+// Продукт ещё не запущен: пишем «что будет», без цифр и обещаний результата.
+export const TEXT = {
+  ru: {
+    meta: { title: "DaraIELTS — подготовка к IELTS для поступления за рубеж" },
+    family: "проект DaraLearn",
+    nav: { join: "Записаться", lang: "Язык" },
+    hero: {
+      status: "Готовим запуск",
+      title: "IELTS для тех, кто едет учиться за рубеж",
+      lead: "Готовим DaraIELTS: диагностика по четырём модулям, план до даты экзамена и ежедневная практика. Writing и Speaking проверяет ИИ по критериям экзамена. Объяснения на русском и казахском.",
+      cta: "Записаться в лист ожидания",
+    },
+    widget: {
+      globeLabel: "Глобус: перелёты из Астаны в города с университетами",
+      from: "Астана —",
+      calcTitle: "Посчитайте свой overall",
+      calcLead: "Поставьте баллы, которые получаете на пробниках, или те, на которые рассчитываете.",
+      modules: { listening: "Listening", reading: "Reading", writing: "Writing", speaking: "Speaking" },
+      overall: "Overall band",
+      weakHint: "Ниже всего — {m}. В DaraIELTS план начнётся с этого модуля.",
+      rule: "Overall — среднее четырёх модулей, округлённое до 0.5 по правилам IELTS: 6.25 становится 6.5, а 6.75 — 7.0. Требования к баллу смотрите на сайте своей программы.",
+    },
+    features: {
+      title: "Что будет внутри",
+      items: [
+        ["Диагностика за один вечер", "Короткий тест по Listening, Reading, Writing и Speaking покажет, где вы сейчас и сколько осталось до цели."],
+        ["Writing с разбором", "Пишете эссе — получаете оценку по четырём критериям экзамена и конкретные правки, а не общее «хорошо»."],
+        ["Speaking вслух", "Отвечаете на вопросы голосом, ИИ слушает и отмечает беглость, словарь, грамматику и произношение."],
+        ["План до даты экзамена", "Укажите дату и цель — DaraIELTS распределит темы по неделям и сдвинет план, если вы пропустили день."],
+      ],
+    },
+    steps: {
+      title: "Как пойдёт подготовка",
+      items: [
+        ["Диагностика", "Уровень по каждому модулю."],
+        ["План", "Недели до экзамена, начиная со слабого модуля."],
+        ["Практика", "Короткие задания каждый день, проверка сразу."],
+        ["Пробный экзамен", "Полный тест в формате IELTS перед настоящим."],
+      ],
+    },
+    form: {
+      title: "Запишитесь первыми",
+      lead: "Напишем, когда откроем доступ. Заявка ни к чему не обязывает.",
+      name: "Имя", email: "Email", phone: "Телефон или WhatsApp", role: "Кто вы",
+      roles: [["student", "Ученик или студент"], ["parent", "Родитель"], ["teacher", "Преподаватель"]],
+      fields: {
+        target: { label: "Цель по IELTS", options: ["5.5", "6.0", "6.5", "7.0", "7.5", "8.0+", "Пока не знаю"] },
+        date: { label: "Когда экзамен", placeholder: "например, май 2027" },
+      },
+      send: "Записаться", sending: "Отправляем…",
+      done: "Вы в списке", doneText: "Напишем на почту, когда откроем доступ к DaraIELTS.",
+      err: "Не получилось отправить. Проверьте поля и попробуйте ещё раз.",
+      err429: "Слишком много заявок с этого адреса. Попробуйте через 10 минут.",
+      consent: "Отправляя форму, вы соглашаетесь, что DaraLearn свяжется с вами по поводу запуска.",
+    },
+    faq: {
+      title: "Вопросы",
+      items: [
+        ["Когда запуск?", "Сейчас готовим первую версию. Все из листа ожидания получат письмо в день открытия."],
+        ["Сколько будет стоить?", "Цены объявим перед запуском. Участники листа ожидания узнают их первыми."],
+        ["На каком языке занятия?", "Задания на английском, как на экзамене. Объяснения и интерфейс — на русском, казахском или английском."],
+      ],
+    },
+    footer: "DaraIELTS — проект экосистемы DaraLearn из Казахстана.",
+  },
+  kk: {
+    meta: { title: "DaraIELTS — шетелге оқуға түсуге IELTS дайындығы" },
+    family: "DaraLearn жобасы",
+    nav: { join: "Жазылу", lang: "Тіл" },
+    hero: {
+      status: "Жақында іске қосылады",
+      title: "Шетелде оқығысы келетіндерге арналған IELTS",
+      lead: "DaraIELTS-ті дайындап жатырмыз: төрт модуль бойынша диагностика, емтихан күніне дейінгі жоспар және күнделікті жаттығу. Writing пен Speaking-ті ЖИ емтихан критерийлері бойынша тексереді. Түсіндірмелер қазақ және орыс тілінде.",
+      cta: "Күту тізіміне жазылу",
+    },
+    widget: {
+      globeLabel: "Глобус: Астанадан университет қалаларына ұшу бағыттары",
+      from: "Астана —",
+      calcTitle: "Overall балыңызды есептеңіз",
+      calcLead: "Сынақ тесттерде алып жүрген немесе күтетін балдарыңызды қойыңыз.",
+      modules: { listening: "Listening", reading: "Reading", writing: "Writing", speaking: "Speaking" },
+      overall: "Overall band",
+      weakHint: "Ең төмені — {m}. DaraIELTS жоспары осы модульден басталады.",
+      rule: "Overall — төрт модульдің орташасы, IELTS ережесі бойынша 0.5-ке дейін дөңгелектенеді: 6.25 — 6.5, ал 6.75 — 7.0 болады. Қажетті балды өз бағдарламаңыздың сайтынан қараңыз.",
+    },
+    features: {
+      title: "Ішінде не болады",
+      items: [
+        ["Бір кештік диагностика", "Listening, Reading, Writing және Speaking бойынша қысқа тест қазір қай деңгейде екеніңізді және мақсатқа дейін қанша қалғанын көрсетеді."],
+        ["Writing талдауымен", "Эссе жазасыз — емтиханның төрт критерийі бойынша баға мен нақты түзетулер аласыз, жай ғана «жақсы» емес."],
+        ["Speaking дауыстап", "Сұрақтарға дауыспен жауап бересіз, ЖИ тыңдап, еркін сөйлеуді, сөздік қорды, грамматика мен айтылымды белгілейді."],
+        ["Емтихан күніне дейінгі жоспар", "Күн мен мақсатты көрсетіңіз — DaraIELTS тақырыптарды апталарға бөледі, бір күн өткізіп алсаңыз, жоспарды жылжытады."],
+      ],
+    },
+    steps: {
+      title: "Дайындық қалай өтеді",
+      items: [
+        ["Диагностика", "Әр модуль бойынша деңгей."],
+        ["Жоспар", "Емтиханға дейінгі апталар, әлсіз модульден бастап."],
+        ["Жаттығу", "Күн сайын қысқа тапсырмалар, бірден тексеріледі."],
+        ["Сынақ емтихан", "Нағыз емтихан алдында IELTS форматындағы толық тест."],
+      ],
+    },
+    form: {
+      title: "Алғашқылардың бірі болыңыз",
+      lead: "Қолжетімділік ашылғанда хабарлаймыз. Өтінім сізді ештеңеге міндеттемейді.",
+      name: "Аты-жөні", email: "Email", phone: "Телефон немесе WhatsApp", role: "Сіз кімсіз",
+      roles: [["student", "Оқушы немесе студент"], ["parent", "Ата-ана"], ["teacher", "Оқытушы"]],
+      fields: {
+        target: { label: "IELTS бойынша мақсат", options: ["5.5", "6.0", "6.5", "7.0", "7.5", "8.0+", "Әзірге білмеймін"] },
+        date: { label: "Емтихан қашан", placeholder: "мысалы, 2027 жылдың мамыры" },
+      },
+      send: "Жазылу", sending: "Жіберіп жатырмыз…",
+      done: "Сіз тізімдесіз", doneText: "DaraIELTS ашылғанда поштаңызға жазамыз.",
+      err: "Жіберу мүмкін болмады. Өрістерді тексеріп, қайталап көріңіз.",
+      err429: "Бұл мекенжайдан өтінім тым көп. 10 минуттан кейін қайталаңыз.",
+      consent: "Форманы жіберу арқылы DaraLearn сізбен іске қосу туралы байланысуына келісесіз.",
+    },
+    faq: {
+      title: "Сұрақтар",
+      items: [
+        ["Қашан іске қосылады?", "Қазір алғашқы нұсқасын дайындап жатырмыз. Күту тізіміндегілердің бәрі ашылған күні хат алады."],
+        ["Бағасы қанша болады?", "Бағаны іске қосар алдында жариялаймыз. Күту тізіміндегілер бірінші біледі."],
+        ["Сабақ қай тілде?", "Тапсырмалар емтихандағыдай ағылшын тілінде. Түсіндірмелер мен интерфейс — қазақ, орыс немесе ағылшын тілінде."],
+      ],
+    },
+    footer: "DaraIELTS — Қазақстандағы DaraLearn экожүйесінің жобасы.",
+  },
+  en: {
+    meta: { title: "DaraIELTS — IELTS preparation for studying abroad" },
+    family: "a DaraLearn project",
+    nav: { join: "Join", lang: "Language" },
+    hero: {
+      status: "Launching soon",
+      title: "IELTS for students heading abroad",
+      lead: "We are building DaraIELTS: a diagnostic across all four modules, a plan that runs to your exam date, and daily practice. AI checks your Writing and Speaking against the exam criteria. Explanations in Kazakh, Russian or English.",
+      cta: "Join the waitlist",
+    },
+    widget: {
+      globeLabel: "Globe with flight paths from Astana to university cities",
+      from: "Astana to",
+      calcTitle: "Work out your overall band",
+      calcLead: "Enter the scores you get on practice tests, or the ones you are aiming for.",
+      modules: { listening: "Listening", reading: "Reading", writing: "Writing", speaking: "Speaking" },
+      overall: "Overall band",
+      weakHint: "{m} is your lowest module. Your DaraIELTS plan would start there.",
+      rule: "Overall is the mean of the four modules, rounded to the nearest 0.5 under IELTS rules: 6.25 becomes 6.5 and 6.75 becomes 7.0. Check your programme's website for the score it requires.",
+    },
+    features: {
+      title: "What's inside",
+      items: [
+        ["A diagnostic in one evening", "A short test across Listening, Reading, Writing and Speaking shows where you are and how far you are from your target."],
+        ["Writing with feedback", "Write an essay and get a score on each of the four exam criteria, with specific edits instead of a vague “good job”."],
+        ["Speaking out loud", "Answer questions with your voice. AI listens and notes fluency, vocabulary, grammar and pronunciation."],
+        ["A plan to your exam date", "Set a date and a target. DaraIELTS spreads topics across the weeks and moves the plan when you miss a day."],
+      ],
+    },
+    steps: {
+      title: "How preparation works",
+      items: [
+        ["Diagnostic", "Your level in each module."],
+        ["Plan", "The weeks to your exam, starting with the weakest module."],
+        ["Practice", "Short daily tasks, checked straight away."],
+        ["Mock exam", "A full test in IELTS format before the real one."],
+      ],
+    },
+    form: {
+      title: "Be among the first",
+      lead: "We will email you when access opens. Signing up does not commit you to anything.",
+      name: "Name", email: "Email", phone: "Phone or WhatsApp", role: "You are",
+      roles: [["student", "A student"], ["parent", "A parent"], ["teacher", "A teacher"]],
+      fields: {
+        target: { label: "Target IELTS band", options: ["5.5", "6.0", "6.5", "7.0", "7.5", "8.0+", "Not sure yet"] },
+        date: { label: "Exam date", placeholder: "e.g. May 2027" },
+      },
+      send: "Join the waitlist", sending: "Sending…",
+      done: "You're on the list", doneText: "We will email you when DaraIELTS opens.",
+      err: "The form didn't send. Check the fields and try again.",
+      err429: "Too many sign-ups from this address. Try again in 10 minutes.",
+      consent: "By sending this form you agree that DaraLearn may contact you about the launch.",
+    },
+    faq: {
+      title: "Questions",
+      items: [
+        ["When does it launch?", "We are building the first version now. Everyone on the waitlist gets an email the day it opens."],
+        ["How much will it cost?", "We will announce prices before launch. People on the waitlist hear first."],
+        ["What language are the lessons in?", "Tasks are in English, as in the exam. Explanations and the interface are in Kazakh, Russian or English."],
+      ],
+    },
+    footer: "DaraIELTS is part of DaraLearn, an education ecosystem from Kazakhstan.",
+  },
+};

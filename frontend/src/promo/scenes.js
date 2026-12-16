@@ -1,0 +1,484 @@
+// 3D-сцены первых экранов (three.js, отдельный чанк): глобус с перелётами (IELTS),
+// поверхность функции (SAT), маятник на штативе (Labs).
+// Каждая mount-функция возвращает { update(params), dispose() }.
+import * as THREE from "three";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+
+const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// Общая обвязка: рендерер, размер по контейнеру, пауза вне экрана, вращение мышью/пальцем.
+function stage(el, { fov = 35, camPos = [0, 0, 6], onFrame, drag = true }) {
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  el.appendChild(renderer.domElement);
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(fov, 1, 0.1, 100);
+  camera.position.set(...camPos);
+  camera.lookAt(0, 0, 0);
+
+  const rig = new THREE.Group(); // всё, что крутит пользователь
+  scene.add(rig);
+  const spin = { x: 0, y: 0, vx: 0, vy: 0, dragging: false, px: 0, py: 0 };
+  const canvas = renderer.domElement;
+  if (drag) {
+    canvas.style.touchAction = "pan-y";
+    canvas.style.cursor = "grab";
+    canvas.addEventListener("pointerdown", (e) => {
+      spin.dragging = true; spin.px = e.clientX; spin.py = e.clientY;
+      canvas.setPointerCapture(e.pointerId); canvas.style.cursor = "grabbing";
+    });
+    canvas.addEventListener("pointermove", (e) => {
+      if (!spin.dragging) return;
+      spin.vy = (e.clientX - spin.px) * 0.006; spin.vx = (e.clientY - spin.py) * 0.004;
+      spin.y += spin.vy; spin.x = Math.max(-0.7, Math.min(0.7, spin.x + spin.vx));
+      spin.px = e.clientX; spin.py = e.clientY;
+    });
+    const up = () => { spin.dragging = false; canvas.style.cursor = "grab"; };
+    canvas.addEventListener("pointerup", up);
+    canvas.addEventListener("pointercancel", up);
+  }
+
+  const resize = () => {
+    const w = el.clientWidth || 1, h = el.clientHeight || 1;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  };
+  const ro = new ResizeObserver(resize);
+  ro.observe(el);
+  resize();
+
+  let visible = true, raf = 0, last = performance.now(), time = 0;
+  const io = new IntersectionObserver(([en]) => { visible = en.isIntersecting; });
+  io.observe(el);
+  const loop = (now) => {
+    raf = requestAnimationFrame(loop);
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    if (!visible || document.hidden) return;
+    time += dt;
+    if (!spin.dragging) { spin.vy *= 0.94; spin.vx *= 0.9; spin.y += spin.vy; }
+    rig.rotation.x = spin.x;
+    rig.rotation.y = spin.y;
+    onFrame(time, dt, spin);
+    renderer.render(scene, camera);
+  };
+  raf = requestAnimationFrame(loop);
+
+  const dispose = () => {
+    cancelAnimationFrame(raf); ro.disconnect(); io.disconnect();
+    scene.traverse((o) => {
+      o.geometry?.dispose();
+      [].concat(o.material || []).forEach((m) => m.dispose());
+    });
+    renderer.dispose();
+    canvas.remove();
+  };
+  return { scene, camera, rig, renderer, spin, dispose };
+}
+
+// ---------- IELTS: глобус «авиапочты» с перелётами из Казахстана ----------
+const ORIGIN = [51.17, 71.45]; // Астана
+const DESTS = [
+  ["London", 51.51, -0.13], ["Toronto", 43.65, -79.38], ["Sydney", -33.87, 151.21], ["Seoul", 37.57, 126.98],
+  ["Berlin", 52.52, 13.4], ["Boston", 42.36, -71.06], ["Kuala Lumpur", 3.14, 101.69], ["Hong Kong", 22.32, 114.17],
+];
+
+function latLon(lat, lon, r = 1) {
+  const phi = (90 - lat) * Math.PI / 180, th = (lon + 180) * Math.PI / 180;
+  return new THREE.Vector3(-r * Math.sin(phi) * Math.cos(th), r * Math.cos(phi), r * Math.sin(phi) * Math.sin(th));
+}
+
+export function globe(el, { colors, onCity }) {
+  const st = stage(el, { camPos: [0, 0.6, 5.2], onFrame: frame });
+  const { scene, rig } = st;
+  rig.rotation.order = "XYZ";
+  const earth = new THREE.Group();
+  rig.add(earth);
+
+  scene.add(new THREE.AmbientLight(0xffffff, 0.9));
+  const sun = new THREE.DirectionalLight(0xffffff, 1.6);
+  sun.position.set(3, 2, 4);
+  scene.add(sun);
+
+  // Шар и мягкое свечение края (френель)
+  earth.add(new THREE.Mesh(new THREE.SphereGeometry(1, 64, 48),
+    new THREE.MeshStandardMaterial({ color: colors.sea, roughness: 0.85, metalness: 0.05 })));
+  const glow = new THREE.Mesh(new THREE.SphereGeometry(1.08, 64, 48), new THREE.ShaderMaterial({
+    transparent: true, side: THREE.BackSide, depthWrite: false,
+    uniforms: { c: { value: new THREE.Color(colors.glow) } },
+    vertexShader: "varying vec3 n; void main(){ n = normalize(normalMatrix*normal); gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }",
+    fragmentShader: "uniform vec3 c; varying vec3 n; void main(){ float i = pow(0.7 - dot(n, vec3(0,0,1.0)), 3.0); gl_FragColor = vec4(c, i * 0.55); }",
+  }));
+  rig.add(glow);
+
+  // Сетка параллелей и меридианов
+  const gridMat = new THREE.LineBasicMaterial({ color: colors.grid, transparent: true, opacity: 0.35 });
+  for (let lat = -60; lat <= 60; lat += 30) {
+    const pts = [];
+    for (let lon = -180; lon <= 180; lon += 4) pts.push(latLon(lat, lon, 1.002));
+    earth.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), gridMat));
+  }
+  for (let lon = -180; lon < 180; lon += 30) {
+    const pts = [];
+    for (let lat = -90; lat <= 90; lat += 4) pts.push(latLon(lat, lon, 1.002));
+    earth.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), gridMat));
+  }
+
+  const dot = (lat, lon, color, size) => {
+    const m = new THREE.Mesh(new THREE.SphereGeometry(size, 16, 12), new THREE.MeshBasicMaterial({ color }));
+    m.position.copy(latLon(lat, lon, 1.01));
+    earth.add(m);
+    return m;
+  };
+  dot(ORIGIN[0], ORIGIN[1], colors.home, 0.035);
+  const ring = new THREE.Mesh(new THREE.RingGeometry(0.05, 0.065, 32),
+    new THREE.MeshBasicMaterial({ color: colors.home, transparent: true, side: THREE.DoubleSide }));
+  ring.position.copy(latLon(ORIGIN[0], ORIGIN[1], 1.012));
+  ring.lookAt(new THREE.Vector3(0, 0, 0));
+  earth.add(ring);
+
+  // Дуги-перелёты: рисуются по очереди, по каждой летит «письмо»
+  const from = latLon(ORIGIN[0], ORIGIN[1], 1.01);
+  const SEG = 80;
+  const arcs = DESTS.map(([name, lat, lon], i) => {
+    const to = latLon(lat, lon, 1.01);
+    const mid = from.clone().add(to).multiplyScalar(0.5);
+    mid.setLength(1 + from.distanceTo(to) * 0.38);
+    const curve = new THREE.QuadraticBezierCurve3(from, mid, to);
+    const geo = new THREE.BufferGeometry().setFromPoints(curve.getPoints(SEG));
+    geo.setDrawRange(0, 0);
+    const color = i % 2 ? colors.blue : colors.red;
+    const line = new THREE.Line(geo, new THREE.LineBasicMaterial({ color, transparent: true }));
+    earth.add(line);
+    dot(lat, lon, color, 0.022);
+    const plane = new THREE.Mesh(new THREE.SphereGeometry(0.028, 12, 10), new THREE.MeshBasicMaterial({ color }));
+    plane.visible = false;
+    earth.add(plane);
+    return { name, curve, geo, line, plane };
+  });
+
+  // Повернуть так, чтобы Казахстан смотрел на зрителя
+  st.spin.y = -(ORIGIN[1] + 90) * Math.PI / 180 + 0.35;
+  st.spin.x = 0.32;
+  const still = reducedMotion();
+  if (still) arcs.forEach((a) => { a.geo.setDrawRange(0, SEG + 1); a.line.material.opacity = 0.8; });
+
+  const FLIGHT = 2.6; // секунд на перелёт
+  let current = -1;
+  function frame(t) {
+    ring.scale.setScalar(1 + 0.35 * Math.sin(t * 3));
+    ring.material.opacity = 0.6 - 0.3 * Math.sin(t * 3);
+    if (still) return;
+    if (!st.spin.dragging) st.spin.y += 0.0012;
+    const idx = Math.floor(t / FLIGHT) % arcs.length;
+    const p = (t % FLIGHT) / FLIGHT;
+    if (idx !== current) { current = idx; onCity?.(arcs[idx].name); }
+    arcs.forEach((a, i) => {
+      if (i === idx) {
+        const k = Math.min(1, p * 1.4);
+        a.geo.setDrawRange(0, Math.floor(k * SEG) + 1);
+        a.line.material.opacity = 1;
+        a.plane.visible = k < 1;
+        a.plane.position.copy(a.curve.getPoint(k));
+      } else {
+        a.plane.visible = false;
+        // уже пролетевшие дуги остаются бледным следом
+        a.line.material.opacity = Math.max(0.18, a.line.material.opacity - 0.01);
+        if (a.geo.drawRange.count === 0 && t > FLIGHT * arcs.length) a.geo.setDrawRange(0, SEG + 1);
+      }
+    });
+  }
+  return { update() {}, dispose: st.dispose };
+}
+
+// ---------- SAT: живая поверхность z = f(x, y) с координатными осями ----------
+export function surface(el, { colors }) {
+  const st = stage(el, { fov: 32, camPos: [0, 3.4, 6.4], onFrame: frame });
+  const { scene, rig } = st;
+  st.spin.y = -0.6;
+  scene.add(new THREE.AmbientLight(0xffffff, 1.1));
+  const l = new THREE.DirectionalLight(0xffffff, 1.4);
+  l.position.set(2, 5, 3);
+  scene.add(l);
+
+  const N = 30, S = 3.2;
+  const geo = new THREE.PlaneGeometry(S, S, N, N);
+  geo.rotateX(-Math.PI / 2);
+  const pos = geo.attributes.position;
+  const base = Float32Array.from(pos.array);
+  geo.setAttribute("color", new THREE.BufferAttribute(new Float32Array(pos.count * 3), 3));
+  const low = new THREE.Color(colors.low), high = new THREE.Color(colors.high), tmp = new THREE.Color();
+  const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({
+    vertexColors: true, side: THREE.DoubleSide, roughness: 0.6, flatShading: false,
+  }));
+  rig.add(mesh);
+  const wire = new THREE.LineSegments(new THREE.WireframeGeometry(geo),
+    new THREE.LineBasicMaterial({ color: colors.ink, transparent: true, opacity: 0.12 }));
+  rig.add(wire);
+
+  // Оси со стрелками
+  const axis = (dir, color) => {
+    const a = new THREE.ArrowHelper(dir, new THREE.Vector3(0, 0, 0), 2.1, color, 0.14, 0.08);
+    rig.add(a);
+  };
+  axis(new THREE.Vector3(1, 0, 0), colors.ink);
+  axis(new THREE.Vector3(0, 1, 0), colors.ink);
+  axis(new THREE.Vector3(0, 0, 1), colors.ink);
+
+  // Точка, которая катится по поверхности (как ответ, найденный на графике)
+  const ball = new THREE.Mesh(new THREE.SphereGeometry(0.07, 20, 16),
+    new THREE.MeshStandardMaterial({ color: colors.accent, roughness: 0.3 }));
+  rig.add(ball);
+
+  const f = (x, z, t) => 0.55 * Math.sin(x * 1.6 + t) * Math.cos(z * 1.3 - t * 0.6);
+  const still = reducedMotion();
+  const wirePos = wire.geometry.attributes.position;
+  function shape(t) {
+    for (let i = 0; i < pos.count; i++) {
+      const x = base[i * 3], z = base[i * 3 + 2];
+      const y = f(x, z, t);
+      pos.setY(i, y);
+      tmp.copy(low).lerp(high, (y + 0.55) / 1.1);
+      geo.attributes.color.setXYZ(i, tmp.r, tmp.g, tmp.b);
+    }
+    pos.needsUpdate = true;
+    geo.attributes.color.needsUpdate = true;
+    geo.computeVertexNormals();
+    for (let i = 0; i < wirePos.count; i++) {
+      wirePos.setY(i, f(wirePos.getX(i), wirePos.getZ(i), t) + 0.004);
+    }
+    wirePos.needsUpdate = true;
+    const bx = Math.cos(t * 0.5) * 1.1, bz = Math.sin(t * 0.7) * 1.1;
+    ball.position.set(bx, f(bx, bz, t) + 0.07, bz);
+  }
+  shape(0.8);
+  function frame(t) {
+    if (still) return;
+    if (!st.spin.dragging) st.spin.y += 0.0015;
+    shape(0.8 + t * 0.6);
+  }
+  return { update() {}, dispose: st.dispose };
+}
+
+// ---------- Labs: маятник на штативе, честная физика θ(t) = θ0·cos(√(g/L)·t) ----------
+export function pendulum(el, { colors, length, g, playing }) {
+  const st = stage(el, { fov: 30, camPos: [2.6, 1.2, 6.6], onFrame: frame });
+  const { scene, rig, renderer } = st;
+  st.spin.y = -0.25;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  scene.add(new THREE.HemisphereLight(0xffffff, new THREE.Color(colors.floor), 1.2));
+  const key = new THREE.DirectionalLight(0xffffff, 2.2);
+  key.position.set(2.5, 5, 3);
+  key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024);
+  Object.assign(key.shadow.camera, { left: -3, right: 3, top: 3, bottom: -3 });
+  scene.add(key);
+
+  const TOP = 1.35; // точка подвеса (м над столом = длина + запас)
+  const metal = new THREE.MeshStandardMaterial({ color: colors.metal, metalness: 0.8, roughness: 0.3 });
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(12, 12), new THREE.ShadowMaterial({ opacity: 0.18 }));
+  floor.rotation.x = -Math.PI / 2;
+  floor.position.y = -1.25;
+  floor.receiveShadow = true;
+  rig.add(floor);
+
+  const base = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.08, 0.7),
+    new THREE.MeshStandardMaterial({ color: colors.stand, roughness: 0.5 }));
+  base.position.set(-0.75, -1.21, 0);
+  base.castShadow = base.receiveShadow = true;
+  rig.add(base);
+  const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 2.75, 20), metal);
+  rod.position.set(-1.1, -1.17 + 2.75 / 2, 0);
+  rod.castShadow = true;
+  rig.add(rod);
+  const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 1.2, 16), metal);
+  arm.rotation.z = Math.PI / 2;
+  arm.position.set(-0.5, TOP, 0);
+  arm.castShadow = true;
+  rig.add(arm);
+  const clamp = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.09, 0.09), metal);
+  clamp.position.set(-1.1, TOP, 0);
+  rig.add(clamp);
+
+  const pivot = new THREE.Group();
+  pivot.position.set(0, TOP, 0);
+  rig.add(pivot);
+  const stringGeo = new THREE.CylinderGeometry(0.006, 0.006, 1, 8);
+  stringGeo.translate(0, -0.5, 0);
+  const string = new THREE.Mesh(stringGeo, new THREE.MeshStandardMaterial({ color: colors.ink }));
+  pivot.add(string);
+  const bob = new THREE.Mesh(new THREE.SphereGeometry(0.11, 32, 24),
+    new THREE.MeshStandardMaterial({ color: colors.bob, metalness: 0.35, roughness: 0.25 }));
+  bob.castShadow = true;
+  pivot.add(bob);
+
+  // Шкала длины — тонкая линейка рядом с нитью
+  const ruler = new THREE.Mesh(new THREE.BoxGeometry(0.03, 1, 0.01),
+    new THREE.MeshBasicMaterial({ color: colors.accent, transparent: true, opacity: 0.5 }));
+  rig.add(ruler);
+
+  const SCALE = 2.4 / 2; // 2 м нити = 2.4 условных единицы сцены
+  const st8 = { length, g, playing: playing && !reducedMotion(), phase: 0 };
+  const theta0 = 0.32;
+  function place() {
+    const Ls = st8.length * SCALE;
+    string.scale.y = Ls;
+    bob.position.y = -Ls;
+    ruler.scale.y = Ls;
+    ruler.position.set(0.32, TOP - Ls / 2, 0);
+  }
+  place();
+  pivot.rotation.z = theta0;
+
+  function frame(t, dt) {
+    if (!st8.playing) return;
+    st8.phase += dt * Math.sqrt(st8.g / st8.length);
+    pivot.rotation.z = theta0 * Math.cos(st8.phase);
+  }
+  return {
+    update(p) {
+      if (p.length !== st8.length) { st8.length = p.length; place(); }
+      st8.g = p.g;
+      st8.playing = p.playing;
+    },
+    dispose: st.dispose,
+  };
+}
+
+// ---------- Labs: глянцевые лабораторные предметы парят вокруг заголовка ----------
+// Колба с жидкостью, пробирка, атом с электронами, магнит, молекула. Следуют за курсором (параллакс).
+
+export function floaters(el, { colors }) {
+  const st = stage(el, { fov: 32, camPos: [0, 0, 12], onFrame: frame, drag: false });
+  const { scene, rig, renderer } = st;
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const env = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environment = env;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  const key = new THREE.DirectionalLight(0xffffff, 1.2);
+  key.position.set(3, 5, 6);
+  scene.add(key);
+
+  const clay = (color) => new THREE.MeshPhysicalMaterial({ color, roughness: 0.35, clearcoat: 1, clearcoatRoughness: 0.15 });
+  const glass = new THREE.MeshPhysicalMaterial({
+    color: 0xffffff, roughness: 0.05, transmission: 1, thickness: 0.4, ior: 1.45, clearcoat: 1, transparent: true,
+  });
+
+  // Колба Эрленмейера: тело вращения по профилю
+  const flask = new THREE.Group();
+  const prof = [[0, -1], [0.85, -1], [0.95, -0.9], [0.3, 0.45], [0.28, 0.95], [0.34, 1.02], [0.34, 1.08]]
+    .map(([x, y]) => new THREE.Vector2(x, y));
+  flask.add(new THREE.Mesh(new THREE.LatheGeometry(prof, 48), glass));
+  const liq = [[0, -0.97], [0.82, -0.97], [0.9, -0.88], [0.62, -0.25], [0, -0.25]].map(([x, y]) => new THREE.Vector2(x, y));
+  flask.add(new THREE.Mesh(new THREE.LatheGeometry(liq, 48), clay(colors.liquid)));
+
+  // Пробирка с жидкостью
+  const tube = new THREE.Group();
+  tube.add(new THREE.Mesh(new THREE.CapsuleGeometry(0.22, 1.8, 8, 24), glass));
+  const tl = new THREE.Mesh(new THREE.CapsuleGeometry(0.18, 0.7, 8, 24), clay(colors.liquid2));
+  tl.position.y = -0.55;
+  tube.add(tl);
+
+  // Атом: ядро и три орбиты с электронами
+  const atom = new THREE.Group();
+  atom.add(new THREE.Mesh(new THREE.SphereGeometry(0.32, 32, 24), clay(colors.nucleus)));
+  const electrons = [];
+  for (let i = 0; i < 3; i++) {
+    const orbit = new THREE.Group();
+    orbit.rotation.set(Math.PI / 2 + i * 0.9, i * 1.1, 0);
+    orbit.add(new THREE.Mesh(new THREE.TorusGeometry(1, 0.03, 12, 96), clay(colors.orbit)));
+    const e = new THREE.Mesh(new THREE.SphereGeometry(0.11, 20, 16), clay(colors.electron));
+    orbit.add(e);
+    electrons.push([e, i * 2.1]);
+    atom.add(orbit);
+  }
+
+  // Подковообразный магнит
+  const magnet = new THREE.Group();
+  const arc = new THREE.Mesh(new THREE.TorusGeometry(0.6, 0.22, 24, 64, Math.PI), clay(colors.magnet));
+  magnet.add(arc);
+  [-0.6, 0.6].forEach((x, i) => {
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.7, 32), clay(colors.magnet));
+    leg.position.set(x, -0.35, 0);
+    magnet.add(leg);
+    const tip = new THREE.Mesh(new THREE.CylinderGeometry(0.225, 0.225, 0.3, 32), clay(i ? colors.tipN : colors.tipS));
+    tip.position.set(x, -0.85, 0);
+    magnet.add(tip);
+  });
+
+  // Молекула воды: шары и палочки
+  const mol = new THREE.Group();
+  const o = new THREE.Mesh(new THREE.SphereGeometry(0.42, 32, 24), clay(colors.oxygen));
+  mol.add(o);
+  [-1, 1].forEach((s) => {
+    const h = new THREE.Mesh(new THREE.SphereGeometry(0.26, 32, 24), clay(colors.hydrogen));
+    const dir = new THREE.Vector3(s * Math.sin(0.91), -Math.cos(0.91), 0);
+    h.position.copy(dir.clone().multiplyScalar(0.8));
+    mol.add(h);
+    const bond = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.8, 16), clay(colors.bond));
+    bond.position.copy(dir.clone().multiplyScalar(0.4));
+    bond.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+    mol.add(bond);
+  });
+
+  // Расстановка: по краям, чтобы центр с текстом оставался свободным
+  const items = [
+    [flask, [-3.9, 1.3, 0], 0.9, [0.2, 0, -0.25]],
+    [atom, [3.9, 1.6, -1], 0.95, [0.4, 0.3, 0]],
+    [tube, [-3.5, -2.1, 0.5], 0.8, [0, 0, 0.6]],
+    [magnet, [3.6, -2.0, 0], 0.85, [0.3, -0.4, 0.4]],
+    [mol, [1.6, -3.3, -2.5], 0.75, [0, 0.4, 0]],
+  ];
+  items.forEach(([obj, p, s, r], i) => {
+    obj.position.set(...p);
+    obj.scale.setScalar(s);
+    obj.rotation.set(...r);
+    obj.userData = { base: new THREE.Vector3(...p), rot: new THREE.Euler(...r), seed: i * 1.7 };
+    rig.add(obj);
+  });
+
+  // На узких экранах текст занимает середину: предметы уходят в углы сверху и снизу и становятся мельче
+  const NARROW = [[-1.35, 2.9], [1.4, 2.75], [-1.45, -2.95], [1.45, -2.85], [0, -3.3]];
+  const fit = () => {
+    const narrow = el.clientWidth < 720;
+    items.forEach(([obj, , s], i) => {
+      const b = obj.userData.base;
+      obj.userData.cur = narrow ? new THREE.Vector3(NARROW[i][0], NARROW[i][1], b.z) : b.clone();
+      obj.scale.setScalar(s * (narrow ? 0.5 : 1));
+    });
+  };
+  fit();
+  const ro = new ResizeObserver(fit);
+  ro.observe(el);
+
+  const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
+  const onMove = (e) => { mouse.tx = e.clientX / window.innerWidth - 0.5; mouse.ty = e.clientY / window.innerHeight - 0.5; };
+  window.addEventListener("pointermove", onMove, { passive: true });
+  const still = reducedMotion();
+
+  function frame(t) {
+    mouse.x += (mouse.tx - mouse.x) * 0.05;
+    mouse.y += (mouse.ty - mouse.y) * 0.05;
+    const k = still ? 0 : 1;
+    items.forEach(([obj]) => {
+      const { cur, rot, seed } = obj.userData;
+      obj.position.set(
+        cur.x + mouse.x * 0.8 * (1 + cur.z * 0.2),
+        cur.y + k * Math.sin(t * 0.9 + seed) * 0.18 - mouse.y * 0.6,
+        cur.z,
+      );
+      obj.rotation.set(rot.x + k * Math.sin(t * 0.5 + seed) * 0.15, rot.y + k * t * 0.25, rot.z);
+    });
+    electrons.forEach(([e, off]) => {
+      const a = t * 2.2 * k + off;
+      e.position.set(Math.cos(a), Math.sin(a), 0);
+    });
+  }
+  return {
+    update() {},
+    dispose() { window.removeEventListener("pointermove", onMove); ro.disconnect(); env.dispose(); pmrem.dispose(); st.dispose(); },
+  };
+}

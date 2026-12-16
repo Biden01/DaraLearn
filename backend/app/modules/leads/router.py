@@ -1,8 +1,9 @@
-"""Заявки на пилот с лендинга."""
+"""Заявки на пилот с лендинга и в лист ожидания DaraIELTS / DaraSAT / DaraLabs."""
 import logging
 import time
 from collections import defaultdict, deque
 from datetime import datetime
+from typing import Literal
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Request, status
 from pydantic import BaseModel, EmailStr, Field
@@ -46,6 +47,8 @@ class LeadIn(BaseModel):
     role: str = Field(default="", max_length=50)
     message: str = Field(default="", max_length=2000)
     website: str = Field(default="", max_length=200)  # honeypot: люди его не видят
+    # откуда заявка: пилот с daralearn.kz или лист ожидания ielts/sat/labs.daralearn.kz
+    source: Literal["landing", "ielts", "sat", "labs"] = "landing"
 
 
 class LeadOut(BaseModel):
@@ -72,7 +75,7 @@ def create_lead(payload: LeadIn, request: Request, db: Session = Depends(get_db)
     lead = Lead(**data, ip=ip, user_agent=request.headers.get("user-agent", "")[:300])
     db.add(lead)
     db.commit()
-    log.info("lead created: #%s %s", lead.id, lead.email)
+    log.info("lead created: #%s %s (%s)", lead.id, lead.email, lead.source)
     return {"id": lead.id}
 
 

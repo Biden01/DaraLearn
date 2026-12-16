@@ -89,7 +89,7 @@ def ai_usage(user: User = Depends(require_role("admin")), db: Session = Depends(
 @router.get("/leads")
 def leads(user: User = Depends(require_role("admin")), db: Session = Depends(get_db)) -> list[dict]:
     return [{"id": l.id, "name": l.name, "email": l.email, "phone": l.phone, "school": l.school, "role": l.role,
-             "message": l.message, "created_at": l.created_at.isoformat()}
+             "message": l.message, "source": l.source, "created_at": l.created_at.isoformat()}
             for l in db.scalars(select(Lead).order_by(Lead.id.desc()).limit(300))]
 
 

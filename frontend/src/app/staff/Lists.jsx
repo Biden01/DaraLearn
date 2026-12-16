@@ -2,6 +2,9 @@ import { useEffect, useState } from "react";
 import { api } from "../api.js";
 import { Crumb, Loading, useApp } from "../ui.jsx";
 
+// Лист ожидания с поддоменов: метка источника рядом с именем
+const SOURCES = { ielts: "DaraIELTS", sat: "DaraSAT", labs: "DaraLabs" };
+
 export function Leads() {
   const { t } = useApp();
   const [list, setList] = useState(null);
@@ -14,8 +17,8 @@ export function Leads() {
       <div className="card" style={{ overflowX: "auto" }}>
         {list.length ? (
           <table className="heat"><tbody>{list.map((l) => (
-            <tr key={l.id}><td className="small">{new Date(l.created_at).toLocaleString("ru-RU")}</td><td><b>{l.name}</b><div className="muted small">{l.role} · {l.school}</div></td>
-              <td className="small"><a href={`mailto:${l.email}`}>{l.email}</a><div>{l.phone}</div></td><td className="small" style={{ maxWidth: 360 }}>{l.message}</td></tr>
+            <tr key={l.id}><td className="small">{new Date(l.created_at).toLocaleString("ru-RU")}</td><td><b>{l.name}</b>{l.source && l.source !== "landing" && <span className="chip on" style={{ marginLeft: 8 }}>{SOURCES[l.source] || l.source}</span>}<div className="muted small">{l.role} · {l.school}</div></td>
+              <td className="small"><a href={`mailto:${l.email}`}>{l.email}</a><div>{l.phone}</div></td><td className="small" style={{ maxWidth: 360, whiteSpace: "pre-line" }}>{l.message}</td></tr>
           ))}</tbody></table>
         ) : <p className="muted">{t.admin.noLeads}</p>}
       </div>
