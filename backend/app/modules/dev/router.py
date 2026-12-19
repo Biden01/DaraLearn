@@ -3,13 +3,14 @@ burndown и velocity, ретроспектива спринта, daily stand-up.
 from datetime import date, datetime, timedelta, timezone
 from typing import Literal
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, status
 from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.core.db import get_db
 from app.core.security import require_role
+from app.modules.dev import verify
 from app.modules.dev.models import DevSprint, DevStandup, DevTask
 from app.modules.school.models import User
 
@@ -31,6 +32,7 @@ class TaskIn(BaseModel):
     assignee: Assignee = ""
     points: int = Field(default=0, ge=0, le=100)
     label: Label = ""
+    week: date | None = None  # понедельник недели, на которую это цель
 
 
 class TaskPatch(BaseModel):
@@ -41,11 +43,15 @@ class TaskPatch(BaseModel):
     assignee: Assignee | None = None
     points: int | None = Field(default=None, ge=0, le=100)
     label: Label | None = None
+    week: date | None = None
 
 
 def out(t: DevTask) -> dict:
     return {"id": t.id, "title": t.title, "description": t.description, "column": t.column, "position": t.position,
             "assignee": t.assignee, "points": t.points, "label": t.label, "sprint": t.sprint,
+            "week": t.week.isoformat() if t.week else None, "check_state": t.check_state,
+            "check_evidence": t.check_evidence, "check_note": t.check_note, "claimed_at": iso(t.claimed_at),
+            "checked_at": iso(t.checked_at),
             "updated_at": t.updated_at.isoformat() if t.updated_at else None}
 
 
@@ -71,7 +77,8 @@ def board_stamp(db: Session) -> str:
 def board(user: User = Depends(require_role("admin")), db: Session = Depends(get_db)) -> dict:
     tasks = db.scalars(select(DevTask).where(DevTask.sprint.is_(None)).order_by(DevTask.position, DevTask.id))
     return {"sprint": current_sprint(db), "columns": list(COLUMNS), "team": list(TEAM), "tasks": [out(t) for t in tasks],
-            "stamp": board_stamp(db)}
+            "stamp": board_stamp(db), "me": user.login if user.login in TEAM else None,
+            "this_week": monday(today_local()).isoformat()}
 
 
 @router.get("/board/stamp")
@@ -83,7 +90,9 @@ def stamp(user: User = Depends(require_role("admin")), db: Session = Depends(get
 @router.post("/tasks", status_code=status.HTTP_201_CREATED)
 def create_task(payload: TaskIn, user: User = Depends(require_role("admin")), db: Session = Depends(get_db)) -> dict:
     last = db.scalar(select(func.max(DevTask.position)).where(DevTask.column == payload.column, DevTask.sprint.is_(None)))
-    t = DevTask(**payload.model_dump(), position=(last or 0) + 1,
+    fields = payload.model_dump()
+    fields["week"] = monday(fields["week"]) if fields["week"] else None
+    t = DevTask(**fields, position=(last or 0) + 1,
                 done_at=datetime.now(timezone.utc) if payload.column == "done" else None)
     db.add(t)
     db.commit()
@@ -95,7 +104,10 @@ def update_task(task_id: int, payload: TaskPatch, user: User = Depends(require_r
                 db: Session = Depends(get_db)) -> dict:
     t = get_task(db, task_id)
     was_done = t.column == "done"
-    for k, v in payload.model_dump(exclude_unset=True).items():
+    data = payload.model_dump(exclude_unset=True)
+    if "week" in data:  # неделю можно снять: null — карточка без недельной цели
+        t.week = monday(data.pop("week")) if data["week"] else None
+    for k, v in data.items():
         if v is not None:
             setattr(t, k, v)
     if t.column == "done" and not was_done:
@@ -259,3 +271,90 @@ def put_standup(payload: StandupIn, user: User = Depends(require_role("admin")),
     row.yesterday, row.today, row.blockers = payload.yesterday.strip(), payload.today.strip(), payload.blockers.strip()
     db.commit()
     return standup_out(row)
+
+
+def monday(d: date) -> date:
+    return d - timedelta(days=d.weekday())
+
+
+class ClaimIn(BaseModel):
+    evidence: str = Field(default="", max_length=2000)
+
+
+class ReviewIn(BaseModel):
+    ok: bool
+    note: str = Field(default="", max_length=500)
+
+
+def team_login(user: User) -> str:
+    if user.login not in TEAM:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "not_in_team")
+    return user.login
+
+
+@router.post("/tasks/{task_id}/claim")
+def claim(task_id: int, payload: ClaimIn, background: BackgroundTasks, user: User = Depends(require_role("admin")),
+          db: Session = Depends(get_db)) -> dict:
+    """Исполнитель ставит галочку «сделано» и пишет, что сделал. Галочку ставит не он, а проверка:
+    сервер ищет коммиты [dev-<id>] в main, смотрит CI и просит ИИ сверить сделанное с задачей."""
+    me = team_login(user)
+    t = get_task(db, task_id)
+    if t.assignee != me:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "not_assignee")
+    if t.check_state in ("checking", "done"):
+        raise HTTPException(status.HTTP_409_CONFLICT, t.check_state)
+    t.check_state, t.check_evidence, t.check_note = "checking", payload.evidence.strip(), ""
+    t.claimed_at, t.checked_at = datetime.now(timezone.utc), None
+    db.commit()
+    background.add_task(verify.run, t.id)
+    return out(t)
+
+
+@router.post("/tasks/{task_id}/uncheck")
+def uncheck(task_id: int, user: User = Depends(require_role("admin")), db: Session = Depends(get_db)) -> dict:
+    """Снять свою галочку (✗ или ожидание) — например, чтобы доделать и отправить снова."""
+    me = team_login(user)
+    t = get_task(db, task_id)
+    if t.assignee != me:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "not_assignee")
+    if t.check_state == "done":
+        raise HTTPException(status.HTTP_409_CONFLICT, "done")
+    t.check_state, t.check_note, t.claimed_at, t.checked_at = "", "", None, None
+    db.commit()
+    return out(t)
+
+
+@router.post("/tasks/{task_id}/review")
+def review(task_id: int, payload: ReviewIn, user: User = Depends(require_role("admin")),
+           db: Session = Depends(get_db)) -> dict:
+    """Ручное подтверждение, когда автопроверка не может решить сама (дизайн, контент, нет связи с GitHub).
+    Подтверждает другой участник команды — не исполнитель."""
+    me = team_login(user)
+    t = get_task(db, task_id)
+    if t.assignee == me:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "own_task")
+    # подтвердить можно только то, что ждёт человека; ✗ от проверки руками не перебить — доделать и отправить снова.
+    # Отклонить можно и уже засчитанное, если команда видит, что сделано не по-настоящему.
+    allowed = ("manual",) if payload.ok else ("manual", "done")
+    if t.check_state not in allowed:
+        raise HTTPException(status.HTTP_409_CONFLICT, t.check_state or "empty")
+    note = payload.note.strip() or ("Подтвердил" if payload.ok else "Отклонил")
+    verify.apply(t, "done" if payload.ok else "failed", f"{me}: {note}")
+    if not payload.ok and t.column == "done":
+        t.column, t.done_at = "review", None
+    db.commit()
+    return out(t)
+
+
+@router.post("/tasks/{task_id}/recheck")
+def recheck(task_id: int, background: BackgroundTasks, user: User = Depends(require_role("admin")),
+            db: Session = Depends(get_db)) -> dict:
+    """Проверить ещё раз (например, после нового коммита): любой участник команды."""
+    team_login(user)
+    t = get_task(db, task_id)
+    if t.check_state not in ("failed", "manual"):
+        raise HTTPException(status.HTTP_409_CONFLICT, t.check_state or "empty")
+    t.check_state, t.check_note = "checking", ""
+    db.commit()
+    background.add_task(verify.run, t.id)
+    return out(t)

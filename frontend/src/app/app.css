@@ -2340,3 +2340,21 @@ a.bill-pack { text-decoration: none; color: inherit; }
   .bb-arrow { display: none; }
   .bb-net-p { display: none; }
 }
+/* Scrum: недельные цели и галочки с проверкой сервером */
+.dev-week { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; align-items: start; }
+.dev-week-col.me { border-color: var(--accent); }
+.dev-goal { padding: 9px 0; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px; }
+.dev-goal-title { font-size: 14px; line-height: 1.35; word-break: break-word; }
+.dev-goal.s-done .dev-goal-title { color: var(--muted); }
+.dev-goal-note { font-size: 13px; color: var(--muted); margin-top: 3px; }
+.dev-goal.s-failed .dev-goal-note { color: var(--red); }
+.dev-goal textarea { width: 100%; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font: inherit; font-size: 14px; resize: vertical; }
+.dev-check { display: inline-grid; place-items: center; flex: 0 0 auto; width: 22px; height: 22px; border-radius: 6px;
+  border: 2px solid #b8bdc9; background: #fff; color: #fff; }
+.dev-check.s-done { background: var(--green); border-color: var(--green); }
+.dev-check.s-failed { background: var(--red); border-color: var(--red); }
+.dev-check.s-checking { border-style: dashed; border-color: var(--accent); color: var(--accent); }
+.dev-check.s-manual { border-color: var(--orange); color: var(--orange); }
+.dev-check-btn { padding: 0; border: 0; background: none; cursor: pointer; border-radius: 6px; }
+.dev-check-btn:hover .dev-check, .dev-check-btn:focus-visible .dev-check { border-color: var(--accent); }
+.dev-card .dev-check { width: 18px; height: 18px; border-radius: 5px; }

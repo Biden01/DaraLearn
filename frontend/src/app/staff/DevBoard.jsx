@@ -2,13 +2,14 @@ import { useEffect, useRef, useState } from "react";
 import { api } from "../api.js";
 import { Crumb, Icon, Loading, useApp } from "../ui.jsx";
 import { DevCharts, DevRetro, DevStandup } from "./DevScrum.jsx";
+import DevWeek, { CheckBox } from "./DevWeek.jsx";
 
 const LABELS = ["", "feature", "bug", "design", "content", "infra"];
 const POINTS = [0, 1, 2, 3, 5, 8, 13];
 const byPos = (a, b) => a.position - b.position || a.id - b.id;
 const DRAG_THRESHOLD = 6; // px до начала переноса — отличает перенос от тапа/клика
 const LIVE_MS = 2000; // как часто спрашивать сервер, не поменялась ли доска
-const TABS = ["board", "charts", "standup", "retro"];
+const TABS = ["board", "week", "charts", "standup", "retro"];
 const TAB_KEY = "dl:dev-tab";
 const savedTab = () => { try { const v = localStorage.getItem(TAB_KEY); return TABS.includes(v) ? v : "board"; } catch { return "board"; } };
 
@@ -19,6 +20,7 @@ const CardBody = ({ x, d }) => (
     <div className="row between" style={{ marginTop: 8 }}>
       <span className="muted small">#{x.id}{x.description ? " · ≡" : ""}</span>
       <span className="row" style={{ gap: 6 }}>
+        {x.check_state && <CheckBox state={x.check_state} d={d} />}
         {x.points > 0 && <span className="badge gray">{x.points}</span>}
         {x.assignee && <span className={`dev-ava m-${x.assignee}`} title={x.assignee}>{x.assignee[0].toUpperCase()}</span>}
       </span>
@@ -215,6 +217,8 @@ export default function DevBoard() {
         ))}
       </div>
 
+      {tab === "week" && <DevWeek tasks={tasks} team={board.team} me={board.me} thisWeek={board.this_week}
+        onTask={(x) => setTasks((ts) => ts.map((y) => (y.id === x.id ? x : y)))} />}
       {tab === "charts" && <DevCharts sprints={sprints} />}
       {tab === "standup" && <DevStandup />}
       {tab === "retro" && <DevRetro sprints={sprints} initial={retroFor} onSaved={() => api("/dev/sprints").then(setSprints).catch(() => {})} />}
@@ -311,8 +315,8 @@ function EditCard({ task, team, columns, onClose, onSave, onDelete }) {
   const submit = (e) => {
     e.preventDefault();
     if (!f.title.trim()) return;
-    const { title, description, column, assignee, points, label } = f;
-    onSave({ title: title.trim(), description, column, assignee, points, label });
+    const { title, description, column, assignee, points, label, week } = f;
+    onSave({ title: title.trim(), description, column, assignee, points, label, week: week || null });
   };
   return (
     <div className="dev-modal" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
@@ -332,7 +336,9 @@ function EditCard({ task, team, columns, onClose, onSave, onDelete }) {
             {POINTS.map((p) => <option key={p} value={p}>{p || "—"}</option>)}</select></label>
           <label className="field">{d.label}<select value={f.label} onChange={set("label")}>
             {LABELS.map((l) => <option key={l} value={l}>{l ? d.labels[l] : "—"}</option>)}</select></label>
+          <label className="field">{d.check.week}<input type="date" value={f.week || ""} onChange={set("week")} /></label>
         </div>
+        {task.check_note && <p className="muted small" style={{ margin: 0 }}><CheckBox state={task.check_state} d={d} /> {task.check_note}</p>}
         <div className="row between">
           <button type="button" className="btn sm ghost" onClick={onDelete}><Icon n="trash" s={14} /> {d.delete}</button>
           <button className="btn sm" type="submit">{d.save}</button>

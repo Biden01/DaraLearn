@@ -19,6 +19,9 @@ class Settings(BaseSettings):
     deepseek_api_key: str = ""
     deepseek_model: str = "deepseek-chat"
     deepseek_base_url: str = "https://api.deepseek.com"
+    # Scrum: галочку «сделано» сервер проверяет по коммитам main с тегом [dev-<id>] и их CI
+    dev_github_repo: str = "Biden01/DaraLearn"
+    dev_github_token: str = ""  # необязателен: без него лимит GitHub API 60 запросов в час
     # тест — тоже DeepSeek: 30 вопросов на казахском у Claude не укладываются в 60 с (таймаут nginx)
     llm_fast_features: set[str] = {"chat", "slide_rewrite", "homework", "rubric", "test", "sor", "soch", "worksheet",
                                     "class_hour", "open_lesson", "ktp", "adapt"}

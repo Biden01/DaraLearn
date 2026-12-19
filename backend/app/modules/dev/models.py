@@ -20,6 +20,13 @@ class DevTask(Base):
     label: Mapped[str] = mapped_column(String(20), default="")
     sprint: Mapped[int | None] = mapped_column(Integer, nullable=True)  # номер закрытого спринта — карточка в архиве
     done_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))  # когда попала в «Готово» (burndown)
+    # недельная цель и галочка с проверкой: week — понедельник недели; check_state — '' | checking | manual | done | failed
+    week: Mapped[date | None] = mapped_column(Date, nullable=True, index=True)
+    check_state: Mapped[str] = mapped_column(String(10), default="", server_default="")
+    check_evidence: Mapped[str] = mapped_column(Text, default="", server_default="")  # что прислал исполнитель
+    check_note: Mapped[str] = mapped_column(Text, default="", server_default="")  # почему ✓ или ✗
+    claimed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    checked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
