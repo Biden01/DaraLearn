@@ -50,6 +50,11 @@ function ClaimDialog({ task, onClose, onDone }) {
     try { onDone(await api(`/dev/tasks/${task.id}/claim`, { method: "POST", body: { evidence } })); toast(c.sent); onClose(); }
     catch { toast(t.error); } finally { setBusy(false); }
   };
+  const uncheck = async () => {
+    setBusy(true);
+    try { onDone(await api(`/dev/tasks/${task.id}/uncheck`, { method: "POST" })); onClose(); }
+    catch { toast(t.error); } finally { setBusy(false); }
+  };
   return (
     <div className="dev-modal" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <form className="card dev-dialog stack" role="dialog" aria-label={c.claim} onSubmit={send}>
@@ -60,7 +65,10 @@ function ClaimDialog({ task, onClose, onDone }) {
         {task.check_note && <p className="muted small" style={{ margin: 0 }}><CheckBox state={task.check_state} d={t.dev} /> {task.check_note}</p>}
         <span className="muted small">{manual ? c.hintManual : c.hintCode(task.id)}</span>
         <textarea autoFocus rows={4} maxLength={2000} value={evidence} placeholder={c.evidencePh} onChange={(e) => setEvidence(e.target.value)} />
-        <div><button className="btn sm" disabled={busy}>{c.send}</button></div>
+        <div className="row" style={{ gap: 6 }}>
+          <button className="btn sm" disabled={busy}>{c.send}</button>
+          {task.check_state === "failed" && <button type="button" className="btn sm ghost" disabled={busy} onClick={uncheck}>{c.uncheck}</button>}
+        </div>
       </form>
     </div>
   );
