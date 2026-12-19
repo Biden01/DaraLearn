@@ -18,6 +18,7 @@ router = APIRouter(prefix="/dev", tags=["dev"])
 
 COLUMNS = ("backlog", "todo", "doing", "review", "done")
 TEAM = ("era", "daul", "ali", "gala")
+LEAD = "daul"  # CEO: только он меняет исполнителя у уже назначенной карточки
 Column = Literal["backlog", "todo", "doing", "review", "done"]
 Assignee = Literal["", "era", "daul", "ali", "gala"]
 Label = Literal["", "feature", "bug", "design", "content", "infra"]
@@ -77,7 +78,7 @@ def board_stamp(db: Session) -> str:
 def board(user: User = Depends(require_role("admin")), db: Session = Depends(get_db)) -> dict:
     tasks = db.scalars(select(DevTask).where(DevTask.sprint.is_(None)).order_by(DevTask.position, DevTask.id))
     return {"sprint": current_sprint(db), "columns": list(COLUMNS), "team": list(TEAM), "tasks": [out(t) for t in tasks],
-            "stamp": board_stamp(db), "me": user.login if user.login in TEAM else None,
+            "stamp": board_stamp(db), "me": user.login if user.login in TEAM else None, "lead": LEAD,
             "this_week": monday(today_local()).isoformat()}
 
 
@@ -105,6 +106,9 @@ def update_task(task_id: int, payload: TaskPatch, user: User = Depends(require_r
     t = get_task(db, task_id)
     was_done = t.column == "done"
     data = payload.model_dump(exclude_unset=True)
+    # исполнителя назначенной карточки не переписать: иначе чужую задачу (и её галочку) можно забрать себе
+    if data.get("assignee") is not None and data["assignee"] != t.assignee and t.assignee and user.login != LEAD:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "assignee_locked")
     if "week" in data:  # неделю можно снять: null — карточка без недельной цели
         t.week = monday(data.pop("week")) if data["week"] else None
     for k, v in data.items():
@@ -255,7 +259,7 @@ def get_standup(day: date | None = None, user: User = Depends(require_role("admi
     day = day or today_local()
     rows = db.scalars(select(DevStandup).where(DevStandup.day == day)).all()
     return {"day": day.isoformat(), "today": today_local().isoformat(), "team": list(TEAM),
-            "me": user.login if user.login in TEAM else None, "entries": [standup_out(r) for r in rows]}
+            "me": user.login if user.login in TEAM else None, "lead": LEAD, "entries": [standup_out(r) for r in rows]}
 
 
 @router.put("/standup")

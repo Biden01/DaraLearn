@@ -13,20 +13,58 @@ const TABS = ["board", "week", "charts", "standup", "retro"];
 const TAB_KEY = "dl:dev-tab";
 const savedTab = () => { try { const v = localStorage.getItem(TAB_KEY); return TABS.includes(v) ? v : "board"; } catch { return "board"; } };
 
-const CardBody = ({ x, d }) => (
+// onCheck — если задан, квадратик кликабельный (своя карточка, ещё не засчитана)
+const CardBody = ({ x, d, onCheck }) => (
   <>
     {x.label && <span className={`dev-label l-${x.label}`}>{d.labels[x.label]}</span>}
-    <div className="dev-card-title">{x.title}</div>
+    <div className="row" style={{ gap: 8, alignItems: "flex-start" }}>
+      {onCheck ? (
+        <button className="dev-check-btn" aria-label={d.check.claim} title={d.check.states[x.check_state || "empty"]}
+          onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.stopPropagation(); onCheck(x); }}>
+          <CheckBox state={x.check_state} d={d} />
+        </button>
+      ) : <CheckBox state={x.check_state} d={d} />}
+      <div className="dev-card-title" style={{ flex: 1, minWidth: 0 }}>{x.title}</div>
+    </div>
+    {x.check_state === "failed" && x.check_note && <div className="dev-card-note">{x.check_note}</div>}
     <div className="row between" style={{ marginTop: 8 }}>
       <span className="muted small">#{x.id}{x.description ? " · ≡" : ""}</span>
       <span className="row" style={{ gap: 6 }}>
-        {x.check_state && <CheckBox state={x.check_state} d={d} />}
         {x.points > 0 && <span className="badge gray">{x.points}</span>}
         {x.assignee && <span className={`dev-ava m-${x.assignee}`} title={x.assignee}>{x.assignee[0].toUpperCase()}</span>}
       </span>
     </div>
   </>
 );
+
+// Галочка с карточки: исполнитель пишет, что сделал, — сервер проверяет и ставит ✓ или ✗
+function ClaimDialog({ task, onClose, onDone }) {
+  const { t, toast } = useApp();
+  const c = t.dev.check;
+  const [evidence, setEvidence] = useState(task.check_evidence || "");
+  const [busy, setBusy] = useState(false);
+  const manual = task.label === "design" || task.label === "content";
+  const send = async (e) => {
+    e.preventDefault();
+    setBusy(true);
+    try { onDone(await api(`/dev/tasks/${task.id}/claim`, { method: "POST", body: { evidence } })); toast(c.sent); onClose(); }
+    catch { toast(t.error); } finally { setBusy(false); }
+  };
+  return (
+    <div className="dev-modal" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <form className="card dev-dialog stack" role="dialog" aria-label={c.claim} onSubmit={send}>
+        <div className="row between">
+          <b>#{task.id} {task.title}</b>
+          <button type="button" className="btn sm ghost" onClick={onClose} aria-label={t.dev.cancel}><Icon n="x" s={14} /></button>
+        </div>
+        {task.check_note && <p className="muted small" style={{ margin: 0 }}><CheckBox state={task.check_state} d={t.dev} /> {task.check_note}</p>}
+        <span className="muted small">{manual ? c.hintManual : c.hintCode(task.id)}</span>
+        <textarea autoFocus rows={4} maxLength={2000} value={evidence} placeholder={c.evidencePh} onChange={(e) => setEvidence(e.target.value)} />
+        <div><button className="btn sm" disabled={busy}>{c.send}</button></div>
+      </form>
+    </div>
+  );
+}
 
 // Scrum-доска команды как в Trello: колонки, перетаскивание карточек, исполнители, story points.
 export default function DevBoard() {
@@ -39,6 +77,7 @@ export default function DevBoard() {
   // «призрак» карточки под курсором/пальцем: с Pointer Events браузер сам его не рисует
   const [ghost, setGhost] = useState(null); // {task, x, y, offX, offY, w}
   const [edit, setEdit] = useState(null);
+  const [claimFor, setClaimFor] = useState(null);
   const [adding, setAdding] = useState(null);
   const [sprints, setSprints] = useState([]);
   const [tab, setTabState] = useState(savedTab);
@@ -241,7 +280,7 @@ export default function DevBoard() {
                     onPointerDown={(e) => onCardPointerDown(e, x, c)} onPointerMove={onCardPointerMove}
                     onPointerUp={onCardPointerUp} onPointerCancel={onCardPointerCancel}
                     onClick={() => onCardClick(x)} tabIndex={0} onKeyDown={(e) => e.key === "Enter" && setEdit(x)}>
-                    <CardBody x={x} d={d} />
+                    <CardBody x={x} d={d} onCheck={board.me && x.assignee === board.me && ["", "failed"].includes(x.check_state) ? setClaimFor : null} />
                   </article>
                 ))}
                 {over?.column === c && over.before == null && drag && <div className="dev-drop" />}
@@ -273,7 +312,9 @@ export default function DevBoard() {
       )}
       </>}
 
-      {edit && <EditCard task={edit} team={board.team} columns={board.columns} onClose={() => setEdit(null)}
+      {claimFor && <ClaimDialog task={claimFor} onClose={() => setClaimFor(null)}
+        onDone={(x) => setTasks((ts) => ts.map((y) => (y.id === x.id ? x : y)))} />}
+      {edit && <EditCard task={edit} team={board.team} canReassign={!edit.assignee || board.me === board.lead} columns={board.columns} onClose={() => setEdit(null)}
         onSave={(patch) => { save(edit.id, patch); setEdit(null); }} onDelete={() => remove(edit.id)} />}
     </>
   );
@@ -302,7 +343,7 @@ function AddCard({ onAdd, onClose }) {
   );
 }
 
-function EditCard({ task, team, columns, onClose, onSave, onDelete }) {
+function EditCard({ task, team, canReassign, columns, onClose, onSave, onDelete }) {
   const { t } = useApp();
   const d = t.dev;
   const [f, setF] = useState(task);
@@ -330,7 +371,7 @@ function EditCard({ task, team, columns, onClose, onSave, onDelete }) {
         <div className="dev-grid">
           <label className="field">{d.column}<select value={f.column} onChange={set("column")}>
             {columns.map((c) => <option key={c} value={c}>{d.cols[c]}</option>)}</select></label>
-          <label className="field">{d.assignee}<select value={f.assignee} onChange={set("assignee")}>
+          <label className="field">{d.assignee}<select value={f.assignee} onChange={set("assignee")} disabled={!canReassign} title={canReassign ? undefined : d.check.assigneeLocked}>
             <option value="">—</option>{team.map((m) => <option key={m} value={m}>{m}</option>)}</select></label>
           <label className="field">{d.points}<select value={f.points} onChange={set("points")}>
             {POINTS.map((p) => <option key={p} value={p}>{p || "—"}</option>)}</select></label>

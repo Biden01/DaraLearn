@@ -149,3 +149,17 @@ def test_tag_regex():
     rx = tag_re(58)
     assert rx.search("[dev-58] фильтр") and rx.search("fix (DEV-58)")
     assert not rx.search("[dev-580]") and not rx.search("dev-5") and not rx.search("prev-dev-58")
+
+
+def test_assignee_locked_except_lead(admin):
+    """Исполнителя назначенной карточки меняет только daul; свободную карточку может взять любой."""
+    gala, daul = team_member("gala"), team_member("daul")
+    t = admin.ok("POST", "/api/dev/tasks", 201, json={"title": "Чужая", "assignee": "era"})
+    assert gala.patch(f"/api/dev/tasks/{t['id']}", json={"assignee": "gala"}).status_code == 403
+    assert admin.patch(f"/api/dev/tasks/{t['id']}", json={"assignee": ""}).status_code == 403  # и снять нельзя
+    gala.ok("PATCH", f"/api/dev/tasks/{t['id']}", json={"assignee": "era", "column": "doing"})  # тот же — можно
+    daul.ok("PATCH", f"/api/dev/tasks/{t['id']}", json={"assignee": "gala"})
+    free = admin.ok("POST", "/api/dev/tasks", 201, json={"title": "Свободная"})
+    assert gala.ok("PATCH", f"/api/dev/tasks/{free['id']}", json={"assignee": "gala"})["assignee"] == "gala"
+    for x in (t, free):
+        admin.ok("DELETE", f"/api/dev/tasks/{x['id']}", 204)
